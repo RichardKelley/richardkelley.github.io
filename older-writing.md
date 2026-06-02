@@ -9,7 +9,7 @@ permalink: /older-writing/
 <p>Here’s an archive of my past posts:</p>
 <p>
 Latest post:
-<a href="{{ '/llm-training-in-2026' | relative_url }}">Training LLMs in 2026</a>.
+<a href="{{ site.posts.first.url | relative_url }}">{{ site.posts.first.title }}</a>.
 </p>
 
 <ul>
