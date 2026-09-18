@@ -1,0 +1,279 @@
+---
+layout: turing-machine
+title: "A Turing machine · Binary add one"
+description: "Step through a Turing machine that adds one to a binary number."
+---
+
+<style>
+.turing-machine{color-scheme:light;--ink:#161616;--muted:#555;--line:#b8b8b8}
+.turing-machine *{box-sizing:border-box}
+.turing-machine{margin:0;background:#fff;color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.55}
+.turing-machine{max-width:1120px;margin:auto;padding:32px 36px 60px}
+.turing-machine .mast{display:flex;justify-content:space-between;border-bottom:2px solid;padding-bottom:14px;font-size:14px;letter-spacing:.09em;text-transform:uppercase}
+.turing-machine h1{font-family:Georgia,serif;font-size:clamp(38px,6vw,62px);font-weight:400;line-height:1.1;margin:30px 0 16px}
+.turing-machine h2{font-size:20px;margin:0 0 12px}
+.turing-machine p{margin:0 0 16px}
+.turing-machine .intro{max-width:750px}
+.turing-machine .encoding{font-family:monospace;white-space:nowrap;letter-spacing:.1em}
+.turing-machine .workbench{margin-top:30px;border:1px solid var(--ink)}
+.turing-machine .bar{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:16px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.turing-machine .state{font-size:16px}
+.turing-machine .small{font-size:14px;color:var(--muted)}
+.turing-machine select,.turing-machine button{font:inherit;color:inherit;background:white;border:1px solid var(--ink);border-radius:0;min-height:42px;padding:7px 14px}
+.turing-machine select{margin-left:8px}
+.turing-machine button{cursor:pointer}
+.turing-machine button:hover:not(:disabled){background:#eee}
+.turing-machine button.primary{background:var(--ink);color:white}
+.turing-machine button.primary:hover:not(:disabled){background:#333}
+.turing-machine button:disabled{opacity:.35;cursor:default}
+.turing-machine :focus-visible{outline:3px solid #161616;outline-offset:4px}
+.turing-machine .tape-area{padding:48px 20px 18px;overflow-x:auto}
+.turing-machine .tape{display:flex;align-items:center;justify-content:center;min-width:540px;padding:14px 0 12px}
+.turing-machine .cell{width:62px;height:62px;flex-shrink:0;border:1px solid #777;border-right:0;text-align:center;line-height:60px;font-family:monospace;font-size:30px;position:relative}
+.turing-machine .cell:last-of-type{border-right:1px solid #777}
+.turing-machine .cell.head{z-index:1}
+.turing-machine .cell.head:before{content:'';position:absolute;left:50%;transform:translateX(-50%);top:-20px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:12px solid var(--ink)}
+.turing-machine .cell.written{background:white;color:var(--ink)}
+.turing-machine .ellipsis{padding:0 12px;font-size:24px}
+.turing-machine .tape-caption{text-align:center;font-size:14px;color:var(--muted);margin:12px 0 0}
+.turing-machine .controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:18px 22px 22px}
+.turing-machine .below{display:grid;grid-template-columns:1.4fr 1fr;gap:46px;margin-top:32px}
+.turing-machine table{border-collapse:collapse;width:100%;font-size:16px}
+.turing-machine th,.turing-machine td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line)}
+.turing-machine th{font-size:14px;color:var(--muted);font-weight:400}
+.turing-machine tr.active td{border-top:2px solid black;border-bottom:2px solid black;font-weight:bold}
+.turing-machine tr.active td:first-child{border-left:2px solid black}
+.turing-machine tr.active td:last-child{border-right:2px solid black}
+.turing-machine .rule-label{font-size:14px;margin:10px 0;color:var(--muted)}
+.turing-machine details{border-top:1px solid var(--line);padding:15px 0;margin-top:20px}
+.turing-machine summary{cursor:pointer;font-weight:bold}
+.turing-machine details p{margin:12px 0 0}
+.turing-machine .notes{border-top:1px solid var(--ink);margin-top:30px;padding-top:20px;max-width:800px}
+.turing-machine .notes p{font-size:15px;color:var(--muted)}
+.turing-machine .snapshot{font-family:monospace;font-size:16px;line-height:2}
+.turing-machine .footer{margin-top:35px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}@media(max-width:720px){
+.turing-machine{padding:20px 18px 40px}
+.turing-machine .below{grid-template-columns:1fr;gap:24px}
+.turing-machine .mast{font-size:12px}
+.turing-machine .bar{padding:14px}
+.turing-machine .tape-area{padding-left:10px;padding-right:10px}
+.turing-machine .controls{padding:14px}
+.turing-machine .cell{width:48px;height:52px;line-height:50px}
+.turing-machine .tape{min-width:450px}
+.turing-machine h1{margin-top:24px}}@media print{
+.turing-machine button,.turing-machine select{display:none}
+.turing-machine .workbench{break-inside:avoid}
+.turing-machine details>*{display:block}
+.turing-machine .below{display:block}}
+.turing-machine .below{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.turing-machine .state-diagram{margin:0}
+.turing-machine .state-diagram svg{display:block;width:100%;height:auto;overflow:visible}
+.turing-machine .state-node circle{fill:white;stroke:var(--ink);stroke-width:2}
+.turing-machine .state-node text{fill:var(--ink);font-size:17px;text-anchor:middle}
+.turing-machine .state-node.current circle{fill:#e7e7e7;stroke:#161616;stroke-width:3}
+.turing-machine .state-node.current text{fill:var(--ink)}
+.turing-machine .diagram-path{fill:none;stroke:var(--ink);stroke-width:1.8}
+.turing-machine .diagram-path.traversing{stroke-width:3}
+.turing-machine .transition-marker{fill:#161616;stroke:white;stroke-width:2;pointer-events:none}
+.turing-machine .diagram-label{font-size:14px;fill:var(--ink);text-anchor:middle}
+.turing-machine .diagram-current{font-size:14px;font-weight:bold;text-anchor:middle}
+.turing-machine .machine-explanation{grid-column:1 / -1;max-width:800px;border-top:1px solid var(--line);padding-top:22px}@media(max-width:720px){
+.turing-machine .below{grid-template-columns:minmax(0,1fr)}}
+.turing-machine input[type="text"]{font:inherit;color:inherit;background:white;border:1px solid var(--ink);border-radius:0;min-height:42px;padding:7px 10px;width:7ch;margin-left:8px}
+.turing-machine .tape{width:max-content;min-width:100%}
+.turing-machine .ellipsis{flex-shrink:0}
+.turing-machine .workbench .below{margin-top:16px;padding:24px 22px;border-top:1px solid var(--line)}
+.turing-machine .controls{margin-top:24px;padding:20px 0 0;border-top:2px solid var(--ink)}@media(max-width:720px){
+.turing-machine .workbench .below{padding:20px 14px}}
+.turing-machine .mast .header-title{font:inherit;letter-spacing:inherit;line-height:inherit;margin:0}
+.turing-machine .diagram-heading-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.turing-machine .diagram-heading-row h2{margin:0}
+.turing-machine input[type="text"]{width:12ch;max-width:100%;font-family:monospace}
+.turing-machine th,.turing-machine td{padding:10px 6px;font-size:14px}
+.turing-machine th{font-size:13px}
+.turing-machine .bar label{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.turing-machine .bar select{max-width:100%;margin-left:0}
+.turing-machine .bar input{margin-left:0}
+.turing-machine .state-diagram{padding-top:12px}@media(max-width:420px){
+.turing-machine{padding:18px 10px}
+.turing-machine .workbench .below{padding:20px 10px}
+.turing-machine th,.turing-machine td{padding:10px 4px}}/* Keep the complete machine and controls in the desktop viewport. */
+@media screen and (min-width: 900px) and (min-height: 650px){
+.turing-machine{max-width:1600px;height:max(650px, calc(100dvh - 220px));padding:12px 22px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
+.turing-machine .mast{padding-bottom:7px;font-size:12px}
+.turing-machine .workbench{margin:0;min-height:0;display:flex;flex-direction:column}
+.turing-machine .bar{padding:8px 14px;gap:12px;flex-wrap:nowrap;font-size:14px}
+.turing-machine .operands>div{gap:8px;flex-wrap:nowrap}
+.turing-machine .operands strong{width:auto;font-size:12px}
+.turing-machine .operands label{gap:4px;flex-wrap:nowrap}
+.turing-machine .bar input[type="text"]{width:9ch;min-height:30px;padding:3px 6px;font-size:14px}
+.turing-machine .tape-area{flex:none;padding:22px 12px 6px}
+.turing-machine .tape{padding:6px 0}
+.turing-machine .cell{width:42px;height:40px;line-height:38px;font-size:23px}
+.turing-machine .cell.head:before{top:-17px}
+.turing-machine .tape-caption{margin:2px 0 0;font-size:11px}
+.turing-machine .workbench .below{flex:1;min-height:0;margin:0;padding:10px 14px;gap:24px;grid-template-columns:minmax(0,0.9fr) minmax(0,1.25fr)}
+.turing-machine .below>section{min-height:0;display:flex;flex-direction:column}
+.turing-machine h2{font-size:16px;margin:0 0 5px}
+.turing-machine .diagram-heading-row{margin-bottom:5px}
+.turing-machine table{flex:none;height:auto;table-layout:fixed}
+.turing-machine th,.turing-machine td{font-size:14px;line-height:1.2;padding:8px 5px}
+.turing-machine th:first-child,.turing-machine th:last-child{width:28%}
+.turing-machine .rule-label{font-size:11px;line-height:1.2;margin:6px 0 0}
+.turing-machine .state-diagram{flex:1;min-height:0;padding:0;display:flex;flex-direction:column;justify-content:center}
+.turing-machine .state-diagram svg{width:100%;height:100%;min-height:0;flex:1}
+.turing-machine .state-diagram figcaption{font-size:11px;flex:none;margin-top:4px;text-align:center}
+.turing-machine .controls{margin:0;padding:8px 0 0;gap:8px}
+.turing-machine .controls button{font-size:14px;min-height:34px;padding:4px 13px}
+.turing-machine #counter{font-size:12px}
+}
+@media screen and (max-width:899px), screen and (max-height:649px){
+.turing-machine .controls{position:sticky;bottom:0;background:white;padding:10px 0;z-index:3}
+}
+</style>
+<div class="turing-machine">
+<header class="mast"><h1 class="header-title">Binary add one</h1><span>Example 01</span></header>
+<section class="workbench" aria-label="Interactive Turing machine">
+<div class="bar"><label for="number">Binary: <input id="number" type="text" inputmode="numeric" value="1011" autocomplete="off" spellcheck="false" maxlength="32" aria-describedby="input-error"></label><label for="decimal">Decimal: <input id="decimal" type="text" inputmode="numeric" value="11" autocomplete="off" spellcheck="false" aria-describedby="input-error"></label></div>
+<p id="input-error" class="small" role="status" hidden style="padding:12px 22px 0;margin:0"></p>
+<div class="tape-area"><div class="tape" id="tape" role="img" aria-label="Tape"></div><p class="tape-caption">The head reads one cell. The tape continues in both directions.</p></div>
+<div class="below"><section><h2>Instruction Table</h2>
+<table><thead><tr><th scope="col">State</th><th scope="col">Read</th><th scope="col">Write</th><th scope="col">Move</th><th scope="col">Next state</th></tr></thead><tbody><tr id="find-0"><td>Find the end</td><td>0</td><td>0</td><td>Right</td><td>Find the end</td></tr><tr id="find-1"><td>Find the end</td><td>1</td><td>1</td><td>Right</td><td>Find the end</td></tr><tr id="find-blank"><td>Find the end</td><td>□</td><td>□</td><td>Left</td><td>Carry</td></tr><tr id="carry-1"><td>Carry</td><td>1</td><td>0</td><td>Left</td><td>Carry</td></tr><tr id="carry-0"><td>Carry</td><td>0</td><td>1</td><td>Stay</td><td>Halt</td></tr><tr id="carry-blank"><td>Carry</td><td>□</td><td>1</td><td>Stay</td><td>Halt</td></tr></tbody></table><p id="rule-label" class="rule-label">The outlined rule is the one the machine will use next.</p></section>
+<section aria-labelledby="diagram-heading"><div class="diagram-heading-row"><h2 id="diagram-heading">State Machine</h2><span class="small" id="counter">0 steps</span></div>
+<figure class="state-diagram">
+<svg viewBox="0 0 500 395" role="img" aria-labelledby="diagram-title diagram-description">
+<title id="diagram-title">Binary increment: Find the end, Carry, Halt</title>
+<desc id="diagram-description">Scan right to the blank, then carry left. Change each trailing one to zero. Change the first zero or blank to one and halt.</desc>
+<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#161616"/></marker></defs>
+<path class="diagram-path" d="M 8 145 H 51" marker-end="url(#arrowhead)"/>
+<text class="diagram-label" x="27" y="125">Start</text>
+<path id="transition-scan" class="diagram-path" d="M 72 104 C 2 26 203 26 139 104" marker-end="url(#arrowhead)"/>
+<text class="diagram-label" x="105" y="18">Read 0 or 1 · keep it</text><text class="diagram-label" x="105" y="38">Right</text>
+<path id="transition-turn" class="diagram-path" d="M 158 145 H 326" marker-end="url(#arrowhead)"/>
+<text class="diagram-label" x="242" y="108">Read □ · write □</text><text class="diagram-label" x="242" y="128">Left</text>
+<path id="transition-carry" class="diagram-path" d="M 347 104 C 277 26 478 26 414 104" marker-end="url(#arrowhead)"/>
+<text class="diagram-label" x="380" y="18">Read 1 · write 0</text><text class="diagram-label" x="380" y="38">Left</text>
+<path id="transition-halt" class="diagram-path" d="M 380 198 V 283" marker-end="url(#arrowhead)"/>
+<text class="diagram-label" x="252" y="232">Read 0 or □ · write 1</text><text class="diagram-label" x="252" y="252">Stay</text>
+<g id="state-find" class="state-node current"><circle cx="105" cy="145" r="51"/><text x="105" y="140">Find</text><text x="105" y="162">the end</text></g>
+<g id="state-carry" class="state-node"><circle cx="380" cy="145" r="51"/><text x="380" y="151">Carry</text></g>
+<g id="state-halt" class="state-node"><circle cx="380" cy="330" r="44"/><circle cx="380" cy="330" r="38"/><text x="380" y="336">Halt</text></g>
+<circle id="transition-marker" class="transition-marker" r="6" visibility="hidden" aria-hidden="true"/>
+</svg>
+
+</figure></section>
+</div>
+</section>
+<div class="controls"><button class="primary" id="next">Next step →</button><button id="back">Back</button><button id="play">Play slowly</button><button id="reset">Reset</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const rules={
+ 'find:0':{id:'find-0',write:'0',move:1,next:'find',path:'scan'},
+ 'find:1':{id:'find-1',write:'1',move:1,next:'find',path:'scan'},
+ 'find:□':{id:'find-blank',write:'□',move:-1,next:'carry',path:'turn'},
+ 'carry:1':{id:'carry-1',write:'0',move:-1,next:'carry',path:'carry'},
+ 'carry:0':{id:'carry-0',write:'1',move:0,next:'halt',path:'halt'},
+ 'carry:□':{id:'carry-blank',write:'1',move:0,next:'halt',path:'halt'}
+};
+function initial(input){return {tape:Object.fromEntries([...input].map((bit,i)=>[i,bit])),head:0,state:'find'};}
+function read(machine){return machine.tape[machine.head]??'□';}
+function ruleFor(machine){return rules[machine.state+':'+read(machine)];}
+function transition(machine){
+ const rule=ruleFor(machine);if(!rule)return machine;
+ const tape={...machine.tape};
+ if(rule.write==='□')delete tape[machine.head];else tape[machine.head]=rule.write;
+ return {tape,head:machine.head+rule.move,state:rule.next};
+}
+let input='1011', history=[initial(input)], timer=null, animationFrame=null, moving=false, inputValid=true;
+const current=()=>history[history.length-1];
+function cancelMotion(){
+ if(animationFrame!==null)cancelAnimationFrame(animationFrame);
+ animationFrame=null;moving=false;
+ $('transition-marker').setAttribute('visibility','hidden');
+ document.querySelectorAll('.diagram-path').forEach(path=>path.classList.remove('traversing'));
+}
+function pause(){if(timer!==null)clearInterval(timer);timer=null;cancelMotion();$('play').textContent='Play slowly';}
+function advance(){
+ if(!inputValid||!ruleFor(current()))return;
+ history.push(transition(current()));
+ if(current().state==='halt')pause();
+ render();
+}
+function animateStep(){
+ if(moving||!inputValid||!ruleFor(current()))return;
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){advance();return;}
+ const path=$('transition-'+ruleFor(current()).path),marker=$('transition-marker');
+ const length=path.getTotalLength();let start=null;
+ moving=true;render();path.classList.add('traversing');
+ function frame(now){
+  if(start===null)start=now;
+  const progress=Math.min((now-start)/300,1),point=path.getPointAtLength(length*progress);
+  marker.setAttribute('cx',point.x);marker.setAttribute('cy',point.y);marker.setAttribute('visibility','visible');
+  if(progress<1)animationFrame=requestAnimationFrame(frame);
+  else{cancelMotion();advance();}
+ }
+ animationFrame=requestAnimationFrame(frame);
+}
+function followHead(){
+ const viewport=$('tape').parentElement,headCell=$('tape').querySelector('.head');
+ if(!headCell)return;
+ const bounds=viewport.getBoundingClientRect(),cell=headCell.getBoundingClientRect();
+ const left=bounds.left+viewport.clientLeft+16,right=bounds.left+viewport.clientLeft+viewport.clientWidth-16;
+ if(cell.left<left)viewport.scrollLeft+=cell.left-left;
+ else if(cell.right>right)viewport.scrollLeft+=cell.right-right;
+}
+function render(){
+ const machine=current(),halted=machine.state==='halt',step=history.length-1,rule=ruleFor(machine);
+ $('tape').replaceChildren();
+ const dots=()=>{const el=document.createElement('span');el.className='ellipsis';el.textContent='…';$('tape').append(el);};
+ dots();
+ for(let pos=-2;pos<=Math.max(5,input.length+1);pos++){
+  const cell=document.createElement('span');cell.className='cell'+(pos===machine.head?' head':'');
+  cell.textContent=machine.tape[pos]??'□';$('tape').append(cell);
+ }
+ dots();followHead();
+ const contents=Object.keys(machine.tape).map(Number).sort((a,b)=>a-b).map(pos=>machine.tape[pos]).join('');
+ $('tape').setAttribute('aria-label',`Tape: ${contents.split('').join(' ')}. Head at position ${machine.head}, reading ${read(machine)==='□'?'blank':read(machine)}. State: ${machine.state==='find'?'Find the end':machine.state}.`);
+ $('counter').textContent=`${step} ${step===1?'step':'steps'}`;
+ for(const state of ['find','carry','halt'])$('state-'+state).classList.toggle('current',machine.state===state);
+ for(const entry of Object.values(rules))$(entry.id).classList.toggle('active',inputValid&&rule?.id===entry.id);
+ $('rule-label').textContent=!inputValid?'Enter a number to begin.':halted?'The machine has halted. No rule applies.':moving?'The outlined rule is being applied.':'The outlined rule is the one the machine will use next.';
+ $('next').disabled=!inputValid||halted||moving;
+ $('back').disabled=!inputValid||step===0||moving;
+ $('play').disabled=!inputValid||halted;
+}
+function setInput(source='number'){
+ pause();
+ const field=$(source),other=$(source==='number'?'decimal':'number');
+ const value=field.value.trim();
+ let binary='';
+ if(source==='number'){
+  inputValid=/^[01]{1,32}$/.test(value);
+  if(inputValid){binary=value;other.value=BigInt('0b'+value).toString(10);}
+ }else{
+  inputValid=/^[0-9]+$/.test(value)&&BigInt(value)<=4294967295n;
+  if(inputValid){binary=BigInt(value).toString(2);other.value=binary;}
+ }
+ if(!inputValid)other.value='';
+ field.setAttribute('aria-invalid',String(!inputValid&&value!==''));
+ other.setAttribute('aria-invalid','false');
+ $('input-error').hidden=inputValid||value==='';
+ $('input-error').textContent=inputValid||value===''?'':source==='number'
+  ?'Enter 1–32 binary digits (0 or 1).'
+  :'Enter a whole number from 0 to 4,294,967,295.';
+ if(inputValid){input=binary;history=[initial(input)];}
+ render();
+}
+$('number').oninput=()=>setInput('number');
+$('decimal').oninput=()=>setInput('decimal');
+$('next').onclick=()=>{if(moving)return;pause();animateStep();};
+$('back').onclick=()=>{pause();if(history.length>1)history.pop();render();};
+$('reset').onclick=()=>{pause();history=[initial(input)];render();};
+$('play').onclick=()=>{
+ if(timer!==null){pause();render();return;}
+ if(!inputValid||current().state==='halt')return;
+ timer=setInterval(animateStep,1200);$('play').textContent='Pause';animateStep();
+};
+render();
+</script>
