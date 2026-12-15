@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M35964 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>149 lines</span></div>
+<h1>P.M35964</h1>
+<div class="lean-file"><details class="lean-outline"><summary>9 declarations</summary><ul><li><a href="#L14"><span>14</span>BaseAevalLaws.idealQuotientValue_17</a></li><li><a href="#L22"><span>22</span>BaseAevalLaws.isLocalizationAwayValue_2</a></li><li><a href="#L30"><span>30</span>BaseAevalLaws.denAlgebraMap_eq</a></li><li><a href="#L35"><span>35</span>BaseAevalLaws.denNum_eq_4</a></li><li><a href="#L61"><span>61</span>BaseAevalLaws.denNum_eq_2</a></li><li><a href="#L72"><span>72</span>den_lemma_2</a></li><li><a href="#L83"><span>83</span>BaseAevalLaws.isUnit_lemma_11</a></li><li><a href="#L111"><span>111</span>BaseAevalLaws.isPrime_lemma</a></li><li><a href="#L140"><span>140</span>BaseAevalLaws.irreducible</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M09767.html" title="Open imported module">P.M09767</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Arithmetic.PolynomialComplexity.IntegralCoefficients</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> MvPolynomial</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>variable</b> {k ι : <b>Type</b>} [Field k] {d : ℕ} {J : Ideal (MvPolynomial ι k)} {base : Fin d → MvPolynomial ι k}</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>  {P : MvPolynomial ι k} {den : MvPolynomial (Fin d) k} {num : ι → Polynomial (MvPolynomial (Fin d) k)}</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  {W : Polynomial (MvPolynomial (Fin d) k)}</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>def</b> <a href="../../graph/index.html#30283" title="Show dependencies">BaseAevalLaws.idealQuotientValue_17</a> (h : BaseAevalLaws J base P den num W) :</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    Polynomial (MvPolynomial (Fin d) k) ⧸ Ideal.span {W} →+* MvPolynomial ι k ⧸ J :=</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  Ideal.Quotient.lift _ ((Ideal.Quotient.mk J).comp (Polynomial.eval₂RingHom (aeval base).toRingHom P))</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <b>fun</b> a ha =&gt; <b>by</b></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>      <i>obtain</i> ⟨b, <i>rfl</i>⟩ := Ideal.mem_span_singleton'.1 ha</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>      <i>rw</i> [RingHom.comp_apply, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_mul, map_mul,</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>        Ideal.Quotient.eq_zero_iff_mem.2 h.evalField, mul_zero]</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>def</b> <a href="../../graph/index.html#30284" title="Show dependencies">BaseAevalLaws.isLocalizationAwayValue_2</a> (h : BaseAevalLaws J base P den num W) :</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    LocalizationIdealSpace W den →+* Localization.Away (Ideal.Quotient.mk J (aeval base den)) :=</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  IsLocalization.Away.lift (Ideal.Quotient.mk (Ideal.span {W}) (Polynomial.C den))</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    (g := (algebraMap _ _).comp h.idealQuotientValue_17) (<b>by</b></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>      <i>rw</i> [RingHom.comp_apply, BaseAevalLaws.idealQuotientValue_17, Ideal.Quotient.lift_mk, RingHom.comp_apply,</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>        Polynomial.coe_eval₂RingHom, Polynomial.eval₂_C]</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>      <i>exact</i> IsLocalization.Away.algebraMap_isUnit _)</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>theorem</b> <a href="../../graph/index.html#30285" title="Show dependencies">BaseAevalLaws.denAlgebraMap_eq</a> (h : BaseAevalLaws J base P den num W) (a : Polynomial (MvPolynomial (Fin d) k)) :</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    h.isLocalizationAwayValue_2 (algebraMapIdealValue W den a) = algebraMap _ _ (Ideal.Quotient.mk J (a.eval₂ (aeval base).toRingHom P)) := <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>rw</i> [algebraMapIdealValue, RingHom.comp_apply, BaseAevalLaws.isLocalizationAwayValue_2, IsLocalization.Away.lift_eq, RingHom.comp_apply, BaseAevalLaws.idealQuotientValue_17,</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    Ideal.Quotient.lift_mk, RingHom.comp_apply, Polynomial.coe_eval₂RingHom]</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a><b>theorem</b> <a href="../../graph/index.html#30286" title="Show dependencies">BaseAevalLaws.denNum_eq_4</a> (h : BaseAevalLaws J base P den num W) (x : MvPolynomial ι k) :</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    h.isLocalizationAwayValue_2 (denEvalValue W den num x) = algebraMap _ _ (Ideal.Quotient.mk J x) := <b>by</b></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>suffices</i> e : h.isLocalizationAwayValue_2.comp (denEvalValue W den num) = (algebraMap _ _).comp (Ideal.Quotient.mk J) <b>from</b></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    congrArg (<b>fun</b> f =&gt; f x) e</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>apply</i> MvPolynomial.ringHom_ext</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  · <i>intro</i> c</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    <i>rw</i> [RingHom.comp_apply, RingHom.comp_apply, denEvalValue, eval₂Hom_C]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    <b>show</b> h.isLocalizationAwayValue_2 (algebraMapIdealValue W den (Polynomial.C (C c))) = algebraMap _ _ (Ideal.Quotient.mk J (C c))</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    <i>rw</i> [h.denAlgebraMap_eq, Polynomial.eval₂_C]</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    <i>simp</i></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  · <i>intro</i> l</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <b>have</b> hGiven : algebraMap _ (Localization.Away (Ideal.Quotient.mk J (aeval base den)))</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>        (Ideal.Quotient.mk J (aeval base den)) *</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>        h.isLocalizationAwayValue_2 (IsLocalization.Away.invSelf (Ideal.Quotient.mk (Ideal.span {W}) (Polynomial.C den))) = 1 := <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      <b>have</b> hc := h.denAlgebraMap_eq (Polynomial.C den)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      <i>rw</i> [Polynomial.eval₂_C, AlgHom.toRingHom_eq_coe, RingHom.coe_coe] at hc</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>      <i>rw</i> [← hc, algebraMapIdealValue, RingHom.comp_apply, ← map_mul, IsLocalization.Away.mul_invSelf, map_one]</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <b>have</b> he : algebraMap _ (Localization.Away (Ideal.Quotient.mk J (aeval base den)))</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>        (Ideal.Quotient.mk J (aeval base den)) * algebraMap _ _ (Ideal.Quotient.mk J (X l)) =</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>        algebraMap _ _ (Ideal.Quotient.mk J ((num l).eval₂ (aeval base).toRingHom P)) := <b>by</b></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>      <i>rw</i> [← map_mul, ← map_mul, Ideal.Quotient.eq.2 (h.baseField_2 l)]</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>rw</i> [RingHom.comp_apply, RingHom.comp_apply, denEvalValue, eval₂Hom_X', map_mul, h.denAlgebraMap_eq]</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    linear_combination (-h.isLocalizationAwayValue_2 (IsLocalization.Away.invSelf</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>      (Ideal.Quotient.mk (Ideal.span {W}) (Polynomial.C den)))) * he +</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      algebraMap _ _ (Ideal.Quotient.mk J (X l)) * hGiven</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a><b>theorem</b> <a href="../../graph/index.html#30287" title="Show dependencies">BaseAevalLaws.denNum_eq_2</a> (h : BaseAevalLaws J base P den num W) (a : Polynomial (MvPolynomial (Fin d) k)) :</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    denEvalValue W den num (a.eval₂ (aeval base).toRingHom P) = algebraMapIdealValue W den a := <b>by</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>have</b> hR : (denEvalValue W den num).comp (aeval base).toRingHom = (algebraMapIdealValue W den).comp Polynomial.C := <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>apply</i> MvPolynomial.ringHom_ext</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    · <i>intro</i> c</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      <i>simp</i> [denEvalValue]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    · <i>intro</i> j</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>      <i>simpa</i> using h.denField_2 j</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  conv_rhs =&gt; <i>rw</i> [← Polynomial.eval₂_C_X (p := a)]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>rw</i> [Polynomial.hom_eval₂, Polynomial.hom_eval₂, hR, h.denField_4]</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a><b>theorem</b> <a href="../../graph/index.html#30288" title="Show dependencies">den_lemma_2</a> (hW : W.Monic) (hirr : Irreducible W) (hden : den ≠ 0) : IsDomain (LocalizationIdealSpace W den) := <b>by</b></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <b>have</b> : (Ideal.span {W}).IsPrime :=</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    (Ideal.span_singleton_prime hW.ne_zero).2 (UniqueFactorizationMonoid.irreducible_iff_prime.1 hirr)</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>have</b> hc : Ideal.Quotient.mk (Ideal.span {W}) (Polynomial.C den) ≠ 0 := <b>by</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>intro</i> h0</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    <i>rw</i> [Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton] at h0</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <b>have</b> hBound := hW.natDegree_le_of_dvd (Polynomial.C_ne_zero.2 hden) h0</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>rw</i> [Polynomial.natDegree_C, Nat.le_zero, hW.natDegree_eq_zero] at hBound</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>exact</i> hirr.not_isUnit (hBound ▸ isUnit_one)</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <i>exact</i> Localization.Away.isDomain hc</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a><b>theorem</b> <a href="../../graph/index.html#30289" title="Show dependencies">BaseAevalLaws.isUnit_lemma_11</a> (h : BaseAevalLaws J base P den num W) (hW : W.Monic) (hden : den ≠ 0)</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    {A B : Polynomial (MvPolynomial (Fin d) k)} (hAB : W = A * B)</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    (hA : A.eval₂ (aeval base).toRingHom P ∈ J) : IsUnit B := <b>by</b></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <b>have</b> h0 : algebraMapIdealValue W den A = 0 := <b>by</b></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>rw</i> [← h.denNum_eq_2]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <i>exact</i> h.denField _ hA</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <i>rw</i> [algebraMapIdealValue, RingHom.comp_apply] at h0</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  <i>obtain</i> ⟨⟨m, hm⟩, hn⟩ := (IsLocalization.map_eq_zero_iff</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    (Submonoid.powers (Ideal.Quotient.mk (Ideal.span {W}) (Polynomial.C den))) _ _).1 h0</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>obtain</i> ⟨n, <i>rfl</i>⟩ := Submonoid.mem_powers_iff _ _ |&gt;.1 hm</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  dsimp only at hn</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <i>rw</i> [← map_pow, ← map_mul, Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton, hAB,</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    mul_comm (Polynomial.C den ^ n) A] at hn</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>have</b> hNonzero : A ≠ 0 := <b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <i>rintro</i> <i>rfl</i></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>exact</i> hW.ne_zero (<b>by</b> <i>rw</i> [hAB, zero_mul])</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>have</b> hdvd : B ∣ Polynomial.C den ^ n := (mul_dvd_mul_iff_left hNonzero).1 hn</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <b>have</b> hB0 : B.natDegree = 0 := <b>by</b></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <b>have</b> hle := Polynomial.natDegree_le_of_dvd hdvd (pow_ne_zero _ (Polynomial.C_ne_zero.2 hden))</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <i>rw</i> [← Polynomial.C_pow, Polynomial.natDegree_C] at hle</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <i>omega</i></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>have</b> hlc : A.leadingCoeff * B.leadingCoeff = 1 := <b>by</b></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>rw</i> [← Polynomial.leadingCoeff_mul, ← hAB]</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <i>exact</i> hW</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <b>have</b> hcoeff : B.leadingCoeff = B.coeff 0 := <b>by</b> <i>rw</i> [Polynomial.leadingCoeff, hB0]</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>rw</i> [Polynomial.eq_C_of_natDegree_eq_zero hB0, Polynomial.isUnit_C, ← hcoeff]</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <i>exact</i> IsUnit.of_mul_eq_one_right _ hlc</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a><b>theorem</b> <a href="../../graph/index.html#30290" title="Show dependencies">BaseAevalLaws.isPrime_lemma</a> (h : BaseAevalLaws J base P den num W) (hW : W.Monic) (hirr : Irreducible W) (hden : den ≠ 0)</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    (hreg : ∀ x, aeval base den * x ∈ J → x ∈ J) : J.IsPrime := <b>by</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <b>have</b> := den_lemma_2 hW hirr hden</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <b>have</b> hMem : ∀ (n : ℕ) (y : MvPolynomial ι k), aeval base den ^ n * y ∈ J → y ∈ J := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <i>intro</i> n</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <i>induction</i> n <b>with</b></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    | zero =&gt; <i>intro</i> y hy; <i>simpa</i> using hy</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    | succ n ih =&gt;</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>      <i>intro</i> y hy</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      <i>rw</i> [pow_succ', mul_assoc] at hy</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>      <i>exact</i> ih y (hreg _ hy)</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> hmem : ∀ x, denEvalValue W den num x = 0 → x ∈ J := <b>by</b></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>intro</i> x hx</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <b>have</b> h1 := h.denNum_eq_4 x</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <i>rw</i> [hx, map_zero] at h1</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    <i>obtain</i> ⟨⟨m, hm⟩, hn⟩ := (IsLocalization.map_eq_zero_iff</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>      (Submonoid.powers (Ideal.Quotient.mk J (aeval base den))) _ _).1 h1.symm</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <i>obtain</i> ⟨n, <i>rfl</i>⟩ := Submonoid.mem_powers_iff _ _ |&gt;.1 hm</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    dsimp only at hn</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>rw</i> [← map_pow, ← map_mul, Ideal.Quotient.eq_zero_iff_mem] at hn</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <i>exact</i> hMem n x hn</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <i>refine</i> ⟨<b>fun</b> htop =&gt; ?_, <b>fun</b> {x y} hxy =&gt; ?_⟩</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  · <b>have</b> h1 := h.denField 1 ((Ideal.eq_top_iff_one _).1 htop)</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    <i>rw</i> [map_one] at h1</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    <i>exact</i> one_ne_zero h1</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  · <b>have</b> h1 := h.denField _ hxy</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <i>rw</i> [map_mul, mul_eq_zero] at h1</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <i>exact</i> h1.imp (hmem x) (hmem y)</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a><b>theorem</b> <a href="../../graph/index.html#30291" title="Show dependencies">BaseAevalLaws.irreducible</a> (h : BaseAevalLaws J base P den num W) (hW : W.Monic) (hBound : 0 &lt; W.natDegree) (hden : den ≠ 0)</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    (hThreshold : J.IsPrime) : Irreducible W := <b>by</b></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <i>refine</i> ⟨Polynomial.not_isUnit_of_natDegree_pos _ hBound, <b>fun</b> A B hAB =&gt; ?_⟩</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <b>have</b> hEvalField := h.evalField</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <i>rw</i> [hAB, Polynomial.eval₂_mul] at hEvalField</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <i>rcases</i> hThreshold.mem_or_mem hEvalField <b>with</b> hA | hB</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  · <i>exact</i> Or.inr (h.isUnit_lemma_11 hW hden hAB hA)</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  · <i>exact</i> Or.inl (h.isUnit_lemma_11 hW hden (hAB.trans (mul_comm A B)) hB)</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a><b>end</b> Arithmetic.PolynomialComplexity.IntegralCoefficients</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

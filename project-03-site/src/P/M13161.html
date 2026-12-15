@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M13161 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>273 lines</span></div>
+<h1>P.M13161</h1>
+<div class="lean-file"><details class="lean-outline"><summary>11 declarations</summary><ul><li><a href="#L10"><span>10</span>sum_eq_30</a></li><li><a href="#L46"><span>46</span>power_le_512</a></li><li><a href="#L56"><span>56</span>det_le_3</a></li><li><a href="#L69"><span>69</span>ringOfIntegers_le</a></li><li><a href="#L77"><span>77</span>finrankDiscr_le</a></li><li><a href="#L125"><span>125</span>sub_le_16</a></li><li><a href="#L138"><span>138</span>ringOfIntegers_eq_2</a></li><li><a href="#L160"><span>160</span>exists_mul_14</a></li><li><a href="#L205"><span>205</span>padicAlgClFactorization_eq_one</a></li><li><a href="#L214"><span>214</span>padicAlgCl_le</a></li><li><a href="#L219"><span>219</span>exists_finrank_5</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M51572.html" title="Open imported module">P.M51572</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>namespace</b> AsIdealLemmas_2.PadicAlgClLemmas</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> NumberField Module</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>section</b> Indep</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>variable</b> {M Ω ι : <b>Type</b>*} [Monoid M] [NormedField Ω] [IsUltrametricDist Ω]</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>theorem</b> <a href="../../graph/index.html#11256" title="Show dependencies">sum_eq_30</a> (χ : ι → M →* Ω) {R : ℝ} (hR : 1 ≤ R) (hχ : ∀ i y, ‖χ i y‖ ≤ 1)</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    (hs : ∀ i j, i ≠ j → ∃ y, 1 ≤ R * ‖χ i y - χ j y‖) (n : ℕ) :</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    ∀ (s : Finset ι) (a : ι → Ω) (c : ℝ), s.card = n → (∀ y, ‖∑ i ∈ s, a i * χ i y‖ &lt; c) →</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>      ∀ i ∈ s, ‖a i‖ &lt; R ^ n * c := <b>by</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  classical</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <i>induction</i> n <b>with</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  | zero =&gt; <i>intro</i> s a c h _ i hi; <i>simp</i> [Finset.card_eq_zero.1 h] at hi</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  | succ n ih =&gt;</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <i>intro</i> s a c h ha i hi</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    <b>have</b> hc : 0 &lt; c := (norm_nonneg _).trans_lt (ha 1)</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    by_cases hj : ∃ j ∈ s, j ≠ i</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    · <i>obtain</i> ⟨j, hj, hji⟩ := hj</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>      <i>obtain</i> ⟨y₀, hy⟩ := hs i j hji.symm</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>      <b>have</b> h1 := ih (s.erase j) (<b>fun</b> l =&gt; a l * (χ l y₀ - χ j y₀)) c</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>        (<b>by</b> <i>rw</i> [Finset.card_erase_of_mem hj, h]; <i>rfl</i>) (<b>fun</b> y =&gt; <b>by</b></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>          <i>rw</i> [Finset.sum_erase _ (<b>by</b> <i>simp</i>)]</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>          <b>have</b> e : ∑ l ∈ s, a l * (χ l y₀ - χ j y₀) * χ l y =</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>              ∑ l ∈ s, a l * χ l (y₀ * y) - χ j y₀ * ∑ l ∈ s, a l * χ l y := <b>by</b></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>            <i>rw</i> [Finset.mul_sum, ← Finset.sum_sub_distrib]</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>            <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> l _ =&gt; <b>by</b> <i>rw</i> [map_mul]; <i>ring</i></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>          <i>rw</i> [e]</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>          <i>refine</i> sub_lt_2 (ha _) ?_</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>          <i>rw</i> [norm_mul]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>          <i>exact</i> (mul_le_of_le_one_left (norm_nonneg _) (hχ j y₀)).trans_lt (ha y))</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>        i (Finset.mem_erase.2 ⟨hji.symm, hi⟩)</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>      <i>rw</i> [norm_mul] at h1</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>      <i>calc</i> ‖a i‖ ≤ ‖a i‖ * (R * ‖χ i y₀ - χ j y₀‖) := le_mul_of_one_le_right (norm_nonneg _) hy</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>        _ = R * (‖a i‖ * ‖χ i y₀ - χ j y₀‖) := <b>by</b> <i>ring</i></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>        _ &lt; R * (R ^ n * c) := <b>by</b> <i>gcongr</i></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>        _ = _ := <b>by</b> <i>ring</i></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    · <b>have</b> e : s = {i} := Finset.eq_singleton_iff_unique_mem.2</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>        ⟨hi, <b>fun</b> j h =&gt; by_contra <b>fun</b> h' =&gt; hj ⟨j, h, h'⟩⟩</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>      <b>have</b> := ha 1</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>      <i>simp</i> only [e, Finset.sum_singleton, map_one, mul_one] at this</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>      <i>exact</i> this.trans_le (le_mul_of_one_le_left hc.le (one_le_pow₀ hR))</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a><b>theorem</b> <a href="../../graph/index.html#11257" title="Show dependencies">power_le_512</a> [Fintype ι] (χ : ι → M →* Ω) {R : ℝ} (hR : 1 ≤ R) (hχ : ∀ i y, ‖χ i y‖ ≤ 1)</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    (hs : ∀ i j, i ≠ j → ∃ y, 1 ≤ R * ‖χ i y - χ j y‖) (a : ι → Ω)</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    (ha : ∀ y, ‖∑ i, a i * χ i y‖ ≤ 1) (i : ι) : ‖a i‖ ≤ R ^ Fintype.card ι := <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  by_contra h</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <b>have</b> h0 : 0 &lt; R ^ Fintype.card ι := <b>by</b> <i>positivity</i></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <b>have</b> := sum_eq_30 χ hR hχ hs _ Finset.univ a (‖a i‖ / R ^ Fintype.card ι) <i>rfl</i></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (<b>fun</b> y =&gt; (ha y).trans_lt ((one_lt_div h0).2 (not_le.1 h))) i (Finset.mem_univ i)</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>rw</i> [Finset.card_univ, mul_div_cancel₀ _ h0.ne'] at this</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>exact</i> lt_irrefl _ this</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a><b>theorem</b> <a href="../../graph/index.html#11258" title="Show dependencies">det_le_3</a> [Fintype ι] [DecidableEq ι] (B : Matrix ι ι Ω) {c : ℝ} (hc : 0 ≤ c)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    (h : ∀ i j, ‖B i j‖ ≤ c) : ‖B.det‖ ≤ c ^ Fintype.card ι := <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>rw</i> [Matrix.det_apply]</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>refine</i> sum_le_2 _ (<b>by</b> <i>positivity</i>) <b>fun</b> σ _ =&gt; ?_</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> : ‖Equiv.Perm.sign σ • ∏ i, B (σ i) i‖ = ‖∏ i, B (σ i) i‖ := <b>by</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <i>rcases</i> Int.units_eq_one_or (Equiv.Perm.sign σ) <b>with</b> h | h &lt;;&gt; <i>simp</i> [h]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>rw</i> [this, norm_prod, ← Finset.card_univ, ← Finset.prod_const]</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>exact</i> Finset.prod_le_prod₀ (<b>fun</b> _ _ =&gt; norm_nonneg _) <b>fun</b> i _ =&gt; h _ _</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a><b>end</b> Indep</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a><b>variable</b> {p : ℕ} [hp : Fact p.Prime] {K : <b>Type</b>} [Field K] [NumberField K]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a><b>theorem</b> <a href="../../graph/index.html#11259" title="Show dependencies">ringOfIntegers_le</a> (φ : 𝓞 K →+ PadicAlgCl p) {c : ℝ} (hc : 0 ≤ c)</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    (h : ∀ i, ‖φ (RingOfIntegers.basis K i)‖ ≤ c) (y : 𝓞 K) : ‖φ y‖ ≤ c := <b>by</b></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>rw</i> [← (RingOfIntegers.basis K).sum_repr y, map_sum]</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>refine</i> sum_le_2 _ hc <b>fun</b> i _ =&gt; ?_</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>rw</i> [map_zsmul, zsmul_eq_mul, norm_mul]</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>exact</i> (mul_le_of_le_one_left (norm_nonneg _)</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    (IsUltrametricDist.norm_intCast_le_one _ _)).trans (h i)</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a><b>theorem</b> <a href="../../graph/index.html#11260" title="Show dependencies">finrankDiscr_le</a> {R : ℝ} (hR : 1 ≤ R)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    (hs : ∀ ι τ : K →+* PadicAlgCl p, ι ≠ τ → ∃ y : 𝓞 K, 1 ≤ R * ‖ι y - τ y‖) :</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    1 ≤ R ^ (2 * finrank ℚ K ^ 2) * ‖(discr K : PadicAlgCl p)‖ := <b>by</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  classical</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> hd : Fintype.card (Free.ChooseBasisIndex ℤ (𝓞 K)) = finrank ℚ K :=</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    (finrank_eq_card_basis (integralBasis K)).symm</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <b>let</b> e : Free.ChooseBasisIndex ℤ (𝓞 K) ≃ (K →ₐ[ℚ] PadicAlgCl p) :=</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    Fintype.equivOfCardEq (hd.trans (AlgHom.card ℚ K _).symm)</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> h1 := Algebra.discr_eq_det_embeddingsMatrixReindex_pow_two ℚ (PadicAlgCl p)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    (integralBasis K) e</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>rw</i> [← coe_discr, map_intCast] at h1</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  set A := Algebra.embeddingsMatrixReindex ℚ (PadicAlgCl p) (integralBasis K) e <b>with</b> hA</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <b>have</b> h0 : A.det ≠ 0 := <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>intro</i> h</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>rw</i> [h, zero_pow two_ne_zero, Int.cast_eq_zero] at h1</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>exact</i> discr_ne_zero K h1</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> h2 := A.mul_nonsing_inv (Ne.isUnit h0)</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <b>let</b> χ : Free.ChooseBasisIndex ℤ (𝓞 K) → 𝓞 K →+* PadicAlgCl p := <b>fun</b> j =&gt;</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    (e j : K →+* PadicAlgCl p).comp (algebraMap (𝓞 K) K)</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>have</b> h3 : ∀ j l, ‖A⁻¹ j l‖ ≤ R ^ finrank ℚ K := <b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <i>intro</i> j l</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>rw</i> [← hd]</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <i>refine</i> power_le_512 (<b>fun</b> j =&gt; (χ j : 𝓞 K →* PadicAlgCl p)) hR (<b>fun</b> j y =&gt; isIntegralCoe_le _ y)</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      (<b>fun</b> i j hij =&gt; hs _ _ <b>fun</b> h =&gt; hij (e.injective (AlgHom.coe_ringHom_injective h)))</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      (<b>fun</b> j =&gt; A⁻¹ j l) (<b>fun</b> y =&gt; ?_) j</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <b>have</b> := ringOfIntegers_le</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>      (∑ j, (AddMonoidHom.mulLeft (A⁻¹ j l)).comp (χ j : 𝓞 K →+ PadicAlgCl p)) zero_le_one</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>      (<b>fun</b> i =&gt; ?_) y</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    · <i>simpa</i> using this</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    · <b>have</b> h4 : ∑ j, A⁻¹ j l * χ j (RingOfIntegers.basis K i) = (1 : Matrix _ _ _) i l := <b>by</b></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>        <i>rw</i> [← h2, Matrix.mul_apply]</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>        <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> j _ =&gt; ?_</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>        <i>rw</i> [mul_comm]</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>        <i>congr</i> 1</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>        <i>simp</i> [hA, χ, Algebra.embeddingsMatrixReindex]</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>      <b>have</b> h5 : ‖∑ j, A⁻¹ j l * χ j (RingOfIntegers.basis K i)‖ ≤ 1 := <b>by</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>        <i>rw</i> [h4, Matrix.one_apply]</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>        split_ifs &lt;;&gt; <i>simp</i></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      <i>simpa</i> using h5</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <b>have</b> h4 := det_le_3 A⁻¹ (<b>by</b> <i>positivity</i>) h3</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>have</b> h5 : ‖A.det‖ * ‖A⁻¹.det‖ = 1 := <b>by</b></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <i>rw</i> [← norm_mul, ← Matrix.det_mul, h2, Matrix.det_one, norm_one]</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <i>rw</i> [hd, ← pow_mul] at h4</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <b>have</b> hLe_1842 : 1 ≤ R ^ (finrank ℚ K * finrank ℚ K) * ‖A.det‖ := <b>by</b></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>rw</i> [← h5, mul_comm]; <i>gcongr</i></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <i>rw</i> [h1, norm_pow, mul_comm 2, pow_mul, ← mul_pow, pow_two (finrank ℚ K)]</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>exact</i> one_le_pow₀ hLe_1842</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a><b>theorem</b> <a href="../../graph/index.html#11261" title="Show dependencies">sub_le_16</a> {ι τ : K →+* PadicAlgCl p} {δ : ℝ} (h1 : δ &lt; 1)</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    (h : ∀ x : 𝓞 K, ‖ι x - τ x‖ ≤ δ) {z : K} (hz : ‖ι z‖ ≤ 1) : ‖ι z - τ z‖ ≤ δ := <b>by</b></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>obtain</i> ⟨n, d, hd, e⟩ := exists_mul_23 ι hz</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>have</b> h2 : ‖τ d‖ = 1 := (leAntisymm_eq_4 (hd ▸ (h d).trans_lt h1)).trans hd</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>have</b> h3 : ‖τ z‖ ≤ 1 := <b>by</b></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <b>have</b> := isIntegralCoe_le τ n</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <i>rwa</i> [← e, map_mul, norm_mul, h2, mul_one] at this</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <b>have</b> h4 : (ι z - τ z) * ι d = ι n - τ n - τ z * (ι d - τ d) := <b>by</b></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    <i>rw</i> [← e, map_mul, map_mul]; <i>ring</i></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <b>have</b> h5 : ‖ι n - τ n - τ z * (ι d - τ d)‖ ≤ δ := sub_le_4 (h n) (<b>by</b></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    <i>rw</i> [norm_mul]; <i>exact</i> (mul_le_of_le_one_left (norm_nonneg _) h3).trans (h d))</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <i>rwa</i> [← h4, norm_mul, hd, mul_one] at h5</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a><b>theorem</b> <a href="../../graph/index.html#11262" title="Show dependencies">ringOfIntegers_eq_2</a> {ι τ : K →+* PadicAlgCl p} {c : ℝ} (hc : c ≤ 1)</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    (h : ∀ x : 𝓞 K, ‖ι x - τ x‖ &lt; c)</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    (h' : ∀ δ, 0 ≤ δ → δ &lt; c → (∀ z, ‖ι z‖ ≤ 1 → ‖ι z - τ z‖ ≤ δ) →</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>      ∀ z, ‖ι z‖ ≤ 1 → ‖ι z - τ z‖ ≤ (p : ℝ)⁻¹ * δ) : ι = τ := <b>by</b></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <i>obtain</i> ⟨i, hi⟩ := Finite.exists_max <b>fun</b> i =&gt;</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    ‖ι (RingOfIntegers.basis K i) - τ (RingOfIntegers.basis K i)‖</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <b>let</b> φ : 𝓞 K →+ PadicAlgCl p :=</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    { toFun := <b>fun</b> x =&gt; ι x - τ x</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>      map_zero' := <b>by</b> <i>simp</i></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>      map_add' := <b>fun</b> x y =&gt; <b>by</b> push_cast; <i>rw</i> [map_add, map_add]; <i>ring</i> }</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  <b>have</b> h1 : ∀ x : 𝓞 K, ‖ι x - τ x‖ ≤</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>      ‖ι (RingOfIntegers.basis K i) - τ (RingOfIntegers.basis K i)‖ :=</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <b>fun</b> x =&gt; ringOfIntegers_le φ (norm_nonneg _) hi x</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <b>have</b> h0 := h (RingOfIntegers.basis K i)</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <b>have</b> h3 := h' _ (norm_nonneg _) h0 (<b>fun</b> z hz =&gt; sub_le_16 (h0.trans_le hc) h1 hz) _</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    (isIntegralCoe_le ι (RingOfIntegers.basis K i))</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>have</b> h4 : (p : ℝ)⁻¹ &lt; 1 := inv_lt_one_of_one_lt₀ real_lt_2</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <b>have</b> h5 : ∀ x : 𝓞 K, ι x = τ x := <b>fun</b> x =&gt; <b>by</b></span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <i>refine</i> sub_eq_zero.1 (norm_le_zero_iff.1 ((h1 x).trans ?_))</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <i>nlinarith</i> [norm_nonneg (ι (RingOfIntegers.basis K i) - τ (RingOfIntegers.basis K i))]</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <i>exact</i> IsLocalization.ringHom_ext (nonZeroDivisors (𝓞 K)) (RingHom.ext h5)</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a><b>theorem</b> <a href="../../graph/index.html#11263" title="Show dependencies">exists_mul_14</a> (hu : PadicAlgClIdentity K p) (ι τ : K →+* PadicAlgCl p) (hContradiction : ι ≠ τ) :</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    ∃ y : 𝓞 K, 1 ≤ 1 * ‖ι y - τ y‖ := <b>by</b></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  by_contra h</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <i>simp</i> only [one_mul, not_exists, not_le] at h</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  <i>refine</i> hContradiction (ringOfIntegers_eq_2 le_rfl h <b>fun</b> δ h0 h1 h2 x hx =&gt; ?_)</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <i>obtain</i> ⟨N, -, -, hN, h3⟩ := exists_power_2 ι</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <b>have</b> hBound : ∀ i : ℕ, ‖ι x ^ i‖ ≤ 1 := <b>fun</b> i =&gt; <b>by</b> <i>rw</i> [norm_pow]; <i>exact</i> pow_le_one₀ (norm_nonneg _) hx</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  <b>have</b> h4 : ‖ι (x ^ (N + 1) - x)‖ &lt; 1 := <b>by</b></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    <i>rw</i> [map_sub, map_pow, <b>show</b> ι x ^ (N + 1) - ι x = ι x * (ι x ^ N - 1) <b>by</b> <i>ring</i>, norm_mul]</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <i>rcases</i> hx.eq_or_lt <b>with</b> h5 | h5</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    · <i>rw</i> [h5, one_mul]; <i>exact</i> h3 x h5</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    · <i>exact</i> mul_lt_one_of_nonneg_of_lt_one_left (norm_nonneg _) h5 (sub_le_4 (hBound N) norm_one.le)</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <b>have</b> hp0 : (0 : ℝ) &lt; p := zero_lt_one.trans real_lt_2</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <b>have</b> h5 : ‖ι ((x ^ (N + 1) - x) / p)‖ ≤ 1 := <b>by</b></span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    <i>rw</i> [map_div₀, norm_div, map_natCast, padicAlgCl_eq_2, div_le_one (<b>by</b> <i>positivity</i>)]</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    <i>rcases</i> eq_or_ne (x ^ (N + 1) - x) 0 <b>with</b> h5 | h5</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    · <i>simp</i> [h5]</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>obtain</i> ⟨m, hm⟩ := hu ι _ h5</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    <i>rw</i> [hm, zpow_lt_one_iff_right₀ real_lt_2] at h4</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    <i>rw</i> [hm, ← zpow_neg_one, zpow_le_zpow_iff_right₀ real_lt_2]</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <i>omega</i></span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>  <b>have</b> hLe_1842 := h2 _ h5</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <i>rw</i> [map_div₀, map_div₀, map_natCast, map_natCast, ← sub_div, norm_div, padicAlgCl_eq_2,</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    div_le_iff₀ (<b>by</b> <i>positivity</i>), mul_comm] at hLe_1842</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>  set S := ∑ i ∈ Finset.range (N + 1), ι x ^ i * τ x ^ (N + 1 - 1 - i) <b>with</b> hS</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>  <b>have</b> h7 : ‖S‖ &lt; 1 := <b>by</b></span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    <b>have</b> e : S = ((N + 1 : ℕ) : PadicAlgCl p) * ι x ^ N - ∑ i ∈ Finset.range (N + 1),</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>        ι x ^ i * (ι (x ^ (N + 1 - 1 - i)) - τ (x ^ (N + 1 - 1 - i))) := <b>by</b></span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>      <b>have</b> := geom_sum₂_self (ι x) (N + 1)</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>      <i>rw</i> [Nat.add_sub_cancel] at this</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>      <i>rw</i> [← this, ← Finset.sum_sub_distrib]</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>      <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; <b>by</b></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>        <i>simp</i> only [map_pow, Nat.add_sub_cancel]; <i>ring</i></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    <i>rw</i> [e]</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    <i>refine</i> sub_lt_2 ?_ (sum_lt _ one_pos <b>fun</b> i _ =&gt; ?_)</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    · <i>rw</i> [norm_mul]</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>      <i>exact</i> mul_lt_one_of_nonneg_of_lt_one_left (norm_nonneg _) (padicAlgCl_iff.2 hN) (hBound N)</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    · <i>rw</i> [norm_mul]</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>      <i>exact</i> mul_lt_one_of_nonneg_of_lt_one_right (hBound i) (norm_nonneg _)</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>        ((h2 _ (<b>by</b> <i>rw</i> [map_pow]; <i>exact</i> hBound _)).trans_lt h1)</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <b>have</b> hOne : ‖1 - S‖ = 1 := <b>by</b> <i>simpa</i> using leAntisymm_eq_4 (a := 1) (b := 1 - S) (<b>by</b> <i>simpa</i> using h7)</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>  <b>have</b> hEq : ι (x ^ (N + 1) - x) - τ (x ^ (N + 1) - x) = -((1 - S) * (ι x - τ x)) := <b>by</b></span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <i>rw</i> [sub_mul, hS, geom_sum₂_mul, map_sub, map_sub, map_pow, map_pow]; <i>ring</i></span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>  <i>rwa</i> [hEq, norm_neg, norm_mul, hOne, one_mul] at hLe_1842</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a></span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a><b>theorem</b> <a href="../../graph/index.html#11264" title="Show dependencies">padicAlgClFactorization_eq_one</a> {n : ℕ} (hn : n ≠ 0) :</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    ‖(n : PadicAlgCl p)‖ * ((p ^ n.factorization p : ℕ) : ℝ) = 1 := <b>by</b></span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>  <b>have</b> h1 : ‖((n / p ^ n.factorization p : ℕ) : PadicAlgCl p)‖ = 1 :=</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    le_antisymm (IsUltrametricDist.norm_natCast_le_one _ _)</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>      (not_lt.1 <b>fun</b> h =&gt; Nat.not_dvd_ordCompl hp.out hn (padicAlgCl_iff.1 h))</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  <b>have</b> h2 := congrArg (<b>fun</b> x : ℕ =&gt; ‖(x : PadicAlgCl p)‖) (Nat.ordProj_mul_ordCompl_eq_self n p)</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  <i>simp</i> only [Nat.cast_mul, norm_mul, h1, mul_one, Nat.cast_pow, norm_pow, padicAlgCl_eq_2] at h2</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  <i>rw</i> [← h2, Nat.cast_pow, ← mul_pow, inv_mul_cancel₀ (zero_lt_one.trans real_lt_2).ne', one_pow]</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a></span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a><b>theorem</b> <a href="../../graph/index.html#11265" title="Show dependencies">padicAlgCl_le</a> {n : ℕ} (hn : n ≠ 0) : 1 ≤ ‖(n : PadicAlgCl p)‖ * n := <b>by</b></span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <i>rw</i> [← padicAlgClFactorization_eq_one (p := p) hn]</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>  <i>gcongr</i></span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  <i>exact</i> Nat.ordProj_le p hn</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a></span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a><b>theorem</b> <a href="../../graph/index.html#11266" title="Show dependencies">exists_finrank_5</a> [IsGalois ℚ K] (ι τ : K →+* PadicAlgCl p) (hContradiction : ι ≠ τ) :</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    ∃ y : 𝓞 K, 1 ≤ ((finrank ℚ K * p : ℕ) : ℝ) * ‖ι y - τ y‖ := <b>by</b></span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>  by_contra h</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>  set m := finrank ℚ K <b>with</b> hm</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>  <b>have</b> hm0 : m ≠ 0 := finrank_pos.ne'</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  <b>have</b> hmp : m * p ≠ 0 := mul_ne_zero hm0 hp.out.ne_zero</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <b>have</b> hBound2 : (1 : ℝ) ≤ (m * p : ℕ) := <b>by</b> exact_mod_cast Nat.pos_of_ne_zero hmp</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>  <b>let</b> _ : Algebra K (PadicAlgCl p) := ι.toAlgebra</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>  <b>have</b> : IsScalarTower ℚ K (PadicAlgCl p) :=</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>    IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>  <b>let</b> σ : K ≃ₐ[ℚ] K := τ.toRatAlgHom.restrictNormal' K</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>  <b>have</b> hσ : ∀ z, ι (σ z) = τ z := <b>fun</b> z =&gt; τ.toRatAlgHom.restrictNormal_commutes K z</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>  <b>have</b> hOne2 : σ ^ m = 1 := <b>by</b> <i>rw</i> [hm, ← IsGalois.card_aut_eq_finrank, pow_card_eq_one']</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>  <i>refine</i> hContradiction (ringOfIntegers_eq_2 (c := ((m * p : ℕ) : ℝ)⁻¹) (inv_le_one_of_one_le₀ hBound2)</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    (<b>fun</b> x =&gt; ?_) <b>fun</b> δ h0 h1 h2 x hx =&gt; ?_)</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  · <i>rw</i> [← one_div, lt_div_iff₀' (<b>by</b> <i>positivity</i>)]</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    <i>exact</i> not_le.1 <b>fun</b> h' =&gt; h ⟨x, h'⟩</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>  <b>have</b> hδ : δ ≤ 1 := h1.le.trans (inv_le_one_of_one_le₀ hBound2)</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>  <b>have</b> h3 : ∀ i : ℕ, ‖ι ((σ ^ i) x) - ι x‖ ≤ δ := <b>by</b></span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    <i>intro</i> i</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    <i>induction</i> i <b>with</b></span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    | zero =&gt; <i>simpa</i> using h0</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>    | succ i ih =&gt;</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>      <b>have</b> h4 : ‖ι ((σ ^ i) x)‖ ≤ 1 := <b>by</b> <i>simpa</i> using add_le_5 (ih.trans hδ) hx</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>      <b>have</b> h5 := sub_le_4 ih (h2 _ h4)</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>      <i>rwa</i> [sub_sub_sub_cancel_left, ← hσ, ← AlgEquiv.mul_apply, ← pow_succ'] at h5</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  set T := ∑ i ∈ Finset.range m, (σ ^ i) x <b>with</b> hT</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>  <b>have</b> h4 : ι T - τ T = 0 := <b>by</b></span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>    <i>rw</i> [hT, map_sum, map_sum, ← Finset.sum_sub_distrib]</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>    <b>have</b> := Finset.sum_range_sub' (<b>fun</b> i =&gt; ι ((σ ^ i) x)) m</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    <i>simp</i> only [hOne2, pow_zero, sub_self] at this</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>    <i>rw</i> [← this]</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>    <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; <b>by</b> <i>rw</i> [← hσ, ← AlgEquiv.mul_apply, ← pow_succ']</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>  <b>have</b> h5 : ‖ι T - m * ι x‖ ≤ δ := <b>by</b></span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>    <i>rw</i> [hT, map_sum, ← nsmul_eq_mul, ← Finset.card_range m, ← Finset.sum_const,</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>      Finset.card_range, ← Finset.sum_sub_distrib]</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>    <i>exact</i> sum_le_2 _ h0 <b>fun</b> i _ =&gt; h3 i</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>  <b>have</b> hn : 0 &lt; ‖((m * p : ℕ) : PadicAlgCl p)‖ := norm_pos_iff.2 (Nat.cast_ne_zero.2 hmp)</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>  <b>have</b> hLe_1842 : ‖ι ((T - m * x) / (m * p : ℕ))‖ ≤ 1 := <b>by</b></span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>    <i>rw</i> [map_div₀, norm_div, map_natCast, div_le_one hn, map_sub, map_mul, map_natCast]</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>    <i>refine</i> h5.trans (h1.le.trans ?_)</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>    <i>rw</i> [← one_div, div_le_iff₀ (<b>by</b> <i>positivity</i>)]</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>    <i>exact</i> padicAlgCl_le hmp</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>  <b>have</b> h7 := h2 _ hLe_1842</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>  <b>have</b> hOne : ι x - τ x = -(p * (ι ((T - m * x) / (m * p : ℕ)) - τ ((T - m * x) / (m * p : ℕ)))) := <b>by</b></span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>    <b>have</b> : (m : PadicAlgCl p) ≠ 0 := Nat.cast_ne_zero.2 hm0</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>    <b>have</b> : (p : PadicAlgCl p) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>    <i>simp</i> only [map_div₀, map_sub, map_mul, map_natCast, Nat.cast_mul]</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>    <i>rw</i> [sub_eq_zero.1 h4]</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>    <i>field_simp</i></span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>    <i>ring</i></span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>  <i>rw</i> [hOne, norm_neg, norm_mul, padicAlgCl_eq_2]</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>  <i>gcongr</i></span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a></span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a><b>end</b> AsIdealLemmas_2.PadicAlgClLemmas</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

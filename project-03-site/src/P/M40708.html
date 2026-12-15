@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M40708 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>62 lines</span></div>
+<h1>P.M40708</h1>
+<div class="lean-file"><details class="lean-outline"><summary>2 declarations</summary><ul><li><a href="#L7"><span>7</span>adjoinRange_le_2</a></li><li><a href="#L32"><span>32</span>exists_adjoin</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> Mathlib</span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>namespace</b> ThetaUniformization</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> Module MvPolynomial IntermediateField</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>theorem</b> <a href="../../graph/index.html#34759" title="Show dependencies">adjoinRange_le_2</a> {E Ω ι : <b>Type</b>} [Field E] [Field Ω] [Algebra E Ω] [Fintype ι] {D : ℕ} {x : ι → Ω}</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a>    (h : ∀ i, ∃ P : Polynomial E, P ≠ 0 ∧ P.natDegree ≤ D ∧ Polynomial.aeval (x i) P = 0) :</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a>    FiniteDimensional E (adjoin E (Set.range x)) ∧ finrank E (adjoin E (Set.range x)) ≤ D ^ Fintype.card ι := <b>by</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>  classical</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>  <b>have</b> hint : ∀ i, IsIntegral E (x i) := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    <i>obtain</i> ⟨P, hP, -, hx⟩ := h i</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    <i>exact</i> (isAlgebraic_iff_isIntegral.mp ⟨P, hP, hx⟩)</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <b>have</b> hBound : ∀ i, finrank E E⟮x i⟯ ≤ D := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    <i>obtain</i> ⟨P, hP, hD, hx⟩ := h i</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    <i>rw</i> [adjoin.finrank (hint i)]</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>exact</i> (Polynomial.natDegree_le_natDegree (minpoly.degree_le_of_ne_zero E (x i) hP hx)).trans hD</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>refine</i> ⟨finiteDimensional_adjoin (<b>by</b> <i>rintro</i> _ ⟨i, <i>rfl</i>⟩; <i>exact</i> hint i), ?_⟩</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <b>have</b> key : ∀ s : Finset ι, finrank E (adjoin E (x '' (s : Set ι))) ≤ D ^ s.card := <b>by</b></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    <i>intro</i> s</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    | empty =&gt;</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>      <i>rw</i> [Finset.coe_empty, Set.image_empty, adjoin_empty, IntermediateField.finrank_bot,</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>        Finset.card_empty, pow_zero]</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    | insert a s ha ih =&gt;</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>      <i>rw</i> [Finset.coe_insert, Set.image_insert_eq, Set.insert_eq, adjoin_union,</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>        Finset.card_insert_of_notMem ha, pow_succ']</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>      <i>exact</i> (finrank_sup_le _ _).trans (Nat.mul_le_mul (hBound a) ih)</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> := key Finset.univ</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>rwa</i> [Finset.coe_univ, Set.image_univ, Finset.card_univ] at this</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a><b>theorem</b> <a href="../../graph/index.html#34760" title="Show dependencies">exists_adjoin</a> {L F F' ι : <b>Type</b>} [Field L] [Field F] [Field F'] [Algebra L F] [Algebra L F']</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    (ρ : MvPolynomial ι L →ₐ[L] F) (ρ' : MvPolynomial ι L →ₐ[L] F') (h : RingHom.ker ρ = RingHom.ker ρ') (o : ι) :</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    ∃ φ : adjoin L (Set.range <b>fun</b> c =&gt; ρ (X c) / ρ (X o)) →ₐ[L] F',</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>      ∀ c, φ ⟨_, subset_adjoin _ _ ⟨c, <i>rfl</i>⟩⟩ = ρ' (X c) / ρ' (X o) := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>have</b> : (RingHom.ker ρ).IsPrime := RingHom.ker_isPrime ρ</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <b>let</b> Q := MvPolynomial ι L ⧸ RingHom.ker ρ</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <b>let</b> k : Q →ₐ[L] F := Ideal.kerLiftAlg ρ</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <b>let</b> k' : Q →ₐ[L] F' := (Ideal.kerLiftAlg ρ').comp (Ideal.quotientEquivAlgOfEq L h).toAlgHom</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <b>have</b> hk : Function.Injective k := Ideal.kerLiftAlg_injective ρ</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <b>have</b> hk' : Function.Injective k' :=</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    (Ideal.kerLiftAlg_injective ρ').comp (Ideal.quotientEquivAlgOfEq L h).injective</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>let</b> a : FractionRing Q →ₐ[L] F := IsFractionRing.liftAlgHom hk</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>let</b> a' : FractionRing Q →ₐ[L] F' := IsFractionRing.liftAlgHom hk'</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <b>let</b> r : ι → FractionRing Q := <b>fun</b> c =&gt;</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    algebraMap Q _ (Ideal.Quotient.mk _ (X c)) / algebraMap Q _ (Ideal.Quotient.mk _ (X o))</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <b>have</b> ha : ∀ c, a (r c) = ρ (X c) / ρ (X o) := <b>fun</b> c =&gt; <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <i>simp</i> only [a, r, map_div₀, IsFractionRing.liftAlgHom_apply, IsFractionRing.lift_algebraMap]</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <i>rfl</i></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <b>have</b> ha' : ∀ c, a' (r c) = ρ' (X c) / ρ' (X o) := <b>fun</b> c =&gt; <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <i>simp</i> only [a', r, map_div₀, IsFractionRing.liftAlgHom_apply, IsFractionRing.lift_algebraMap]</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>rfl</i></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> hle : adjoin L (Set.range <b>fun</b> c =&gt; ρ (X c) / ρ (X o)) ≤ a.fieldRange := <b>by</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    <i>rw</i> [adjoin_le_iff]</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <i>rintro</i> _ ⟨c, <i>rfl</i>⟩</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>exact</i> ⟨r c, ha c⟩</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>refine</i> ⟨(a'.comp (AlgEquiv.ofInjectiveField a).symm.toAlgHom).comp (inclusion hle), <b>fun</b> c =&gt; ?_⟩</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>rw</i> [← ha' c]</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>refine</i> congrArg a' ((AlgEquiv.symm_apply_eq (AlgEquiv.ofInjectiveField a)).mpr (Subtype.ext ?_))</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>exact</i> (ha c).symm</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a><b>end</b> ThetaUniformization</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

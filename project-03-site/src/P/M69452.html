@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M69452 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>154 lines</span></div>
+<h1>P.M69452</h1>
+<div class="lean-file"><details class="lean-outline"><summary>21 declarations</summary><ul><li><a href="#L23"><span>23</span>SubmoduleSystem.LatticeClosureSystem</a></li><li><a href="#L29"><span>29</span>SubmoduleSystem.submoduleSystem_holds</a></li><li><a href="#L32"><span>32</span>FiniteDimensionSystem.submoduleSystem_holds_7</a></li><li><a href="#L47"><span>47</span>top</a></li><li><a href="#L49"><span>49</span>productSystem</a></li><li><a href="#L53"><span>53</span>unitValue_30</a></li><li><a href="#L58"><span>58</span>rowColumnIntersection_iff</a></li><li><a href="#L64"><span>64</span>rowColumnIntersection_eq_15</a></li><li><a href="#L71"><span>71</span>rowColumnIntersection_eq_12</a></li><li><a href="#L78"><span>78</span>productSystemUnit_eq</a></li><li><a href="#L87"><span>87</span>dimensionComapMatrix_eq</a></li><li><a href="#L98"><span>98</span>dimension_eq_25</a></li><li><a href="#L102"><span>102</span>dimension_eq_29</a></li><li><a href="#L110"><span>110</span>FiniteDimensionSystem.Indep</a></li><li><a href="#L117"><span>117</span>symm</a></li><li><a href="#L121"><span>121</span>finiteDimensionSystem_eq_42</a></li><li><a href="#L124"><span>124</span>submoduleSystem_eq_16</a></li><li><a href="#L136"><span>136</span>botTopLaws_holds</a></li><li><a href="#L141"><span>141</span>jointSpectralMeasure_eq_15</a></li><li><a href="#L144"><span>144</span>dist_eq_6</a></li><li><a href="#L149"><span>149</span>HasIndependentProducts.submoduleSystem_lemma</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M17294.html" title="Open imported module">P.M17294</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>public</b> <b>import</b> <a href="M90956.html" title="Open imported module">P.M90956</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>import</b> <a href="M23182.html" title="Open imported module">P.M23182</a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>import</b> <a href="M69934.html" title="Open imported module">P.M69934</a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>import</b> <a href="M24769.html" title="Open imported module">P.M24769</a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>import</b> <a href="M38654.html" title="Open imported module">P.M38654</a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>open</b> MeasureTheory Filter Topology</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>open</b> <b>scoped</b> NNReal ENNReal BigOperators</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>namespace</b> EntropyGeometry</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>open</b> MetricCone HadamardSpace</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>set_option</b> warn.classDefReducibility false</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>set_option</b> linter.unusedSectionVars false</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>universe</b> u</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a><b>variable</b> {R : <b>Type</b>} [CommRing R]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>structure</b> <a href="../../graph/index.html#60411" title="Show dependencies">SubmoduleSystem.LatticeClosureSystem</a> {M : SubmoduleSystem.{u} R} (𝒲 : ∀ (ι : <b>Type</b>) [Fintype ι], Set (M.Sub ι)) : <b>Prop</b> <b>where</b></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  bot : ∀ ι [Fintype ι], ⊥ ∈ 𝒲 ι</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  inf : ∀ {ι} [Fintype ι], ∀ A ∈ 𝒲 ι, ∀ B ∈ 𝒲 ι, A ⊓ B ∈ 𝒲 ι</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  sup : ∀ {ι} [Fintype ι], ∀ A ∈ 𝒲 ι, ∀ B ∈ 𝒲 ι, A ⊔ B ∈ 𝒲 ι</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  map : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R), ∀ A ∈ 𝒲 ι, A.map t ∈ 𝒲 κ</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  comap : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R), ∀ B ∈ 𝒲 κ, B.comapMatrix t ∈ 𝒲 ι</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>theorem</b> <a href="../../graph/index.html#60412" title="Show dependencies">SubmoduleSystem.submoduleSystem_holds</a> {M : SubmoduleSystem.{u} R} (𝒰 : Set (M.Sub Unit)) : SubmoduleSystem.LatticeClosureSystem <b>fun</b> ι _ =&gt; {S | SubmoduleSystem.IsGenerated 𝒰 ι S} :=</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  ⟨<b>fun</b> ι _ =&gt; .bot ι, <b>fun</b> _ hA _ hB =&gt; .inf hA hB, <b>fun</b> _ hA _ hB =&gt; .sup hA hB, <b>fun</b> t _ h =&gt; .map t h,</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <b>fun</b> t _ h =&gt; .comap t h⟩</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a><b>theorem</b> <a href="../../graph/index.html#60413" title="Show dependencies">FiniteDimensionSystem.submoduleSystem_holds_7</a> {M : FiniteDimensionSystem.{u} R} (𝒰 : Set (M.Sub Unit)) : SubmoduleSystem.LatticeClosureSystem <b>fun</b> ι _ =&gt; M.submoduleSystemValue_2 𝒰 ι := <b>by</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> lift : ∀ {ι : <b>Type</b>} [Fintype ι] {A : M.Sub ι}, A ∈ M.submoduleSystemValue_2 𝒰 ι ↔ ∃ B, (M.toFunMapSupValue_2 𝒰).app ι B = A :=</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    (M.rangeApp_iff 𝒰).symm</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>refine</i> ⟨<b>fun</b> ι _ =&gt; lift.2 ⟨⊥, SubmoduleSystem.Hom.app_eq_3 _⟩, <b>fun</b> _ hA _ hB =&gt; ?_, <b>fun</b> _ hA _ hB =&gt; ?_, <b>fun</b> t _ hA =&gt; ?_,</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <b>fun</b> t _ hA =&gt; ?_⟩ &lt;;&gt; <i>obtain</i> ⟨A, <i>rfl</i>⟩ := lift.1 hA</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  · <i>obtain</i> ⟨B, <i>rfl</i>⟩ := lift.1 hB</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <i>exact</i> lift.2 ⟨_, SubmoduleSystem.Hom.app_eq _ A B⟩</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  · <i>obtain</i> ⟨B, <i>rfl</i>⟩ := lift.1 hB</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    <i>exact</i> lift.2 ⟨_, SubmoduleSystem.Hom.app_eq_4 _ A B⟩</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  · <i>exact</i> lift.2 ⟨_, SubmoduleSystem.Hom.auxField_152 _ t A⟩</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  · <i>exact</i> lift.2 ⟨_, SubmoduleSystem.Hom.auxField_816 _ t A⟩</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>namespace</b> SubmoduleSystem.LatticeClosureSystem</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a><b>variable</b> {M : SubmoduleSystem.{u} R} {𝒲 : ∀ (ι : <b>Type</b>) [Fintype ι], Set (M.Sub ι)} (c : SubmoduleSystem.LatticeClosureSystem 𝒲)</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>include c</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60414" title="Show dependencies">top</a> (ι : <b>Type</b>) [Fintype ι] : ⊤ ∈ 𝒲 ι := <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <i>simpa</i> using c.comap (0 : Matrix ι ι R) _ (c.bot ι)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60415" title="Show dependencies">productSystem</a> {ι J : <b>Type</b>} [Fintype ι] [Fintype J] {A : J → M.Sub ι} (h : ∀ j, A j ∈ 𝒲 ι) :</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    SubmoduleSystem.Sub.productSystem A ∈ 𝒲 (ι × J) := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>rw</i> [SubmoduleSystem.Sub.productSystem_eq]</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>exact</i> Finset.inf_induction (c.top _) c.inf <b>fun</b> j _ =&gt; c.comap _ _ (h j)</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#60416" title="Show dependencies">unitValue_30</a> : Sublattice (M.Sub Unit) := ⟨𝒲 Unit, <b>fun</b> _ a _ b =&gt; c.sup _ a _ b, <b>fun</b> _ a _ b =&gt; c.inf _ a _ b⟩</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a><b>end</b> SubmoduleSystem.LatticeClosureSystem</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a><b>namespace</b> SubmoduleSystem.Sub</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a><b>variable</b> {M : SubmoduleSystem.{u} R} {ι ι' κ : <b>Type</b>} [Fintype ι] [Fintype ι'] [Fintype κ]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60417" title="Show dependencies">rowColumnIntersection_iff</a> {S : M.Sub ι} {T : M.Sub κ} {x : ι × κ → M.W} :</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    x ∈ (S.rowColumnIntersection T).1 ↔ (∀ k, (<b>fun</b> i =&gt; x (i, k)) ∈ S.1) ∧ ∀ i, (<b>fun</b> k =&gt; x (i, k)) ∈ T.1 := <b>by</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>refine</i> and_congr productSystemSub_iff (comapMatrixMatrixAction_iff.trans ?_)</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <i>rw</i> [matrixAction_eq Prod.swap _ (<b>fun</b> k =&gt; <b>by</b> <i>simp</i>) <b>fun</b> k i h =&gt; ite_eq_right <b>fun</b> e =&gt; h (<b>by</b> <i>simp</i> [e])]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>exact</i> productSystemSub_iff</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>open</b> Classical <b>in</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a><b>theorem</b> <a href="../../graph/index.html#60418" title="Show dependencies">rowColumnIntersection_eq_15</a> (S : M.Sub ι) (T : M.Sub κ) :</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    T.rowColumnIntersection S = (S.rowColumnIntersection T).comapMatrix <b>fun</b> (p : ι × κ) (q : κ × ι) =&gt; <b>if</b> p = q.swap <b>then</b> 1 <b>else</b> 0 :=</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  submodule_eq <b>fun</b> x =&gt; <b>by</b></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>refine</i> Iff.trans ?_ comapMatrixMatrixAction_iff.symm</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <i>rw</i> [matrixAction_eq Prod.swap _ (<b>fun</b> k =&gt; <b>by</b> <i>simp</i>) <b>fun</b> k i h =&gt; ite_eq_right <b>fun</b> e =&gt; h (<b>by</b> <i>simp</i> [e])]</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <i>exact</i> rowColumnIntersection_iff.trans (and_comm.trans (rowColumnIntersection_iff (x := <b>fun</b> k =&gt; x k.swap)).symm)</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a><b>open</b> Classical <b>in</b></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a><b>theorem</b> <a href="../../graph/index.html#60419" title="Show dependencies">rowColumnIntersection_eq_12</a> (S : M.Sub ι) (U : M.Sub Unit) :</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    S.rowColumnIntersection U = (S ⊓ U.pow ι).comapMatrix <b>fun</b> (i : ι) (p : ι × Unit) =&gt; <b>if</b> i = p.1 <b>then</b> 1 <b>else</b> 0 :=</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  submodule_eq <b>fun</b> x =&gt; <b>by</b></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    <i>refine</i> Iff.trans ?_ comapMatrixMatrixAction_iff.symm</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    <i>rw</i> [matrixAction_eq (<b>fun</b> i =&gt; (i, ())) _ (<b>fun</b> k =&gt; <b>by</b> <i>simp</i>) <b>fun</b> k i h =&gt; ite_eq_right <b>fun</b> e =&gt; h (<b>by</b> <i>simp</i> [e])]</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>exact</i> rowColumnIntersection_iff.trans (and_congr ⟨<b>fun</b> h =&gt; h (), <b>fun</b> h _ =&gt; h⟩ (unit_iff (x := <b>fun</b> i =&gt; x (i, ()))).symm)</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60420" title="Show dependencies">productSystemUnit_eq</a> (V : κ → M.Sub Unit) (U : M.Sub Unit) :</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    (productSystem <b>fun</b> i =&gt; V i ⊓ U) = productSystem V ⊓ U.pow (Unit × κ) :=</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  submodule_eq <b>fun</b> x =&gt; <b>by</b></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <i>simp</i> only [inf_iff, productSystemSub_iff, unit_iff, forall_and, Prod.forall]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>exact</i> and_congr Iff.rfl ⟨<b>fun</b> h _ =&gt; h, <b>fun</b> h =&gt; h ()⟩</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a><b>end</b> SubmoduleSystem.Sub</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a><b>namespace</b> FiniteDimensionSystem</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a><b>variable</b> {M : FiniteDimensionSystem.{u} R} {ι κ : <b>Type</b>} [Fintype ι] [Fintype κ]</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60421" title="Show dependencies">dimensionComapMatrix_eq</a> (e : κ ≃ ι) (t : Matrix κ ι R) (h₁ : ∀ k, t k (e k) = 1)</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    (h₀ : ∀ k i, i ≠ e k → t k i = 0) (X : M.Sub κ) : dimension (M := M) (X.comapMatrix t) = dimension X := <b>by</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <b>have</b> surjective_lemma : (X.comapMatrix t).map t = X := SubmoduleSystem.Sub.submodule_eq <b>fun</b> y =&gt; <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>simp</i> only [SubmoduleSystem.Sub.matrixAction_iff, SubmoduleSystem.Sub.comapMatrixMatrixAction_iff, matrixAction_eq e t h₁ h₀]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>exact</i> ⟨<b>fun</b> ⟨x, hx, h⟩ =&gt; h ▸ hx, <b>fun</b> hy =&gt; ⟨y ∘ e.symm, <b>by</b> <i>simpa</i> using hy, <b>by</b> <i>simp</i>⟩⟩</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <b>have</b> ker : X.comapMatrix t ⊓ SubmoduleSystem.Sub.comapMatrix t ⊥ = ⊥ := bot_unique <b>fun</b> x hx =&gt; SubmoduleSystem.Sub.sub_iff.2 &lt;| <b>by</b></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <b>have</b> := SubmoduleSystem.Sub.sub_iff.1 (SubmoduleSystem.Sub.comapMatrixMatrixAction_iff.1 hx.2)</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>rw</i> [matrixAction_eq e t h₁ h₀] at this</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>exact</i> <i>funext</i> <b>fun</b> i =&gt; <b>by</b> <i>simpa</i> using congrFun this (e.symm i)</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <i>rw</i> [rank_nullity t, surjective_lemma, ker, dimension_bot, add_zero]</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a><b>open</b> Classical <b>in</b></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60422" title="Show dependencies">dimension_eq_25</a> (S : M.Sub ι) (T : M.Sub κ) : dimension (M := M) (T.rowColumnIntersection S) = dimension (M := M) (S.rowColumnIntersection T) := <b>by</b></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>rw</i> [SubmoduleSystem.Sub.rowColumnIntersection_eq_15]</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>exact</i> dimensionComapMatrix_eq (Equiv.prodComm ι κ) _ (<b>fun</b> k =&gt; <b>by</b> <i>simp</i>) (<b>fun</b> k i h =&gt; ite_eq_right <b>fun</b> e =&gt; h (<b>by</b> <i>simp</i> [e])) _</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a><b>open</b> Classical <b>in</b></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60423" title="Show dependencies">dimension_eq_29</a> (S : M.Sub ι) (U : M.Sub Unit) :</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    dimension (M := M) (S.rowColumnIntersection U) = dimension (M := M) (S ⊓ U.pow ι) := <b>by</b></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <i>rw</i> [SubmoduleSystem.Sub.rowColumnIntersection_eq_12]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>exact</i> dimensionComapMatrix_eq (Equiv.prodPUnit ι).symm _ (<b>fun</b> k =&gt; <b>by</b> <i>simp</i>)</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    (<b>fun</b> k i h =&gt; ite_eq_right <b>fun</b> e =&gt; h (<b>by</b> <i>simp</i> [e])) _</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a><b>end</b> FiniteDimensionSystem</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a><b>def</b> <a href="../../graph/index.html#60424" title="Show dependencies">FiniteDimensionSystem.Indep</a> (M : FiniteDimensionSystem.{u} R) (𝒲 hAll : ∀ (ι : <b>Type</b>) [Fintype ι], Set (M.Sub ι)) : <b>Prop</b> :=</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  ∀ {ι κ : <b>Type</b>} [Fintype ι] [Fintype κ], ∀ S ∈ 𝒲 ι, ∀ T ∈ hAll κ,</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    FiniteDimensionSystem.dimension (M := M) (S.rowColumnIntersection T) = FiniteDimensionSystem.dimension S * FiniteDimensionSystem.dimension T</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a></span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a><b>namespace</b> FiniteDimensionSystem.Indep</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a><b>variable</b> {M : FiniteDimensionSystem.{u} R} {𝒲 hAll : ∀ (ι : <b>Type</b>) [Fintype ι], Set (M.Sub ι)} {ι ι' κ : <b>Type</b>} [Fintype ι]</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  [Fintype ι'] [Fintype κ]</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a><b>theorem</b> <a href="../../graph/index.html#60425" title="Show dependencies">symm</a> (h : M.Indep 𝒲 hAll) : M.Indep hAll 𝒲 := <b>fun</b> T hT S hS =&gt; <b>by</b></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <i>rw</i> [dimension_eq_25, h S hS T hT, mul_comm]</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a><b>variable</b> (h : M.Indep 𝒲 hAll) (c : SubmoduleSystem.LatticeClosureSystem 𝒲) (c' : SubmoduleSystem.LatticeClosureSystem hAll)</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>include h c c'</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a><b>theorem</b> <a href="../../graph/index.html#60426" title="Show dependencies">finiteDimensionSystem_eq_42</a> {S : M.Sub ι} (hS : S ∈ 𝒲 ι) {U : M.Sub Unit} (hU : U ∈ hAll Unit) :</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    FiniteDimensionSystem.dimension (M := M) (S ⊓ U.pow ι) = FiniteDimensionSystem.dimension S * FiniteDimensionSystem.dimension U := <b>by</b></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>rw</i> [← dimension_eq_29, h S hS U hU]</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a><b>theorem</b> <a href="../../graph/index.html#60427" title="Show dependencies">submoduleSystem_eq_16</a> (v : Matrix ι κ R) {V : κ → M.Sub Unit} (hV : ∀ i, V i ∈ 𝒲 Unit) {U : M.Sub Unit}</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    (hU : U ∈ hAll Unit) : SubmoduleSystem.Sub.columnSpan v (<b>fun</b> i =&gt; V i ⊓ U) = SubmoduleSystem.Sub.columnSpan v V ⊓ U.pow ι := <b>by</b></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <i>rw</i> [SubmoduleSystem.Sub.columnSpanSub_eq, SubmoduleSystem.Sub.columnSpanSub_eq, SubmoduleSystem.Sub.productSystemUnit_eq]</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  generalize (<b>fun</b> j (p : Unit × κ) =&gt; v j p.2 : Matrix ι (Unit × κ) R) = t</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>have</b> hS := c.productSystem hV</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <i>refine</i> dimensionStrictMono_eq (le_inf (SubmoduleSystem.Sub.monotoneL_le t inf_le_left)</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    ((SubmoduleSystem.Sub.monotoneL_le t inf_le_right).trans (SubmoduleSystem.Sub.unit_le t U))) ?_</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <b>have</b> h₁ := rank_nullity (M := M) t (SubmoduleSystem.Sub.productSystem V ⊓ U.pow _)</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <i>rw</i> [inf_right_comm, h.finiteDimensionSystem_eq_42 c c' hS hU, h.finiteDimensionSystem_eq_42 c c' (c.inf _ hS _ (c.comap t _ (c.bot ι))) hU,</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    rank_nullity t (SubmoduleSystem.Sub.productSystem V)] at h₁</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <i>rw</i> [h.finiteDimensionSystem_eq_42 c c' (c.map t _ hS) hU]</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <i>linarith</i></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60428" title="Show dependencies">botTopLaws_holds</a> : BotTopLaws (L := M.Sub Unit) c.unitValue_30 c'.unitValue_30 :=</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  ⟨c.bot _, c.top _, c'.bot _, c'.top _, <b>fun</b> U hU V hV =&gt; <b>by</b></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <i>simpa</i> only [SubmoduleSystem.Sub.unit_eq, val_eq_dimension] using h.finiteDimensionSystem_eq_42 c c' hU hV⟩</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a><b>variable</b> {y y' z z' : M.F} (hm : M.totalMass = 1) (hy : ∀ a, y.step a ∈ 𝒲 Unit) (hz : ∀ a, z.step a ∈ hAll Unit)</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>include hm hy hz</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a><b>theorem</b> <a href="../../graph/index.html#60429" title="Show dependencies">jointSpectralMeasure_eq_15</a> (hy' : ∀ a, y'.step a ∈ 𝒲 Unit) (hz' : ∀ a, z'.step a ∈ hAll Unit) :</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    L2Filtration.jointSpectralMeasure (y ⊞₂ z) (y' ⊞₂ z') = ((L2Filtration.jointSpectralMeasure y y').prod (L2Filtration.jointSpectralMeasure z z')).map <b>fun</b> p =&gt; p.1 + p.2 :=</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  (h.botTopLaws_holds c c').jointSpectralMeasure_eq_15 hy hz hy' hz'</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a><b>theorem</b> <a href="../../graph/index.html#60430" title="Show dependencies">dist_eq_6</a> (hy' : ∀ a, y'.step a ∈ 𝒲 Unit) (hz' : ∀ a, z'.step a ∈ hAll Unit)</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    (h0 : y.degreeAux = y'.degreeAux) : dist (y ⊞₂ z) (y' ⊞₂ z') ^ 2 = dist y y' ^ 2 + dist z z' ^ 2 :=</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  (h.botTopLaws_holds c c').dist_eq_6 hy hz hy' hz' hm h0</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a><b>end</b> FiniteDimensionSystem.Indep</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a><b>theorem</b> <a href="../../graph/index.html#60431" title="Show dependencies">HasIndependentProducts.submoduleSystem_lemma</a> {N : <b>Type</b>} [Alphabet N] [DecidableEq N] {K : <b>Type</b>} [Field K] {M : FiniteDimensionSystem.{u} K}</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    {Q : PartitionFiltration N → <b>Prop</b>} {F : PartitionFiltration N → M.F} (h : HasIndependentProducts Q F) {I I' : Finset N} (hd : Disjoint I I') :</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    M.Indep (<b>fun</b> ι _ =&gt; {S | SubmoduleSystem.IsGenerated (filtrationSteps Q F I) ι S}) <b>fun</b> ι _ =&gt; {S | SubmoduleSystem.IsGenerated (filtrationSteps Q F I') ι S} :=</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <b>fun</b> S hS T hT =&gt; h I I' hd S T hS hT</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a></span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a><b>end</b> EntropyGeometry</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

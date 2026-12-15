@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M46906 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>154 lines</span></div>
+<h1>P.M46906</h1>
+<div class="lean-file"><details class="lean-outline"><summary>23 declarations</summary><ul><li><a href="#L19"><span>19</span>weightedWittEvaluation</a></li><li><a href="#L22"><span>22</span>WittCoverIdentities</a></li><li><a href="#L35"><span>35</span>UniformCoverHeightTransfer</a></li><li><a href="#L42"><span>42</span>BoundedNumberRingWittVanishing</a></li><li><a href="#L45"><span>45</span>ScaledNumberRingWittVanishing</a></li><li><a href="#L60"><span>60</span>IntegralRelationFromWittElimination</a></li><li><a href="#L71"><span>71</span>IntegralRelationFromWittIdentity</a></li><li><a href="#L81"><span>81</span>WittIdentityForRationalCover</a></li><li><a href="#L91"><span>91</span>WittDerivativeElimination</a></li><li><a href="#L102"><span>102</span>WittSimpleRootBound</a></li><li><a href="#L109"><span>109</span>WittTraceBound</a></li><li><a href="#L117"><span>117</span>CoverDescentByTrace</a></li><li><a href="#L124"><span>124</span>UniformForLargerBounds</a></li><li><a href="#L126"><span>126</span>SpecializationEstimates</a></li><li><a href="#L140"><span>140</span>RescaleWittVanishing</a></li><li><a href="#L141"><span>141</span>IntegralRelationFromVanishing</a></li><li><a href="#L143"><span>143</span>IntegralRelationFromElimination</a></li><li><a href="#L145"><span>145</span>LinearCoverHeightTransfer</a></li><li><a href="#L147"><span>147</span>SimpleRootEstimate</a></li><li><a href="#L148"><span>148</span>TraceEstimateFromRoots</a></li><li><a href="#L149"><span>149</span>DescentFromTrace</a></li><li><a href="#L150"><span>150</span>FiniteCoverHeightTransfer</a></li><li><a href="#L152"><span>152</span>GrowthAddBound</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M95690.html" title="Open imported module">P.M95690</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M04412.html" title="Open imported module">P.M04412</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> Arithmetic.V.WittHeightTransfer</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> EntropyGeometry EntropyGeometry.WittVanishing.TruncatedWittPolynomials NumberField Module AbcStatement Arithmetic.AbcDescent.WittElimination Arithmetic.V.IntegralSpecialization Arithmetic.V.QuantitativeBounds Arithmetic.V.QuantitativeBounds.SpecializationHeights</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> Arithmetic.V.AlgebraicCover</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> Arithmetic.NumberFieldBounds (logHouse logDiscrValue)</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>open</b> EntropyGeometry.PrimePowerFiltrations (FpBar)</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>open</b> Fintype (card)</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>variable</b> (a : ℕ) (G : ℕ → ℕ)</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>section</b> Rational</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>open</b> MvPolynomial</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>def</b> <a href="../../graph/index.html#40121" title="Show dependencies">weightedWittEvaluation</a> {p : ℕ} [Fact p.Prime] {n : ℕ} {ζ S : <b>Type</b>} [CommRing S] [Algebra (FpBar p) S] (β : WittVector p S)</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    (R : WittPolynomialRing (FpBar p) <b>fun</b> _ : ζ =&gt; n) (z : WittTuple p ζ S) : S := β.coeff 0 ^ p ^ (n - 1) * ev (FpBar p) _ z R</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>def</b> <a href="../../graph/index.html#40122" title="Show dependencies">WittCoverIdentities</a> {γ σ ν ζ φ : <b>Type</b>} (𝒜 : AlgebraicCover γ (σ ⊕ ν) ζ φ) (p : ℕ) [Fact p.Prime] (n k e : ℕ)</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    (c : γ → WittVector p (FpBar p)) : <b>Prop</b> :=</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  ∃ (m : ℕ) (A : Fin m → WittPolynomialRing (FpBar p) <b>fun</b> _ : σ =&gt; n) (R : Fin m → φ → WittPolynomialRing (FpBar p) <b>fun</b> _ : ζ =&gt; n)</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    (h : MvPolynomial σ (FpBar p)), h ≠ 0 ∧ h.totalDegree ≤ e ∧ (∀ i, A i ∈ weightLE p _ _ 1 k ∧ ∀ f, R i f ∈ weightLE p _ _ 1 k) ∧</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    ∀ (S : <b>Type</b>) [Field S] [IsAlgClosed S] [Algebra (FpBar p) S] (x : WittTuple p (σ ⊕ ν) S) (Θ : WittVector p S)</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>      (β : φ → WittVector p S) (Z : φ → WittTuple p ζ S), <b>let</b> c' := <b>fun</b> g =&gt; WittVector.map (algebraMap (FpBar p) S) (c g)</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>      (evalWithParameters c' x 𝒜.D).coeff 0 ≠ 0 → evalCoverPolynomial c' x Θ 𝒜.W = 0 →</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>      (∀ f i, evalWithParameters c' x 𝒜.D * Z f i = evalCoverPolynomial c' x Θ (𝒜.z f i)) →</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>      (∀ f, evalWithParameters c' x 𝒜.D * β f = evalCoverPolynomial c' x Θ (𝒜.β f)) →</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>      ∃ q : Fin m → S, (∀ i f, q i = weightedWittEvaluation (β f) (R i f) (Z f)) ∧</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>        ev (FpBar p) _ (<b>fun</b> l =&gt; x (.inl l)) (frobeniusLiftVariables p (<b>fun</b> _ : σ =&gt; n) _ h) =</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>          ∑ i, ev (FpBar p) _ (<b>fun</b> l =&gt; x (.inl l)) (A i) * q i</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a><b>def</b> <a href="../../graph/index.html#40123" title="Show dependencies">UniformCoverHeightTransfer</a> (q : ℕ → <b>Prop</b>) : <b>Prop</b> :=</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  ∀ (γ σ ν ζ φ : <b>Type</b>) [Fintype γ] [Fintype σ] [Fintype ν] [Fintype ζ] [Fintype φ] (𝒜 : AlgebraicCover γ (σ ⊕ ν) ζ φ)</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    (I : Ideal (MvPolynomial γ ℤ)) (n k e d g Q : ℕ) (δ C r : ℝ), q 𝒜.W.natDegree → 0 &lt; n → n + card σ + d ≤ a →</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    𝒜.EvalCoverPolynomialCondition_2 I → (∀ (p : ℕ) [Fact p.Prime], k &lt; p → ∀ c, VanishesOnIdeal I c → WittCoverIdentities 𝒜 p n k e c) →</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    k + e + card γ + card ν + card ζ + card φ ≤ g → CoverSizeLe g 𝒜 → 1 ≤ g * δ → C ≤ g → 1 ≤ (Q + 1) * r →</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      ∃ ρ : ℝ, 1 ≤ (Q + 2) ^ G g * ρ ∧ CoverHeightDichotomy 𝒜 I d e δ C r ρ</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>def</b> <a href="../../graph/index.html#40124" title="Show dependencies">BoundedNumberRingWittVanishing</a> : <b>Prop</b> := ∀ (d : ℕ) (ι κ : <b>Type</b>) [Fintype ι] [Fintype κ] (n s y k : ℕ),</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  d + card ι + card κ + n + s ≤ y → y ≤ k → 0 &lt; n → NumberFieldWittVanishing d ι κ n s k ((k + 2) ^ G y) ((k + 2) ^ G y)</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a><b>def</b> <a href="../../graph/index.html#40125" title="Show dependencies">ScaledNumberRingWittVanishing</a> : <b>Prop</b> := ∀ (d : ℕ) (ι κ : <b>Type</b>) [Fintype ι] [Fintype κ] (n s k : ℕ), 0 &lt; n → 0 &lt; k →</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  ∃ ρ : ℝ, 1 ≤ (k + 2) ^ G (d + card ι + card κ + n + s) * ρ ∧</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  ∀ (F : <b>Type</b>) [Field F] [NumberField F], finrank ℚ F = d →</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  ∀ (J : ℝ) (z : ι → 𝓞 F) (r : κ → MvPolynomial ι (𝓞 F)) (u : ℕ → ι) (g : ℕ → ℕ) (τ : ι → ℝ) (γ : ℕ → ℝ) (M : ℤ),</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    logDiscrValue F ≤ ρ * J → (∀ l, logHouse (z l) ≤ τ l * J ∧ τ l ≤ k) →</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    (∀ i, (r i).totalDegree ≤ k ∧ (∀ a, logHouse ((r i).coeff a) ≤ ρ * J) ∧ eval z (r i) = 0) →</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    (∀ j &lt; s, g j ≤ k ∧ 0 ≤ γ j ∧ γ j + 1 / k ≤ g j * (logAbsMaxOne (Algebra.norm ℤ (z (u j))) / J)) → M ≠ 0 → logAbsMaxOne M ≤ k * J →</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    ∃ (p : ℕ) (_ : Fact p.Prime) (σ : Fin d → (𝓞 F →+* WittVector p (PrimePowerFiltrations.FpBar p))), ¬ (p : ℤ) ∣ M ∧ k &lt; p ∧</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>      (∀ x, ∏ i, σ i x = ((Algebra.norm ℤ x : ℤ) : WittVector p (PrimePowerFiltrations.FpBar p))) ∧</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>      ∀ Q ∈ null (ι := ι × Fin d) (κ := κ × Fin d) (φ := Unit) p (PrimePowerFiltrations.FpBar p) n k</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>        (<b>fun</b> q =&gt; eval₂ ((WittVector.map C).comp (σ q.2))</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>          (<b>fun</b> l =&gt; universalWittTuple p (<b>fun</b> _ : ι × Fin d =&gt; n) (PrimePowerFiltrations.FpBar p) (l, q.2)) (r q.1))</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>        (<b>fun</b> q =&gt; τ q.1) γ (<b>fun</b> j _ =&gt; (∏ i, frobeniusLiftVariables p _ _ (X (u j, i))) ^ g j) s,</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>        ev (PrimePowerFiltrations.FpBar p) (<b>fun</b> _ : ι × Fin d =&gt; n) (<b>fun</b> q =&gt; σ q.2 (z q.1)) Q = 0</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>def</b> <a href="../../graph/index.html#40126" title="Show dependencies">IntegralRelationFromWittElimination</a> : <b>Prop</b> := ∀ (γ α β σ : <b>Type</b>) [Fintype γ] [Fintype α] [Fintype β] [Fintype σ]</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  (den : MvPolynomial (γ ⊕ α) ℤ) (num : β → MvPolynomial (γ ⊕ α) ℤ) (e : σ → α) (u : α) (n k d b a' κ E g Q : ℕ)</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  (r : ℝ), card σ + d ≤ a → 0 &lt; n → n + k + d + b + a' + κ + E + card γ + card α + card β + card σ ≤ g → PolynomialSizeLe g den →</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  (∀ l, PolynomialSizeLe g (num l)) → 1 ≤ (Q + 1) * r → ∃ ρ : ℝ, 1 ≤ (Q + 2) ^ G g * ρ ∧</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  ∀ (F : <b>Type</b>) [Field F] [NumberField F], finrank ℚ F = d → ∀ (J γ' : ℝ) (c : γ → 𝓞 F) z τ M,</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    IntegralSpecializationData den num k ρ J c z τ M → 0 ≤ γ' → (d * γ' + 1) * J ≤ b * logAbsMaxOne (Algebra.norm ℤ (z (.inl u))) →</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    (∀ (p : ℕ) [Fact p.Prime], k &lt; p → ¬ (p : ℤ) ∣ M → ∀ s : 𝓞 F →+* WittVector p (PrimePowerFiltrations.FpBar p),</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      denominatorPower p _ n (β := β) (<i>specialize</i> (s ∘ c) den) ≠ 0 →</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>      WeightedWittElimination p _ n (<i>specialize</i> (s ∘ c) den) (<b>fun</b> l =&gt; <i>specialize</i> (s ∘ c) (num l)) e u τ γ' b a' κ E k) →</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    HasSmallHomogeneousRelation κ (r * J) <b>fun</b> i =&gt; z (.inl (e i))</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a><b>def</b> <a href="../../graph/index.html#40127" title="Show dependencies">IntegralRelationFromWittIdentity</a> : <b>Prop</b> := ∀ (γ α β σ : <b>Type</b>) [Fintype γ] [Fintype α] [Fintype β] [Fintype σ]</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  (den : MvPolynomial (γ ⊕ α) ℤ) (num : β → MvPolynomial (γ ⊕ α) ℤ) (e : σ → α) (u : α) (n k d κ g Q : ℕ) (r : ℝ),</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  card σ + d ≤ a → 0 &lt; n → 0 &lt; k → n + k + d + κ + card γ + card α + card β + card σ ≤ g → PolynomialSizeLe g den →</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  (∀ l, PolynomialSizeLe g (num l)) → 1 ≤ (Q + 1) * r → ∃ ρ : ℝ, 1 ≤ (Q + 2) ^ G g * ρ ∧</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  ∀ (F : <b>Type</b>) [Field F] [NumberField F], finrank ℚ F = d → ∀ (J γ' : ℝ) (c : γ → 𝓞 F) z τ M,</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    IntegralSpecializationData den num k ρ J c z τ M → 0 ≤ γ' → (d * γ' + 1 / k) * J ≤ logAbsMaxOne (Algebra.norm ℤ (z (.inl u))) →</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    (∀ (p : ℕ) [Fact p.Prime], k &lt; p → ¬ (p : ℤ) ∣ M → ∀ s : 𝓞 F →+* WittVector p (PrimePowerFiltrations.FpBar p),</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>      WittEliminationIdentity p _ n (<i>specialize</i> (s ∘ c) den) (<b>fun</b> l =&gt; <i>specialize</i> (s ∘ c) (num l)) e u τ γ' κ k) →</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    HasSmallHomogeneousRelation κ (r * J) <b>fun</b> i =&gt; z (.inl (e i))</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a><b>def</b> <a href="../../graph/index.html#40128" title="Show dependencies">WittIdentityForRationalCover</a> : <b>Prop</b> := ∀ (γ σ ν ζ φ : <b>Type</b>) [Fintype σ] [Fintype ν] [Fintype ζ] [Fintype φ] [Nonempty φ]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  (𝒜 : AlgebraicCover γ (σ ⊕ ν) ζ φ) (n k e g : ℕ) den cof num, 0 &lt; n → 𝒜.W.natDegree = 1 → EvalWithParametersCriterion 𝒜 (n * k) e den cof num →</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  n + k + e + card σ + card ν + card ζ + card φ ≤ g → CoverSizeLe g 𝒜 → PolynomialSizeLe g den → PolynomialSizeLe g cof →</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  (∀ l, PolynomialSizeLe g (num l)) → ∀ (p : ℕ) [Fact p.Prime] (c' : Option γ → WittVector p (PrimePowerFiltrations.FpBar p))</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    (c : γ → WittVector p (PrimePowerFiltrations.FpBar p)), (∀ g, c' (some g) = c' none * c g) → WittCoverIdentities 𝒜 p n k e c →</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    ∀ (τ : MultivariateSpace_2 (σ ⊕ ν) φ ⊕ DependentCoordinateEquation ζ φ → ℝ) (s s' : ℝ), 0 ≤ s → (∀ f, τ (.inl (MultivariateSpace_2.inrInlValue_2 f true)) ≤ s ∧</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>      τ (.inl (.inr (.inl (f, 2)))) ≤ s' ∧ ∀ i, τ (.inr (some (f, true, i))) ≤ s) →</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    ∀ k'' ≥ G g, WittEliminationIdentity p _ n (<i>specialize</i> c' den) (<b>fun</b> l =&gt; <i>specialize</i> c' (num l)) MultivariateSpace_2.inlValue_19 (.inr (.inr 0)) τ</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      (τ (.inl (.inr (.inr 1))) + s' + (n * k : ℕ) * s) e k''</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a><b>def</b> <a href="../../graph/index.html#40129" title="Show dependencies">WittDerivativeElimination</a> : <b>Prop</b> := ∀ s n k : ℕ, s + n ≤ a → 0 &lt; n → ∃ e ≤ G k, ∀ (p : ℕ) [Fact p.Prime], e &lt; p →</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  ∀ (K : <b>Type</b>) [Field K] [CharP K p] [Infinite K] (Q : JetPolynomial K n (Fin s)), Q ≠ 0 → Q ∈ weightLE p _ K 1 k →</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    ∃ (m : ℕ) (J : Fin m → TruncatedExponents <b>fun</b> _ : Fin s =&gt; n) (A : Fin m → JetPolynomial K n (Fin s)) (h : MvPolynomial (Fin s) K),</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>      h ≠ 0 ∧ h.totalDegree ≤ e ∧ frobeniusLiftVariables p _ K h = ∑ i, A i * D p K (J i) Q ∧</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>      ∀ i, wittWeight p 1 (J i) ≤ (2 * (s + 1) * n : ℕ) ∧ A i ∈ weightLE p _ K 1 e</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a><b>end</b> Rational</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a><b>section</b> Covers</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a><b>open</b> Polynomial</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a><b>def</b> <a href="../../graph/index.html#40130" title="Show dependencies">WittSimpleRootBound</a> : <b>Prop</b> := ∀ N c n : ℕ, n ≤ a → ∃ c' ≤ G (N + c), ∀ (p : ℕ) [Fact p.Prime] (K : <b>Type</b>) [Field K]</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  [CharP K p]</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  (η S : <b>Type</b>) [CommRing S] [Algebra K S] (x : η → WittVector p S) (g : (WittVector p S)[X]) (θ : WittVector p S)</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  (u : S), g.natDegree ≤ N → (∀ k, CoeffBound p K n x c (g.coeff k)) → g.eval θ = 0 →</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    u * ((derivative g).eval θ).coeff 0 = 1 → CoeffBound p K n x c (WittVector.teichmuller p (θ.coeff 0)) →</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    CoeffBound p K n x c (WittVector.teichmuller p u) → CoeffBound p K n x c' θ</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a><b>def</b> <a href="../../graph/index.html#40131" title="Show dependencies">WittTraceBound</a> : <b>Prop</b> := ∀ N M n k : ℕ, n ≤ a → 0 &lt; n → ∃ E k' : ℕ, E + k' ≤ G (N + M + k) ∧ 0 &lt; E ∧</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  ∀ (p : ℕ) [Fact p.Prime] (K : <b>Type</b>) [Field K]</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  [CharP K p] (η ζ Ω : <b>Type</b>) [Field Ω] [Algebra K Ω] (x : η → WittVector p Ω) (ε : Fin N → WittVector p Ω)</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  (Z : Fin N → ζ → WittVector p Ω) (b : ζ → Fin (M + 1) → η) (R : WittPolynomialRing K <b>fun</b> _ : ζ =&gt; n),</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    (∀ i, (derivativeEvalValue ε i).coeff 0 ≠ 0) → (∀ j &lt; N, ∃ l, (∏ i, (X - C (ε i))).coeff j = x l) →</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    (∀ i w, ε i ^ M * Z i w = ∑ j, x (b w j) * ε i ^ (M - j)) → R ∈ weightLE p _ K 1 k →</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    ∑ i, (derivativeEvalValue ε i ^ E).coeff 0 ^ p ^ (n - 1) * ev K _ (Z i) R ∈ weightLEToLinearMapValue p K n x k'</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a><b>def</b> <a href="../../graph/index.html#40132" title="Show dependencies">CoverDescentByTrace</a> : <b>Prop</b> := ∀ N M n k : ℕ, n ≤ a → 0 &lt; n → ∃ E k' : ℕ, E + k' ≤ G (N + M + k) ∧ 0 &lt; E ∧ k ≤ k' ∧</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  ∀ (γ σ ν ζ φ : <b>Type</b>) [Fintype φ] [Nonempty φ] (𝒜 : AlgebraicCover γ (σ ⊕ ν) ζ φ) (I : Ideal (MvPolynomial γ ℤ)) τ ℬ,</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    𝒜.W.natDegree = N → (∀ f, (𝒜.β f).natDegree ≤ M ∧ ∀ i, (𝒜.z f i).natDegree ≤ M) → 𝒜.EvalCoverPolynomialCondition_2 I → MultivariateAevalIdentity_3 E τ →</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    EvalWithParametersLaws 𝒜 M τ ℬ → ∀ (p : ℕ) [Fact p.Prime] (c : γ → WittVector p (FpBar p)) (e : ℕ), VanishesOnIdeal I c →</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>      WittCoverIdentities 𝒜 p n k e c → WittCoverIdentities ℬ p n k' e c</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a><b>end</b> Covers</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a></span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a><b>def</b> <a href="../../graph/index.html#40133" title="Show dependencies">UniformForLargerBounds</a> (P : (ℕ → ℕ) → <b>Prop</b>) : <b>Prop</b> := ∀ a G G', IsGrowthStepLift a G G' → P G'</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a><b>structure</b> <a href="../../graph/index.html#40134" title="Show dependencies">SpecializationEstimates</a> : <b>Prop</b> <b>where</b></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  height : UniformForLargerBounds HasSmallRationalExpressionBound</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  uniformForLargerBoundsField : UniformForLargerBounds IntegralSpecializationHeight</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  residue : UniformForLargerBounds SmallResidueRepresentative</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  short : UniformForLargerBounds ShortMonomialMatrix</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  algebra : UniformForLargerBounds WittVanishingForcesSingularMatrix</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  uniformForLargerBoundsField_3 : UniformForLargerBounds DenPrimeBound_2</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  merge : UniformForLargerBounds InfinitePlaceIdentity</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  twoLePairValue : UniformForLargerBounds AlgebraicCoverIdentity</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  weights : UniformForLargerBounds PolynomialSizeLeCondition_2</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  base : UniformForLargerBounds AlgebraicCoverBound</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  wittVectorValue : UniformForLargerBounds AlgebraicCoordinateTreeIdentity</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  input : UniformForLargerBounds WittIdentityForRationalCover</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a><b>def</b> <a href="../../graph/index.html#40135" title="Show dependencies">RescaleWittVanishing</a> : <b>Prop</b> := ∀ a G G', IsGrowthStepLift a G G' → BoundedNumberRingWittVanishing G → ScaledNumberRingWittVanishing G'</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a><b>def</b> <a href="../../graph/index.html#40136" title="Show dependencies">IntegralRelationFromVanishing</a> : <b>Prop</b> := ∀ a G G', IsGrowthStepLift a G G' → (∀ b Q, G (b + Q) ≤ (Q + 2) ^ G b) → ScaledNumberRingWittVanishing G →</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  WittVanishingForcesSingularMatrix G → ShortMonomialMatrix G → IntegralSpecializationHeight G → IntegralRelationFromWittElimination a G'</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a><b>def</b> <a href="../../graph/index.html#40137" title="Show dependencies">IntegralRelationFromElimination</a> : <b>Prop</b> := ∀ a G G', IsGrowthStepLift a G G' → DenPrimeBound_2 G → IntegralSpecializationHeight G → IntegralRelationFromWittElimination a G →</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  IntegralRelationFromWittIdentity a G'</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a><b>def</b> <a href="../../graph/index.html#40138" title="Show dependencies">LinearCoverHeightTransfer</a> : <b>Prop</b> := ∀ a G G', IsGrowthStepLift a G G' → IntegralRelationFromWittIdentity a G → InfinitePlaceIdentity G → AlgebraicCoverIdentity G →</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  WittIdentityForRationalCover G → IntegralSpecializationHeight G → HasSmallRationalExpressionBound G → UniformCoverHeightTransfer a G' (· = 1)</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a><b>def</b> <a href="../../graph/index.html#40139" title="Show dependencies">SimpleRootEstimate</a> : <b>Prop</b> := ∀ a G G', IsGrowthStepLift a G G' → WittSimpleRootBound a G'</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a><b>def</b> <a href="../../graph/index.html#40140" title="Show dependencies">TraceEstimateFromRoots</a> : <b>Prop</b> := ∀ a G G', IsGrowthStepLift a G G' → WittSimpleRootBound a G → WittTraceBound a G'</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a><b>def</b> <a href="../../graph/index.html#40141" title="Show dependencies">DescentFromTrace</a> : <b>Prop</b> := ∀ a G G', IsGrowthStepLift a G G' → WittTraceBound a G → CoverDescentByTrace a G'</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a><b>def</b> <a href="../../graph/index.html#40142" title="Show dependencies">FiniteCoverHeightTransfer</a> : <b>Prop</b> := CoverHeightDichotomyBound → ∀ a G G', IsGrowthStepLift a G G' → PolynomialSizeLeCondition_2 G → AlgebraicCoverBound G →</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  CoverDescentByTrace a G → UniformCoverHeightTransfer a G (· = 1) → UniformCoverHeightTransfer a G' <b>fun</b> _ =&gt; True</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a><b>def</b> <a href="../../graph/index.html#40143" title="Show dependencies">GrowthAddBound</a> : <b>Prop</b> := ∀ a i b Q, (growthStep a)^[i + 1] (b + Q) ≤ (Q + 2) ^ (growthStep a)^[i + 1] b</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a></span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a><b>end</b> Arithmetic.V.WittHeightTransfer</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

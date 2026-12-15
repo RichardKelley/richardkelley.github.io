@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M92640 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>172 lines</span></div>
+<h1>P.M92640</h1>
+<div class="lean-file"><details class="lean-outline"><summary>11 declarations</summary><ul><li><a href="#L9"><span>9</span>scalarMulValue_6</a></li><li><a href="#L11"><span>11</span>isClosed_lemma</a></li><li><a href="#L34"><span>34</span>analyticAt_lemma_3</a></li><li><a href="#L38"><span>38</span>analyticAtEval_lemma_2</a></li><li><a href="#L41"><span>41</span>eval_eq_zero_3</a></li><li><a href="#L56"><span>56</span>analyticAtEval_implies</a></li><li><a href="#L64"><span>64</span>evalFderiv_implies</a></li><li><a href="#L72"><span>72</span>scalarMulValue6_eq</a></li><li><a href="#L136"><span>136</span>exists_metricClosedBall</a></li><li><a href="#L154"><span>154</span>exists_eval_9</a></li><li><a href="#L167"><span>167</span>exists_eval_3</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M25578.html" title="Open imported module">P.M25578</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>namespace</b> PeriodLattices.K</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> MvPolynomial Filter Topology</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>variable</b> {E : <b>Type</b>} [NormedAddCommGroup E] [NormedSpace ℂ E] {ι κ : <b>Type</b>} [Fintype ι] [Fintype κ]</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a>  {U : Set E} {f : E → ι → ℂ}</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>def</b> <a href="../../graph/index.html#80197" title="Show dependencies">scalarMulValue_6</a> (U : Set E) (f : E → ι → ℂ) : Set (ι → ℂ) := {z | ∃ u ∈ U, ∃ c : ℂ, z = c • f u}</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>theorem</b> <a href="../../graph/index.html#80198" title="Show dependencies">isClosed_lemma</a> (h : Cone U f) : IsClosed (scalarMulValue_6 U f) := <b>by</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  <i>obtain</i> ⟨K, hK, KU, hc⟩ := h.auxField_97</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  <b>have</b> equivFinValue : ContinuousOn f K := h.analyticAtEval_lemma.continuousOn.mono KU</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <i>obtain</i> ⟨m, m0, hm⟩ := hK.exists_forall_le' equivFinValue.norm (a := 0) <b>fun</b> k hk =&gt;</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    norm_pos_iff.2 (h.ne k (KU hk))</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>refine</i> isClosed_of_closure_subset <b>fun</b> v hGiven =&gt; ?_</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <b>have</b> cp : IsCompact ((<b>fun</b> w : ℂ × E =&gt; w.1 • f w.2) ''</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>      Metric.closedBall 0 ((‖v‖ + 1) / m) ×ˢ K) :=</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    ((isCompact_closedBall _ _).prod hK).image_of_continuousOn</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>      (continuousOn_fst.smul (equivFinValue.comp continuousOn_snd <b>fun</b> _ hw =&gt; hw.2))</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>obtain</i> ⟨w, hw, <i>rfl</i>⟩ := closure_minimal (t := (<b>fun</b> w : ℂ × E =&gt; w.1 • f w.2) ''</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    Metric.closedBall 0 ((‖v‖ + 1) / m) ×ˢ K) (<b>by</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>      <i>rintro</i> _ ⟨hz, u, hu, c, <i>rfl</i>⟩</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>      <i>obtain</i> ⟨k, hk, c', e⟩ := hc u hu</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>      <i>rw</i> [e, smul_smul] at hz ⊢</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>      <i>refine</i> ⟨(c * c', k), ⟨?_, hk⟩, <i>rfl</i>⟩</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>      <b>have</b> := (norm_lt_of_mem_ball hz).le</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>      <i>rw</i> [norm_smul] at this</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>      <i>rw</i> [mem_closedBall_zero_iff, le_div_iff₀ m0]</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>      <i>exact</i> (mul_le_mul_of_nonneg_left (hm k hk) (norm_nonneg _)).trans this) cp.isClosed</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    (Metric.isOpen_ball.inter_closure ⟨Metric.mem_ball_self one_pos, hGiven⟩)</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>exact</i> ⟨w.2, KU hw.2, w.1, <i>rfl</i>⟩</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>theorem</b> <a href="../../graph/index.html#80199" title="Show dependencies">analyticAt_lemma_3</a> (h : Cone U f) {w : ℂ × E} (hw : w.2 ∈ U) :</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    AnalyticAt ℂ (<b>fun</b> w : ℂ × E =&gt; w.1 • f w.2) w :=</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  analyticAt_fst.smul ((h.analyticAtEval_lemma _ hw).comp analyticAt_snd)</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a><b>theorem</b> <a href="../../graph/index.html#80200" title="Show dependencies">analyticAtEval_lemma_2</a> (P : MvPolynomial ι ℂ) (z : ι → ℂ) : AnalyticAt ℂ (<b>fun</b> z =&gt; eval z P) z :=</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  AnalyticOnNhd.eval_mvPolynomial P z <i>trivial</i></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a><b>theorem</b> <a href="../../graph/index.html#80201" title="Show dependencies">eval_eq_zero_3</a> (h : Cone U f) {P Q : MvPolynomial ι ℂ} (e : ∀ z ∈ scalarMulValue_6 U f, eval z (P * Q) = 0) :</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    (∀ z ∈ scalarMulValue_6 U f, eval z P = 0) ∨ ∀ z ∈ scalarMulValue_6 U f, eval z Q = 0 := <b>by</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>refine</i> or_iff_not_imp_left.2 <b>fun</b> hP =&gt; ?_</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  push Not at hP</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>obtain</i> ⟨_, ⟨u, hu, c, <i>rfl</i>⟩, hP⟩ := hP</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <b>have</b> analyticAtEval_lemma : ∀ P : MvPolynomial ι ℂ, AnalyticOnNhd ℂ (<b>fun</b> w : ℂ × E =&gt; eval (w.1 • f w.2) P)</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>      (Set.univ ×ˢ U) := <b>fun</b> P w hw =&gt; (analyticAtEval_lemma_2 P _).comp (analyticAt_lemma_3 h hw.2)</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>have</b> := (analyticAtEval_lemma Q).eqOn_zero_of_preconnected_of_eventuallyEq_zero (isPreconnected_univ.prod h.conn)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    (z₀ := (c, u)) ⟨<i>trivial</i>, hu⟩ (<b>by</b></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      <i>filter_upwards</i> [(analyticAtEval_lemma P (c, u) ⟨<i>trivial</i>, hu⟩).continuousAt.eventually_ne hP,</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>        continuousAt_snd.eventually (h.isOpen.mem_nhds hu)] <b>with</b> w h1 h2</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>      <i>exact</i> (mul_eq_zero.1 ((map_mul _ _ _).symm.trans (e _ ⟨_, h2, _, <i>rfl</i>⟩))).resolve_left h1)</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>rintro</i> _ ⟨u, hu, c, <i>rfl</i>⟩</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>exact</i> this (x := (c, u)) ⟨<i>trivial</i>, hu⟩</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a><b>theorem</b> <a href="../../graph/index.html#80202" title="Show dependencies">analyticAtEval_implies</a> (Q : Polynomial (MvPolynomial κ ℂ)) (p : (κ → ℂ) × ℂ) :</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    AnalyticAt ℂ (<b>fun</b> p : (κ → ℂ) × ℂ =&gt; Q.eval₂ (eval p.1) p.2) p := <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>induction</i> Q using Polynomial.induction_on' <b>with</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  | add a b ha hb =&gt; <i>simp</i> only [Polynomial.eval₂_add]; <i>exact</i> ha.add hb</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  | monomial n a =&gt;</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <i>simp</i> only [Polynomial.eval₂_monomial]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>exact</i> ((analyticAtEval_lemma_2 a _).comp analyticAt_fst).mul (analyticAt_snd.pow n)</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a><b>theorem</b> <a href="../../graph/index.html#80203" title="Show dependencies">evalFderiv_implies</a> (Q : Polynomial (MvPolynomial κ ℂ)) (p : (κ → ℂ) × ℂ) :</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    fderiv ℂ (<b>fun</b> p : (κ → ℂ) × ℂ =&gt; Q.eval₂ (eval p.1) p.2) p (0, 1) =</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      (Q.map (eval p.1)).derivative.eval p.2 := <b>by</b></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <b>have</b> a := (analyticAtEval_implies Q p).differentiableAt.hasFDerivAt.comp_hasDerivAt_of_eq p.2</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    ((hasDerivAt_const p.2 p.1).prodMk (hasDerivAt_id p.2)) <i>rfl</i></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>exact</i> a.unique (((Q.map (eval p.1)).hasDerivAt p.2).congr_of_eventuallyEq</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    (Eventually.of_forall <b>fun</b> t =&gt; (Polynomial.eval_map _ _).symm))</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a><b>theorem</b> <a href="../../graph/index.html#80204" title="Show dependencies">scalarMulValue6_eq</a> [FiniteDimensional ℂ E] (h : Cone U f)</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    (hκ : Fintype.card κ ≤ Module.finrank ℂ E + 1) {u : E} (hu : u ∈ U) {c : ℂ} (hc : c ≠ 0)</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    {Ψ : (ι → ℂ) → (κ → ℂ) × ℂ} (hΨ : AnalyticAt ℂ Ψ (c • f u)) {q : (κ → ℂ) × ℂ → ℂ}</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    (hq : AnalyticAt ℂ q (Ψ (c • f u))) (hq' : fderiv ℂ q (Ψ (c • f u)) (0, 1) ≠ 0)</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    {Φ : (κ → ℂ) × ℂ → ι → ℂ} (hΦ : DifferentiableAt ℂ Φ (Ψ (c • f u)))</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    (h₁ : ∀ z ∈ scalarMulValue_6 U f, q (Ψ z) = 0) (h₂ : ∀ᶠ z <b>in</b> 𝓝 (c • f u), z ∈ scalarMulValue_6 U f → Φ (Ψ z) = z) :</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    ∀ᶠ p <b>in</b> 𝓝 (Ψ (c • f u)), q p = 0 → ∃ z ∈ scalarMulValue_6 U f, Ψ z = p := <b>by</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>have</b> := FiniteDimensional.complete ℂ E</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> hStep := analyticAt_lemma_3 h (w := (c, u)) hu</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> hLocal : AnalyticAt ℂ (<b>fun</b> w : ℂ × E =&gt; Ψ (w.1 • f w.2)) (c, u) := hΨ.comp_of_eq hStep <i>rfl</i></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <b>have</b> hStep2 := hLocal.hasStrictFDerivAt</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  generalize fderiv ℂ (<b>fun</b> w : ℂ × E =&gt; Ψ (w.1 • f w.2)) (c, u) = Γ' at hStep2</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <b>have</b> hMem : ∀ᶠ w : ℂ × E <b>in</b> 𝓝 (c, u), w.2 ∈ U :=</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    continuousAt_snd.eventually (h.isOpen.mem_nhds hu)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <b>have</b> sq := hq.hasStrictFDerivAt</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  generalize fderiv ℂ q (Ψ (c • f u)) = q' at sq hq'</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <b>have</b> lin : ∀ η : ℂ, q' (0, η) = η * q' (0, 1) := <b>fun</b> η =&gt; <b>by</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>rw</i> [← smul_eq_mul, ← map_smul]</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>simp</i></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <b>have</b> e1 : q'.comp Γ' = 0 := (sq.hasFDerivAt.comp (c, u) hStep2.hasFDerivAt).unique</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    ((hasFDerivAt_const (0 : ℂ) (c, u)).congr_of_eventuallyEq</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>      (hMem.mono <b>fun</b> w hw =&gt; h₁ _ ⟨_, hw, _, <i>rfl</i>⟩))</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <b>have</b> hStep3 := (hasFDerivAt_fst (𝕜 := ℂ) (p := (c, u))).smul</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    ((h.analyticAtEval_lemma u hu).differentiableAt.hasFDerivAt.comp (c, u) hasFDerivAt_snd)</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>have</b> e2 := (hΦ.hasFDerivAt.comp (c, u) hStep2.hasFDerivAt).unique (hStep3.congr_of_eventuallyEq (<b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <i>filter_upwards</i> [hMem, hStep.continuousAt.eventually h₂] <b>with</b> w a b</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>exact</i> b ⟨_, a, _, <i>rfl</i>⟩))</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>have</b> inj : Function.Injective ((ContinuousLinearMap.fst ℂ _ _).comp Γ').toLinearMap := <b>by</b></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <i>rw</i> [injective_iff_map_eq_zero]</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <i>rintro</i> ⟨a, t⟩ e</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <b>have</b> k : Γ' (a, t) = (0, (Γ' (a, t)).2) := Prod.ext e <i>rfl</i></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <b>have</b> hCongr_fun := DFunLike.congr_fun e1 (a, t)</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>rw</i> [ContinuousLinearMap.comp_apply, k, lin] at hCongr_fun</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>rw</i> [(mul_eq_zero.1 hCongr_fun).resolve_right hq'] at k</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <b>have</b> hCongr_fun2 := DFunLike.congr_fun e2 (a, t)</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <i>rw</i> [ContinuousLinearMap.comp_apply, k, Prod.mk_zero_zero, map_zero] at hCongr_fun2</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <b>have</b> hZero : c • fderiv ℂ f u t + a • f u = 0 := <b>by</b> <i>simpa</i> using hCongr_fun2.symm</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <i>obtain</i> <i>rfl</i> := h.auxField_659 u hu t (-(c⁻¹ * a)) (<b>by</b></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      <i>rw</i> [neg_smul, mul_smul, ← smul_neg, eq_inv_smul_iff₀ hc]</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      <i>exact</i> eq_neg_of_add_eq_zero_left hZero)</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <i>rw</i> [map_zero, smul_zero, zero_add] at hZero</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <i>rw</i> [(smul_eq_zero.1 hZero).resolve_right (h.ne u hu)]</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>rfl</i></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <b>have</b> sj := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (le_antisymm</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    (LinearMap.finrank_le_finrank_of_injective inj) (<b>by</b> <i>simpa</i> [add_comm] using hκ))).1 inj</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>have</b> op := ((ContinuousLinearMap.fst ℂ _ _).hasStrictFDerivAt.comp (c, u) hStep2).map_nhds_eq_of_surj</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    (LinearMap.range_eq_top.2 sj)</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>have</b> lo := sq.isLittleO.def (half_pos (norm_pos_iff.2 hq'))</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <i>rw</i> [nhds_prod_eq, eventually_prod_iff] at lo</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <i>obtain</i> ⟨pa, a, pb, b, lo⟩ := lo</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> W := image_mem_map (m := <b>fun</b> w : ℂ × E =&gt; (Ψ (w.1 • f w.2)).1)</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    (hMem.and (hLocal.continuousAt.eventually b))</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <i>filter_upwards</i> [a, continuousAt_fst.eventually (op.ge W)] <b>with</b> p p1 ⟨w, ⟨auxField_224, hPart⟩, e⟩ p0</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>refine</i> ⟨_, ⟨_, auxField_224, w.1, <i>rfl</i>⟩, ?_⟩</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <b>have</b> k := lo p1 hPart</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> z := h₁ _ ⟨_, auxField_224, w.1, <i>rfl</i>⟩</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  generalize Ψ (w.1 • f w.2) = p' at k e z</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>have</b> hCongr_fun : p - p' = (0, p.2 - p'.2) := Prod.ext (sub_eq_zero.2 e.symm) <i>rfl</i></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <i>simp</i> only [p0, z, hCongr_fun] at k</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <i>rw</i> [lin, sub_self, zero_sub, norm_neg, norm_mul, Prod.norm_mk, norm_zero,</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    max_eq_right (norm_nonneg _)] at k</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <i>refine</i> Prod.ext e (sub_eq_zero.1 (norm_le_zero_iff.1 ?_)).symm</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <i>nlinarith</i> [norm_pos_iff.2 hq', norm_nonneg (p.2 - p'.2)]</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a><b>theorem</b> <a href="../../graph/index.html#80205" title="Show dependencies">exists_metricClosedBall</a> {Q : Polynomial (MvPolynomial κ ℂ)} (hm : Q.Monic) (hLocal2 : κ → ℂ) :</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    ∃ C : ℝ, ∀ η ∈ Metric.closedBall hLocal2 1, ∀ t, Q.eval₂ (eval η) t = 0 → ‖t‖ ≤ C := <b>by</b></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <i>obtain</i> ⟨B, hB⟩ := (isCompact_closedBall hLocal2 1).exists_bound_of_continuousOn</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    (f := <b>fun</b> η (k : Fin Q.natDegree) =&gt; eval η (Q.coeff k))</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    (continuous_pi <b>fun</b> k =&gt; MvPolynomial.continuous_eval _).continuousOn</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <i>refine</i> ⟨B + 1, <b>fun</b> η hη t ht =&gt; ?_⟩</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> := Polynomial.IsRoot.norm_lt_cauchyBound (hm.map (eval η)).ne_zero</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    ((Polynomial.eval_map _ _).trans ht)</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <i>rw</i> [Polynomial.cauchyBound, (hm.map _).leadingCoeff, nnnorm_one, div_one, hm.natDegree_map] at this</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <b>have</b> k : (Finset.range Q.natDegree).sup (‖(Q.map (eval η)).coeff ·‖₊) ≤</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>      ‖<b>fun</b> k : Fin Q.natDegree =&gt; eval η (Q.coeff k)‖₊ := Finset.sup_le <b>fun</b> k hk =&gt; <b>by</b></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <i>rw</i> [Polynomial.coeff_map]</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>exact</i> nnnorm_le_pi_nnnorm (<b>fun</b> k : Fin Q.natDegree =&gt; eval η (Q.coeff k))</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>      ⟨k, Finset.mem_range.1 hk⟩</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> k' : ‖t‖ ≤ ‖<b>fun</b> k : Fin Q.natDegree =&gt; eval η (Q.coeff k)‖ + 1 := <b>by</b></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    exact_mod_cast this.le.trans (add_le_add_left k 1)</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <i>linarith</i> [hB η hη]</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a></span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a><b>theorem</b> <a href="../../graph/index.html#80206" title="Show dependencies">exists_eval_9</a> {p : Polynomial ℂ} (hm : p.Monic) {t : ℂ} {δ : ℝ} (hδ : 0 ≤ δ)</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    (h : ‖p.eval t‖ &lt; δ ^ p.natDegree) : ∃ r, p.eval r = 0 ∧ ‖t - r‖ &lt; δ := <b>by</b></span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  by_contra c</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  push Not at c</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <b>have</b> k : ∀ s : Multiset ℂ, (∀ r ∈ s, δ ≤ ‖t - r‖) → δ ^ s.card ≤ ‖(s.map (t - ·)).prod‖ :=</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <b>fun</b> s =&gt; Multiset.induction_on s (<b>by</b> <i>simp</i>) <b>fun</b> a s ih hs =&gt; <b>by</b></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      <i>rw</i> [Multiset.card_cons, Multiset.map_cons, Multiset.prod_cons, norm_mul, pow_succ']</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>      <i>exact</i> mul_le_mul (hs a (Multiset.mem_cons_self _ _))</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>        (ih <b>fun</b> r hr =&gt; hs r (Multiset.mem_cons_of_mem hr)) (<b>by</b> <i>positivity</i>) (norm_nonneg _)</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <i>rw</i> [(IsAlgClosed.splits p).eval_eq_prod_roots_of_monic hm,</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    (IsAlgClosed.splits p).natDegree_eq_card_roots] at h</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <i>exact</i> h.not_ge (k _ <b>fun</b> r hr =&gt; c r (Polynomial.isRoot_of_mem_roots hr))</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a></span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a><b>theorem</b> <a href="../../graph/index.html#80207" title="Show dependencies">exists_eval_3</a> {D : MvPolynomial κ ℂ} (h : D ≠ 0) (hLocal2 : κ → ℂ) :</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    ∃ᶠ η <b>in</b> 𝓝 hLocal2, eval η D ≠ 0 := <b>fun</b> c =&gt; h (MvPolynomial.funext <b>fun</b> _ =&gt;</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  (AnalyticOnNhd.eval_mvPolynomial D).eqOn_zero_of_preconnected_of_eventuallyEq_zero</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    isPreconnected_univ (z₀ := hLocal2) <i>trivial</i> (c.mono <b>fun</b> _ e =&gt; not_not.1 e) <i>trivial</i>)</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a><b>end</b> PeriodLattices.K</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M75495 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>441 lines</span></div>
+<h1>P.M75495</h1>
+<div class="lean-file"><details class="lean-outline"><summary>29 declarations</summary><ul><li><a href="#L17"><span>17</span>adjoinSimpleAevalValue_3</a></li><li><a href="#L21"><span>21</span>algebraMapAeval_eq_4</a></li><li><a href="#L24"><span>24</span>aeval_mem_5</a></li><li><a href="#L30"><span>30</span>valuationAeval_eq_one_6</a></li><li><a href="#L46"><span>46</span>membership_mem_66</a></li><li><a href="#L56"><span>56</span>isFractionRing_lemma_4</a></li><li><a href="#L70"><span>70</span>idealSpan_lemma_2</a></li><li><a href="#L75"><span>75</span>idealPrimeCompl_le</a></li><li><a href="#L78"><span>78</span>localRing</a></li><li><a href="#L91"><span>91</span>isLocalizationAeval_lemma</a></li><li><a href="#L103"><span>103</span>aeval_iff_10</a></li><li><a href="#L115"><span>115</span>algebraMap_eq_108</a></li><li><a href="#L118"><span>118</span>membership_mem_180</a></li><li><a href="#L125"><span>125</span>valuationAevalBound_holds</a></li><li><a href="#L134"><span>134</span>isIntegral_iff_2</a></li><li><a href="#L191"><span>191</span>multisetCount_iff</a></li><li><a href="#L197"><span>197</span>normalizedFactors_eq</a></li><li><a href="#L212"><span>212</span>radical_dvd</a></li><li><a href="#L243"><span>243</span>algebraMapValue_22</a></li><li><a href="#L246"><span>246</span>aeval_eq_117</a></li><li><a href="#L250"><span>250</span>algebraMapValue22_ne_zero</a></li><li><a href="#L256"><span>256</span>maximalIdeal_lemma</a></li><li><a href="#L262"><span>262</span>maximalIdealAlgebraMap_le</a></li><li><a href="#L273"><span>273</span>algebraMapCompValue_6</a></li><li><a href="#L276"><span>276</span>differentIdeal_ne</a></li><li><a href="#L282"><span>282</span>differentIdeal_lemma</a></li><li><a href="#L324"><span>324</span>maximalIdeal_iff</a></li><li><a href="#L369"><span>369</span>fractionalIdeal_iff_3</a></li><li><a href="#L405"><span>405</span>aevalTranscendentalCriterion_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M96168.html" title="Open imported module">P.M96168</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> Mathlib.RingTheory.DedekindDomain.Dvr</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>public</b> <b>import</b> Mathlib.RingTheory.DedekindDomain.IntegralClosure</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>public</b> <b>import</b> Mathlib.RingTheory.Valuation.LocalSubring</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>public</b> <b>import</b> Mathlib.RingTheory.Localization.AsSubring</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>namespace</b> Arithmetic.PolynomialInterpolation</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>namespace</b> AevalTranscendentalCriterion</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>open</b> Polynomial IntermediateField</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>variable</b> (k : <b>Type</b>) {K : <b>Type</b>} [Field k] [Field K] [Algebra k K] (t : K) (P : k[X])</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>abbrev</b> <a href="../../graph/index.html#65697" title="Show dependencies">adjoinSimpleAevalValue_3</a> : Algebra k[X] k⟮t⟯ := (aeval (AdjoinSimple.gen k t)).toRingHom.toAlgebra</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>attribute</b> [local <b>instance</b>] adjoinSimpleAevalValue_3</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a><b>theorem</b> <a href="../../graph/index.html#65698" title="Show dependencies">algebraMapAeval_eq_4</a> (a : k[X]) : ((algebraMap k[X] k⟮t⟯ a : k⟮t⟯) : K) = aeval t a :=</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  AdjoinSimple.coe_aeval_gen_apply k t a</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>theorem</b> <a href="../../graph/index.html#65699" title="Show dependencies">aeval_mem_5</a> (O : ValuationSubring K) (hk : AlgebraMapMembership k K O) (hO : t ∈ O) (a : k[X]) :</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    aeval t a ∈ O := <b>by</b></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>induction</i> a using Polynomial.induction_on' <b>with</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  | add p q hp hq =&gt; <i>rw</i> [map_add]; <i>exact</i> add_mem hp hq</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  | monomial n c =&gt; <i>rw</i> [aeval_monomial]; <i>exact</i> mul_mem (hk c) (pow_mem hO n)</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>theorem</b> <a href="../../graph/index.html#65700" title="Show dependencies">valuationAeval_eq_one_6</a> (hP : Irreducible P) (O : ValuationSubring K) (hO : ValuationAevalBound k K t P O)</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    (b : k[X]) (hb : ¬ P ∣ b) : O.valuation (aeval t b) = 1 := <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>obtain</i> ⟨u, v, huv⟩ := (hP.coprime_iff_not_dvd).mpr hb</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> h1 : aeval t v * aeval t b = 1 - aeval t u * aeval t P := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>rw</i> [← map_mul, ← map_mul, eq_sub_iff_add_eq, ← map_add, add_comm, huv, map_one]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <b>have</b> hlt : O.valuation (aeval t u * aeval t P) &lt; 1 := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>rw</i> [map_mul]</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <i>exact</i> lt_of_le_of_lt (mul_le_of_le_one_left'</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>      ((O.valuation_le_one_iff _).mpr (aeval_mem_5 k t O hO.1 hO.2.1 u))) hO.2.2</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <b>have</b> h2 : O.valuation (aeval t v * aeval t b) = 1 := <b>by</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    <i>rw</i> [h1, Valuation.map_one_sub_of_lt _ hlt]</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <b>have</b> hGiven := (O.valuation_le_one_iff _).mpr (aeval_mem_5 k t O hO.1 hO.2.1 v)</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>have</b> hb' := (O.valuation_le_one_iff _).mpr (aeval_mem_5 k t O hO.1 hO.2.1 b)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>rw</i> [map_mul] at h2</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>exact</i> le_antisymm hb' (h2 ▸ mul_le_of_le_one_left' hGiven)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a><b>theorem</b> <a href="../../graph/index.html#65701" title="Show dependencies">membership_mem_66</a> (R : <b>Type</b>*) [CommRing R] [Algebra R K] (O : ValuationSubring K)</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    (hR : ∀ r, algebraMap R K r ∈ O) {x : K} (hx : IsIntegral R x) : x ∈ O := <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>have</b> : IsFractionRing O.toSubring K := inferInstanceAs (IsFractionRing O K)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <b>have</b> : IsIntegrallyClosedIn O.toSubring K :=</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    (isIntegrallyClosed_iff_isIntegrallyClosedIn K).mp inferInstance</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>exact</i> (Subring.integralClosure_le_iff (T := O.toSubring)).mpr hR hx</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a><b>variable</b> [ht : Fact (Transcendental k t)] [hP : Fact (Irreducible P)]</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a><b>theorem</b> <a href="../../graph/index.html#65702" title="Show dependencies">isFractionRing_lemma_4</a> : IsFractionRing k[X] k⟮t⟯ := <b>by</b></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> : FaithfulSMul k[X] k⟮t⟯ := <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    <i>rw</i> [faithfulSMul_iff_algebraMap_injective]</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <i>intro</i> a b h</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    <b>have</b> := congrArg (<b>fun</b> x : k⟮t⟯ =&gt; (x : K)) h</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <i>simp</i> only [algebraMapAeval_eq_4] at this</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>exact</i> (transcendental_iff_injective.mp ht.out) this</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>refine</i> IsFractionRing.of_field _ _ <b>fun</b> z =&gt; ?_</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>obtain</i> ⟨r, s, hrs⟩ := (mem_adjoin_simple_iff (F := k) (α := t) (z : K)).mp z.2</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>exact</i> ⟨r, s, Subtype.ext (<b>by</b> <i>simpa</i> [algebraMapAeval_eq_4] using hrs)⟩</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a><b>attribute</b> [local <b>instance</b>] isFractionRing_lemma_4</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>include hP <b>in</b></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a><b>theorem</b> <a href="../../graph/index.html#65703" title="Show dependencies">idealSpan_lemma_2</a> : (Ideal.span {P}).IsPrime :=</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  (Ideal.span_singleton_prime hP.out.ne_zero).mpr hP.out.prime</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a><b>attribute</b> [local <b>instance</b>] idealSpan_lemma_2</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a><b>theorem</b> <a href="../../graph/index.html#65704" title="Show dependencies">idealPrimeCompl_le</a> : (Ideal.span {P}).primeCompl ≤ nonZeroDivisors k[X] := <b>fun</b> _ hx =&gt;</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  mem_nonZeroDivisors_of_ne_zero (<b>by</b> <i>rintro</i> <i>rfl</i>; <i>exact</i> hx (Ideal.zero_mem _))</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a><b>abbrev</b> <a href="../../graph/index.html#65705" title="Show dependencies">localRing</a> : Subalgebra k[X] k⟮t⟯ :=</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  Localization.subalgebra.ofField k⟮t⟯ (Ideal.span {P}).primeCompl (idealPrimeCompl_le k P)</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a><b>instance</b> : IsLocalization.AtPrime (localRing k t P) (Ideal.span {P}) :=</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  Localization.subalgebra.isLocalization_ofField _ _ _</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a><b>instance</b> : IsFractionRing (localRing k t P) k⟮t⟯ :=</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  Localization.subalgebra.isFractionRing_ofField _ _ _</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a><b>instance</b> : IsDiscreteValuationRing (localRing k t P) :=</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain k[X] (P := Ideal.span {P})</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    (<b>by</b> <i>rw</i> [Ne, Ideal.span_singleton_eq_bot]; <i>exact</i> hP.out.ne_zero) _</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a><b>theorem</b> <a href="../../graph/index.html#65706" title="Show dependencies">isLocalizationAeval_lemma</a> (c : k[X]) (s : (Ideal.span {P}).primeCompl) :</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    (((IsLocalization.mk' (localRing k t P) c s : localRing k t P) : k⟮t⟯) : K) =</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>      aeval t c / aeval t (s : k[X]) := <b>by</b></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <b>have</b> h := IsLocalization.mk'_spec (localRing k t P) c s</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <b>have</b> h' := congrArg (<b>fun</b> x : localRing k t P =&gt; ((x : k⟮t⟯) : K)) h</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <i>simp</i> only [Subalgebra.coe_mul, IntermediateField.coe_mul, Subalgebra.coe_algebraMap] at h'</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <b>have</b> hs : aeval t (s : k[X]) ≠ 0 := <b>by</b></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>intro</i> h0</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <i>exact</i> s.2 (<b>by</b> <i>rw</i> [(transcendental_iff.mp ht.out) _ h0]; <i>exact</i> Ideal.zero_mem _)</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>rw</i> [eq_div_iff hs]</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>simpa</i> [algebraMapAeval_eq_4] using h'</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a><b>theorem</b> <a href="../../graph/index.html#65707" title="Show dependencies">aeval_iff_10</a> (x : K) :</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    (∃ a : localRing k t P, ((a : k⟮t⟯) : K) = x) ↔</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>      ∃ a b : k[X], ¬ P ∣ b ∧ x = aeval t a / aeval t b := <b>by</b></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <i>constructor</i></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  · <i>rintro</i> ⟨a, <i>rfl</i>⟩</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>obtain</i> ⟨⟨c, s⟩, <i>rfl</i>⟩ := IsLocalization.mk'_surjective (Ideal.span {P}).primeCompl a</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <i>refine</i> ⟨c, s, <b>fun</b> h =&gt; s.2 (Ideal.mem_span_singleton.mpr h), isLocalizationAeval_lemma k t P c s⟩</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  · <i>rintro</i> ⟨a, b, hb, <i>rfl</i>⟩</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <b>have</b> hb' : b ∈ (Ideal.span {P}).primeCompl := <b>fun</b> h =&gt; hb (Ideal.mem_span_singleton.mp h)</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <i>exact</i> ⟨IsLocalization.mk' _ a ⟨b, hb'⟩, isLocalizationAeval_lemma k t P a _⟩</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a></span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a><b>theorem</b> <a href="../../graph/index.html#65708" title="Show dependencies">algebraMap_eq_108</a> (a : localRing k t P) :</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    algebraMap (localRing k t P) K a = ((a : k⟮t⟯) : K) := <i>rfl</i></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a><b>theorem</b> <a href="../../graph/index.html#65709" title="Show dependencies">membership_mem_180</a> (O : ValuationSubring K) (hO : ValuationAevalBound k K t P O) (a : localRing k t P) :</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    ((a : k⟮t⟯) : K) ∈ O := <b>by</b></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <i>obtain</i> ⟨c, b, hb, hx⟩ := (aeval_iff_10 k t P _).mp ⟨a, <i>rfl</i>⟩</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <i>rw</i> [hx, div_eq_mul_inv]</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <i>refine</i> mul_mem (aeval_mem_5 k t O hO.1 hO.2.1 c) ((O.valuation_le_one_iff _).mp ?_)</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>rw</i> [map_inv₀, valuationAeval_eq_one_6 k t P hP.out O hO b hb, inv_one]</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a><b>theorem</b> <a href="../../graph/index.html#65710" title="Show dependencies">valuationAevalBound_holds</a> (V : ValuationSubring K) (hA : ∀ a : localRing k t P, ((a : k⟮t⟯) : K) ∈ V)</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    (hlt : V.valuation (aeval t P) &lt; 1) : ValuationAevalBound k K t P V := <b>by</b></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> hMem : ∀ a : k[X], aeval t a ∈ V := <b>fun</b> a =&gt; <b>by</b></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <i>simpa</i> [algebraMapAeval_eq_4] using hA (algebraMap k[X] _ a)</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <i>exact</i> ⟨<b>fun</b> c =&gt; <b>by</b> <i>simpa</i> using hMem (C c), <b>by</b> <i>simpa</i> using hMem X, hlt⟩</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a><b>variable</b> [FiniteDimensional k⟮t⟯ K]</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a><b>theorem</b> <a href="../../graph/index.html#65711" title="Show dependencies">isIntegral_iff_2</a> (x : K) : x ∈ valuationSubringValue_3 k K t P ↔ IsIntegral (localRing k t P) x := <b>by</b></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <i>refine</i> ⟨<b>fun</b> hx =&gt; ?_, <b>fun</b> hint O hO =&gt; membership_mem_66 _ O (membership_mem_180 k t P O hO) hint⟩</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  by_contra hint</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <b>have</b> hxB : x ∉ (integralClosure (localRing k t P) K).toSubring := hint</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <i>obtain</i> ⟨V, hPart, hxV⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn hxB</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <b>have</b> hA : ∀ a : localRing k t P, ((a : k⟮t⟯) : K) ∈ V := <b>fun</b> a =&gt;</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    hPart ((integralClosure (localRing k t P) K).algebraMap_mem a)</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <b>have</b> hMem : ∀ a : k[X], aeval t a ∈ V := <b>fun</b> a =&gt; <b>by</b></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <i>simpa</i> [algebraMapAeval_eq_4] using hA (algebraMap k[X] _ a)</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <b>have</b> hk : AlgebraMapMembership k K V := <b>fun</b> c =&gt; <b>by</b> <i>simpa</i> using hMem (C c)</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <b>have</b> htV : t ∈ V := <b>by</b> <i>simpa</i> using hMem X</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <i>refine</i> hxV (hx V ⟨hk, htV, ?_⟩)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  by_contra hlt</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <b>have</b> h1 : V.valuation (aeval t P) = 1 :=</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    le_antisymm ((V.valuation_le_one_iff _).mpr (hMem P)) (not_lt.mp hlt)</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <i>refine</i> hxV (membership_mem_66 k⟮t⟯ V (<b>fun</b> e =&gt; ?_) (IsIntegral.of_finite k⟮t⟯ x))</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <i>obtain</i> ⟨r, s, hrs⟩ := (mem_adjoin_simple_iff (F := k) (α := t) (e : K)).mp e.2</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <i>change</i> (e : K) ∈ V</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <i>rw</i> [hrs]</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  by_cases hs : s = 0</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  · <i>simp</i> [hs]</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>obtain</i> ⟨n, b, hb, <i>rfl</i>⟩ := WfDvdMonoid.max_power_factor hs hP.out</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <i>obtain</i> ⟨a, ha⟩ := (aeval_iff_10 k t P (aeval t r / aeval t b)).mpr ⟨r, b, hb, <i>rfl</i>⟩</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <i>rw</i> [map_mul, map_pow, mul_comm, ← div_div, div_eq_mul_inv (aeval t r / aeval t b), ← ha]</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <i>refine</i> mul_mem (hA a) ((V.valuation_le_one_iff _).mp ?_)</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <i>rw</i> [map_inv₀, map_pow, h1, one_pow, inv_one]</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a><b>variable</b> [CharZero k]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a></span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a><b>instance</b> : Algebra.IsSeparable k⟮t⟯ K := <b>by</b></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  <b>have</b> : CharZero K := charZero_of_injective_algebraMap (algebraMap k K).injective</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <b>have</b> : CharZero k⟮t⟯ := charZero_of_injective_algebraMap (algebraMap k k⟮t⟯).injective</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  infer_instance</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a><b>instance</b> : IsDedekindDomain (integralClosure (localRing k t P) K) :=</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  integralClosure.isDedekindDomain (localRing k t P) k⟮t⟯ K</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a></span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a><b>instance</b> : IsFractionRing (integralClosure (localRing k t P) K) K :=</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  integralClosure.isFractionRing_of_finite_extension k⟮t⟯ K</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a></span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a><b>instance</b> : Module.Finite (localRing k t P) (integralClosure (localRing k t P) K) :=</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  IsIntegralClosure.finite (localRing k t P) k⟮t⟯ K _</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a></span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a></span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a><b>instance</b> : Module.IsTorsionFree (localRing k t P) (integralClosure (localRing k t P) K) := <b>by</b></span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  <i>refine</i> Module.isTorsionFree_iff_algebraMap_injective.mpr <b>fun</b> a b h =&gt; ?_</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>  <b>have</b> h' := congrArg (<b>fun</b> x : integralClosure (localRing k t P) K =&gt; (x : K)) h</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <i>exact</i> Subtype.ext (Subtype.ext h')</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a></span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a><b>end</b> AevalTranscendentalCriterion</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a></span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a><b>section</b> Dedekind</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a><b>namespace</b> AevalTranscendentalCriterion</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a><b>open</b> UniqueFactorizationMonoid</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a><b>variable</b> {R : <b>Type</b>*} [CommRing R] [IsDedekindDomain R] [DecidableEq (Ideal R)]</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a></span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a><b>theorem</b> <a href="../../graph/index.html#65712" title="Show dependencies">multisetCount_iff</a> {Q I : Ideal R} [hQ : Q.IsPrime] (hHyp_1612 : Q ≠ ⊥) (hI : I ≠ ⊥) (n : ℕ) :</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    Q ^ n ∣ I ↔ n ≤ Multiset.count Q (normalizedFactors I) := <b>by</b></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  <b>have</b> hirr : Irreducible Q := (Ideal.prime_of_isPrime hHyp_1612 hQ).irreducible</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  <i>rw</i> [pow_dvd_iff_le_emultiplicity, emultiplicity_eq_count_normalizedFactors hirr hI, normalize_eq,</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    Nat.cast_le]</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a></span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a><b>theorem</b> <a href="../../graph/index.html#65713" title="Show dependencies">normalizedFactors_eq</a> {I J : Ideal R} (hI : I ≠ ⊥) (hThreshold : J ≠ ⊥)</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    (h : ∀ Q : Ideal R, Q.IsPrime → Q ≠ ⊥ →</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>      Multiset.count Q (normalizedFactors I) = Multiset.count Q (normalizedFactors J)) : I = J := <b>by</b></span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <b>have</b> hf : normalizedFactors I = normalizedFactors J := <b>by</b></span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <i>ext</i> Q</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    by_cases hQ : Q ∈ normalizedFactors I ∨ Q ∈ normalizedFactors J</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    · <b>have</b> hp : Prime Q := <b>by</b></span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>        <i>rcases</i> hQ <b>with</b> hQ | hQ &lt;;&gt; <i>exact</i> prime_of_normalized_factor Q hQ</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>      <i>exact</i> h Q (Ideal.isPrime_of_prime hp) (<b>by</b> <i>simpa</i> using hp.ne_zero)</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    · push Not at hQ</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>      <i>rw</i> [Multiset.count_eq_zero.mpr hQ.1, Multiset.count_eq_zero.mpr hQ.2]</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>  <i>exact</i> associated_iff_eq.mp ((prod_normalizedFactors hI).symm.trans</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    (hf ▸ prod_normalizedFactors hThreshold))</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a></span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>omit [DecidableEq (Ideal R)] <b>in</b></span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a><b>theorem</b> <a href="../../graph/index.html#65714" title="Show dependencies">radical_dvd</a> {Q I : Ideal R} [hQ : Q.IsPrime] (hHyp_1612 : Q ≠ ⊥) (hI : I ≠ ⊥) :</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    ¬ Q ^ 2 ∣ I.radical := <b>by</b></span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <i>rintro</i> ⟨C, hC⟩</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <b>have</b> hR : I.radical ≠ ⊥ := <b>fun</b> h =&gt; hI (le_bot_iff.mp (h ▸ Ideal.le_radical))</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>  <b>have</b> hNe : C ≠ ⊥ := <b>by</b> <i>rintro</i> <i>rfl</i>; <i>exact</i> hR (<b>by</b> <i>rw</i> [hC, Ideal.mul_bot])</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  <b>have</b> hle : Q * C ≤ I.radical := <b>by</b></span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    <i>intro</i> x hx</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    <b>have</b> hx2 : x ^ 2 ∈ I.radical := <b>by</b></span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>      <b>have</b> := Ideal.pow_mem_pow hx 2</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>      <i>rw</i> [mul_pow] at this</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>      <i>rw</i> [hC]</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>      <i>exact</i> Ideal.mul_mono_right (Ideal.pow_le_self two_ne_zero) this</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    <b>have</b> hx' : x ∈ I.radical.radical := ⟨2, hx2⟩</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>    <i>rwa</i> [Ideal.radical_idem] at hx'</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>  <i>rw</i> [hC, ← Ideal.dvd_iff_le, pow_two, mul_assoc] at hle</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>  <b>have</b> hNonzero : Q * C ≠ 0 := mul_ne_zero (<b>by</b> <i>simpa</i> using hHyp_1612) (<b>by</b> <i>simpa</i> using hNe)</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>  <b>have</b> h1 : Q * (Q * C) ∣ 1 * (Q * C) := <b>by</b> <i>rwa</i> [one_mul]</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>  <i>exact</i> hQ.ne_top (Ideal.isUnit_iff.mp (isUnit_of_dvd_one ((mul_dvd_mul_iff_right hNonzero).mp h1)))</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a></span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a><b>end</b> AevalTranscendentalCriterion</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a><b>end</b> Dedekind</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a></span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a></span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a><b>namespace</b> AevalTranscendentalCriterion</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a><b>open</b> Polynomial IntermediateField UniqueFactorizationMonoid IsLocalRing nonZeroDivisors</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a></span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a><b>variable</b> (k : <b>Type</b>) {K : <b>Type</b>} [Field k] [Field K] [Algebra k K] (t : K) (P : k[X])</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>  [Fact (Transcendental k t)] [Fact (Irreducible P)]</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a></span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a><b>attribute</b> [local <b>instance</b>] adjoinSimpleAevalValue_3 isFractionRing_lemma_4 idealSpan_lemma_2</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a></span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a><b>abbrev</b> <a href="../../graph/index.html#65715" title="Show dependencies">algebraMapValue_22</a> : integralClosure (localRing k t P) K :=</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  algebraMap (localRing k t P) _ (algebraMap k[X] (localRing k t P) P)</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a></span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a><b>theorem</b> <a href="../../graph/index.html#65716" title="Show dependencies">aeval_eq_117</a> : (algebraMapValue_22 k t P : K) = aeval t P := <b>by</b></span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>  <i>change</i> algebraMap (localRing k t P) K (algebraMap k[X] _ P) = _</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>  <i>rw</i> [algebraMap_eq_108, Subalgebra.coe_algebraMap, algebraMapAeval_eq_4]</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a></span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a><b>theorem</b> <a href="../../graph/index.html#65717" title="Show dependencies">algebraMapValue22_ne_zero</a> : algebraMapValue_22 k t P ≠ 0 := <b>by</b></span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>  <i>intro</i> h</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>  <b>have</b> h' := congrArg (<b>fun</b> x : integralClosure (localRing k t P) K =&gt; (x : K)) h</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>  <i>simp</i> only [aeval_eq_117, ZeroMemClass.coe_zero] at h'</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>  <i>exact</i> (Fact.out : Irreducible P).ne_zero ((transcendental_iff.mp Fact.out) _ h')</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a></span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a><b>theorem</b> <a href="../../graph/index.html#65718" title="Show dependencies">maximalIdeal_lemma</a> :</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>    (maximalIdeal (localRing k t P)).map (algebraMap (localRing k t P) (integralClosure (localRing k t P) K)) =</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>      Ideal.span {algebraMapValue_22 k t P} := <b>by</b></span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>  <i>rw</i> [← IsLocalization.AtPrime.map_eq_maximalIdeal (Ideal.span {P}) (localRing k t P), Ideal.map_span,</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>    Set.image_singleton, Ideal.map_span, Set.image_singleton]</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a></span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a><b>theorem</b> <a href="../../graph/index.html#65719" title="Show dependencies">maximalIdealAlgebraMap_le</a> (Q : Ideal (integralClosure (localRing k t P) K)) [Q.IsPrime] (hQ : Q ≠ ⊥) :</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>    (maximalIdeal (localRing k t P)).map (algebraMap (localRing k t P) _) ≤ Q := <b>by</b></span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>  <i>rw</i> [Ideal.map_le_iff_le_comap]</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>  <b>have</b> hContradiction : Q.comap (algebraMap (localRing k t P) (integralClosure (localRing k t P) K)) ≠ ⊥ :=</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>    Ideal.IsIntegral.under_ne_bot (localRing k t P) hQ</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>  <b>have</b> : (Q.comap (algebraMap (localRing k t P) (integralClosure (localRing k t P) K))).IsMaximal :=</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>    Ideal.IsPrime.isMaximal inferInstance hContradiction</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>  <i>exact</i> (IsLocalRing.eq_maximalIdeal this).ge</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a></span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a><b>variable</b> [FiniteDimensional k⟮t⟯ K] [CharZero k]</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a></span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a><b>abbrev</b> <a href="../../graph/index.html#65720" title="Show dependencies">algebraMapCompValue_6</a> : Algebra ℚ (localRing k t P) :=</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>  ((algebraMap k[X] (localRing k t P)).comp (C.comp (algebraMap ℚ k))).toAlgebra</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a></span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a><b>theorem</b> <a href="../../graph/index.html#65721" title="Show dependencies">differentIdeal_ne</a> :</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>    differentIdeal (localRing k t P) (integralClosure (localRing k t P) K) ≠ ⊥ := <b>by</b></span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>  <i>rw</i> [Ne, ← FractionalIdeal.coeIdeal_inj (K := K),</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>    coeIdeal_differentIdeal (localRing k t P) k⟮t⟯ K, FractionalIdeal.coeIdeal_bot]</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>  <i>simp</i></span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a></span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a><b>theorem</b> <a href="../../graph/index.html#65722" title="Show dependencies">differentIdeal_lemma</a> (hT : IsDedekindDomainBound_2) :</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>    differentIdeal (localRing k t P) (integralClosure (localRing k t P) K) *</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>      ((maximalIdeal (localRing k t P)).map (algebraMap (localRing k t P) _)).radical =</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>      (maximalIdeal (localRing k t P)).map (algebraMap (localRing k t P) _) := <b>by</b></span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>  classical</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>  <b>let</b> _ := algebraMapCompValue_6 k t P</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>  set I := (maximalIdeal (localRing k t P)).map</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>    (algebraMap (localRing k t P) (integralClosure (localRing k t P) K)) <b>with</b> hLocal</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>  set D := differentIdeal (localRing k t P) (integralClosure (localRing k t P) K)</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>  <b>have</b> hp : maximalIdeal (localRing k t P) ≠ ⊥ := IsDiscreteValuationRing.not_a_field _</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>  <b>have</b> hI : I ≠ ⊥ := <b>by</b></span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>    <i>rw</i> [hLocal, maximalIdeal_lemma, Ne, Ideal.span_singleton_eq_bot]</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>    <i>exact</i> algebraMapValue22_ne_zero k t P</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>  <b>have</b> hD : D ≠ ⊥ := differentIdeal_ne k t P</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>  <b>have</b> hR : I.radical ≠ ⊥ := <b>fun</b> h =&gt; hI (le_bot_iff.mp (h ▸ Ideal.le_radical))</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>  <b>have</b> hNe2 : D * I.radical ≠ ⊥ := <b>by</b></span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>    <i>rw</i> [Ne, Ideal.mul_eq_bot]</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>    tauto</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>  <i>refine</i> normalizedFactors_eq hNe2 hI <b>fun</b> Q hQ hHyp_1612 =&gt; ?_</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>  <i>rw</i> [normalizedFactors_mul hD hR, Multiset.count_add]</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>  <b>have</b> hBound : I ≤ Q := maximalIdealAlgebraMap_le k t P Q hHyp_1612</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>  set e := Multiset.count Q (normalizedFactors I)</span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>  <b>have</b> he1 : 1 ≤ e := (multisetCount_iff hHyp_1612 hI 1).mp (<b>by</b> <i>rw</i> [pow_one]; <i>exact</i> Ideal.dvd_iff_le.mpr hBound)</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>  <b>have</b> hdvd : Q ^ e ∣ I := (multisetCount_iff hHyp_1612 hI e).mpr le_rfl</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>  <b>have</b> hDvd : ¬ Q ^ (e + 1) ∣ I := <b>fun</b> h =&gt; <b>by</b></span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>    <b>have</b> := (multisetCount_iff hHyp_1612 hI _).mp h</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>    <i>omega</i></span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>  <b>have</b> hD1 : e - 1 ≤ Multiset.count Q (normalizedFactors D) :=</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>    (multisetCount_iff hHyp_1612 hD _).mp (pow_sub_one_dvd_differentIdeal_aux (localRing k t P) k⟮t⟯ K Q</span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>      (<b>by</b> <i>omega</i>) hp hdvd)</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>  <b>have</b> hStrict : Multiset.count Q (normalizedFactors D) &lt; e := <b>by</b></span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a>    by_contra h</span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a>    <i>exact</i> hT _ _ _ Q e hp (<b>by</b> <i>omega</i>) hdvd hDvd ((multisetCount_iff hHyp_1612 hD e).mpr (<b>by</b> <i>omega</i>))</span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>  <b>have</b> hR1 : 1 ≤ Multiset.count Q (normalizedFactors I.radical) :=</span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>    (multisetCount_iff hHyp_1612 hR 1).mp (<b>by</b> <i>rw</i> [pow_one, Ideal.dvd_iff_le]; <i>exact</i> hQ.radical_le_iff.mpr hBound)</span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>  <b>have</b> hStrict2 : Multiset.count Q (normalizedFactors I.radical) &lt; 2 := <b>by</b></span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>    by_contra h</span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a>    <i>exact</i> radical_dvd hHyp_1612 hI ((multisetCount_iff hHyp_1612 hR 2).mpr (<b>by</b> <i>omega</i>))</span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a>  <i>omega</i></span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a></span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a></span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>omit [CharZero k] <b>in</b></span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a><b>theorem</b> <a href="../../graph/index.html#65723" title="Show dependencies">maximalIdeal_iff</a> (y : K) :</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a>    (∃ r ∈ ((maximalIdeal (localRing k t P)).map</span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a>        (algebraMap (localRing k t P) (integralClosure (localRing k t P) K))).radical, (r : K) = y) ↔</span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>      ∀ O : ValuationSubring K, ValuationAevalBound k K t P O → y ∈ O ∧ O.valuation y &lt; 1 := <b>by</b></span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a>  <i>rw</i> [maximalIdeal_lemma]</span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a>  <i>constructor</i></span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>  · <i>rintro</i> ⟨r, ⟨n, hn⟩, <i>rfl</i>⟩ O hO</span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>    <i>obtain</i> ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp hn</span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a>    <b>have</b> hMem2 : (r : K) ∈ O := (isIntegral_iff_2 k t P _).mpr r.2 O hO</span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a>    <b>have</b> hMem3 : (c : K) ∈ O := (isIntegral_iff_2 k t P _).mpr c.2 O hO</span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a>    <i>refine</i> ⟨hMem2, lt_of_not_ge <b>fun</b> hLe_226 =&gt; ?_⟩</span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a>    <b>have</b> h1 : O.valuation r = 1 := le_antisymm ((O.valuation_le_one_iff _).mpr hMem2) hLe_226</span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>    <b>have</b> h2 := congrArg (<b>fun</b> x : integralClosure (localRing k t P) K =&gt; O.valuation (x : K)) hc</span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>    <i>simp</i> only [MulMemClass.coe_mul, SubmonoidClass.coe_pow, aeval_eq_117, map_mul, map_pow, h1,</span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a>      one_pow] at h2</span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a>    <b>have</b> h3 : O.valuation (c : K) * O.valuation (aeval t P) &lt; 1 :=</span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>      lt_of_le_of_lt (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).mpr hMem3)) hO.2.2</span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a>    <i>exact</i> h3.ne h2</span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>  · <i>intro</i> h</span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>    <b>have</b> hLocal2 : IsIntegral (localRing k t P) y := (isIntegral_iff_2 k t P y).mp <b>fun</b> O hO =&gt; (h O hO).1</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a>    <i>refine</i> ⟨⟨y, hLocal2⟩, ?_, <i>rfl</i>⟩</span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a>    <i>rw</i> [Ideal.radical_eq_sInf, Ideal.mem_sInf]</span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a>    <i>rintro</i> Q ⟨hIQ, hQ⟩</span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a>    by_contra hContradiction2</span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a>    <b>let</b> AddSpace := (integralClosure (localRing k t P) K).toSubring</span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a>    <b>let</b> Q' : Ideal AddSpace := Q</span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a>    <b>have</b> : Q'.IsPrime := hQ</span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a>    <i>obtain</i> ⟨V, hV⟩ := LocalSubring.exists_le_valuationSubring (LocalSubring.ofPrime AddSpace Q')</span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>    <i>obtain</i> ⟨hsub, hloc⟩ := LocalSubring.le_def.mp hV</span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a>    <b>have</b> hPart : ∀ x ∈ integralClosure (localRing k t P) K, x ∈ V := <b>fun</b> x hx =&gt;</span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a>      hsub (LocalSubring.le_ofPrime AddSpace Q' (<b>show</b> x ∈ AddSpace <b>from</b> hx))</span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a>    <b>have</b> hPQ : algebraMapValue_22 k t P ∈ Q := hIQ (Ideal.mem_span_singleton_self _)</span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a>    <b>have</b> hmax := (IsLocalization.AtPrime.to_map_mem_maximal_iff</span>
+<span id="L357"><a href="#L357" aria-label="Line 357"></a>      (LocalSubring.ofPrime AddSpace Q').toSubring Q' (algebraMapValue_22 k t P : AddSpace)).mpr hPQ</span>
+<span id="L358"><a href="#L358" aria-label="Line 358"></a>    <b>have</b> hStrict3 : V.valuation (aeval t P) &lt; 1 := <b>by</b></span>
+<span id="L359"><a href="#L359" aria-label="Line 359"></a>      <i>rw</i> [← aeval_eq_117]</span>
+<span id="L360"><a href="#L360" aria-label="Line 360"></a>      <i>refine</i> (V.valuation_lt_one_iff ⟨_, hPart _ (algebraMapValue_22 k t P).2⟩).mp <b>fun</b> hu =&gt; ?_</span>
+<span id="L361"><a href="#L361" aria-label="Line 361"></a>      <i>exact</i> hmax (hloc.map_nonunit _ hu)</span>
+<span id="L362"><a href="#L362" aria-label="Line 362"></a>    <b>have</b> hO := valuationAevalBound_holds k t P V (<b>fun</b> a =&gt; hPart _ ((integralClosure _ K).algebraMap_mem a)) hStrict3</span>
+<span id="L363"><a href="#L363" aria-label="Line 363"></a>    <b>have</b> hunit := IsLocalization.map_units (LocalSubring.ofPrime AddSpace Q').toSubring</span>
+<span id="L364"><a href="#L364" aria-label="Line 364"></a>      (⟨(⟨y, hLocal2⟩ : AddSpace), hContradiction2⟩ : Q'.primeCompl)</span>
+<span id="L365"><a href="#L365" aria-label="Line 365"></a>    <b>have</b> hLocal3 : IsUnit (⟨y, hPart _ hLocal2⟩ : V) := hunit.map (Subring.inclusion hsub)</span>
+<span id="L366"><a href="#L366" aria-label="Line 366"></a>    <i>exact</i> ((V.valuation_eq_one_iff _).mp hLocal3).not_lt (h V hO).2</span>
+<span id="L367"><a href="#L367" aria-label="Line 367"></a></span>
+<span id="L368"><a href="#L368" aria-label="Line 368"></a></span>
+<span id="L369"><a href="#L369" aria-label="Line 369"></a><b>theorem</b> <a href="../../graph/index.html#65724" title="Show dependencies">fractionalIdeal_iff_3</a> (hT : IsDedekindDomainBound_2) (s : K) :</span>
+<span id="L370"><a href="#L370" aria-label="Line 370"></a>    s ∈ FractionalIdeal.dual (localRing k t P) k⟮t⟯</span>
+<span id="L371"><a href="#L371" aria-label="Line 371"></a>        (1 : FractionalIdeal (integralClosure (localRing k t P) K)⁰ K) ↔</span>
+<span id="L372"><a href="#L372" aria-label="Line 372"></a>      ∃ r ∈ ((maximalIdeal (localRing k t P)).map</span>
+<span id="L373"><a href="#L373" aria-label="Line 373"></a>        (algebraMap (localRing k t P) (integralClosure (localRing k t P) K))).radical,</span>
+<span id="L374"><a href="#L374" aria-label="Line 374"></a>          (r : K) = s * aeval t P := <b>by</b></span>
+<span id="L375"><a href="#L375" aria-label="Line 375"></a>  set R := ((maximalIdeal (localRing k t P)).map</span>
+<span id="L376"><a href="#L376" aria-label="Line 376"></a>    (algebraMap (localRing k t P) (integralClosure (localRing k t P) K))).radical</span>
+<span id="L377"><a href="#L377" aria-label="Line 377"></a>  set D := differentIdeal (localRing k t P) (integralClosure (localRing k t P) K)</span>
+<span id="L378"><a href="#L378" aria-label="Line 378"></a>  <b>have</b> hP0 : aeval t P ≠ 0 := <b>by</b> <i>rw</i> [← aeval_eq_117]; exact_mod_cast algebraMapValue22_ne_zero k t P</span>
+<span id="L379"><a href="#L379" aria-label="Line 379"></a>  <b>have</b> hLocal4 : FractionalIdeal.dual (localRing k t P) k⟮t⟯</span>
+<span id="L380"><a href="#L380" aria-label="Line 380"></a>      (1 : FractionalIdeal (integralClosure (localRing k t P) K)⁰ K) = (D : FractionalIdeal _ K)⁻¹ := <b>by</b></span>
+<span id="L381"><a href="#L381" aria-label="Line 381"></a>    <i>rw</i> [coeIdeal_differentIdeal (localRing k t P) k⟮t⟯ K, inv_inv]</span>
+<span id="L382"><a href="#L382" aria-label="Line 382"></a>  <b>have</b> hmul : (D : FractionalIdeal (integralClosure (localRing k t P) K)⁰ K) * (R : FractionalIdeal _ K) =</span>
+<span id="L383"><a href="#L383" aria-label="Line 383"></a>      FractionalIdeal.spanSingleton _ (aeval t P) := <b>by</b></span>
+<span id="L384"><a href="#L384" aria-label="Line 384"></a>    <i>rw</i> [← FractionalIdeal.coeIdeal_mul, differentIdeal_lemma k t P hT, maximalIdeal_lemma,</span>
+<span id="L385"><a href="#L385" aria-label="Line 385"></a>      FractionalIdeal.coeIdeal_span_singleton, ← aeval_eq_117]</span>
+<span id="L386"><a href="#L386" aria-label="Line 386"></a>    <i>rfl</i></span>
+<span id="L387"><a href="#L387" aria-label="Line 387"></a>  <b>have</b> hinv : (D : FractionalIdeal (integralClosure (localRing k t P) K)⁰ K)⁻¹ =</span>
+<span id="L388"><a href="#L388" aria-label="Line 388"></a>      FractionalIdeal.spanSingleton _ (aeval t P)⁻¹ * (R : FractionalIdeal _ K) := <b>by</b></span>
+<span id="L389"><a href="#L389" aria-label="Line 389"></a>    <i>refine</i> inv_eq_of_mul_eq_one_right ?_</span>
+<span id="L390"><a href="#L390" aria-label="Line 390"></a>    <i>rw</i> [mul_left_comm, hmul, FractionalIdeal.spanSingleton_mul_spanSingleton, inv_mul_cancel₀ hP0,</span>
+<span id="L391"><a href="#L391" aria-label="Line 391"></a>      FractionalIdeal.spanSingleton_one]</span>
+<span id="L392"><a href="#L392" aria-label="Line 392"></a>  <i>rw</i> [hLocal4, hinv, FractionalIdeal.mem_singleton_mul]</span>
+<span id="L393"><a href="#L393" aria-label="Line 393"></a>  <i>constructor</i></span>
+<span id="L394"><a href="#L394" aria-label="Line 394"></a>  · <i>rintro</i> ⟨z, hz, <i>rfl</i>⟩</span>
+<span id="L395"><a href="#L395" aria-label="Line 395"></a>    <i>obtain</i> ⟨r, hr, <i>rfl</i>⟩ := (FractionalIdeal.mem_coeIdeal _).mp hz</span>
+<span id="L396"><a href="#L396" aria-label="Line 396"></a>    <i>exact</i> ⟨r, hr, <b>by</b> <i>rw</i> [mul_comm, ← mul_assoc, mul_inv_cancel₀ hP0, one_mul]; <i>rfl</i>⟩</span>
+<span id="L397"><a href="#L397" aria-label="Line 397"></a>  · <i>rintro</i> ⟨r, hr, hrs⟩</span>
+<span id="L398"><a href="#L398" aria-label="Line 398"></a>    <i>refine</i> ⟨r, (FractionalIdeal.mem_coeIdeal _).mpr ⟨r, hr, <i>rfl</i>⟩, ?_⟩</span>
+<span id="L399"><a href="#L399" aria-label="Line 399"></a>    <i>change</i> s = (aeval t P)⁻¹ * (r : K)</span>
+<span id="L400"><a href="#L400" aria-label="Line 400"></a>    <i>rw</i> [hrs, mul_comm s, ← mul_assoc, inv_mul_cancel₀ hP0, one_mul]</span>
+<span id="L401"><a href="#L401" aria-label="Line 401"></a></span>
+<span id="L402"><a href="#L402" aria-label="Line 402"></a><b>end</b> AevalTranscendentalCriterion</span>
+<span id="L403"><a href="#L403" aria-label="Line 403"></a></span>
+<span id="L404"><a href="#L404" aria-label="Line 404"></a><b>open</b> Polynomial IntermediateField nonZeroDivisors AevalTranscendentalCriterion <b>in</b></span>
+<span id="L405"><a href="#L405" aria-label="Line 405"></a><b>theorem</b> <a href="../../graph/index.html#65725" title="Show dependencies">aevalTranscendentalCriterion_holds</a> : AevalTranscendentalCriterion := <b>by</b></span>
+<span id="L406"><a href="#L406" aria-label="Line 406"></a>  <i>intro</i> hT hU k K _ _ _ _ t P ht hfd hP s</span>
+<span id="L407"><a href="#L407" aria-label="Line 407"></a>  <b>have</b> : Fact (Transcendental k t) := ⟨ht⟩</span>
+<span id="L408"><a href="#L408" aria-label="Line 408"></a>  <b>have</b> : Fact (Irreducible P) := ⟨hP⟩</span>
+<span id="L409"><a href="#L409" aria-label="Line 409"></a>  <b>let</b> _ := adjoinSimpleAevalValue_3 k t</span>
+<span id="L410"><a href="#L410" aria-label="Line 410"></a>  <b>have</b> hL : (∀ x ∈ valuationSubringValue_3 k K t P, ∃ a b : k[X], ¬ P ∣ b ∧</span>
+<span id="L411"><a href="#L411" aria-label="Line 411"></a>      (Algebra.trace k⟮t⟯ K (s * x) : K) = aeval t a / aeval t b) ↔</span>
+<span id="L412"><a href="#L412" aria-label="Line 412"></a>      s ∈ FractionalIdeal.dual (localRing k t P) k⟮t⟯</span>
+<span id="L413"><a href="#L413" aria-label="Line 413"></a>        (1 : FractionalIdeal (integralClosure (localRing k t P) K)⁰ K) := <b>by</b></span>
+<span id="L414"><a href="#L414" aria-label="Line 414"></a>    <i>rw</i> [FractionalIdeal.mem_dual one_ne_zero]</span>
+<span id="L415"><a href="#L415" aria-label="Line 415"></a>    <i>constructor</i></span>
+<span id="L416"><a href="#L416" aria-label="Line 416"></a>    · <i>intro</i> h a ha</span>
+<span id="L417"><a href="#L417" aria-label="Line 417"></a>      <i>obtain</i> ⟨b, <i>rfl</i>⟩ := (FractionalIdeal.mem_one_iff _).mp ha</span>
+<span id="L418"><a href="#L418" aria-label="Line 418"></a>      <i>obtain</i> ⟨c, hc⟩ := (aeval_iff_10 k t P _).mpr</span>
+<span id="L419"><a href="#L419" aria-label="Line 419"></a>        (h b ((isIntegral_iff_2 k t P _).mpr b.2))</span>
+<span id="L420"><a href="#L420" aria-label="Line 420"></a>      <i>exact</i> ⟨c, Subtype.ext hc⟩</span>
+<span id="L421"><a href="#L421" aria-label="Line 421"></a>    · <i>intro</i> h x hx</span>
+<span id="L422"><a href="#L422" aria-label="Line 422"></a>      <i>obtain</i> ⟨c, hc⟩ := h (algebraMap (integralClosure (localRing k t P) K) K</span>
+<span id="L423"><a href="#L423" aria-label="Line 423"></a>        ⟨x, (isIntegral_iff_2 k t P x).mp hx⟩) ((FractionalIdeal.mem_one_iff _).mpr ⟨_, <i>rfl</i>⟩)</span>
+<span id="L424"><a href="#L424" aria-label="Line 424"></a>      <i>exact</i> (aeval_iff_10 k t P _).mp ⟨c, congrArg (<b>fun</b> e : k⟮t⟯ =&gt; (e : K)) hc⟩</span>
+<span id="L425"><a href="#L425" aria-label="Line 425"></a>  <i>rw</i> [hL, fractionalIdeal_iff_3 k t P hT s, maximalIdeal_iff k t P]</span>
+<span id="L426"><a href="#L426" aria-label="Line 426"></a>  <i>refine</i> forall₂_congr <b>fun</b> O hO =&gt; ⟨<b>fun</b> ⟨hy, hlt⟩ π hπ =&gt; ?_, <b>fun</b> h =&gt; ?_⟩</span>
+<span id="L427"><a href="#L427" aria-label="Line 427"></a>  · <i>obtain</i> ⟨z, hz, hyz⟩ := (hπ.2.2 _ hy).mp hlt</span>
+<span id="L428"><a href="#L428" aria-label="Line 428"></a>    <i>rwa</i> [hyz, mul_div_cancel_left₀ _ hπ.2.1]</span>
+<span id="L429"><a href="#L429" aria-label="Line 429"></a>  · <b>have</b> hP0 : aeval t P ≠ 0 := <b>fun</b> h0 =&gt; hP.ne_zero ((transcendental_iff.mp ht) _ h0)</span>
+<span id="L430"><a href="#L430" aria-label="Line 430"></a>    <b>have</b> hout : (aeval t P)⁻¹ ∉ O := <b>fun</b> hLocal5 =&gt; <b>by</b></span>
+<span id="L431"><a href="#L431" aria-label="Line 431"></a>      <b>have</b> h1 := mul_le_of_le_one_left' (b := O.valuation (aeval t P)⁻¹)</span>
+<span id="L432"><a href="#L432" aria-label="Line 432"></a>        (a := O.valuation (aeval t P)) ((O.valuation_le_one_iff _).mpr hLocal5)</span>
+<span id="L433"><a href="#L433" aria-label="Line 433"></a>      <i>rw</i> [← map_mul, inv_mul_cancel₀ hP0, map_one] at h1</span>
+<span id="L434"><a href="#L434" aria-label="Line 434"></a>      <i>exact</i> (lt_of_le_of_lt h1 hO.2.2).false</span>
+<span id="L435"><a href="#L435" aria-label="Line 435"></a>    <i>obtain</i> ⟨π, hπ⟩ := hU k K t ht hfd O hO.1 ⟨_, hout⟩</span>
+<span id="L436"><a href="#L436" aria-label="Line 436"></a>    <b>have</b> h1 := h π hπ</span>
+<span id="L437"><a href="#L437" aria-label="Line 437"></a>    <b>have</b> hy : s * aeval t P = π * (s * aeval t P / π) := (mul_div_cancel₀ _ hπ.2.1).symm</span>
+<span id="L438"><a href="#L438" aria-label="Line 438"></a>    <b>have</b> hMem_247 : s * aeval t P ∈ O := hy ▸ mul_mem hπ.1 h1</span>
+<span id="L439"><a href="#L439" aria-label="Line 439"></a>    <i>exact</i> ⟨hMem_247, (hπ.2.2 _ hMem_247).mpr ⟨_, h1, hy⟩⟩</span>
+<span id="L440"><a href="#L440" aria-label="Line 440"></a></span>
+<span id="L441"><a href="#L441" aria-label="Line 441"></a><b>end</b> Arithmetic.PolynomialInterpolation</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M63701 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>96 lines</span></div>
+<h1>P.M63701</h1>
+<div class="lean-file"><details class="lean-outline"><summary>4 declarations</summary><ul><li><a href="#L18"><span>18</span>degRange_eq</a></li><li><a href="#L26"><span>26</span>reduceFiltration_le_4</a></li><li><a href="#L45"><span>45</span>iteratedGrowthBound_mono</a></li><li><a href="#L71"><span>71</span>errPrimes_le</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M47342.html" title="Open imported module">P.M47342</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>import</b> <a href="M24916.html" title="Open imported module">P.M24916</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>import</b> <a href="M86432.html" title="Open imported module">P.M86432</a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>import</b> <a href="M26432.html" title="Open imported module">P.M26432</a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> MeasureTheory</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> <b>scoped</b> BigOperators</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>namespace</b> EntropyGeometry</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>namespace</b> PrimesLemmas_2</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>open</b> MetricCone ArithmeticFiltrationModel ProjectiveFiltrations</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>variable</b> {A : ArithmeticFiltrationModel} (d : ArithmeticDegree A) {k : ℕ} (E : CastIntMatrixData A k) {p : ℤ × ℤ}</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>theorem</b> <a href="../../graph/index.html#55046" title="Show dependencies">degRange_eq</a> (hp : IsCoprime p.1 p.2) :</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    d.D (E.submoduleSystemValue.evaluationFiber (primesValue p)) = ∑ j ∈ Finset.range (2 * E.add_eq), -d.deg ((E.submoduleSystemValue.evaluationFiber (primesValue p)).step (E.add_eq - j)) := <b>by</b></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <b>have</b> ne := neZeroOrNeZero_ne_zero ℚ hp</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <b>have</b> sum := d.iocStep_eq (DegreeData.triv A) (isFinitelyGeneratedFiltration_lemma_3 E.toDetIsBoundedIntegralData E.fin ne) (E.isBoundedIntegral_holds_2 ne)</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>simp</i> only [d.triv_eq, d.trivDeg_eq] at sum</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>rw</i> [Finset.sum_neg_distrib, ← CastIntMatrixLemmas_2.iocRange_eq _ <b>fun</b> a =&gt; d.deg ((E.submoduleSystemValue.evaluationFiber (primesValue p)).step a)]</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>exact</i> sum</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a><b>theorem</b> <a href="../../graph/index.html#55047" title="Show dependencies">reduceFiltration_le_4</a> (hp : IsCoprime p.1 p.2) {P : Nat.Primes} (E' : ResSpace E P) :</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    dist (A.reduceFiltration P (E.submoduleSystemValue.evaluationFiber (primesValue p))) (E'.1.submoduleSystemValue.evaluationFiber (p.1, p.2)) ^ 2 ≤ 4 * E.add_eq * ∑ j ∈ Finset.range (2 * E.add_eq),</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>      LatticeValuation.rankDistance (A.red P ((E.submoduleSystemValue.evaluationFiber (primesValue p)).step (E.add_eq - j))) ((E'.1.submoduleSystemValue.evaluationFiber (p.1, p.2)).step (E.add_eq - j)) := <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> ne : primesValue p ≠ 0 := neZeroOrNeZero_ne_zero ℚ hp</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <b>have</b> ne' := neZeroOrNeZero_ne_zero (residueClosure P) hp</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <b>have</b> hx : StepIdentity_3 (A.reduceFiltration P (E.submoduleSystemValue.evaluationFiber (primesValue p))) 1 E.add_eq := stepIdentity_3_holds P (projectiveFiltrations_iff.2 (E.isBoundedIntegral_holds_2 ne))</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <b>have</b> hy : StepIdentity_3 (E'.1.submoduleSystemValue.evaluationFiber (p.1, p.2)) 1 E.add_eq := projectiveFiltrations_iff.2 (primes_eq E E' ▸ E'.1.isBoundedIntegral_holds_2 ne')</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> mean : (A.reduceFiltration P (E.submoduleSystemValue.evaluationFiber (primesValue p))).degreeAux = (E'.1.submoduleSystemValue.evaluationFiber (p.1, p.2)).degreeAux := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>simp</i> only [E.degree_eq_3 ne, E'.1.degree_eq_3 ne', E'.2.2.1, reduceFiltrationDegree_eq]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <b>have</b> law := (L2Filtration.jointSpectralMeasure_le hx.hasBoundedSupport_lemma hy.hasBoundedSupport_lemma).1</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>rw</i> [L2Filtration.jointSpectralMeasure_eq_11 mean, ioc_eq one_pos (r := E.add_eq) (<b>fun</b> a =&gt; <b>by</b> <i>rw</i> [← hx.1, ← hy.1])</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    (<b>fun</b> a ha =&gt; LatticeValuation.rel_eq_zero (<b>by</b> <i>rw</i> [hy.hasBoundedSupport_lemma.low a (mul_one (E.add_eq : ℝ) ▸ ha)]; <i>exact</i> le_top))</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    (<b>fun</b> a ha =&gt; LatticeValuation.rel_eq_zero (<b>by</b> <i>rw</i> [hx.2.2 a (mul_one (E.add_eq : ℝ) ▸ ha)]; <i>exact</i> bot_le))] at law</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>simp</i> only [one_mul, mul_one] at law</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>rw</i> [CastIntMatrixLemmas_2.iocRange_eq _ <b>fun</b> a =&gt;</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    LatticeValuation.rel ((A.reduceFiltration P (E.submoduleSystemValue.evaluationFiber (primesValue p))).step a) ((E'.1.submoduleSystemValue.evaluationFiber (p.1, p.2)).step a)] at law</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <i>refine</i> (law.trans_eq (<b>by</b> <i>ring</i>)).trans (mul_le_mul_of_nonneg_left (Finset.sum_le_sum <b>fun</b> j _ =&gt; ?_) (<b>by</b> <i>positivity</i>))</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>exact</i> LatticeValuation.rankDistanceRel_le _ _</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a><b>theorem</b> <a href="../../graph/index.html#55048" title="Show dependencies">iteratedGrowthBound_mono</a> {C₀ C : ℝ} (h₀ : 0 ≤ C₀) (hC : 16 * C₀ + 416 ≤ C) (p : ℤ × ℤ) :</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    2 * (2 * E.add_eq * logValue_25 d E C₀ p) ≤ d.logValue_23 C E p := <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <b>have</b> hD : 0 ≤ ∑ v, d.D (E.z v) := Finset.sum_nonneg <b>fun</b> v _ =&gt; d.negNonneg_nonneg (E.fin v)</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>have</b> hh := absoluteLogHeight_nonneg p</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <b>have</b> hL : 0 ≤ Real.log (2 * E.H * (E.add_eq + 1)) := <b>by</b> exact_mod_cast Real.log_natCast_nonneg (2 * E.H * (E.add_eq + 1))</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>rw</i> [ArithmeticDegree.logValue_23, logValue_25, logSum_6]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>rcases</i> Nat.eq_zero_or_pos E.add_eq <b>with</b> hR | hR</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  · <b>have</b> : 0 ≤ C := <b>by</b> <i>linarith</i></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>simp</i> only [hR, Nat.cast_zero, mul_zero, zero_mul] at hL ⊢</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    <i>positivity</i></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> hH : (1 : ℝ) ≤ E.H := Nat.one_le_cast.2 (CastIntMatrixLemmas_2.oneLeIffNeZero_le E hR)</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> hR' : (1 : ℝ) ≤ E.add_eq := Nat.one_le_cast.2 hR</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> log : Real.log (2 * E.H * E.add_eq) ≤ Real.log (2 * E.H * (E.add_eq + 1)) :=</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    Real.log_le_log (<b>by</b> <i>positivity</i>) (<b>by</b> <i>nlinarith</i>)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>have</b> hNonneg : 0 ≤ Real.log (2 * E.H * E.add_eq) := Real.log_nonneg (<b>by</b> <i>nlinarith</i>)</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  generalize ∑ v, d.D (E.z v) = D, Real.log (2 * E.H * E.add_eq) = L₀, Real.log (2 * E.H * (E.add_eq + 1)) = L,</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    ht p = h at *</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  generalize (E.add_eq : ℝ) = R at *</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>calc</i> 2 * (2 * R * ((2 * R + 1) * (2 * (D + C₀ * R ^ 2 * L₀)) + (104 * (R + 1) ^ 2 * L + 2 * (R + 1) * h)))</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>      ≤ 2 * (2 * (R + 1) * ((2 * (R + 1)) * (2 * (D + C₀ * (R + 1) ^ 2 * L)) +</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>        (104 * ((R + 1) * (R + 1) ^ 2) * L + 2 * ((R + 1) * (R + 1) ^ 2) * h))) := <b>by</b></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>        <i>gcongr</i> &lt;;&gt; <i>nlinarith</i></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    _ = (R + 1) ^ 2 * (16 * D + (R + 1) ^ 2 * ((16 * C₀ + 416) * L + 8 * h)) := <b>by</b> <i>ring</i></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    _ ≤ (R + 1) ^ 2 * (C * D + (R + 1) ^ 2 * (C * L + C * h)) := <b>by</b> <i>gcongr</i> &lt;;&gt; <i>linarith</i></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    _ = _ := <b>by</b> <i>ring</i></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a><b>theorem</b> <a href="../../graph/index.html#55049" title="Show dependencies">errPrimes_le</a> {C₀ C : ℝ} (h₀ : 0 ≤ C₀) (torUnitsValue : d.LogPrimesBound C₀) (hC : 16 * C₀ + 416 ≤ C)</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    (hp : IsCoprime p.1 p.2) : d.D (E.submoduleSystemValue.evaluationFiber (primesValue p)) ≤ d.logValue_23 C E p ∧</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    ∃ err : Nat.Primes → ℝ, (∀ P, 0 ≤ err P) ∧</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>      (∀ s : Finset Nat.Primes, ∑ P ∈ s, err P * Real.log P ≤ d.logValue_23 C E p) ∧</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      ∀ P (E' : DetIsBoundedIntegralData (A.res P).M k), E.CastIntMatrixIdentity P E' →</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>        dist (A.reduceFiltration P (E.submoduleSystemValue.evaluationFiber (primesValue p))) (E'.submoduleSystemValue.evaluationFiber (p.1, p.2)) ^ 2 ≤ 4 * E.add_eq * err P := <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  choose! ε hLocal using <b>fun</b> j (hj : j ∈ Finset.range (2 * E.add_eq)) =&gt; exists_step_4 d E torUnitsValue hp (Finset.mem_range.1 hj)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> total : ∀ {f : ℕ → ℝ}, (∀ j ∈ Finset.range (2 * E.add_eq), f j ≤ logValue_25 d E C₀ p) →</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>      2 * ∑ j ∈ Finset.range (2 * E.add_eq), f j ≤ d.logValue_23 C E p := <b>fun</b> {f} hf =&gt; <b>by</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <b>have</b> sum := Finset.sum_le_card_nsmul _ _ _ hf</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <i>rw</i> [Finset.card_range, nsmul_eq_mul, Nat.cast_mul, Nat.cast_two] at sum</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>linarith</i> [iteratedGrowthBound_mono d E h₀ hC p]</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <i>refine</i> ⟨?_, <b>fun</b> P =&gt; 2 * ∑ j ∈ Finset.range (2 * E.add_eq), ε j P,</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <b>fun</b> P =&gt; mul_nonneg zero_le_two (Finset.sum_nonneg <b>fun</b> j hj =&gt; (hLocal j hj).nonneg P), <b>fun</b> s =&gt; ?_,</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <b>fun</b> P E' h =&gt; (reduceFiltration_le_4 E hp ⟨E', h⟩).trans ?_⟩</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  · <b>have</b> auxField_849 := total <b>fun</b> j hj =&gt; (hLocal j hj).deg_le_2</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>rw</i> [← degRange_eq d E hp] at auxField_849</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <i>linarith</i> [d.negNonneg_nonneg (isFinitelyGeneratedFiltration_lemma_3 E.toDetIsBoundedIntegralData E.fin (<b>show</b> primesValue p ≠ 0 <b>from</b> neZeroOrNeZero_ne_zero ℚ hp))]</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  · <i>simp</i> only [mul_assoc, ← Finset.mul_sum, Finset.sum_mul]</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>rw</i> [Finset.sum_comm]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>exact</i> total <b>fun</b> j hj =&gt; (hLocal j hj).log_le_13 s</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  · <i>refine</i> mul_le_mul_of_nonneg_left (le_of_le_of_eq ?_ (Finset.mul_sum ..).symm) (<b>by</b> <i>positivity</i>)</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>exact</i> Finset.sum_le_sum <b>fun</b> j hj =&gt; (hLocal j hj).eqvIsUniformLaws_2_holds P ⟨E', h⟩</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a><b>end</b> PrimesLemmas_2</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a><b>end</b> EntropyGeometry</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

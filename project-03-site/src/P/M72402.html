@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M72402 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>66 lines</span></div>
+<h1>P.M72402</h1>
+<div class="lean-file"><details class="lean-outline"><summary>9 declarations</summary><ul><li><a href="#L9"><span>9</span>primrec_pow</a></li><li><a href="#L16"><span>16</span>primrec_factorial</a></li><li><a href="#L25"><span>25</span>add</a></li><li><a href="#L28"><span>28</span>mul</a></li><li><a href="#L31"><span>31</span>pow</a></li><li><a href="#L34"><span>34</span>primrecFactorial_lemma_2</a></li><li><a href="#L37"><span>37</span>tower</a></li><li><a href="#L45"><span>45</span>primrec_skolemExplicit</a></li><li><a href="#L63"><span>63</span>computable_skolemExplicit</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M74068.html" title="Open imported module">P.M74068</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>namespace</b> Arithmetic.Roth.Subspace</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>namespace</b> PrimitiveRecursion</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>variable</b> {α : <b>Type</b>} [Primcodable α]</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>theorem</b> <a href="../../graph/index.html#62765" title="Show dependencies">primrec_pow</a> : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := <b>by</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>  <i>refine</i> (Primrec.nat_rec (f := <b>fun</b> _ : ℕ =&gt; 1) (g := <b>fun</b> a p =&gt; p.2 * a) (Primrec.const 1)</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    (Primrec.nat_mul.comp (Primrec.snd.comp Primrec.snd) Primrec.fst)).of_eq <b>fun</b> a b =&gt; ?_</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  <i>induction</i> b <b>with</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  | zero =&gt; <i>rfl</i></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  | succ b ih =&gt; <i>simp</i> only [ih, pow_succ]</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>theorem</b> <a href="../../graph/index.html#62766" title="Show dependencies">primrec_factorial</a> : Primrec Nat.factorial := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>refine</i> (Primrec.nat_rec' (f := id) (g := <b>fun</b> _ : ℕ =&gt; 1) (h := <b>fun</b> _ p =&gt; (p.1 + 1) * p.2)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    Primrec.id (Primrec.const 1)</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    (Primrec.nat_mul.comp (Primrec.nat_add.comp (Primrec.fst.comp Primrec.snd) (Primrec.const 1))</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>      (Primrec.snd.comp Primrec.snd))).of_eq <b>fun</b> n =&gt; ?_</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>induction</i> n <b>with</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  | zero =&gt; <i>rfl</i></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  | succ n ih =&gt; <i>simp</i> only [id, Nat.factorial_succ] at ih ⊢; <i>rw</i> [ih]</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a><b>theorem</b> <a href="../../graph/index.html#62767" title="Show dependencies">add</a> {f g : α → ℕ} (hf : Primrec f) (hg : Primrec g) : Primrec <b>fun</b> a =&gt; f a + g a :=</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  Primrec.nat_add.comp hf hg</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a><b>theorem</b> <a href="../../graph/index.html#62768" title="Show dependencies">mul</a> {f g : α → ℕ} (hf : Primrec f) (hg : Primrec g) : Primrec <b>fun</b> a =&gt; f a * g a :=</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  Primrec.nat_mul.comp hf hg</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>theorem</b> <a href="../../graph/index.html#62769" title="Show dependencies">pow</a> {f g : α → ℕ} (hf : Primrec f) (hg : Primrec g) : Primrec <b>fun</b> a =&gt; f a ^ g a :=</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  primrec_pow.comp hf hg</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>theorem</b> <a href="../../graph/index.html#62770" title="Show dependencies">primrecFactorial_lemma_2</a> {f : α → ℕ} (hf : Primrec f) : Primrec <b>fun</b> a =&gt; (f a).factorial :=</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  primrec_factorial.comp hf</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a><b>theorem</b> <a href="../../graph/index.html#62771" title="Show dependencies">tower</a> (h : ℕ) {f : α → ℕ} (hf : Primrec f) : Primrec <b>fun</b> a =&gt; AbcStatement.tower h (f a) := <b>by</b></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>induction</i> h <b>with</b></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  | zero =&gt; <i>exact</i> hf.of_eq <b>fun</b> a =&gt; <b>by</b> <i>rw</i> [AbcStatement.tower]</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  | succ h ih =&gt; <i>exact</i> (pow (Primrec.const 2) ih).of_eq <b>fun</b> a =&gt; <b>by</b> <i>rw</i> [AbcStatement.tower]</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>end</b> PrimitiveRecursion</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>open</b> PrimitiveRecursion <b>in</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a><b>theorem</b> <a href="../../graph/index.html#62772" title="Show dependencies">primrec_skolemExplicit</a> : Primrec₂ skolemExplicit := <b>by</b></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <b>have</b> c : ∀ n : ℕ, Primrec <b>fun</b> _ : ℕ × ℕ =&gt; n := <b>fun</b> n =&gt; Primrec.const n</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <b>have</b> N : Primrec <b>fun</b> p : ℕ × ℕ =&gt; p.1 := Primrec.fst</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>have</b> M : Primrec <b>fun</b> p : ℕ × ℕ =&gt; p.2 := Primrec.snd</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <b>have</b> AbcDescent := add N (c 1)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <b>have</b> hStep := add M (c 1)</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <b>have</b> F := primrecFactorial_lemma_2 N</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>have</b> hStep2 := add F (c 1)</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> P := primrecFactorial_lemma_2 (pow (mul (c 2) F) hStep2)</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>have</b> R := mul (mul (mul (pow N (c 2)) (pow hStep P)) (pow (mul (c 2) P) N))</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    (mul F (pow (mul (pow N N) (pow hStep N)) N))</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> W := pow (c 2) (pow (c 2) (tower 4 (add (add (add N N) F) (c 440))))</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> S := add (add (add (c 1) (mul P hStep)) (mul N R))</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    (mul (mul AbcDescent (mul hStep2 (mul (c 2) (pow F (c 3))))) (add M (c 2)))</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>have</b> T := add (add (mul (mul AbcDescent (mul hStep2 W)) S) R) (c 1)</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> B := add (add (mul AbcDescent (mul P (add T (c 1)))) N) P</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <i>exact</i> Primrec₂.mk (B.of_eq <b>fun</b> p =&gt; <b>by</b> <i>simp</i> only [skolemExplicit])</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>theorem</b> <a href="../../graph/index.html#62773" title="Show dependencies">computable_skolemExplicit</a> : Computable₂ skolemExplicit :=</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  primrec_skolemExplicit.to_comp</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a><b>end</b> Arithmetic.Roth.Subspace</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

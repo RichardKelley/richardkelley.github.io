@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dependency graph · Project 03</title>
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../assets/site.js"></script><style>
+
+
+#page.page-graph * {box-sizing:border-box}
+#page.page-graph {margin:0;color:var(--ink);background:var(--wash);font:15px/1.48 var(--sans)}
+#page.page-graph h1, #page.page-graph h2, #page.page-graph h3, #page.page-graph p {margin:0}
+#page.page-graph h1 {font-size:clamp(1.4rem,2.5vw,2rem);line-height:1.24;letter-spacing:-.03em;overflow-wrap:anywhere}
+#page.page-graph h2 {font-size:1.05rem;letter-spacing:-.015em}
+#page.page-graph h3, #page.page-graph .caption {font-size:.75rem;color:var(--muted);letter-spacing:.065em;text-transform:uppercase;font-weight:700}
+#page.page-graph a {text-decoration:none;color:var(--accent)}
+#page.page-graph a:hover {text-decoration:underline}
+#page.page-graph a, #page.page-graph button, #page.page-graph input, #page.page-graph select, #page.page-graph summary {touch-action:manipulation}
+#page.page-graph :focus-visible {outline:3px solid #ba680d;outline-offset:2px}
+#page.page-graph input, #page.page-graph select, #page.page-graph button {font:inherit;color:inherit;accent-color:var(--accent)}
+#page.page-graph input[type=search], #page.page-graph select, #page.page-graph button {background:white;border:1px solid #beccd0;border-radius:7px;padding:9px 11px;min-width:0}
+#page.page-graph input[type=search], #page.page-graph select {width:100%}
+#page.page-graph input::placeholder {color:#647784;opacity:1}
+#page.page-graph summary, #page.page-graph button, #page.page-graph select, #page.page-graph label:has(input[type=checkbox]) {cursor:pointer}
+#page.page-graph button:hover {border-color:var(--accent);color:var(--accent)}
+#page.page-graph code {font-family:var(--mono);overflow-wrap:anywhere;font-size:.87em}
+#page.page-graph small, #page.page-graph .muted {color:var(--muted);font-size:.83rem}
+#page.page-graph [hidden] {display:none!important}
+
+
+
+
+
+
+#page.page-graph #guide {padding:16px 24px;background:var(--mint);font-size:.9rem;line-height:1.65}
+#page.page-graph #guide p {max-width:100ch;margin:auto}
+#page.page-graph #guide p+p {margin-top:6px}
+#page.page-graph #notice {padding:22px;background:var(--gold);color:var(--amber)}
+#page.page-graph #app {display:grid;grid-template-columns:clamp(285px,25vw,380px) minmax(0,1fr);min-height:calc(100vh - 65px)}
+#page.page-graph aside {background:white;border-right:1px solid var(--border);min-width:0}
+#page.page-graph #sidebar {position:sticky;top:0;max-height:100vh;display:flex;flex-direction:column}
+#page.page-graph #quick {display:none}
+#page.page-graph .controls {padding:18px;display:grid;gap:11px;border-bottom:1px solid var(--border)}
+#page.page-graph .find {position:relative}
+#page.page-graph .find kbd {position:absolute;right:10px;top:9px;font-size:.84rem;border:1px solid var(--border);border-radius:4px;padding:1px 6px;color:var(--muted);pointer-events:none}
+#page.page-graph .find input:not(:placeholder-shown)+kbd {display:none}
+#page.page-graph .check {display:flex;align-items:center;gap:8px;font-size:.87rem}
+#page.page-graph .check input {margin:0;width:16px;height:16px}
+#page.page-graph #browser {overflow:auto;padding:13px 10px 24px;overscroll-behavior:contain}
+#page.page-graph #browseHeading {padding:3px 8px 9px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+#page.page-graph #clear {padding:3px 9px;font-size:.79rem}
+#page.page-graph .item {display:block;padding:10px 11px;color:var(--ink);border-radius:7px;overflow-wrap:anywhere;min-width:0}
+#page.page-graph .item:hover {background:var(--wash);text-decoration:none}
+#page.page-graph .item:hover strong {color:var(--accent)}
+#page.page-graph .item[aria-current=page] {background:var(--mint);color:#095b51}
+#page.page-graph .item strong {display:block;font-size:.9rem;line-height:1.38;font-weight:620}
+#page.page-graph .item small {display:block;font-size:.76rem;line-height:1.4;margin-top:3px}
+#page.page-graph .root {display:flex;align-items:center;gap:10px}
+#page.page-graph .root .number {color:var(--accent);font:600 .8rem var(--mono);min-width:1.3em}
+#page.page-graph .more {display:block;margin:12px auto;font-size:.85rem;color:var(--accent)}
+#page.page-graph main {padding:24px clamp(16px,2.7vw,42px) 52px;min-width:0;max-width:1500px;width:100%;margin:auto;margin-block:0}
+#page.page-graph section {min-width:0}
+#page.page-graph .row {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#page.page-graph .between {justify-content:space-between}
+#page.page-graph #source {font:600 .83rem var(--mono);overflow-wrap:anywhere}
+#page.page-graph #note {font-size:.83rem;font-weight:600}
+#page.page-graph .pill {font-weight:600;display:inline-block;font-size:.76rem;border-radius:5px;padding:3px 8px;background:#e5ebee;color:#3e5967;white-space:nowrap}
+#page.page-graph .type {color:var(--blue);background:var(--sky)}
+#page.page-graph .value {color:var(--accent);background:var(--mint)}
+#page.page-graph .scan {color:var(--amber);background:var(--gold)}
+#page.page-graph #focus {scroll-margin-top:16px}
+#page.page-graph #focus h1 {margin:12px 0}
+#page.page-graph #names {display:grid;grid-template-columns:max-content 1fr;gap:7px 14px;margin-block:8px 16px}
+#page.page-graph #names dt {font-size:.84rem;color:var(--muted)}
+#page.page-graph #names dd {margin:0;min-width:0;line-height:1.36}
+#page.page-graph #membership {gap:6px}
+#page.page-graph #membership a {display:inline-block;padding:4px 8px;border-radius:5px;color:var(--accent);background:var(--mint);font-size:.79rem}
+#page.page-graph #membership a[aria-current=page] {background:var(--accent);color:white}
+#page.page-graph #membership .muted {margin-right:4px}
+#page.page-graph #route {margin-top:13px;font-size:.88rem}
+#page.page-graph summary {color:var(--accent);font-weight:600}
+#page.page-graph #routeControls {margin-top:8px}
+#page.page-graph #route select {width:auto;max-width:100%;padding:6px}
+#page.page-graph #steps {margin:8px 0 0;padding-left:30px;font-variant-numeric:tabular-nums}
+#page.page-graph #steps li {padding:4px;overflow-wrap:anywhere}
+#page.page-graph .panel {background:white;border:1px solid var(--border);border-radius:11px;padding:17px 18px}
+#page.page-graph #visual {margin:20px 0 16px}
+#page.page-graph #plot {overflow-x:auto}
+#page.page-graph #plot svg {display:block;margin:auto;width:100%;max-width:1060px}
+#page.page-graph #plot svg.narrow {max-width:455px}
+#page.page-graph #plot rect {fill:#f5f8f8;stroke:#cbd9dd;stroke-width:1.2}
+#page.page-graph #plot text {font:14px var(--mono);fill:var(--ink)}
+#page.page-graph #plot .current rect {fill:#173d4f;stroke:none}
+#page.page-graph #plot .current text {fill:white}
+#page.page-graph #plot .axis {font:600 14px var(--sans);fill:var(--muted)}
+#page.page-graph #plot a:hover rect, #page.page-graph #plot a:focus rect {stroke:var(--accent);fill:var(--mint);stroke-width:2.5}
+#page.page-graph #plot .empty {font:italic 14px var(--sans);fill:var(--muted)}
+#page.page-graph #plot .line {fill:none;stroke-width:1.65}
+#page.page-graph #plot .viaType {stroke:var(--blue)}
+#page.page-graph #plot .viaValue {stroke:var(--accent)}
+#page.page-graph #plot .viaScan {stroke:var(--amber);stroke-dasharray:5 3}
+#page.page-graph #legend {font-size:.81rem;color:var(--muted);margin-block:4px 0;gap:15px}
+#page.page-graph .dot::before {content:"";display:inline-block;vertical-align:middle;width:17px;margin-right:5px;border-top:2px solid var(--accent)}
+#page.page-graph .dot.isType::before {border-color:var(--blue)}
+#page.page-graph .dot.isScan::before {border-top:dashed 2px var(--amber)}
+#page.page-graph #lists {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#page.page-graph #lists h2 {display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-bottom:12px}
+#page.page-graph #lists .item {border-top:1px solid var(--border);border-radius:0;padding:12px 3px}
+#page.page-graph #lists .item strong {font-family:var(--mono);font-size:.85rem}
+#page.page-graph #lists .item small {overflow-wrap:anywhere}
+#page.page-graph #lists .meta {display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:5px}
+#page.page-graph #lists .meta .pill {padding:1px 6px;font-size:.72rem}
+#page.page-graph #lists .meta small {margin-top:0}
+#page.page-graph #edgeQuery {width:min(100%,250px);font-size:.85rem;padding:7px 10px}
+#page.page-graph #filterInfo {font-size:.85rem;color:var(--muted);margin:9px 0 3px}
+#page.page-graph .emptyState {font-size:.87rem;color:var(--muted);padding:15px 6px}
+@media(max-width:1080px) {
+#page.page-graph #lists {grid-template-columns:1fr}
+#page.page-graph main {padding-inline:15px}
+#page.page-graph #visual {padding-inline:12px}
+}
+@media(max-width:840px) {
+#page.page-graph #app {display:block}
+#page.page-graph #sidebar {position:static;max-height:none}
+#page.page-graph #browser {max-height:265px}
+#page.page-graph #browser.compact {display:none}
+#page.page-graph #quick {display:block!important}
+#page.page-graph .controls {padding:12px 15px;grid-template-columns:1fr 1fr;gap:9px}
+#page.page-graph .controls h2 {display:none}
+#page.page-graph .find, #page.page-graph .check {grid-column:1/-1}
+#page.page-graph .check {font-size:.83rem}
+#page.page-graph select {font-size:.88rem}
+#page.page-graph main {padding:16px 12px 30px}
+
+
+
+#page.page-graph #names {grid-template-columns:1fr;gap:2px}
+#page.page-graph #names dd {margin-bottom:5px}
+}
+@media(max-width:460px) {
+#page.page-graph .controls {grid-template-columns:1fr}
+
+#page.page-graph #edgeQuery {width:100%}
+#page.page-graph .panel {padding:13px}
+}
+
+#page.page-graph {--accent:var(--blue);--border:var(--line);--wash:var(--paper);--mint:#e9effc;--sky:#e9effc;--amber:#845012;--gold:#fff1d8;--proof:#006e62}
+#page.page-graph {width:100%;max-width:1600px;margin-inline:auto;padding:0;min-width:0}
+#page.page-graph .graph-bar {display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 24px;border-bottom:1px solid var(--line)}
+#page.page-graph .graph-bar strong {font:600 1.5rem/1.2 var(--serif);letter-spacing:-.025em}
+#page.page-graph .graph-bar button {padding:5px 11px;font-size:.85rem}
+#page.page-graph #stats {margin-left:auto;color:var(--muted);font-size:.84rem;font-variant-numeric:tabular-nums}
+#page.page-graph #app {min-height:68vh}
+#page.page-graph #heading {font-family:var(--serif);font-weight:600}
+#page.page-graph h2, #page.page-graph h3 {font-family:var(--sans)}
+#page.page-graph code {background:none;border:none;padding:0;white-space:normal}
+#page.page-graph #results {display:block}
+#page.page-graph .item[aria-current=page] {color:var(--blue)}
+#page.page-graph .value {color:var(--proof);background:#e2f4ee}
+#page.page-graph #plot .current rect {fill:var(--ink)}
+#page.page-graph #plot .viaValue {stroke:var(--proof)}
+#page.page-graph #plot #viaValue path {fill:var(--proof)}
+#page.page-graph #plot #viaType path {fill:var(--blue)}
+#page.page-graph .dot:not(.isType):not(.isScan)::before {border-color:var(--proof)}
+@media(max-width:840px) {
+#page.page-graph .graph-bar {padding:14px 15px;gap:8px}
+#page.page-graph .graph-bar button {margin-left:auto}
+#page.page-graph #stats {order:3;width:100%;font-size:.79rem}
+}
+</style>
+</head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../index.html"><img src="../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../index.html">Proof idea</a><a href="../notes/index.html">Notes</a><a href="../graph/index.html" aria-current="page">Dependency graph</a><a href="../src/index.html">Lean source</a><a href="../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-graph">
+<div class="graph-bar"><strong>Dependency graph</strong>
+  <span id="stats" role="status">Reading declarations…</span>
+  <button id="help" aria-expanded="false" aria-controls="guide">Guide</button>
+</div>
+<div id="guide" hidden>
+  <p>Choose a final proof or press <kbd>/</kbd> to search by Lean name, original name or module.
+    Spaces separate search terms. Press <kbd>Enter</kbd> to open the first match or <kbd>Esc</kbd> to clear the search.
+    Use your browser’s Back and Forward buttons to retrace a proof.</p>
+  <p>An arrow points from a declaration to one of its direct dependencies. A type edge comes from the statement.
+    A body edge comes from a proof or definition. A dependency present in both lists is drawn once and has both tags below.
+    Open the source link to read the Lean file. The line number is also printed for editors that ignore URL fragments.</p>
+  <p><b>Solution export</b> means the declaration was read from a verified Lean export.
+    <b>Local .olean</b> means the references came from a compiled module in this checkout.
+    In both cases the graph follows compiler-generated helpers to the next named declaration.
+    <b>Source scan</b> and dashed arrows mark an estimate from visible names in the Lean source.
+    This estimate can miss implicit references or mistake a local name for a declaration.</p>
+  <p>Export membership records which solutions include a declaration. A solution can include auxiliary results
+    outside the dependency chain of its final proof.</p>
+  <p>Each final proof links to its proof idea. Start with the <a href="../index.html">overview</a> or read about the
+    <a href="../notes/Foundations.html">vanishing argument</a> and the
+    <a href="../notes/Tangent.html">logarithmic tangent estimate</a>.</p>
+  <p>The proof filter and theorem checkbox affect search results and direct neighbors. A path always includes all intervening declarations.
+    See the <a href="../about.html">reading guide</a> or browse the <a href="../src/index.html">Lean modules</a>. The viewer runs locally from <code>index.html</code> and <code>data.js</code>.</p>
+</div>
+<p id="notice" hidden role="alert"></p>
+<noscript>Enable JavaScript to browse this local dependency graph.</noscript>
+<div id="app" hidden>
+  <aside aria-label="Declaration browser"><div id="sidebar">
+    <div class="controls">
+      <h2>Find a declaration</h2>
+      <div class="find">
+        <input type="search" id="query" autocomplete="off" spellcheck="false" aria-label="Search declarations" placeholder="Name, original name or module">
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+      <select id="quick" aria-label="Open a final proof"><option value="">Open final proof…</option></select>
+      <select id="scope" aria-label="Filter by final proof"><option value="">All final proofs</option>
+        <option value="0">Browse every declaration</option></select>
+      <label class="check"><input id="theorems" type="checkbox"> Theorems and lemmas only</label>
+    </div>
+    <div id="browser" class="compact">
+      <div id="browseHeading"><h3 id="resultCount" aria-live="polite"></h3><button id="clear" hidden>Reset</button></div>
+      <nav id="results" aria-label="Matching declarations"></nav>
+    </div>
+  </div></aside>
+  <main>
+    <section id="focus" aria-label="Selected declaration">
+      <div class="row between">
+        <div class="row"><span class="pill" id="kind"></span><span class="pill" id="origin"></span>
+          <a id="note" href="../notes/Foundations.html" hidden>Proof idea ↗</a>
+        </div>
+        <a id="source" target="_blank" rel="noopener"></a>
+      </div>
+      <h1 id="heading"></h1>
+      <dl id="names">
+        <dt>Lean name</dt><dd><code id="qualified"></code></dd>
+        <dt>Original</dt><dd><code id="original"></code></dd>
+      </dl>
+      <div id="membership" class="row"></div>
+      <details id="route">
+        <summary>Trace a path from a final proof</summary>
+        <div class="row" id="routeControls">
+          <select id="routeRoot" aria-label="Start of dependency path"></select>
+          <span class="muted" id="distance"></span>
+        </div>
+        <ol id="steps"></ol>
+      </details>
+    </section>
+    <section class="panel" id="visual">
+      <div class="row between">
+        <h2>Direct dependencies</h2>
+        <input type="search" id="edgeQuery" aria-label="Filter direct neighbors" placeholder="Filter neighbors…" spellcheck="false">
+      </div>
+      <p id="filterInfo" hidden></p>
+      <div id="plot"></div>
+      <div id="legend" class="row">
+        <span>→ depends on</span>
+        <span class="dot isType">Type</span><span class="dot">Proof or definition</span>
+        <span class="dot isScan" id="scanKey">Source scan</span>
+      </div>
+    </section>
+    <div id="lists">
+      <section class="panel"><h2>Used by <span id="inCount" class="pill"></span></h2><div id="inList"></div></section>
+      <section class="panel"><h2>Depends on <span id="outCount" class="pill"></span></h2><div id="outList"></div></section>
+    </div>
+  </main>
+</div>
+<script src="data.js"></script>
+<script>
+(() => {
+
+"use strict";
+const $ = id => document.getElementById(id);
+const count = new Intl.NumberFormat("en").format;
+const text = (id, s) => { $(id).textContent = s; };
+function el(tag, label, cls) {
+  const e = document.createElement(tag);
+  if (label != null) e.textContent = label;
+  if (cls) e.className = cls;
+  return e;
+}
+function notice(s) {
+  text("notice", s);
+  $("notice").hidden = !s;
+}
+$("help").onclick = () => {
+  $("guide").hidden = !$("guide").hidden;
+  $("help").setAttribute("aria-expanded", String(!$("guide").hidden));
+};
+if (typeof nodes === "undefined" || !Array.isArray(nodes) || !nodes.length) {
+  text("stats", "Graph unavailable");
+  notice("No declarations loaded. Keep data.js next to index.html and reopen this page.");
+} else {
+  try { start(nodes); }
+  catch (error) {
+    text("stats", "Graph unavailable");
+    notice("Unable to read the local graph. " + error.message);
+    console.error(error);
+  }
+}
+function start(rows) {
+  // Row fields are shared with the graph exporter. Keep raw names intact for exact lookup.
+  const OLD=0, NAME=1, MODULE=2, LINE=3, KIND=4, MASK=5, TYPE=6, VALUE=7, SCAN=8;
+  const total = rows.length;
+  const base = name => name.slice(name.lastIndexOf(".") + 1);
+  const short = id => base(rows[id][NAME]);
+  const isTheorem = id => ["theorem","lemma"].includes(rows[id][KIND]);
+  const origin = id => rows[id][SCAN] ? "Source scan" :
+    rows[id][MASK] ? "Solution export" : "Local .olean";
+  const solution = row => row[MODULE].slice("Statements.".length).replace(/Proved[A-Z]*$/, "");
+  const labels = {
+    EffectiveMordell:"Effective Mordell",
+    EffectiveMordellSharp:"Effective Mordell · sharp",
+    EffectiveRidout:"Effective Ridout",
+    ErdosSzemeredi:"Erdős–Szemerédi",
+    FueterPolyaExplicit:"Fueter–Pólya · explicit",
+    HeightConjecture:"Height conjecture",
+    SkolemPositivity:"Skolem positivity",
+    SkolemProblem:"Skolem problem",
+    UniformMordellCountSharp:"Uniform Mordell count · sharp"
+  };
+  const notes = {
+    EffectiveMordell:"Curves", EffectiveMordellSharp:"Curves", UniformMordellCountSharp:"Curves",
+    EffectiveRidout:"Approximation", SkolemPositivity:"Approximation", SkolemProblem:"Approximation",
+    ErdosSzemeredi:"SumProduct", FueterPolyaExplicit:"Injectivity", HeightConjecture:"Heights"
+  };
+  const roots = [];
+  const searchIndex = new Array(total);
+  const offsets = new Uint32Array(total + 1);
+  let theoremCount = 0;
+  for (let id=0; id<total; id++) {
+    const r = rows[id];
+    if (r[MODULE].startsWith("Statements.") && base(r[OLD]) === "w765667") roots.push(id);
+    if (isTheorem(id)) theoremCount++;
+    searchIndex[id] = (r[NAME] + " " + r[OLD] + " " + r[MODULE]).toLowerCase();
+  }
+  const key = id => solution(rows[id]);
+  const label = id => labels[key(id)] || key(id);
+  roots.sort((a,b) => key(a).localeCompare(key(b),"en"));
+  roots.forEach((id,i) => {
+    $("quick").add(new Option(label(id), String(id)));
+    $("scope").add(new Option("In " + label(id), String(1 << i)));
+  });
+  const rootSet = new Set(roots);
+
+  // Store each edge once per endpoint. Low bits distinguish type, value and both.
+  // Prefix sums allow all incoming lists to share one compact typed array.
+  const flags = new Uint8Array(total);
+  function visit(id, emit) {
+    const r = rows[id], touched = [];
+    for (const which of [TYPE, VALUE]) {
+      for (const target of r[which]) {
+        if (target === id) continue;
+        if (!flags[target]) touched.push(target);
+        flags[target] |= which === TYPE ? 1 : 2;
+      }
+    }
+    for (const target of touched) {
+      emit(target, flags[target]);
+      flags[target] = 0;
+    }
+  }
+  for (let id=0; id<total; id++) visit(id, target => offsets[target+1]++);
+  for (let id=1; id<=total; id++) offsets[id] += offsets[id-1];
+  const incoming = new Uint32Array(offsets[total]), next = offsets.slice();
+  for (let id=0; id<total; id++) {
+    visit(id, (target, tag) => { incoming[next[target]++] = id*4+tag; });
+  }
+  text("stats", count(total) + " declarations  ·  " + count(theoremCount) + " theorems and lemmas  ·  " +
+    count(incoming.length) + " edges");
+  let selected = -1, premiseEdges = [], callerEdges = [], matches = [];
+  function currentFilter() {
+    const scope = Number($("scope").value);
+    const theorems = $("theorems").checked;
+    return id => (!theorems || isTheorem(id)) && (!scope || !!(rows[id][MASK] & scope));
+  }
+  function words(input) {
+    return input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  }
+  const contains = (id,tokens) => tokens.every(t => searchIndex[id].includes(t));
+  function link(id, label, cls) {
+    const a = el("a",label,cls);
+    a.href = "#" + id;
+    a.title = rows[id][NAME];
+    if (id === selected) a.setAttribute("aria-current","page");
+    return a;
+  }
+  function paged(box, data, render, size, empty) {
+    box.replaceChildren();
+    if (!data.length) {
+      box.append(el("p",empty,"emptyState"));
+      return;
+    }
+    let start = 0;
+    const more = el("button",null,"more");
+    function append() {
+      more.remove();
+      const fragment = document.createDocumentFragment();
+      const stop = Math.min(start + size, data.length);
+      while (start<stop) fragment.append(render(data[start++]));
+      if (start<data.length) {
+        more.textContent = "Show " + count(Math.min(size, data.length-start)) + " more";
+        fragment.append(more);
+      }
+      box.append(fragment);
+    }
+    more.onclick = append;
+    append();
+  }
+  function showResult(id) {
+    const r = rows[id], a = link(id,null,"item");
+    a.append(el("strong",r[NAME]), el("small",r[KIND] + " · " + r[MODULE] + " · L" + r[LINE]));
+    return a;
+  }
+  function browse() {
+    const terms = words($("query")), allowed = currentFilter();
+    const home = roots.length && !terms.length && !$("scope").value;
+    $("clear").hidden = !!home && !$("theorems").checked;
+    $("browser").classList.toggle("compact",!!home);
+    $("browser").scrollTop = 0;
+    if (home) {
+      text("resultCount","Final proofs · " + roots.length);
+      matches = roots;
+      paged($("results"),roots,id => {
+        const a = link(id,null,"item root");
+        const number = String(roots.indexOf(id)+1).padStart(2,"0");
+        a.append(el("span",number,"number"),el("strong",label(id)));
+        return a;
+      },30,"");
+      return;
+    }
+    const exact = [], prefix = [], rest = [];
+    for (let id=0; id<total; id++) {
+      if (!allowed(id) || !contains(id,terms)) continue;
+      if (!terms.length) { rest.push(id); continue; }
+      const r = rows[id], a = base(r[NAME]).toLowerCase(), b = base(r[OLD]).toLowerCase();
+      if (terms.length===1 && (a===terms[0] || b===terms[0] || r[NAME].toLowerCase()===terms[0] ||
+          r[OLD].toLowerCase()===terms[0])) exact.push(id);
+      else if (terms.some(t => a.startsWith(t) || b.startsWith(t))) prefix.push(id);
+      else rest.push(id);
+    }
+    matches = exact.concat(prefix,rest);
+    text("resultCount",count(matches.length) + (matches.length===1 ? " match" : " matches"));
+    paged($("results"), matches, showResult, 45, "No matching declarations. Try another name or reset the filters.");
+  }
+
+  // Traverse reverse edges from the focus. This also finds the shortest path
+  // to a final proof when many intermediate declarations are shared.
+  function trace() {
+    const steps = $("steps"), root = Number($("routeRoot").value);
+    steps.replaceChildren();
+    if ($("route").hidden || !$("route").open) return;
+    const successor = new Int32Array(total).fill(-1);
+    const queue = new Uint32Array(total);
+    let head = 0, end = 0;
+    successor[selected] = selected;
+    queue[end++] = selected;
+    while (head<end && successor[root]<0) {
+      const id = queue[head++];
+      for (let k=offsets[id]; k<offsets[id+1]; k++) {
+        const parent = incoming[k] >>> 2;
+        if (successor[parent]>=0) continue;
+        successor[parent] = id;
+        queue[end++] = parent;
+      }
+    }
+    if (successor[root]<0) {
+      text("distance","Included in this export, with no recorded path from the final proof.");
+      return;
+    }
+    let scans = 0, length = 0;
+    for (let at=root; ; at=successor[at]) {
+      const li = el("li");
+      li.append(link(at,rows[at][NAME]));
+      if (at!==selected && rows[at][SCAN]) {
+        scans++;
+        li.append(" ",el("span","source scan","pill scan"));
+      }
+      steps.append(li);
+      if (at===selected) break;
+      length++;
+    }
+    text("distance",count(length) + (length===1 ? " edge" : " edges") +
+      (scans ? " · " + count(scans) + " from source scans" : ""));
+  }
+  function membership() {
+    const box = $("membership"), picker = $("routeRoot"), oldChoice = picker.value;
+    picker.replaceChildren();
+    box.replaceChildren(el("span","Included in","muted"));
+    roots.forEach((id, i) => {
+      if (id!==selected && !(rows[selected][MASK] & (1<<i))) return;
+      box.append(link(id,label(id)));
+      if (id!==selected) picker.add(new Option(label(id),String(id)));
+    });
+    if (box.children.length===1) box.replaceChildren(el("span","Outside the nine solution exports","muted"));
+    $("route").hidden = !picker.options.length;
+    const filteredRoot = roots.find((id,i) => Number($("scope").value)===(1<<i));
+    const preference = filteredRoot===undefined ? oldChoice : String(filteredRoot);
+    if ([...picker.options].some(o => o.value===preference)) picker.value = preference;
+    trace();
+  }
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  function svg(tag, attrs, content) {
+    const e = document.createElementNS(svgNS, tag);
+    for (const [k,v] of Object.entries(attrs)) e.setAttribute(k,v);
+    if (content!=null) e.textContent = content;
+    return e;
+  }
+  const truncated = (s,n) => s.length<=n ? s : s.slice(0,n-8)+"…"+s.slice(-7);
+  const narrow = () => $("plot").clientWidth < 670;
+  const diagramLimit = () => narrow() ? 2 : 5;
+  function diagram(left, right) {
+    const compact = narrow(), limit = diagramLimit();
+    const L = left.slice(0,limit), R = right.slice(0,limit);
+    const size = Math.max(1,L.length,R.length), height = size*48 + 46, mid = 36+size*24;
+    const picture = svg("svg",{viewBox:compact ? "0 0 420 250" : "0 0 960 "+height,
+      class:compact ? "narrow" : "wide",role:"group",
+      "aria-label":"Direct dependency graph. Arrows point from a caller to a dependency."});
+    const defs = svg("defs",{});
+    for (const [id, color] of [["viaScan","#845012"],["viaType","#315ba1"],["viaValue","#006e62"]]) {
+      const marker = svg("marker",{id, viewBox:"0 0 8 8", markerWidth:6, markerHeight:6,
+        refX:7, refY:4, orient:"auto"});
+      marker.append(svg("path",{d:"M0 0 L8 4 L0 8Z",fill:color}));
+      defs.append(marker);
+    }
+    picture.append(defs);
+    const links = svg("g",{}), boxes = svg("g",{});
+    picture.append(links, boxes);
+    function box(x,y,id,current,halfWidth=134) {
+      const name = rootSet.has(id) ? label(id) : short(id);
+      const node = current ? svg("g",{class:"current"}) :
+        svg("a",{href:"#"+id,"aria-label":rows[id][NAME]});
+      node.append(svg("title",{},rows[id][NAME]),
+        svg("rect",{x:x-halfWidth,y:y-18,width:halfWidth*2,height:36,rx:7}),
+        svg("text",{x,y:y+5,"text-anchor":"middle"},truncated(name,Math.floor((2*halfWidth-18)/8.5))));
+      boxes.append(node);
+    }
+    function axis(x,name,y=23) {
+      boxes.append(svg("text",{x,y,"text-anchor":"middle",class:"axis"},name));
+    }
+    function side(edges,totalEdges,before) {
+      const centerX = compact ? 210 : before ? 138 : 822;
+      const centerY = compact ? before ? 51 : 199 : mid;
+      axis(centerX,(before ? "Used by" : "Depends on") + " · " +
+        (totalEdges > limit ? edges.length + " of " : "") + count(totalEdges),compact && !before ? 241 : 23);
+      if (!edges.length) boxes.append(svg("text",{x:centerX,y:centerY+5,"text-anchor":"middle",class:"empty"},
+        "No matching neighbors"));
+      edges.forEach((edge,i) => {
+        const shift = i-(edges.length-1)/2;
+        const id = edge>>>2, x = centerX + (compact ? shift*212 : 0), y = centerY + (compact ? 0 : shift*48);
+        const from = before ? id : selected;
+        const style = rows[from][SCAN] ? "viaScan" : edge&2 ? "viaValue" : "viaType";
+        let d;
+        if (compact) {
+          const x1 = before ? x : centerX+shift*145, x2 = before ? centerX+shift*145 : x;
+          const y1 = before ? y+18 : 143, y2 = before ? 107 : y-18;
+          d = "M"+x1+" "+y1+" C"+x1+" "+(y1+18)+" "+x2+" "+(y2-18)+" "+x2+" "+(y2-1);
+        } else {
+          const x1 = before ? x+134 : 614, x2 = before ? 346 : x-134;
+          const y1 = before ? y : mid+shift*6, y2 = before ? mid+shift*6 : y;
+          d = "M"+x1+" "+y1+" C"+(x1+36)+" "+y1+" "+(x2-36)+" "+y2+" "+(x2-1)+" "+y2;
+        }
+        links.append(svg("path",{d,class:"line "+style,"marker-end":"url(#"+style+")"}));
+        box(x,y,id,false,compact && edges.length>1 ? 100 : 134);
+      });
+    }
+    side(L,left.length,true); side(R,right.length,false);
+    if (compact) box(210,125,selected,true,175);
+    else { axis(480,"Selected"); box(480,mid,selected,true); }
+    $("plot").replaceChildren(picture);
+    $("scanKey").hidden = !((rows[selected][SCAN] && R.length) || L.some(e => rows[e>>>2][SCAN]));
+  }
+
+  function edgeRow(edge, before) {
+    const id = edge>>>2, r = rows[id], origin = before ? id : selected;
+    const a = link(id,null,"item"), meta = el("div",null,"meta");
+    if (rows[origin][SCAN]) meta.append(el("span","Source scan","pill scan"));
+    if (edge&1) meta.append(el("span","Type","pill type"));
+    if (edge&2) meta.append(el("span",isTheorem(origin) ? "Proof" : "Value","pill value"));
+    meta.append(el("small",r[KIND] + " · " + r[MODULE] + " · L" + r[LINE]));
+    a.append(meta,el("strong",short(id)));
+    const full = r[NAME], dot = full.lastIndexOf(".");
+    if (dot>0) a.append(el("small",full.slice(0,dot)));
+    return a;
+  }
+  function neighbors() {
+    const terms = words($("edgeQuery")), allowed = currentFilter();
+    const keep = edge => allowed(edge>>>2) && contains(edge>>>2,terms);
+    const left = callerEdges.filter(keep), right = premiseEdges.filter(keep);
+    const status = [];
+    if (Number($("scope").value)) status.push($("scope").selectedOptions[0].text);
+    if ($("theorems").checked) status.push("Theorems and lemmas only");
+    if (terms.length) status.push("Matching neighbor names");
+    if (left.length>diagramLimit() || right.length>diagramLimit()) status.push("See the lists below for all matches");
+    text("filterInfo",status.join(" · "));
+    $("filterInfo").hidden = !status.length;
+    diagram(left,right);
+    function column(before, edges, originalSize) {
+      const key = before ? "in" : "out";
+      text(key+"Count",count(edges.length)+(edges.length===originalSize ? "" : " of "+count(originalSize)));
+      paged($(key+"List"),edges,e => edgeRow(e,before),25,originalSize ?
+        "No matches with the current filters." : before ?
+        "No recorded callers in this project." : "No recorded dependencies in this project.");
+    }
+    column(true,left,callerEdges.length);
+    column(false,right,premiseEdges.length);
+  }
+  function choose(id) {
+    selected = id;
+    const r = rows[id], title = rootSet.has(id) ? label(id) : short(id);
+    document.title = title+" · Dependency graph";
+    text("heading",title); text("kind",r[KIND]);
+    text("origin",origin(id));
+    $("origin").className = "pill " + (r[SCAN] ? "scan" : "value");
+    text("qualified",r[NAME]); text("original",r[OLD]);
+    const note = rootSet.has(id) && notes[key(id)];
+    $("note").hidden = !note;
+    if (note) $("note").href = "../notes/" + note + ".html";
+    $("source").href = "../src/" + r[MODULE].split(".").map(encodeURIComponent).join("/") + ".html#L" + r[LINE];
+    text("source",r[MODULE]+" · L"+r[LINE]+" ↗");
+    $("source").title = "Open Lean source in a new tab";
+    for (const a of $("results").querySelectorAll("a")) {
+      if (a.hash==="#"+id) a.setAttribute("aria-current","page");
+      else a.removeAttribute("aria-current");
+    }
+    $("edgeQuery").value = "";
+    callerEdges = incoming.subarray(offsets[id],offsets[id+1]);
+    premiseEdges = [];
+    visit(id,(target,tag) => premiseEdges.push(target*4+tag));
+    membership();
+    neighbors();
+  }
+  function navigate(initial) {
+    let name;
+    try { name = decodeURIComponent(location.hash.slice(1)); }
+    catch { name = location.hash.slice(1); }
+    const first = roots[0] ?? 0;
+    let id = !name ? first : /^\d+$/.test(name) ? Number(name) :
+      rows.findIndex(r => r[OLD]===name || r[NAME]===name);
+    if (!(id>=0 && id<total)) {
+      notice("No matching declaration for this link. Showing the first entry.");
+      id = first;
+    } else notice("");
+    choose(id);
+    if (!initial) {
+      if (matchMedia("(max-width:840px)").matches) $("focus").scrollIntoView();
+      else window.scrollTo(0,0);
+    }
+  }
+  function openNode(id) {
+    if (id===selected) $("focus").scrollIntoView();
+    else location.hash = String(id);
+  }
+  let timer;
+  function refresh() {
+    clearTimeout(timer);
+    browse(); neighbors();
+  }
+  $("query").oninput = () => {
+    clearTimeout(timer);
+    timer = setTimeout(browse,90);
+  };
+  $("query").onkeydown = event => {
+    if (event.key==="Enter") {
+      clearTimeout(timer); browse();
+      if (matches.length) openNode(matches[0]);
+    } else if (event.key==="Escape") {
+      event.preventDefault(); $("query").value = ""; refresh();
+    }
+  };
+  document.addEventListener("keydown", event => {
+    if (event.key==="/" && !event.altKey && !event.ctrlKey && !event.metaKey &&
+        !["INPUT","SELECT","TEXTAREA"].includes(event.target.tagName)) {
+      event.preventDefault(); $("query").focus(); $("query").select();
+    }
+  });
+  $("route").ontoggle = trace;
+  $("routeRoot").onchange = trace;
+  $("edgeQuery").oninput = neighbors;
+  $("theorems").onchange = refresh;
+  $("scope").onchange = () => { refresh(); membership(); };
+  $("quick").onchange = event => {
+    if (event.target.value!=="") openNode(Number(event.target.value));
+    event.target.value = "";
+  };
+  $("clear").onclick = () => {
+    $("query").value = ""; $("scope").value = ""; $("theorems").checked = false;
+    $("edgeQuery").value = ""; refresh(); $("query").focus();
+  };
+  window.addEventListener("hashchange", () => navigate(false));
+  $("app").hidden = false;
+  browse();
+  navigate(true);
+  let wasNarrow = narrow();
+  window.addEventListener("resize",() => {
+    if (narrow()!==wasNarrow) { wasNarrow = narrow(); neighbors(); }
+  });
+}
+
+})();
+</script>
+</div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../about.html">About this edition</a>
+<a href="../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

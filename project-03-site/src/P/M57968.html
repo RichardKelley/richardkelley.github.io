@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M57968 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>208 lines</span></div>
+<h1>P.M57968</h1>
+<div class="lean-file"><details class="lean-outline"><summary>8 declarations</summary><ul><li><a href="#L8"><span>8</span>power_le_104</a></li><li><a href="#L16"><span>16</span>sum_le_79</a></li><li><a href="#L63"><span>63</span>natAbs_lemma_2</a></li><li><a href="#L101"><span>101</span>hasSumNatAbs_lemma</a></li><li><a href="#L120"><span>120</span>natAbs_le_5</a></li><li><a href="#L136"><span>136</span>exists_exp_17</a></li><li><a href="#L149"><span>149</span>summable_lt</a></li><li><a href="#L177"><span>177</span>inSiegelUpperHalfSpaceBound_25_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M48005.html" title="Open imported module">P.M48005</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>namespace</b> Arithmetic.AbelianHeights</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>open</b> Matrix Filter Topology</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#50189" title="Show dependencies">power_le_104</a> (n : ℤ) : |(n : ℝ)| ≤ (n : ℝ) ^ 2 := <b>by</b></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a>  <i>rcases</i> eq_or_ne n 0 <b>with</b> h | h</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>  · <i>simp</i> [h]</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>  · <b>have</b> h1 : (1 : ℝ) ≤ |(n : ℝ)| := <b>by</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>      <i>rw</i> [← Int.cast_abs]</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>      exact_mod_cast Int.one_le_abs h</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    <i>nlinarith</i> [sq_abs (n : ℝ)]</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#50190" title="Show dependencies">sum_le_79</a> {g : ℕ} {c κ : ℝ} (hc : 0 &lt; c) (hκ : 0 &lt; κ)</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    (Y : Matrix (Fin g) (Fin g) ℝ) (hY : ∀ i j, c * |Y i j| ≤ min (Y i i) (Y j j))</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    (x ρ : Fin g → ℝ) (hρ : ∀ j, |ρ j| ≤ 1 / (2 * κ)) :</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    -((g : ℝ) * ∑ i, Y i i * |x i|) ≤ c * κ * (x ⬝ᵥ Y *ᵥ ρ + ρ ⬝ᵥ Y *ᵥ x) := <b>by</b></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <b>have</b> hBound : ∀ j, κ * |ρ j| ≤ 1 / 2 := <b>fun</b> j =&gt; <b>by</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    <b>have</b> h := mul_le_mul_of_nonneg_left (hρ j) hκ.le</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    <i>rwa</i> [<b>show</b> κ * (1 / (2 * κ)) = 1 / 2 <b>by</b> <i>field_simp</i>] at h</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <b>have</b> hNonneg : 0 ≤ c * κ := <b>by</b> <i>positivity</i></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <b>have</b> hAll : ∀ i j, -(Y i i * |x i| / 2 + Y j j * |x j| / 2) ≤</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>      c * κ * (x i * (Y i j * ρ j) + ρ i * (Y i j * x j)) := <b>by</b></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    <i>intro</i> i j</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <b>have</b> h1 := (le_min_iff.mp (hY i j)).1</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <b>have</b> h2 := (le_min_iff.mp (hY i j)).2</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <b>have</b> hNonneg2 : 0 ≤ Y i i := le_trans (<b>by</b> <i>positivity</i>) h1</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <b>have</b> hNonneg3 : 0 ≤ Y j j := le_trans (<b>by</b> <i>positivity</i>) h2</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <b>have</b> a1 : c * κ * |x i * (Y i j * ρ j)| ≤ Y i i * |x i| / 2 := <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>      <i>rw</i> [abs_mul, abs_mul]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>      <i>calc</i> c * κ * (|x i| * (|Y i j| * |ρ j|)) = |x i| * (c * |Y i j|) * (κ * |ρ j|) := <b>by</b> <i>ring</i></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>        _ ≤ |x i| * Y i i * (1 / 2) :=</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>          mul_le_mul (mul_le_mul_of_nonneg_left h1 (abs_nonneg _)) (hBound j) (<b>by</b> <i>positivity</i>)</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>            (mul_nonneg (abs_nonneg _) hNonneg2)</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>        _ = Y i i * |x i| / 2 := <b>by</b> <i>ring</i></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <b>have</b> a2 : c * κ * |ρ i * (Y i j * x j)| ≤ Y j j * |x j| / 2 := <b>by</b></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>      <i>rw</i> [abs_mul, abs_mul]</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      <i>calc</i> c * κ * (|ρ i| * (|Y i j| * |x j|)) = |x j| * (c * |Y i j|) * (κ * |ρ i|) := <b>by</b> <i>ring</i></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>        _ ≤ |x j| * Y j j * (1 / 2) :=</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>          mul_le_mul (mul_le_mul_of_nonneg_left h2 (abs_nonneg _)) (hBound i) (<b>by</b> <i>positivity</i>)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>            (mul_nonneg (abs_nonneg _) hNonneg3)</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>        _ = Y j j * |x j| / 2 := <b>by</b> <i>ring</i></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    <b>have</b> power_le_2 := mul_le_mul_of_nonneg_left (neg_abs_le (x i * (Y i j * ρ j))) hNonneg</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <b>have</b> power_le_4 := mul_le_mul_of_nonneg_left (neg_abs_le (ρ i * (Y i j * x j))) hNonneg</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <i>rw</i> [mul_add]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <i>linarith</i></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <b>have</b> hsum : c * κ * (x ⬝ᵥ Y *ᵥ ρ + ρ ⬝ᵥ Y *ᵥ x) =</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      ∑ i, ∑ j, c * κ * (x i * (Y i j * ρ j) + ρ i * (Y i j * x j)) := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <i>simp</i> only [dotProduct, mulVec, Finset.mul_sum, ← Finset.sum_add_distrib]</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>have</b> hrhs : ∑ i : Fin g, ∑ j : Fin g, (Y i i * |x i| / 2 + Y j j * |x j| / 2) =</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>      (g : ℝ) * ∑ i, Y i i * |x i| := <b>by</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    <i>simp</i> only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>      nsmul_eq_mul, ← Finset.mul_sum, ← Finset.sum_div]</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>ring</i></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> h := Finset.sum_le_sum <b>fun</b> i (_ : i ∈ Finset.univ) =&gt;</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    Finset.sum_le_sum <b>fun</b> j (_ : j ∈ Finset.univ) =&gt; hAll i j</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>simp</i> only [Finset.sum_neg_distrib] at h</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>rw</i> [hsum, ← hrhs]</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <i>exact</i> h</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#50191" title="Show dependencies">natAbs_lemma_2</a> {g : ℕ} {c κ : ℝ} (hc : 0 &lt; c) (hκ : 0 &lt; κ)</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    (hL : (g : ℝ) ≤ c ^ 2 * κ) (τ : Matrix (Fin g) (Fin g) ℂ) (hτ : MinBound c τ)</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    (ρ : Fin g → ℝ) (hρ : ∀ j, |ρ j| ≤ 1 / (2 * κ)) (d : Fin g → ℤ) :</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    κ * (ρ ⬝ᵥ τ.map Complex.im *ᵥ ρ) + (c ^ 2 * κ - g) * ∑ i, ((d i).natAbs : ℝ) ≤</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      κ * ((<b>fun</b> j =&gt; (d j : ℝ) + ρ j) ⬝ᵥ τ.map Complex.im *ᵥ <b>fun</b> j =&gt; (d j : ℝ) + ρ j) := <b>by</b></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <i>obtain</i> ⟨hdiag, hoff, hPart, -⟩ := hτ</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  set Y := τ.map Complex.im <b>with</b> hDef</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  set x : Fin g → ℝ := <b>fun</b> j =&gt; (d j : ℝ) <b>with</b> hx</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> hBound2 : ∀ i, c ≤ Y i i := <b>fun</b> i =&gt; <b>by</b> <i>simpa</i> [hDef] using hdiag i</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> hBound3 : ∀ i j, c * |Y i j| ≤ min (Y i i) (Y j j) := <b>fun</b> i j =&gt; <b>by</b></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    <i>simpa</i> [hDef] using hoff i j</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>have</b> hQ : c * ∑ i, Y i i * x i ^ 2 ≤ x ⬝ᵥ Y *ᵥ x := <b>by</b> <i>simpa</i> [hDef] using hPart x</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>have</b> hStep := sum_le_79 hc hκ Y hBound3 x ρ hρ</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> hLocal : (<b>fun</b> j =&gt; (d j : ℝ) + ρ j) ⬝ᵥ Y *ᵥ (<b>fun</b> j =&gt; (d j : ℝ) + ρ j) =</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>      x ⬝ᵥ Y *ᵥ x + (x ⬝ᵥ Y *ᵥ ρ + ρ ⬝ᵥ Y *ᵥ x) + ρ ⬝ᵥ Y *ᵥ ρ := <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <b>have</b> hEq : (<b>fun</b> j =&gt; (d j : ℝ) + ρ j) = x + ρ := <i>rfl</i></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>rw</i> [hEq, mulVec_add, add_dotProduct, dotProduct_add, dotProduct_add]</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>ring</i></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> hA : ∑ i, Y i i * |x i| ≤ ∑ i, Y i i * x i ^ 2 :=</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    Finset.sum_le_sum <b>fun</b> i _ =&gt;</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>      mul_le_mul_of_nonneg_left (power_le_104 (d i)) (hc.le.trans (hBound2 i))</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <b>have</b> hN : c * ∑ i, ((d i).natAbs : ℝ) ≤ ∑ i, Y i i * |x i| := <b>by</b></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>rw</i> [Finset.mul_sum]</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>refine</i> Finset.sum_le_sum <b>fun</b> i _ =&gt; ?_</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <b>have</b> hi : ((d i).natAbs : ℝ) = |x i| := <b>by</b> <i>simp</i> [hx, Nat.cast_natAbs, Int.cast_abs]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <i>rw</i> [hi]</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>exact</i> mul_le_mul_of_nonneg_right (hBound2 i) (abs_nonneg _)</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  <i>rw</i> [hLocal]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <b>have</b> hNonneg : 0 ≤ c * κ := <b>by</b> <i>positivity</i></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <b>have</b> e1 := mul_le_mul_of_nonneg_left hQ hNonneg</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> e2 := mul_le_mul_of_nonneg_left hA (<b>by</b> <i>positivity</i> : (0 : ℝ) ≤ c ^ 2 * κ)</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <b>have</b> hStep2 := mul_le_mul_of_nonneg_left hN (sub_nonneg.mpr hL)</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <b>have</b> h1 : c * ((c ^ 2 * κ - g) * ∑ i, ((d i).natAbs : ℝ)) ≤</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      c * (κ * (x ⬝ᵥ Y *ᵥ x + (x ⬝ᵥ Y *ᵥ ρ + ρ ⬝ᵥ Y *ᵥ x))) := <b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <i>linarith</i></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <b>have</b> h2 := le_of_mul_le_mul_left h1 hc</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>linarith</i></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#50192" title="Show dependencies">hasSumNatAbs_lemma</a> {r : ℝ} (h0 : 0 ≤ r) (h1 : r &lt; 1) :</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    HasSum (<b>fun</b> n : ℤ =&gt; r ^ n.natAbs) ((1 + r) / (1 - r)) := <b>by</b></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <b>have</b> e1 : (<b>fun</b> n : ℕ =&gt; r ^ ((n : ℤ).natAbs)) = <b>fun</b> n =&gt; r ^ n :=</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>funext</i> <b>fun</b> n =&gt; <b>by</b> <i>rw</i> [Int.natAbs_natCast]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>have</b> e2 : (<b>fun</b> n : ℕ =&gt; r ^ ((-((n : ℤ) + 1)).natAbs)) = <b>fun</b> n =&gt; r * r ^ n :=</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <i>funext</i> <b>fun</b> n =&gt; <b>by</b></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      <i>rw</i> [Int.natAbs_neg, <b>show</b> ((n : ℤ) + 1).natAbs = n + 1 <b>by</b> <i>omega</i>, pow_succ']</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <b>have</b> ha : HasSum (<b>fun</b> n : ℕ =&gt; r ^ ((n : ℤ).natAbs)) (1 - r)⁻¹ := <b>by</b></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <i>rw</i> [e1]</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <i>exact</i> hasSum_geometric_of_lt_one h0 h1</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <b>have</b> hb : HasSum (<b>fun</b> n : ℕ =&gt; r ^ ((-((n : ℤ) + 1)).natAbs)) (r * (1 - r)⁻¹) := <b>by</b></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <i>rw</i> [e2]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <i>exact</i> (hasSum_geometric_of_lt_one h0 h1).mul_left r</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <b>have</b> hsum : (1 + r) / (1 - r) = (1 - r)⁻¹ + r * (1 - r)⁻¹ := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <i>rw</i> [div_eq_mul_inv]</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <i>ring</i></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <i>rw</i> [hsum]</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <i>exact</i> HasSum.of_nat_of_neg_add_one (f := <b>fun</b> n : ℤ =&gt; r ^ n.natAbs) ha hb</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#50193" title="Show dependencies">natAbs_le_5</a> {g : ℕ} {r : ℝ} (h0 : 0 ≤ r) (h1 : r &lt; 1)</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    (s : Finset (Fin g → ℤ)) :</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    ∑ d ∈ s, ∏ i, r ^ (d i).natAbs ≤ ((1 + r) / (1 - r)) ^ g := <b>by</b></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>calc</i> ∑ d ∈ s, ∏ i, r ^ (d i).natAbs</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      ≤ ∑ d ∈ Fintype.piFinset <b>fun</b> i =&gt; s.image (· i), ∏ i, r ^ (d i).natAbs :=</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>        Finset.sum_le_sum_of_subset_of_nonneg</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>          (<b>fun</b> d hd =&gt; Fintype.mem_piFinset.mpr <b>fun</b> i =&gt; Finset.mem_image_of_mem _ hd)</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>          <b>fun</b> _ _ _ =&gt; <b>by</b> <i>positivity</i></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    _ = ∏ i : Fin g, ∑ n ∈ s.image (· i), r ^ n.natAbs :=</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>        (Finset.prod_univ_sum (<b>fun</b> i =&gt; s.image (· i)) <b>fun</b> _ n =&gt; r ^ n.natAbs).symm</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    _ ≤ ∏ _i : Fin g, (1 + r) / (1 - r) := <b>by</b></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>        <i>gcongr</i> <b>with</b> i</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>        <i>exact</i> sum_le_hasSum _ (<b>fun</b> _ _ =&gt; <b>by</b> <i>positivity</i>) (hasSumNatAbs_lemma h0 h1)</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    _ = ((1 + r) / (1 - r)) ^ g := <b>by</b></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>        <i>rw</i> [Finset.prod_const, Finset.card_univ, Fintype.card_fin]</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#50194" title="Show dependencies">exists_exp_17</a> (g : ℕ) : ∃ L₀ : ℝ, 0 &lt; L₀ ∧ ∀ L, L₀ ≤ L →</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    ((1 + Real.exp (-(Real.pi * L))) / (1 - Real.exp (-(Real.pi * L)))) ^ g &lt; 3 / 2 := <b>by</b></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <b>have</b> hr : Tendsto (<b>fun</b> L : ℝ =&gt; Real.exp (-(Real.pi * L))) atTop (𝓝 0) :=</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop Real.pi_pos)</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>have</b> hT : Tendsto (<b>fun</b> L : ℝ =&gt;</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>      ((1 + Real.exp (-(Real.pi * L))) / (1 - Real.exp (-(Real.pi * L)))) ^ g) atTop</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>      (𝓝 (((1 + 0) / (1 - 0)) ^ g)) :=</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    ((tendsto_const_nhds.add hr).div (tendsto_const_nhds.sub hr) (<b>by</b> <i>norm_num</i>)).pow g</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <i>rw</i> [<b>show</b> ((1 + 0) / (1 - 0) : ℝ) ^ g = 1 <b>by</b> <i>simp</i>] at hT</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <i>obtain</i> ⟨L₁, hL₁⟩ :=</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    (hT.eventually (gt_mem_nhds (<b>by</b> <i>norm_num</i> : (1 : ℝ) &lt; 3 / 2))).exists_forall_of_atTop</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <i>exact</i> ⟨max L₁ 1, <b>by</b> <i>positivity</i>, <b>fun</b> L hL =&gt; hL₁ L (le_of_max_le_left hL)⟩</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#50195" title="Show dependencies">summable_lt</a> {g : ℕ} {r r₀ : ℝ} (hr0 : 0 ≤ r) (hr1 : r &lt; 1)</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    (hB : ((1 + r) / (1 - r)) ^ g &lt; 3 / 2) (hr₀ : 0 &lt; r₀) (F : (Fin g → ℤ) → ℝ)</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    (hF0 : ∀ d, 0 ≤ F d) (hF : ∀ d, F d ≤ r₀ * ∏ i, r ^ (d i).natAbs) :</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    Summable F ∧ 2 * ∑' d : {d : Fin g → ℤ // d ≠ 0}, F d.1 &lt; r₀ := <b>by</b></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <b>have</b> hG : Summable <b>fun</b> d : Fin g → ℤ =&gt; ∏ i, r ^ (d i).natAbs :=</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    summable_of_sum_le (<b>fun</b> _ =&gt; <b>by</b> <i>positivity</i>) (natAbs_le_5 hr0 hr1)</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>refine</i> ⟨Summable.of_nonneg_of_le hF0 hF (hG.mul_left r₀), ?_⟩</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>have</b> hB1 : 1 ≤ ((1 + r) / (1 - r)) ^ g :=</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    one_le_pow₀ ((one_le_div (<b>by</b> <i>linarith</i>)).mpr (<b>by</b> <i>linarith</i>))</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <b>have</b> hfin : ∀ s : Finset {d : Fin g → ℤ // d ≠ 0},</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>      ∑ x ∈ s, ∏ i, r ^ (x.1 i).natAbs ≤ ((1 + r) / (1 - r)) ^ g - 1 := <b>by</b></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <i>intro</i> s</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <b>have</b> h0 : (0 : Fin g → ℤ) ∉ s.map (Function.Embedding.subtype _) := <b>by</b></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>      <i>simp</i> only [Finset.mem_map, Function.Embedding.coe_subtype, not_exists, not_and]</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>      <i>exact</i> <b>fun</b> x _ hx =&gt; x.2 hx</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <b>have</b> h := natAbs_le_5 hr0 hr1 (insert 0 (s.map (Function.Embedding.subtype _)))</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <i>rw</i> [Finset.sum_insert h0, Finset.sum_map] at h</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    <i>simp</i> only [Pi.zero_apply, Int.natAbs_zero, pow_zero, Finset.prod_const_one,</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      Function.Embedding.coe_subtype] at h</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    <i>linarith</i></span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  <b>have</b> hsub : ∑' d : {d : Fin g → ℤ // d ≠ 0}, F d.1 ≤ r₀ * (((1 + r) / (1 - r)) ^ g - 1) := <b>by</b></span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <i>refine</i> tsum_le_of_sum_le' (mul_nonneg hr₀.le (<b>by</b> <i>linarith</i>)) <b>fun</b> s =&gt; ?_</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>calc</i> ∑ x ∈ s, F x.1 ≤ ∑ x ∈ s, r₀ * ∏ i, r ^ (x.1 i).natAbs :=</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>          Finset.sum_le_sum <b>fun</b> x _ =&gt; hF x.1</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>      _ = r₀ * ∑ x ∈ s, ∏ i, r ^ (x.1 i).natAbs := (Finset.mul_sum _ _ _).symm</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>      _ ≤ r₀ * (((1 + r) / (1 - r)) ^ g - 1) := mul_le_mul_of_nonneg_left (hfin s) hr₀.le</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <i>nlinarith</i></span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a></span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a><b>public</b> <b>theorem</b> <a href="../../graph/index.html#50196" title="Show dependencies">inSiegelUpperHalfSpaceBound_25_holds</a> : InSiegelUpperHalfSpaceBound_25 := <b>by</b></span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  <i>intro</i> g c hc</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  <i>obtain</i> ⟨L₀, hPart2, hPart3⟩ := exists_exp_17 g</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  <i>refine</i> ⟨((g : ℝ) + L₀) / c ^ 2, ?_⟩</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>  <i>intro</i> τ _ hArg κ hArg2 ρ hρ</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <b>have</b> hPositive : 0 &lt; c ^ 2 := <b>by</b> <i>positivity</i></span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  <b>have</b> hBound4 : (g : ℝ) + L₀ ≤ c ^ 2 * κ := <b>by</b></span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <b>have</b> h := mul_le_mul_of_nonneg_left hArg2 hPositive.le</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    <i>rwa</i> [mul_div_cancel₀ _ hPositive.ne'] at h</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <b>have</b> hg : (0 : ℝ) ≤ g := Nat.cast_nonneg g</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  <b>have</b> hκ : 0 &lt; κ := <b>by</b></span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    by_contra h</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    <b>have</b> h' := not_lt.mp h</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    <i>nlinarith</i></span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>  <b>have</b> hL : L₀ ≤ c ^ 2 * κ - g := <b>by</b> <i>linarith</i></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>  <b>have</b> hr1 : Real.exp (-(Real.pi * (c ^ 2 * κ - g))) &lt; 1 :=</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    Real.exp_zero ▸ Real.exp_lt_exp.mpr (<b>by</b> <i>nlinarith</i> [Real.pi_pos])</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  <i>refine</i> summable_lt (Real.exp_pos _).le hr1 (hPart3 _ hL) (Real.exp_pos _) _</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    (<b>fun</b> _ =&gt; (Real.exp_pos _).le) <b>fun</b> d =&gt; ?_</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  <b>have</b> key := natAbs_lemma_2 hc hκ (<b>by</b> <i>linarith</i>) τ hArg ρ hρ d</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <b>have</b> hLocal2 : ∏ i, Real.exp (-(Real.pi * (c ^ 2 * κ - g))) ^ (d i).natAbs =</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>      Real.exp (-(Real.pi * (c ^ 2 * κ - g)) * ∑ i, ((d i).natAbs : ℝ)) := <b>by</b></span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    <i>rw</i> [Finset.mul_sum, Real.exp_sum]</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    <i>refine</i> Finset.prod_congr <i>rfl</i> <b>fun</b> i _ =&gt; ?_</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <i>rw</i> [← Real.exp_nat_mul]</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <i>congr</i> 1</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    <i>ring</i></span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>  <i>rw</i> [hLocal2, ← Real.exp_add]</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  <i>refine</i> Real.exp_le_exp.mpr ?_</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <i>nlinarith</i> [mul_le_mul_of_nonneg_left key Real.pi_pos.le]</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a></span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a><b>end</b> Arithmetic.AbelianHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

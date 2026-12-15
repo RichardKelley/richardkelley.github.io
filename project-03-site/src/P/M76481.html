@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M76481 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>228 lines</span></div>
+<h1>P.M76481</h1>
+<div class="lean-file"><details class="lean-outline"><summary>8 declarations</summary><ul><li><a href="#L10"><span>10</span>exists_finrankTorsionBound</a></li><li><a href="#L53"><span>53</span>injective_lemma_98</a></li><li><a href="#L60"><span>60</span>exists_real_8</a></li><li><a href="#L66"><span>66</span>positivityThresholdWith_holds</a></li><li><a href="#L130"><span>130</span>positivityFiniteWith_holds</a></li><li><a href="#L201"><span>201</span>positivityOfExpPolyBounds_holds</a></li><li><a href="#L211"><span>211</span>negativePowerSumWindow_holds</a></li><li><a href="#L218"><span>218</span>effectiveSimplePositivity_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M00016.html" title="Open imported module">P.M00016</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Arithmetic.Roth.Subspace</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> NumberField</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>theorem</b> <a href="../../graph/index.html#66741" title="Show dependencies">exists_finrankTorsionBound</a> (C : ℕ → ℕ → ℕ) (hCF : SimpleRecurrenceExpansion) (hLocal : TorsionExponentBound)</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    (hRS : SimpleProgressionExpansion) (hC : DiscriminantWith C) {k H : ℕ} {a : Fin k → ℤ} {u : ℕ → ℤ}</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    (hu : IsSimpleRecurrence k H a u) :</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    ∃ (K : <b>Type</b>) (_ : Field K) (_ : NumberField K) (σ : K →+* ℂ) (τ : K →+* K) (L : ℕ),</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>      (∀ x, σ (τ x) = starRingEnd ℂ (σ x)) ∧ Module.finrank ℚ K ≤ k.factorial ∧ 0 &lt; L ∧</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>      L ≤ torsionBound (Module.finrank ℚ K) ∧</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>      Real.log |(discr K : ℝ)| ≤ ((C k (Module.finrank ℚ K) * (1 + k * H) : ℕ) : ℝ) ∧</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>      ∀ r &lt; L, ∃ (n : ℕ) (α e : Fin n → K), n ≤ k ∧ HasNondegenerateRoots α ∧</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>        (∀ s, e s ≠ 0) ∧ (∀ s, scalarLogHeight (α s) ≤ simpleClassHeight k H (Module.finrank ℚ K)) ∧</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>        (∀ s, scalarLogHeight (e s) ≤ simpleClassHeight k H (Module.finrank ℚ K)) ∧</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>        ∀ m, ((u (L * m + r) : ℤ) : ℂ) = powerSum (<b>fun</b> s =&gt; σ (e s)) (<b>fun</b> s =&gt; σ (α s)) m := <b>by</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>obtain</i> ⟨K, hPart, iN, σ, τ, β, γ, hBound, hτ, hinj, hContradiction, hadj, hPart2, hLocal2, hLocal3, hcf⟩ :=</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    hCF k H a u hu</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>obtain</i> ⟨L, hPart3, hPart4, hPart5⟩ := hLocal K</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>refine</i> ⟨K, hPart, iN, σ, τ, L, hτ, hBound, hPart3, hPart4, ?_, ?_⟩</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  · <i>refine</i> (hC k (Module.finrank ℚ K) K <i>rfl</i> β hadj).trans ?_</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    push_cast</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <b>have</b> h0 : (0 : ℝ) ≤ C k (Module.finrank ℚ K) := Nat.cast_nonneg _</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <i>exact</i> mul_le_mul_of_nonneg_left (<b>by</b> <i>linarith</i>) h0</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  · <i>intro</i> r hr</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <i>obtain</i> ⟨n, α, e, hnk, hnd, he, hPart6, hPart7, weightedPlanarTensorValue⟩ :=</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>      hRS K k L H (simpleCoefficientHeight k H) β γ hinj hContradiction hPart3 hPart5 hPart2 hLocal3 r hr</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <i>refine</i> ⟨n, α, e, hnk, hnd, he, <b>fun</b> s =&gt; ?_, <b>fun</b> s =&gt; ?_, <b>fun</b> m =&gt; ?_⟩</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    · <b>have</b> hk : 1 ≤ k := <b>by</b> <b>have</b> := s.isLt; <i>omega</i></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>      <b>have</b> hN : L * H ≤ simpleClassHeight k H (Module.finrank ℚ K) := <b>by</b></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>        <i>unfold</i> simpleClassHeight</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>        <i>calc</i> L * H ≤ torsionBound (Module.finrank ℚ K) * H := Nat.mul_le_mul_right _ hPart4</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>          _ ≤ simpleCoefficientHeight        k H + torsionBound (Module.finrank ℚ K) * H + 1 := <b>by</b> <i>omega</i></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>          _ ≤ k * (simpleCoefficientHeight   k H + torsionBound (Module.finrank ℚ K) * H + 1) :=</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>            Nat.le_mul_of_pos_left _ hk</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      <i>refine</i> (hPart6 s).trans ?_</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>      exact_mod_cast hN</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    · <b>have</b> hN : k * (simpleCoefficientHeight k H + L * H + 1) ≤ simpleClassHeight k H (Module.finrank ℚ K) := <b>by</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>        <i>unfold</i> simpleClassHeight</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>        <i>exact</i> Nat.mul_le_mul_left _ (<b>by</b> <b>have</b> := Nat.mul_le_mul_right H hPart4; <i>omega</i>)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>      <i>refine</i> (hPart7 s).trans ?_</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>      exact_mod_cast hN</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    · <i>calc</i> ((u (L * m + r) : ℤ) : ℂ) = σ ((u (L * m + r) : ℤ) : K) := (map_intCast σ _).symm</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>        _ = σ (∑ j, γ j * β j ^ (L * m + r)) := <b>by</b> <i>rw</i> [hcf]</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>        _ = σ (∑ s, e s * α s ^ m) := <b>by</b> <i>rw</i> [weightedPlanarTensorValue m]</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>        _ = powerSum (<b>fun</b> s =&gt; σ (e s)) (<b>fun</b> s =&gt; σ (α s)) m := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>          <i>simp</i> [powerSum, map_sum, map_mul, map_pow]</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a><b>theorem</b> <a href="../../graph/index.html#66742" title="Show dependencies">injective_lemma_98</a> {K : <b>Type</b>} [Field K] {n : ℕ} (σ : K →+* ℂ)</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    {α : Fin n → K} (hα : HasNondegenerateRoots α) : Function.Injective <b>fun</b> s =&gt; σ (α s) := <b>by</b></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>intro</i> i j hij</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> h : α i = α j := σ.injective hij</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  by_contra hContradiction</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>exact</i> hα.2 i j hContradiction 1 one_pos (<b>by</b> <i>rw</i> [h, div_self (hα.1 j), one_pow])</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>theorem</b> <a href="../../graph/index.html#66743" title="Show dependencies">exists_real_8</a> {K : <b>Type</b>} [Field K] {n : ℕ} (σ : K →+* ℂ) (α : Fin n → K) (hn : 0 &lt; n) :</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    ∃ R : ℝ, (∃ s, ‖σ (α s)‖ = R) ∧ ∀ s, ‖σ (α s)‖ ≤ R := <b>by</b></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <b>have</b> : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>obtain</i> ⟨s, -, hs⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty (<b>fun</b> s =&gt; ‖σ (α s)‖)</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>exact</i> ⟨_, ⟨s, hs.symm⟩, <b>fun</b> t =&gt; Finset.le_sup' (<b>fun</b> s =&gt; ‖σ (α s)‖) (Finset.mem_univ t)⟩</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a><b>theorem</b> <a href="../../graph/index.html#66744" title="Show dependencies">positivityThresholdWith_holds</a> (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    (hCF : SimpleRecurrenceExpansion) (hLocal : TorsionExponentBound) (hRS : SimpleProgressionExpansion) (hLocal4 : EqualModulusSumReal)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    (hCS : DominantPowerSumSign A) (hLocal5 : NegativePowerSumRecurrence) (hC : DiscriminantWith C) :</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    PositivityThresholdWith (positivityThreshold A C) := <b>by</b></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>intro</i> k H a u hu hNotZero m₀ hm₀</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>obtain</i> ⟨K, hPart, iN, σ, τ, L, hτ, hBound, hPart3, hPart4, hD, hPart8⟩ :=</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    exists_finrankTorsionBound C hCF hLocal hRS hC hu</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>obtain</i> ⟨hPart9, hPart10⟩ := Filter.eventually_atTop.1 hNotZero</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>have</b> hr : m₀ % L &lt; L := Nat.mod_lt _ hPart3</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>obtain</i> ⟨n, α, e, hnk, hnd, he, hPart6, hPart7, weightedPlanarTensorValue⟩ := hPart8 (m₀ % L) hr</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> hEq : L * (m₀ / L) + m₀ % L = m₀ := Nat.div_add_mod m₀ L</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> hW : ∀ m, (powerSum (<b>fun</b> s =&gt; σ (e s)) (<b>fun</b> s =&gt; σ (α s)) m).im = 0 := <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>intro</i> m; <i>rw</i> [← weightedPlanarTensorValue m]; <i>simp</i></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>have</b> hEq2 : ∀ m, (powerSum (<b>fun</b> s =&gt; σ (e s)) (<b>fun</b> s =&gt; σ (α s)) m).re = u (L * m + m₀ % L) := <b>by</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>intro</i> m; <i>rw</i> [← weightedPlanarTensorValue m]; <i>simp</i></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <i>rcases</i> Nat.eq_zero_or_pos n <b>with</b> hn | hn</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  · subst hn</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <b>have</b> h := hEq2 (m₀ / L)</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>simp</i> only [powerSum, Finset.univ_eq_empty, Finset.sum_empty, Complex.zero_re] at h</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>rw</i> [← hEq]</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    exact_mod_cast h.le</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>obtain</i> ⟨R, hR1, hPart11⟩ := exists_real_8 σ α hn</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <b>have</b> hPos_21 : 0 &lt; R := <b>by</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>obtain</i> ⟨s, hs⟩ := hR1</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>rw</i> [← hs, norm_pos_iff]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>exact</i> (map_ne_zero σ).2 (hnd.1 s)</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <b>have</b> hV : ∀ m, (equalModulusSum (<b>fun</b> s =&gt; σ (e s)) (<b>fun</b> s =&gt; σ (α s)) R m).im = 0 :=</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <b>fun</b> m =&gt; hLocal4 n _ _ (injective_lemma_98 σ hnd) hW R m</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <b>have</b> hStep := <b>fun</b> m hm =&gt;</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    hCS K σ τ hτ n (simpleClassHeight k H (Module.finrank ℚ K)) (C k (Module.finrank ℚ K) * (1 + k * H))</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      α e hnd he hPart6 hPart7 hD hW R hR1 hPart11 m hm</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <b>have</b> hq : dominantSignThreshold A n (Module.finrank ℚ K) (simpleClassHeight k H (Module.finrank ℚ K))</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      (C k (Module.finrank ℚ K) * (1 + k * H)) ≤ m₀ / L := <b>by</b></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <b>have</b> h1 := Finset.le_sup (f := <b>fun</b> n =&gt; dominantSignThreshold A n (Module.finrank ℚ K)</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      (simpleClassHeight k H (Module.finrank ℚ K)) (C k (Module.finrank ℚ K) * (1 + k * H)))</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      (Finset.mem_range.2 (Nat.lt_succ_of_le hnk))</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <b>have</b> h2 := Finset.le_sup (f := <b>fun</b> d =&gt; torsionBound d * ((Finset.range (k + 1)).sup</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>      (<b>fun</b> n =&gt; dominantSignThreshold A n d (simpleClassHeight k H d) (C k d * (1 + k * H))) + 1))</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>      (Finset.mem_range.2 (Nat.lt_succ_of_le hBound))</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>refine</i> Nat.le_of_succ_le ((Nat.le_div_iff_mul_le hPart3).2 ?_)</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <i>rw</i> [mul_comm]</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <i>exact</i> (Nat.mul_le_mul hPart4 (Nat.succ_le_succ h1)).trans (h2.trans hm₀)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  by_contra hneg</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <i>rw</i> [not_le] at hneg</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <b>have</b> hStrict : (powerSum (<b>fun</b> s =&gt; σ (e s)) (<b>fun</b> s =&gt; σ (α s)) (m₀ / L)).re &lt; 0 := <b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>rw</i> [hEq2, hEq]; exact_mod_cast hneg</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <b>have</b> hStrict2 : (equalModulusSum (<b>fun</b> s =&gt; σ (e s)) (<b>fun</b> s =&gt; σ (α s)) R (m₀ / L)).re &lt; 0 := <b>by</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <i>rcases</i> (hStep _ hq).2 <b>with</b> h | h</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    · <i>exact</i> absurd h.1 (not_lt.2 hStrict.le)</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    · <i>exact</i> h.2</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <i>obtain</i> ⟨m', hm', hPart12⟩ := hLocal5 n _ _ R hPos_21 hV _ hStrict2 (max (m₀ / L) hPart9)</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>have</b> hStrict3 : (powerSum (<b>fun</b> s =&gt; σ (e s)) (<b>fun</b> s =&gt; σ (α s)) m').re &lt; 0 := <b>by</b></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <i>rcases</i> (hStep m' (hq.trans ((le_max_left _ _).trans hm'))).2 <b>with</b> h | h</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    · <i>exact</i> absurd h.2 (not_lt.2 hPart12.le)</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    · <i>exact</i> h.1</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <i>rw</i> [hEq2] at hStrict3</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> hBound2 : hPart9 ≤ L * m' + m₀ % L := <b>by</b></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <b>have</b> := (le_max_right _ _).trans hm'</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <b>have</b> := Nat.le_mul_of_pos_left m' hPart3</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <i>omega</i></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <b>have</b> := hPart10 _ hBound2</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> h' : (0 : ℝ) ≤ u (L * m' + m₀ % L) := <b>by</b> exact_mod_cast this</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <i>linarith</i></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a><b>theorem</b> <a href="../../graph/index.html#66745" title="Show dependencies">positivityFiniteWith_holds</a> (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ)</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    (hCF : SimpleRecurrenceExpansion) (hLocal : TorsionExponentBound) (hRS : SimpleProgressionExpansion) (hLocal4 : EqualModulusSumReal)</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    (hCS : DominantPowerSumSign A) (hLocal6 : NegativePowerSumWindow) (hC : DiscriminantWith C) :</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    PositivityFiniteWith (positivitySearchLimit A C) := <b>by</b></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <i>intro</i> k H a u hu hArg m₀</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  by_contra hneg</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <i>rw</i> [not_le] at hneg</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <i>obtain</i> ⟨K, hPart, iN, σ, τ, L, hτ, hBound, hPart3, hPart4, hD, hPart8⟩ :=</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    exists_finrankTorsionBound C hCF hLocal hRS hC hu</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <b>have</b> hr : m₀ % L &lt; L := Nat.mod_lt _ hPart3</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <i>obtain</i> ⟨n, α, e, hnk, hnd, he, hPart6, hPart7, weightedPlanarTensorValue⟩ := hPart8 (m₀ % L) hr</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <b>have</b> hEq : L * (m₀ / L) + m₀ % L = m₀ := Nat.div_add_mod m₀ L</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> hW : ∀ m, (powerSum (<b>fun</b> s =&gt; σ (e s)) (<b>fun</b> s =&gt; σ (α s)) m).im = 0 := <b>by</b></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>intro</i> m; <i>rw</i> [← weightedPlanarTensorValue m]; <i>simp</i></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <b>have</b> hEq2 : ∀ m, (powerSum (<b>fun</b> s =&gt; σ (e s)) (<b>fun</b> s =&gt; σ (α s)) m).re = u (L * m + m₀ % L) := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>intro</i> m; <i>rw</i> [← weightedPlanarTensorValue m]; <i>simp</i></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <i>rcases</i> Nat.eq_zero_or_pos n <b>with</b> hn | hn</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  · subst hn</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <b>have</b> h := hEq2 (m₀ / L)</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    <i>simp</i> only [powerSum, Finset.univ_eq_empty, Finset.sum_empty, Complex.zero_re] at h</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <i>rw</i> [hEq] at h</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <b>have</b> h' : (u m₀ : ℝ) &lt; 0 := <b>by</b> exact_mod_cast hneg</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <i>linarith</i></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>obtain</i> ⟨R, hR1, hPart11⟩ := exists_real_8 σ α hn</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>have</b> hV : ∀ m, (equalModulusSum (<b>fun</b> s =&gt; σ (e s)) (<b>fun</b> s =&gt; σ (α s)) R m).im = 0 :=</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    <b>fun</b> m =&gt; hLocal4 n _ _ (injective_lemma_98 σ hnd) hW R m</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>have</b> hStep := <b>fun</b> m hm =&gt;</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    hCS K σ τ hτ n (simpleClassHeight k H (Module.finrank ℚ K)) (C k (Module.finrank ℚ K) * (1 + k * H))</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>      α e hnd he hPart6 hPart7 hD hW R hR1 hPart11 m hm</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  set T := dominantSignThreshold A n (Module.finrank ℚ K) (simpleClassHeight k H (Module.finrank ℚ K))</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      (C k (Module.finrank ℚ K) * (1 + k * H))</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  set auxValue := powerSumWindow n (Module.finrank ℚ K) (simpleClassHeight k H (Module.finrank ℚ K))</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  <b>have</b> hbound : L * (T + auxValue + 1) ≤ positivitySearchLimit A C k H := <b>by</b></span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    <b>have</b> h1 := Finset.le_sup (f := <b>fun</b> n =&gt; dominantSignThreshold A n (Module.finrank ℚ K)</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>      (simpleClassHeight k H (Module.finrank ℚ K)) (C k (Module.finrank ℚ K) * (1 + k * H)) +</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>        powerSumWindow n (Module.finrank ℚ K) (simpleClassHeight k H (Module.finrank ℚ K)))</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>      (Finset.mem_range.2 (Nat.lt_succ_of_le hnk))</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <b>have</b> h2 := Finset.le_sup (f := <b>fun</b> d =&gt; torsionBound d * ((Finset.range (k + 1)).sup</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>      (<b>fun</b> n =&gt; dominantSignThreshold A n d (simpleClassHeight k H d) (C k d * (1 + k * H)) +</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>        powerSumWindow n d (simpleClassHeight k H d)) + 1))</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>      (Finset.mem_range.2 (Nat.lt_succ_of_le hBound))</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>exact</i> (Nat.mul_le_mul hPart4 (Nat.succ_le_succ h1)).trans h2</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <b>have</b> hBound2 : positivitySearchLimit A C k H &lt; m₀ :=</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    not_le.1 <b>fun</b> hle =&gt; not_le.2 hneg (hArg m₀ hle)</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <b>have</b> hq : T ≤ m₀ / L := <b>by</b></span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    <i>refine</i> Nat.le_of_succ_le ((Nat.le_div_iff_mul_le hPart3).2 ?_)</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    <i>rw</i> [mul_comm]</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>exact</i> (Nat.mul_le_mul_left L (<b>by</b> <i>omega</i> : T + 1 ≤ T + auxValue + 1)).trans (hbound.trans hBound2.le)</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  <b>have</b> hStrict : (powerSum (<b>fun</b> s =&gt; σ (e s)) (<b>fun</b> s =&gt; σ (α s)) (m₀ / L)).re &lt; 0 := <b>by</b></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    <i>rw</i> [hEq2, hEq]; exact_mod_cast hneg</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  <b>have</b> hStrict2 : (equalModulusSum (<b>fun</b> s =&gt; σ (e s)) (<b>fun</b> s =&gt; σ (α s)) R (m₀ / L)).re &lt; 0 := <b>by</b></span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <i>rcases</i> (hStep _ hq).2 <b>with</b> h | h</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>    · <i>exact</i> absurd h.1 (not_lt.2 hStrict.le)</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    · <i>exact</i> h.2</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>  <i>obtain</i> ⟨m', hPart13, hPart14, hPart12⟩ :=</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    hLocal6 K σ τ hτ n (simpleClassHeight k H (Module.finrank ℚ K)) α e R hnd.1 hPart6 hPart7 hV ⟨_, hStrict2⟩ T</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <b>have</b> hStrict3 : (powerSum (<b>fun</b> s =&gt; σ (e s)) (<b>fun</b> s =&gt; σ (α s)) m').re &lt; 0 := <b>by</b></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    <i>rcases</i> (hStep m' hPart13).2 <b>with</b> h | h</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    · <i>exact</i> absurd h.2 (not_lt.2 hPart12.le)</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    · <i>exact</i> h.1</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>  <i>rw</i> [hEq2] at hStrict3</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>  <b>have</b> hBound3 : L * m' + m₀ % L ≤ positivitySearchLimit A C k H := <b>by</b></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    <b>have</b> hLe_1842 : L * m' + m₀ % L &lt; L * (T + auxValue + 1) := <b>by</b></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>      <b>have</b> h7 : L * (m' + 1) ≤ L * (T + auxValue + 1) := Nat.mul_le_mul_left _ (<b>by</b> <i>omega</i>)</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>      <i>rw</i> [Nat.mul_succ] at h7</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>      <i>omega</i></span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <i>omega</i></span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <b>have</b> := hArg _ hBound3</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <b>have</b> h' : (0 : ℝ) ≤ u (L * m' + m₀ % L) := <b>by</b> exact_mod_cast this</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <i>linarith</i></span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a></span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a><b>theorem</b> <a href="../../graph/index.html#66746" title="Show dependencies">positivityOfExpPolyBounds_holds</a> (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ)</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    (hCF : SimpleRecurrenceExpansion) (hLocal : TorsionExponentBound) (hRS : SimpleProgressionExpansion) (hLocal4 : EqualModulusSumReal)</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    (hLocal7 : ModulusSeparation) (hLocal8 : ScalarHeightBounds) (hLocal9 : CompareTupleHeights) (hLocal10 : DominantSignOfExpPolyBound)</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    (hTR : SimultaneousTorusReturn) (hLocal11 : NegativeRecurrenceOfTorusReturn) (hLocal6 : NegativePowerSumWindow) :</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>    PositivityOfExpPolyBounds A C := <b>by</b></span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <i>intro</i> hA hC</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>  <b>have</b> hCS := hLocal10 A hLocal7 hLocal4 hLocal8 hLocal9 hA</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>  <i>exact</i> ⟨positivityThresholdWith_holds A C hCF hLocal hRS hLocal4 hCS (hLocal11 hTR) hC,</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    positivityFiniteWith_holds A C hCF hLocal hRS hLocal4 hCS hLocal6 hC⟩</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a></span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a><b>theorem</b> <a href="../../graph/index.html#66747" title="Show dependencies">negativePowerSumWindow_holds</a> (hLocal12 : NegativeWindowOfTorusBounds) (hLocal : TorsionExponentBound)</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>    (hLocal13 : RelationsOfHeightGap) (hLocal14 : SmallHeightImpliesTorsion) (hLocal15 : HeightAsSumOfAbsoluteLogs) (hLocal8 : ScalarHeightBounds)</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    (hLocal16 : BoundedTorusParametrization) (hKW : QuantitativeKronecker) (hLocal17 : MinimumGapOfCriticalMatrix) (hLocal18 : PerturbedTorusMinimum)</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>    (hLocal19 : LaurentCriticalMatrix) (hLocal20 : LeadingCoefficientOfLimit) (hLocal21 : ParametricCharpolyHeight) (hLocal22 : NonzeroRootLowerBound) :</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    NegativePowerSumWindow :=</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>  hLocal12 hLocal (hLocal13 hLocal14 hLocal15 hLocal8) hLocal16 hKW (hLocal17 hLocal18 hLocal19 hLocal20 hLocal21 hLocal22 hLocal8) hLocal8</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a></span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a><b>theorem</b> <a href="../../graph/index.html#66748" title="Show dependencies">effectiveSimplePositivity_holds</a> (hCF : SimpleRecurrenceExpansion) (hLocal : TorsionExponentBound)</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    (hRS : SimpleProgressionExpansion) (hLocal4 : EqualModulusSumReal) (hLocal7 : ModulusSeparation) (hLocal8 : ScalarHeightBounds)</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    (hLocal9 : CompareTupleHeights) (hLocal10 : DominantSignOfExpPolyBound) (hTR : SimultaneousTorusReturn) (hLocal11 : NegativeRecurrenceOfTorusReturn)</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>    (hLocal6 : NegativePowerSumWindow) (hLocal23 : ComputablePositivityBounds) : EffectiveSimplePositivity := <b>by</b></span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>  <i>rintro</i> ⟨A, hPart15, hA⟩ C hPart16 hC</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>  <i>obtain</i> ⟨h1, h2⟩ := positivityOfExpPolyBounds_holds (<b>fun</b> n e d t =&gt; A (n, e, d, t)) (<b>fun</b> n d =&gt; C (n, d))</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    hCF hLocal hRS hLocal4 hLocal7 hLocal8 hLocal9 hLocal10 hTR hLocal11 hLocal6 hA hC</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <i>obtain</i> ⟨c1, c2⟩ := hLocal23 A C hPart15 hPart16</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>  <i>exact</i> ⟨_, _, c1, c2, h1, h2⟩</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a></span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a><b>end</b> Arithmetic.Roth.Subspace</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

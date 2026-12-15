@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M43223 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>240 lines</span></div>
+<h1>P.M43223</h1>
+<div class="lean-file"><details class="lean-outline"><summary>21 declarations</summary><ul><li><a href="#L19"><span>19</span>AddSpace_13</a></li><li><a href="#L21"><span>21</span>multivariateSum_4</a></li><li><a href="#L24"><span>24</span>multivariateSum4Value</a></li><li><a href="#L27"><span>27</span>rangeCoeffSum_11</a></li><li><a href="#L31"><span>31</span>sumSum_35</a></li><li><a href="#L34"><span>34</span>isHomogeneous_lemma_19</a></li><li><a href="#L39"><span>39</span>isHomogeneous_lemma_14</a></li><li><a href="#L45"><span>45</span>isHomogeneous_lemma_27</a></li><li><a href="#L54"><span>54</span>degree_lt_13</a></li><li><a href="#L60"><span>60</span>totalDegreeLe_holds_12</a></li><li><a href="#L64"><span>64</span>totalDegreeLe_holds_10</a></li><li><a href="#L67"><span>67</span>mapRingHom_eq_13</a></li><li><a href="#L73"><span>73</span>boundedCombination_eq_2</a></li><li><a href="#L77"><span>77</span>multivariateAeval_lemma_12</a></li><li><a href="#L82"><span>82</span>evalHomogenization_lemma</a></li><li><a href="#L87"><span>87</span>evalHomogenization_mem</a></li><li><a href="#L98"><span>98</span>affineXAffineY_lemma</a></li><li><a href="#L109"><span>109</span>power_eq_141</a></li><li><a href="#L118"><span>118</span>exists_boundedHeightSubring</a></li><li><a href="#L179"><span>179</span>affineXAffineY_mem_2</a></li><li><a href="#L218"><span>218</span>affineXAffineY_mem</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M51870.html" title="Open imported module">P.M51870</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M80431.html" title="Open imported module">P.M80431</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>public</b> <b>import</b> <a href="M34917.html" title="Open imported module">P.M34917</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>namespace</b> Arithmetic.PlaneEquationHeights</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>open</b> NumberField AbcStatement Polynomial FunctionFields.V CartierOperator</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>open</b> <b>scoped</b> Polynomial.Bivariate</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>section</b> LocalCoordinateChanges</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>variable</b> {α R : <b>Type</b>} [Fintype α] [CommRing R] {c : ℕ}</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>private</b> <b>abbrev</b> <a href="../../graph/index.html#36887" title="Show dependencies">AddSpace_13</a> (n : ℕ) : <b>Type</b> := {p : Fin (n + 1) × Fin n // (p.1 : ℕ) + p.2 ≤ n}</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#36888" title="Show dependencies">multivariateSum_4</a> (l : α → Fin (c + 1)) : MvPolynomial α R :=</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  ∑ a, MvPolynomial.C ((l a : ℕ) : R) * MvPolynomial.X a</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#36889" title="Show dependencies">multivariateSum4Value</a> (la : Fin 3 → α → Fin (c + 1)) (n : ℕ) (p : AddSpace_13 n) : MvPolynomial α R :=</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  multivariateSum_4 (la 1) ^ (p.1.1 : ℕ) * multivariateSum_4 (la 2) ^ (p.1.2 : ℕ) * multivariateSum_4 (la 0) ^ (n - p.1.1 - p.1.2)</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#36890" title="Show dependencies">rangeCoeffSum_11</a> (la : Fin 3 → α → Fin (c + 1)) (d : ℕ) (q : R[X][Y]) : MvPolynomial α R :=</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  ∑ j ∈ Finset.range (d + 1), ∑ i ∈ Finset.range (d + 1 - j),</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    MvPolynomial.C ((q.coeff j).coeff i) * multivariateSum_4 (la 1) ^ i * multivariateSum_4 (la 2) ^ j * multivariateSum_4 (la 0) ^ (d - i - j)</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#36891" title="Show dependencies">sumSum_35</a> {n : ℕ} (f : AddSpace_13 n → R) : R[X][Y] :=</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  ∑ p, C (C (f p) * X ^ (p.1.1 : ℕ)) * Y ^ (p.1.2 : ℕ)</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#36892" title="Show dependencies">isHomogeneous_lemma_19</a> (l : α → Fin (c + 1)) :</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    (multivariateSum_4 l : MvPolynomial α R).IsHomogeneous 1 :=</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  MvPolynomial.IsHomogeneous.sum _ _ _ <b>fun</b> a _ =&gt; <b>by</b></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <i>simpa</i> using (MvPolynomial.isHomogeneous_C α ((l a : ℕ) : R)).mul (MvPolynomial.isHomogeneous_X R a)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#36893" title="Show dependencies">isHomogeneous_lemma_14</a> (la : Fin 3 → α → Fin (c + 1)) {n : ℕ} (p : AddSpace_13 n) :</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    (multivariateSum4Value la n p : MvPolynomial α R).IsHomogeneous n := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <b>have</b> h := (((isHomogeneous_lemma_19 (R := R) (la 1)).pow p.1.1).mul</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    ((isHomogeneous_lemma_19 (la 2)).pow p.1.2)).mul ((isHomogeneous_lemma_19 (la 0)).pow (n - p.1.1 - p.1.2))</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>rwa</i> [<b>show</b> 1 * (p.1.1 : ℕ) + 1 * p.1.2 + 1 * (n - p.1.1 - p.1.2) = n <b>by</b> <b>have</b> := p.2; <i>omega</i>] at h</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#36894" title="Show dependencies">isHomogeneous_lemma_27</a> (la : Fin 3 → α → Fin (c + 1)) (d : ℕ) (q : R[X][Y]) :</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    (rangeCoeffSum_11 la d q).IsHomogeneous d :=</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  MvPolynomial.IsHomogeneous.sum _ _ _ <b>fun</b> j hj =&gt; MvPolynomial.IsHomogeneous.sum _ _ _ <b>fun</b> i hi =&gt; <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <b>have</b> h := (((MvPolynomial.isHomogeneous_C α ((q.coeff j).coeff i)).mul</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      ((isHomogeneous_lemma_19 (R := R) (la 1)).pow i)).mul ((isHomogeneous_lemma_19 (la 2)).pow j)).mul</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>        ((isHomogeneous_lemma_19 (la 0)).pow (d - i - j))</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <i>rw</i> [Finset.mem_range] at hi hj</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>rwa</i> [<b>show</b> 0 + 1 * i + 1 * j + 1 * (d - i - j) = d <b>by</b> <i>omega</i>] at h</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#36895" title="Show dependencies">degree_lt_13</a> {n : ℕ} (f : AddSpace_13 n → R) : (sumSum_35 f).degree &lt; n := <b>by</b></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>rw</i> [← mem_degreeLT]</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <i>refine</i> Submodule.sum_mem _ <b>fun</b> p _ =&gt; ?_</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>rw</i> [mem_degreeLT, C_mul_X_pow_eq_monomial]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>exact</i> (degree_monomial_le _ _).trans_lt (<b>by</b> exact_mod_cast p.1.2.2)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#36896" title="Show dependencies">totalDegreeLe_holds_12</a> {n : ℕ} (f : AddSpace_13 n → R) : TotalDegreeLe n (sumSum_35 f) :=</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  TotalDegreeLe.numberFieldSizeIdentity_mem _ <b>fun</b> p _ =&gt; ((totalDegreeLe_holds_2 (natDegree_C_mul_X_pow_le _ _)).mul (totalDegreeLe_holds_3.pow _)).mono</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    (<b>by</b> <b>have</b> := p.2; <i>simp</i> only [mul_one]; <i>omega</i>)</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#36897" title="Show dependencies">totalDegreeLe_holds_10</a> (n : ℕ) : TotalDegreeLe n (Y ^ n : R[X][Y]) :=</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  ((totalDegreeLe_holds_3 (R := R)).pow n).mono (<b>by</b> <i>simp</i>)</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#36898" title="Show dependencies">mapRingHom_eq_13</a> {S : <b>Type</b>} [CommRing S] (φ : R →+* S) {n : ℕ} (f : AddSpace_13 n → R) :</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    (sumSum_35 f).map (mapRingHom φ) = sumSum_35 (φ ∘ f) := <b>by</b></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>simp</i> [sumSum_35, Polynomial.map_sum]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a><b>variable</b> {F' K' : <b>Type</b>} [Field F'] [Field K'] [Algebra F' K']</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#36899" title="Show dependencies">boundedCombination_eq_2</a> (φ : R →+* F') (e : α → K') (l : α → Fin (c + 1)) :</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    MvPolynomial.aeval e ((multivariateSum_4 l : MvPolynomial α R).map φ) = boundedCombination e l := <b>by</b></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>simp</i> [multivariateSum_4, boundedCombination]</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#36900" title="Show dependencies">multivariateAeval_lemma_12</a> (φ : R →+* F') (e : α → K') (la : Fin 3 → α → Fin (c + 1)) {n : ℕ} (p : AddSpace_13 n) :</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    MvPolynomial.aeval e ((multivariateSum4Value la n p : MvPolynomial α R).map φ) =</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>      boundedCombinationValue e la 1 ^ (p.1.1 : ℕ) * boundedCombinationValue e la 2 ^ (p.1.2 : ℕ) * boundedCombinationValue e la 0 ^ (n - p.1.1 - p.1.2) := <b>by</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>simp</i> [multivariateSum4Value, boundedCombination_eq_2, boundedCombinationValue]</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#36901" title="Show dependencies">evalHomogenization_lemma</a> (φ : R →+* F') (e : α → K') (la : Fin 3 → α → Fin (c + 1)) (d : ℕ) (q : R[X][Y]) :</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    MvPolynomial.aeval e ((rangeCoeffSum_11 la d q).map φ) =</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>      evalHomogenization d (q.map (mapRingHom φ)) (boundedCombinationValue e la 0) (boundedCombinationValue e la 1) (boundedCombinationValue e la 2) := <b>by</b></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <i>simp</i> [rangeCoeffSum_11, evalHomogenization, boundedCombination_eq_2, boundedCombinationValue, Polynomial.coeff_map]</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#36902" title="Show dependencies">evalHomogenization_mem</a> {n : ℕ} (q : F'[X][Y]) (hq : q.coeff n = 0) (s : Fin 3 → K') :</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    evalHomogenization n q (s 0) (s 1) (s 2) ∈ Submodule.span F' (Set.range <b>fun</b> p : AddSpace_13 n =&gt;</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      s 1 ^ (p.1.1 : ℕ) * s 2 ^ (p.1.2 : ℕ) * s 0 ^ (n - p.1.1 - p.1.2)) := <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  <i>refine</i> Submodule.sum_mem _ <b>fun</b> j hj =&gt; Submodule.sum_mem _ <b>fun</b> i hi =&gt; ?_</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <i>rw</i> [Finset.mem_range] at hi hj</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>rcases</i> (Nat.lt_succ_iff.mp hj).lt_or_eq <b>with</b> hjn | <i>rfl</i></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  · <i>rw</i> [<b>show</b> algebraMap F' K' ((q.coeff j).coeff i) * s 1 ^ i * s 2 ^ j * s 0 ^ (n - i - j) =</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>      (q.coeff j).coeff i • (s 1 ^ i * s 2 ^ j * s 0 ^ (n - i - j)) <b>by</b> <i>rw</i> [Algebra.smul_def]; <i>ring</i>]</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>exact</i> Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨(⟨i, <b>by</b> <i>omega</i>⟩, ⟨j, hjn⟩), <b>by</b> <i>simp</i>; <i>omega</i>⟩, <i>rfl</i>⟩)</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  · <i>simp</i> [hq]</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#36903" title="Show dependencies">affineXAffineY_lemma</a> {n : ℕ} (f : AddSpace_13 n → F') (s : Fin 3 → K') (h0 : s 0 ≠ 0) :</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    s 0 ^ n * aevalAeval (affineX s) (affineY s) (sumSum_35 f) =</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      ∑ p, f p • (s 1 ^ (p.1.1 : ℕ) * s 2 ^ (p.1.2 : ℕ) * s 0 ^ (n - p.1.1 - p.1.2)) := <b>by</b></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>simp</i> only [sumSum_35, map_sum, Finset.mul_sum]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> p _ =&gt; ?_</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <b>have</b> hk : s 0 ^ n = s 0 ^ (p.1.1 : ℕ) * s 0 ^ (p.1.2 : ℕ) * s 0 ^ (n - p.1.1 - p.1.2) := <b>by</b></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>rw</i> [← pow_add, ← pow_add]; <i>congr</i> 1; <b>have</b> := p.2; <i>omega</i></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>simp</i> only [map_mul, map_pow, aevalAeval_C, aevalAeval_Y, Polynomial.aeval_C, Polynomial.aeval_X, affineX,</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    affineY, Algebra.smul_def, hk, div_pow]</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <i>field_simp</i></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#36904" title="Show dependencies">power_eq_141</a> {K'' : <b>Type</b>} [Field K''] {s : K''} (hs : s ≠ 0) (m : ℕ) (a b : K'') :</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    a * (s ^ m * b) = s ^ m * s * (a / s * b) := <b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <i>field_simp</i></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a><b>end</b> LocalCoordinateChanges</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a><b>variable</b> {g d : ℕ} {Ω : <b>Type</b>} {X : Ω → CurveWithGoodReductionOutside g d} {J : Ω → ℝ} {e : ∀ o, Fin (fourthCanonicalGeneratorCount g d) → (X o).K} {c : ℕ}</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  {la : Fin 3 → Fin (fourthCanonicalGeneratorCount g d) → Fin (c + 1)}</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a><b>theorem</b> <a href="../../graph/index.html#36905" title="Show dependencies">exists_boundedHeightSubring</a> (hg : 2 ≤ g) (he : ∀ o, (X o).SpanEqLaws (J o) (e o))</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    (h : ∀ o, ∃ G, (X o).PlaneModelWithSectionsCondition (e o) la G) :</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    ∃ G : (boundedHeightSubring (<b>fun</b> o =&gt; (X o).F) J)[X][Y], G.Monic ∧ TotalDegreeLe (8 * g - 8) G ∧</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>      ∀ o, (X o).PlaneModelWithSectionsCondition (e o) la (G.map (mapRingHom (boundedHeightSubring.boundedHeightSubringValue o))) := <b>by</b></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  classical</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  choose G₀ hG₀ using h</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <i>obtain</i> ⟨n, hn⟩ : ∃ n, n = 8 * g - 8 := ⟨_, <i>rfl</i>⟩</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>rw</i> [← hn]</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <b>have</b> hs0 : ∀ o, boundedCombinationValue (e o) la 0 ≠ 0 := <b>fun</b> o =&gt; (hG₀ o).affineX_ne_zero.1</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> hEq : ∀ o, (G₀ o).natDegree = n := <b>fun</b> o =&gt; hn ▸ (hG₀ o).natDegree_eq_2 hg</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>have</b> hAll : ∀ o, TotalDegreeLe n (G₀ o) := <b>fun</b> o =&gt; hn ▸ (hG₀ o).totalDegreeLe_holds hg</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>have</b> hΨ : (-(multivariateSum_4 (R := boundedHeightSubring (<b>fun</b> o =&gt; (X o).F) J) (la 2) ^ n)).IsHomogeneous n := <b>by</b></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <b>have</b> := ((isHomogeneous_lemma_19 (R := boundedHeightSubring (<b>fun</b> o =&gt; (X o).F) J) (la 2)).pow n).neg</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <i>rwa</i> [one_mul] at this</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <i>obtain</i> ⟨c, hc⟩ := boundedHeightSubring.exists_boundedHeightSubring_20 e (<b>fun</b> o =&gt; hn ▸ (he o).mulField_25)</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    (<b>fun</b> p : AddSpace_13 n =&gt; multivariateSum4Value la n p) _ (<b>fun</b> p =&gt; isHomogeneous_lemma_14 la p) hΨ (<b>fun</b> o =&gt; <b>by</b></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>      <b>have</b> hP := (hG₀ o).monicPlaneModel_holds</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      <b>have</b> hq : (G₀ o - Y ^ n).coeff n = 0 := <b>by</b></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>        <i>rw</i> [coeff_sub, coeff_X_pow_self, ← hEq o, hP.monic.coeff_natDegree, sub_self]</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>      <b>have</b> heq : evalHomogenization n (G₀ o - Y ^ n) (boundedCombinationValue (e o) la 0) (boundedCombinationValue (e o) la 1) (boundedCombinationValue (e o) la 2) =</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>          -(boundedCombinationValue (e o) la 2 ^ n) := <b>by</b></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>        <b>have</b> h0 := hP.aeval_eq_zero</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>        <i>simp</i> only [affineX, affineY] at h0</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>        <i>rw</i> [((hAll o).mapRingHomIdentity_holds_3 (totalDegreeLe_holds_10 n)).evalHomogenization_eq (hs0 o), map_sub, h0, map_pow, aevalAeval_Y, div_pow, zero_sub, mul_neg,</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>          mul_div_cancel₀ _ (pow_ne_zero _ (hs0 o))]</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>      <b>have</b> hGiven : MvPolynomial.aeval (e o) ((-(multivariateSum_4 (R := boundedHeightSubring (<b>fun</b> o =&gt; (X o).F) J) (la 2) ^ n)).map (boundedHeightSubring.boundedHeightSubringValue o)) =</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>          -(boundedCombinationValue (e o) la 2 ^ n) := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>        <i>simp</i> [boundedCombination_eq_2, boundedCombinationValue]</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>      <i>simp</i> only [multivariateAeval_lemma_12]</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>      <i>rw</i> [hGiven, ← heq]</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>      <i>exact</i> evalHomogenization_mem _ hq _)</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <i>refine</i> ⟨Y ^ n + sumSum_35 c, monic_X_pow_add (degree_lt_13 c), (totalDegreeLe_holds_10 n).add (totalDegreeLe_holds_12 c), <b>fun</b> o =&gt; ?_⟩</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> hP := (hG₀ o).monicPlaneModel_holds</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <b>have</b> hLocal : (Y ^ n + sumSum_35 c).map (mapRingHom (boundedHeightSubring.boundedHeightSubringValue o)) =</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>      Y ^ n + sumSum_35 <b>fun</b> p =&gt; (c p).1 o := <b>by</b></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    <i>rw</i> [Polynomial.map_add, Polynomial.map_pow, map_X, mapRingHom_eq_13]</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    <i>rfl</i></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>rw</i> [hLocal]</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  convert hG₀ o</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <i>rw</i> [← sub_eq_zero]</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <i>refine</i> hP.injective_eq_zero ?_ ?_</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  · <b>have</b> hContradiction := hP.monic.ne_zero</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <b>have</b> hBound : (G₀ o - Y ^ n).degree &lt; (n : WithBot ℕ) := <b>by</b></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>      <b>have</b> := degree_sub_lt_left (p := G₀ o) (q := Y ^ n) (<b>by</b></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>        <i>rw</i> [degree_eq_natDegree hContradiction, hEq o, degree_X_pow]) hContradiction</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>        (<b>by</b> <i>rw</i> [hP.monic.leadingCoeff, leadingCoeff_X_pow])</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>      <i>rwa</i> [degree_eq_natDegree hContradiction, hEq o] at this</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <i>rw</i> [hEq o, <b>show</b> Y ^ n + sumSum_35 (<b>fun</b> p =&gt; (c p).1 o) - G₀ o =</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>      sumSum_35 (<b>fun</b> p =&gt; (c p).1 o) - (G₀ o - Y ^ n) <b>by</b> <i>ring</i>]</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <i>exact</i> (degree_sub_le _ _).trans_lt (max_lt (degree_lt_13 _) hBound)</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>  · <b>have</b> key := affineXAffineY_lemma (<b>fun</b> p =&gt; (c p).1 o) _ (hs0 o)</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <b>have</b> hStep := hc o</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <i>simp</i> only [map_neg, map_pow, boundedCombination_eq_2, multivariateAeval_lemma_12] at hStep</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>rw</i> [← hStep] at key</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    <b>have</b> h1 : boundedCombinationValue (e o) la 0 ^ n * aevalAeval (affineX (boundedCombinationValue (e o) la)) (affineY (boundedCombinationValue (e o) la))</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>        (Y ^ n + sumSum_35 <b>fun</b> p =&gt; (c p).1 o) = 0 := <b>by</b></span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>      <i>rw</i> [map_add, mul_add, key, map_pow, aevalAeval_Y, affineY, div_pow,</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>        mul_div_cancel₀ _ (pow_ne_zero _ (hs0 o))]</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>      <i>simp</i> [boundedCombinationValue]</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>rw</i> [map_sub, (mul_eq_zero.mp h1).resolve_left (pow_ne_zero _ (hs0 o)), hP.aeval_eq_zero, sub_zero]</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a><b>theorem</b> <a href="../../graph/index.html#36906" title="Show dependencies">affineXAffineY_mem_2</a> (hg : 2 ≤ g) (he : ∀ o, (X o).SpanEqLaws (J o) (e o))</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    (h : ∀ o, ∃ G, (X o).PlaneModelWithSectionsCondition (e o) la G) (a : Fin (fourthCanonicalGeneratorCount g d)) :</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    (<b>fun</b> o =&gt; e o a / boundedCombinationValue (e o) la 0) ∈ boundedHeightSubringValue_2 (<b>fun</b> o =&gt; (X o).F) J</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>      (<b>fun</b> o =&gt; affineX (boundedCombinationValue (e o) la)) <b>fun</b> o =&gt; affineY (boundedCombinationValue (e o) la) := <b>by</b></span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  classical</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>  <i>obtain</i> ⟨G, -, hPart, hG⟩ := exists_boundedHeightSubring hg he h</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>  <i>obtain</i> ⟨n, hn⟩ : ∃ n, n = 8 * g - 8 := ⟨_, <i>rfl</i>⟩</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <i>rw</i> [← hn] at hPart</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  <b>have</b> hs0 : ∀ o, boundedCombinationValue (e o) la 0 ≠ 0 := <b>fun</b> o =&gt; (hG o).affineX_ne_zero.1</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>  <b>have</b> hAll2 : ∀ o, MvPolynomial.aeval (e o) ((MvPolynomial.X a * rangeCoeffSum_11 la (n - 1) (derivative G)).map</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>      (boundedHeightSubring.boundedHeightSubringValue o)) = boundedCombinationValue (e o) la 0 ^ n * (e o a / boundedCombinationValue (e o) la 0 *</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>        aevalAeval (affineX (boundedCombinationValue (e o) la)) (affineY (boundedCombinationValue (e o) la))</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>          (derivative (G.map (mapRingHom (boundedHeightSubring.boundedHeightSubringValue o))))) := <b>fun</b> o =&gt; <b>by</b></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    <i>simp</i> only [map_mul, MvPolynomial.map_X, MvPolynomial.aeval_X]</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    <i>rw</i> [evalHomogenization_lemma, ← derivative_map,</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>      ((hPart.map _).mapRingHomIdentity_holds).evalHomogenization_eq (hs0 o), ← pow_sub_one_mul (<b>by</b> <i>omega</i> : n ≠ 0)]</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    <i>exact</i> power_eq_141 (hs0 o) _ _ _</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  <b>have</b> hΨ : (MvPolynomial.X a * rangeCoeffSum_11 la (n - 1) (derivative G)).IsHomogeneous n := <b>by</b></span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    <b>have</b> := (MvPolynomial.isHomogeneous_X _ a).mul (isHomogeneous_lemma_27 la (n - 1) (derivative G))</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    <i>rwa</i> [<b>show</b> 1 + (n - 1) = n <b>by</b> <i>omega</i>] at this</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <i>obtain</i> ⟨c, hc⟩ := boundedHeightSubring.exists_boundedHeightSubring_20 e (<b>fun</b> o =&gt; hn ▸ (he o).mulField_25)</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    (<b>fun</b> p : AddSpace_13 n =&gt; multivariateSum4Value la n p) _ (<b>fun</b> p =&gt; isHomogeneous_lemma_14 la p) hΨ (<b>fun</b> o =&gt; <b>by</b></span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>      <i>obtain</i> ⟨A, hPart2, hPart3, hA⟩ := (hG o).exists_affineXTotalDegreeLe hg (s := e o a)</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>        ((he o).span_eq ▸ Submodule.subset_span ⟨a, <i>rfl</i>⟩)</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>      <i>rw</i> [← hn] at hPart2 hPart3</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>      <i>rw</i> [hAll2, hA]</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>      <i>simp</i> only [affineX, affineY]</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>      <i>rw</i> [← hPart3.evalHomogenization_eq (hs0 o)]</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>      <i>simpa</i> only [multivariateAeval_lemma_12, boundedCombinationValue] using</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>        evalHomogenization_mem A (coeff_eq_zero_of_degree_lt hPart2) (boundedCombinationValue (e o) la))</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>  <i>refine</i> ⟨sumSum_35 c, derivative G, <b>fun</b> o =&gt; ⟨?_, ?_⟩⟩</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  · <i>rw</i> [boundedHeightSubring_eq, ← derivative_map]</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    <i>exact</i> (hG o).affineX_ne_zero.2.1</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  · <i>rw</i> [boundedHeightSubring_eq, boundedHeightSubring_eq, ← derivative_map]</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    <i>refine</i> mul_left_cancel₀ (pow_ne_zero n (hs0 o)) ?_</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>    <i>rw</i> [← hAll2, hc o, mapRingHom_eq_13, affineXAffineY_lemma _ _ (hs0 o)]</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    <i>simp</i> only [multivariateAeval_lemma_12]</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    <i>rfl</i></span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a></span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a><b>theorem</b> <a href="../../graph/index.html#36907" title="Show dependencies">affineXAffineY_mem</a> (hg : 2 ≤ g) (he : ∀ o, (X o).SpanEqLaws (J o) (e o))</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    (h : ∀ o, ∃ G, (X o).PlaneModelWithSectionsCondition (e o) la G) {c' : ℕ} (la' : Fin 3 → Fin (fourthCanonicalGeneratorCount g d) → Fin (c' + 1)) :</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    (<b>fun</b> o =&gt; affineX (boundedCombinationValue (e o) la')) ∈ boundedHeightSubringValue_2 (<b>fun</b> o =&gt; (X o).F) J</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>        (<b>fun</b> o =&gt; affineX (boundedCombinationValue (e o) la)) (<b>fun</b> o =&gt; affineY (boundedCombinationValue (e o) la)) ∧</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>      (<b>fun</b> o =&gt; affineY (boundedCombinationValue (e o) la')) ∈ boundedHeightSubringValue_2 (<b>fun</b> o =&gt; (X o).F) J</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>        (<b>fun</b> o =&gt; affineX (boundedCombinationValue (e o) la)) <b>fun</b> o =&gt; affineY (boundedCombinationValue (e o) la) := <b>by</b></span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  <b>have</b> hs0 : ∀ o, boundedCombinationValue (e o) la 0 ≠ 0 := <b>fun</b> o =&gt; (h o).choose_spec.affineX_ne_zero.1</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <b>have</b> hw : ∀ k, (<b>fun</b> o =&gt; boundedCombinationValue (e o) la' k / boundedCombinationValue (e o) la 0) ∈ boundedHeightSubringValue_2</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>      (<b>fun</b> o =&gt; (X o).F) J (<b>fun</b> o =&gt; affineX (boundedCombinationValue (e o) la)) (<b>fun</b> o =&gt; affineY (boundedCombinationValue (e o) la)) := <b>by</b></span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    <i>intro</i> k</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>    <b>have</b> : (<b>fun</b> o =&gt; boundedCombinationValue (e o) la' k / boundedCombinationValue (e o) la 0) =</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>        ∑ a, ((la' k a : ℕ) : ∀ o, (X o).K) * <b>fun</b> o =&gt; e o a / boundedCombinationValue (e o) la 0 := <b>by</b></span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>      <i>funext</i> o</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>      <i>simp</i> [boundedCombinationValue, boundedCombination, Finset.sum_div, mul_div_assoc]</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    <i>rw</i> [this]</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    <i>exact</i> sum_mem <b>fun</b> a _ =&gt; mul_mem (natCast_mem _ _) (affineXAffineY_mem_2 hg he h a)</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  <b>have</b> hq : ∀ k k', (<b>fun</b> o =&gt; boundedCombinationValue (e o) la' k / boundedCombinationValue (e o) la' k') =</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>      <b>fun</b> o =&gt; boundedCombinationValue (e o) la' k / boundedCombinationValue (e o) la 0 / (boundedCombinationValue (e o) la' k' / boundedCombinationValue (e o) la 0) :=</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>    <b>fun</b> k k' =&gt; <i>funext</i> <b>fun</b> o =&gt; (div_div_div_cancel_right₀ (hs0 o) _ _).symm</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>  <i>exact</i> ⟨<b>by</b> <i>simpa</i> only [affineX, hq] using boundedHeightSubringValue_2.quotient_mem (hw 1) (hw 0),</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    <b>by</b> <i>simpa</i> only [affineY, hq] using boundedHeightSubringValue_2.quotient_mem (hw 2) (hw 0)⟩</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a></span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a><b>end</b> Arithmetic.PlaneEquationHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

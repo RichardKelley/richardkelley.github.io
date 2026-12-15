@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M69344 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>314 lines</span></div>
+<h1>P.M69344</h1>
+<div class="lean-file"><details class="lean-outline"><summary>16 declarations</summary><ul><li><a href="#L12"><span>12</span>abvDet_le_3</a></li><li><a href="#L29"><span>29</span>sum_le_5</a></li><li><a href="#L34"><span>34</span>det_le_8</a></li><li><a href="#L43"><span>43</span>product_le_16</a></li><li><a href="#L53"><span>53</span>finitePlace_le_3</a></li><li><a href="#L58"><span>58</span>primeIdealNorm_lt</a></li><li><a href="#L62"><span>62</span>isIntegralDet_lemma_2</a></li><li><a href="#L69"><span>69</span>infinitePlaceMult_le_2</a></li><li><a href="#L82"><span>82</span>finrankMult_le</a></li><li><a href="#L101"><span>101</span>finitePlace_eq</a></li><li><a href="#L107"><span>107</span>finrank_le_25</a></li><li><a href="#L126"><span>126</span>twistedSupNorm_nonneg</a></li><li><a href="#L131"><span>131</span>twistedSupNormExp_le_2</a></li><li><a href="#L137"><span>137</span>infinitePlaceDet_mem</a></li><li><a href="#L222"><span>222</span>detFactorial_le_13</a></li><li><a href="#L234"><span>234</span>finrankLocalFormSystem_le</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M89509.html" title="Open imported module">P.M89509</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Arithmetic.Roth.Subspace</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> NumberField Matrix Finset</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>variable</b> {K : <b>Type</b>} [Field K] [NumberField K] {n : ℕ}</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>theorem</b> <a href="../../graph/index.html#60342" title="Show dependencies">abvDet_le_3</a> {A : <b>Type</b>*} [CommRing A] [Nontrivial A] (abv : AbsoluteValue A ℝ)</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    (Y : Matrix (Fin n) (Fin n) A) (c l : Fin n → ℝ) (hc : ∀ i, 0 ≤ c i) (hl : ∀ j, 0 ≤ l j)</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    (hY : ∀ i j, abv (Y i j) ≤ c i * l j) :</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    abv Y.det ≤ n.factorial * ((∏ i, c i) * ∏ j, l j) := <b>by</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>calc</i> abv Y.det = abv (∑ σ : Equiv.Perm (Fin n), Equiv.Perm.sign σ • ∏ i, Y (σ i) i) :=</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>        congr_arg abv (det_apply _)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    _ ≤ ∑ σ : Equiv.Perm (Fin n), abv (Equiv.Perm.sign σ • ∏ i, Y (σ i) i) := abv.sum_le _ _</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    _ = ∑ σ : Equiv.Perm (Fin n), ∏ i, abv (Y (σ i) i) :=</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>        sum_congr <i>rfl</i> <b>fun</b> σ _ =&gt; <b>by</b> <i>rw</i> [abv.map_units_int_smul, abv.map_prod]</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    _ ≤ ∑ σ : Equiv.Perm (Fin n), ∏ i, (c (σ i) * l i) :=</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>        sum_le_sum <b>fun</b> σ _ =&gt; prod_le_prod₀ (<b>fun</b> i _ =&gt; abv.nonneg _) <b>fun</b> i _ =&gt; hY _ _</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    _ = ∑ _σ : Equiv.Perm (Fin n), (∏ i, c i) * ∏ j, l j := <b>by</b></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>        <i>refine</i> sum_congr <i>rfl</i> <b>fun</b> σ _ =&gt; ?_</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>        <i>rw</i> [prod_mul_distrib, Equiv.prod_comp σ c]</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    _ = n.factorial * ((∏ i, c i) * ∏ j, l j) := <b>by</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>        <i>rw</i> [sum_const, card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60343" title="Show dependencies">sum_le_5</a> (v : FinitePlace K) {ι : <b>Type</b>*} (s : Finset ι) (f : ι → K) (M : ℝ)</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    (hM : 0 ≤ M) (hf : ∀ i ∈ s, v (f i) ≤ M) : v (∑ i ∈ s, f i) ≤ M :=</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  Finset.sum_induction f (<b>fun</b> y =&gt; v y ≤ M)</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    (<b>fun</b> p q hp hq =&gt; (FinitePlace.add_le v p q).trans (max_le hp hq)) (<b>by</b> <i>simpa</i> using hM) hf</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60344" title="Show dependencies">det_le_8</a> (v : FinitePlace K) (Y : Matrix (Fin n) (Fin n) K) (c : Fin n → ℝ)</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    (hc : ∀ i, 0 ≤ c i) (hY : ∀ i j, v (Y i j) ≤ c i) : v Y.det ≤ ∏ i, c i := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>rw</i> [det_apply]</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>refine</i> sum_le_5 v _ _ _ (prod_nonneg <b>fun</b> i _ =&gt; hc i) <b>fun</b> σ _ =&gt; ?_</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>rw</i> [FinitePlace.coe_apply, AbsoluteValue.map_units_int_smul, AbsoluteValue.map_prod]</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>calc</i> ∏ i, v.val (Y (σ i) i) ≤ ∏ i, c (σ i) :=</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>        prod_le_prod₀ (<b>fun</b> i _ =&gt; v.val.nonneg _) <b>fun</b> i _ =&gt; hY _ _</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    _ = ∏ i, c i := Equiv.prod_comp σ c</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a><b>theorem</b> <a href="../../graph/index.html#60345" title="Show dependencies">product_le_16</a> {ι : <b>Type</b>*} (f : ι → ℝ) (hf : Function.HasFiniteMulSupport f)</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    (h0 : ∀ i, 0 ≤ f i) (h1 : ∀ i, f i ≤ 1) (T : Finset ι) : ∏ᶠ i, f i ≤ ∏ i ∈ T, f i := <b>by</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  classical</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <b>have</b> hsub : Function.mulSupport f ⊆ ↑(T ∪ Set.Finite.toFinset hf) := <b>fun</b> i hi =&gt;</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    Finset.mem_coe.2 (Finset.mem_union_right _ ((Set.Finite.mem_toFinset hf).2 hi))</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <i>rw</i> [finprod_eq_prod_of_mulSupport_subset f hsub,</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    ← prod_sdiff (subset_union_left : T ⊆ T ∪ Set.Finite.toFinset hf)]</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>exact</i> mul_le_of_le_one_left (prod_nonneg <b>fun</b> i _ =&gt; h0 i)</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    (prod_le_one₀ (<b>fun</b> i _ =&gt; h0 i) <b>fun</b> i _ =&gt; h1 i)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60346" title="Show dependencies">finitePlace_le_3</a> (v : FinitePlace K) {α : K} (hα : IsIntegral ℤ α) : v α ≤ 1 := <b>by</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>have</b> h := FinitePlace.norm_le_one K v.maximalIdeal (⟨α, hα⟩ : 𝓞 K)</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>rw</i> [FinitePlace.norm_embedding_eq] at h</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <i>exact</i> h</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a><b>theorem</b> <a href="../../graph/index.html#60347" title="Show dependencies">primeIdealNorm_lt</a> (v : FinitePlace K) : 1 &lt; primeIdealNorm v := <b>by</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>unfold</i> primeIdealNorm</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a><b>theorem</b> <a href="../../graph/index.html#60348" title="Show dependencies">isIntegralDet_lemma_2</a> (M : Matrix (Fin n) (Fin n) K) (hM : ∀ i j, IsIntegral ℤ (M i j)) :</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    IsIntegral ℤ M.det := <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <b>let</b> M' : Matrix (Fin n) (Fin n) (𝓞 K) := Matrix.of <b>fun</b> i j =&gt; ⟨M i j, hM i j⟩</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> hEq : M = (algebraMap (𝓞 K) K).mapMatrix M' := <b>by</b> <i>ext</i> i j; <i>rfl</i></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <i>rw</i> [hEq, ← RingHom.map_det]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <i>exact</i> RingOfIntegers.isIntegral_coe _</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60349" title="Show dependencies">infinitePlaceMult_le_2</a> {α : K} (hα : IsIntegral ℤ α) (h0 : α ≠ 0) :</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    1 ≤ ∏ w : InfinitePlace K, w α ^ w.mult := <b>by</b></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>obtain</i> ⟨z, hz⟩ := IsIntegrallyClosed.isIntegral_iff.mp (Algebra.isIntegral_norm ℚ hα)</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> hContradiction : Algebra.norm ℚ α ≠ 0 := Algebra.norm_ne_zero_iff.mpr h0</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>rw</i> [InfinitePlace.prod_eq_abs_norm, ← hz]</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>rw</i> [← hz] at hContradiction</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>have</b> hNezero_97 : z ≠ 0 := <b>by</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>rintro</i> <i>rfl</i></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    <i>exact</i> hContradiction (map_zero _)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> h1 : (1 : ℤ) ≤ |z| := Int.one_le_abs hNezero_97</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <i>simp</i> only [eq_intCast]</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  exact_mod_cast h1</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60350" title="Show dependencies">finrankMult_le</a> {α : K} (hα : IsIntegral ℤ α) (h0 : α ≠ 0) {H : ℝ} (hH : 1 ≤ H)</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    (hw : ∀ w : InfinitePlace K, w α ≤ H) (w₀ : InfinitePlace K) :</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    1 ≤ H ^ Module.finrank ℚ K * w₀ α ^ w₀.mult := <b>by</b></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  classical</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <b>have</b> h1 := infinitePlaceMult_le_2 hα h0</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>rw</i> [← Finset.mul_prod_erase univ (<b>fun</b> w : InfinitePlace K =&gt; w α ^ w.mult) (mem_univ w₀)] at h1</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <b>have</b> h2 : ∏ w ∈ univ.erase w₀, w α ^ w.mult ≤ H ^ Module.finrank ℚ K := <b>by</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>calc</i> ∏ w ∈ univ.erase w₀, w α ^ w.mult ≤ ∏ w ∈ univ.erase w₀, H ^ w.mult :=</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>          prod_le_prod₀ (<b>fun</b> w _ =&gt; pow_nonneg (w.1.nonneg _) _)</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>            <b>fun</b> w _ =&gt; pow_le_pow_left₀ (w.1.nonneg _) (hw w) _</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      _ = H ^ ∑ w ∈ univ.erase w₀, w.mult := prod_pow_eq_pow_sum _ _ _</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>      _ ≤ H ^ ∑ w : InfinitePlace K, w.mult :=</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>          pow_le_pow_right₀ hH (sum_le_sum_of_subset (erase_subset _ _))</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>      _ = H ^ Module.finrank ℚ K := <b>by</b> <i>rw</i> [InfinitePlace.sum_mult_eq]</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <i>calc</i> (1 : ℝ) ≤ w₀ α ^ w₀.mult * ∏ w ∈ univ.erase w₀, w α ^ w.mult := h1</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    _ ≤ w₀ α ^ w₀.mult * H ^ Module.finrank ℚ K :=</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>        mul_le_mul_of_nonneg_left h2 (pow_nonneg (w₀.1.nonneg _) _)</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    _ = H ^ Module.finrank ℚ K * w₀ α ^ w₀.mult := mul_comm _ _</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60351" title="Show dependencies">finitePlace_eq</a> {α : K} (h0 : α ≠ 0) :</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    ∏ᶠ v : FinitePlace K, v α = (∏ w : InfinitePlace K, w α ^ w.mult)⁻¹ := <b>by</b></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <i>rw</i> [FinitePlace.prod_eq_inv_abs_norm h0, InfinitePlace.prod_eq_abs_norm]</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  push_cast</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>rfl</i></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60352" title="Show dependencies">finrank_le_25</a> {α : K} (hα : IsIntegral ℤ α) (h0 : α ≠ 0) {H : ℝ} (hH : 1 ≤ H)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    (hw : ∀ w : InfinitePlace K, w α ≤ H) (S : Finset (FinitePlace K)) :</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    1 ≤ H ^ Module.finrank ℚ K * ∏ v ∈ S, v α := <b>by</b></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <b>have</b> hF := product_le_16 (<b>fun</b> v : FinitePlace K =&gt; v α)</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    (FinitePlace.hasFiniteMulSupport h0) (<b>fun</b> v =&gt; v.val.nonneg _)</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    (<b>fun</b> v =&gt; finitePlace_le_3 v hα) S</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <i>rw</i> [finitePlace_eq h0] at hF</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <b>have</b> hP : ∏ w : InfinitePlace K, w α ^ w.mult ≤ H ^ Module.finrank ℚ K := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <i>calc</i> ∏ w : InfinitePlace K, w α ^ w.mult ≤ ∏ w : InfinitePlace K, H ^ w.mult :=</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>          prod_le_prod₀ (<b>fun</b> w _ =&gt; pow_nonneg (w.1.nonneg _) _)</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>            <b>fun</b> w _ =&gt; pow_le_pow_left₀ (w.1.nonneg _) (hw w) _</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>      _ = H ^ Module.finrank ℚ K := <b>by</b> <i>rw</i> [prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq]</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>have</b> hpos : 0 &lt; ∏ w : InfinitePlace K, w α ^ w.mult :=</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    lt_of_lt_of_le one_pos (infinitePlaceMult_le_2 hα h0)</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <i>calc</i> (1 : ℝ) = (∏ w : InfinitePlace K, w α ^ w.mult) * (∏ w : InfinitePlace K, w α ^ w.mult)⁻¹ :=</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>        (mul_inv_cancel₀ hpos.ne').symm</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    _ ≤ H ^ Module.finrank ℚ K * ∏ v ∈ S, v α :=</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>        mul_le_mul hP hF (inv_nonneg.2 hpos.le) (pow_nonneg (<b>by</b> <i>linarith</i>) _)</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a><b>theorem</b> <a href="../../graph/index.html#60353" title="Show dependencies">twistedSupNorm_nonneg</a> (A : LocalFormSystem K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K) :</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    0 ≤ twistedSupNorm A b z :=</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  Real.iSup_nonneg <b>fun</b> w =&gt; Real.iSup_nonneg <b>fun</b> i =&gt;</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    mul_nonneg (Real.exp_pos _).le (w.1.nonneg _)</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60354" title="Show dependencies">twistedSupNormExp_le_2</a> (A : LocalFormSystem K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    (w : InfinitePlace K) (i : Fin n) :</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    w ((A.inf w *ᵥ z) i) ≤ Real.exp (b w i) * twistedSupNorm A b z := <b>by</b></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <b>have</b> h := mul_le_mul_of_nonneg_left (twistedSupNormExp_le A b z w i) (Real.exp_pos (b w i)).le</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <i>rwa</i> [← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul] at h</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a></span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a><b>theorem</b> <a href="../../graph/index.html#60355" title="Show dependencies">infinitePlaceDet_mem</a> (A : LocalFormSystem K n) (a : FinitePlace K → Fin n → ℕ)</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    (b : InfinitePlace K → Fin n → ℝ) (x : Fin n → Fin n → K) (lam : Fin n → ℝ)</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    (hS : IsSuccessiveMinima A a b x lam) :</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    (∏ w : InfinitePlace K, w (A.inf w).det ^ w.mult) * (∏ v ∈ A.T, v (A.fin v).det) *</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>        ∏ v ∈ A.T, ∏ i, primeIdealNorm v ^ a v i ≤</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>      (n.factorial : ℝ) ^ Module.finrank ℚ K *</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>        Real.exp (∑ w : InfinitePlace K, (w.mult : ℝ) * ∑ i, b w i) *</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>        (∏ j, lam j) ^ Module.finrank ℚ K := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  classical</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <i>obtain</i> ⟨hli, hk⟩ := hS</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  set X : Matrix (Fin n) (Fin n) K := Matrix.of <b>fun</b> i j =&gt; x j i <b>with</b> hX</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  <b>have</b> hLocal : IsUnit X := (linearIndependent_cols_iff_isUnit (A := X)).mp hli</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <b>have</b> hδ : X.det ≠ 0 := ((isUnit_iff_isUnit_det X).mp hLocal).ne_zero</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> hLocal2 : IsIntegral ℤ X.det := isIntegralDet_lemma_2 X <b>fun</b> i j =&gt; (hk j).1.1 i</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <b>have</b> hBound : ∀ j, 0 ≤ lam j := <b>fun</b> j =&gt; <b>by</b> <i>rw</i> [(hk j).2.1]; <i>exact</i> twistedSupNorm_nonneg _ _ _</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <b>have</b> hmul : ∀ (M : Matrix (Fin n) (Fin n) K) i j, (M * X) i j = (M *ᵥ x j) i := <b>by</b></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    <i>intro</i> M i j</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    <i>simp</i> [Matrix.mul_apply, Matrix.mulVec, dotProduct, hX]</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <b>have</b> hinf : ∀ w : InfinitePlace K, w (A.inf w).det * w X.det ≤</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>      n.factorial * (Real.exp (∑ i, b w i) * ∏ j, lam j) := <b>by</b></span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <i>intro</i> w</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    <i>rw</i> [← map_mul, ← det_mul]</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <b>have</b> h := abvDet_le_3 w.1 (A.inf w * X) (<b>fun</b> i =&gt; Real.exp (b w i)) lam</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      (<b>fun</b> i =&gt; (Real.exp_pos _).le) hBound <b>fun</b> i j =&gt; <b>by</b></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>        <i>rw</i> [hmul, (hk j).2.1]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>        <i>exact</i> twistedSupNormExp_le_2 A b (x j) w i</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    <i>rwa</i> [← Real.exp_sum] at h</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  <b>have</b> hfin : ∀ v ∈ A.T, v (A.fin v).det * v X.det ≤ ∏ i, (primeIdealNorm v ^ a v i)⁻¹ := <b>by</b></span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <i>intro</i> v hGiven</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    <i>rw</i> [← map_mul, ← det_mul]</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <i>refine</i> det_le_8 v _ _ (<b>fun</b> i =&gt; inv_nonneg.2 (pow_nonneg (Nat.cast_nonneg _) _))</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>      <b>fun</b> i j =&gt; ?_</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <i>rw</i> [hmul]</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <b>have</b> h := (hk j).1.2 v hGiven i</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>rwa</i> [_root_.zpow_neg, zpow_natCast] at h</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  set auxValue := ∏ w : InfinitePlace K, w X.det ^ w.mult <b>with</b> hDef</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  set auxValue2 := ∏ v ∈ A.T, v X.det <b>with</b> hDef2</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  set PT := ∏ v ∈ A.T, v (A.fin v).det <b>with</b> hDef3</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  set NT := ∏ v ∈ A.T, ∏ i, primeIdealNorm v ^ a v i <b>with</b> hDef4</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  <b>have</b> hPositive : 0 &lt; auxValue := lt_of_lt_of_le one_pos (infinitePlaceMult_le_2 hLocal2 hδ)</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  <b>have</b> hF : auxValue⁻¹ ≤ auxValue2 := <b>by</b></span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    <b>have</b> h := product_le_16 (<b>fun</b> v : FinitePlace K =&gt; v X.det)</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>      (FinitePlace.hasFiniteMulSupport hδ) (<b>fun</b> v =&gt; v.val.nonneg _)</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>      (<b>fun</b> v =&gt; finitePlace_le_3 v hLocal2) A.T</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <i>rwa</i> [finitePlace_eq hδ] at h</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <b>have</b> hPositive2 : 0 &lt; NT := prod_pos <b>fun</b> v _ =&gt; prod_pos <b>fun</b> i _ =&gt;</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    pow_pos (lt_trans one_pos (primeIdealNorm_lt v)) _</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>  <b>have</b> hNonneg : 0 ≤ PT := prod_nonneg <b>fun</b> v _ =&gt; v.val.nonneg _</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>  <b>have</b> hBound2 : PT * auxValue2 ≤ NT⁻¹ := <b>by</b></span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    <i>rw</i> [hDef3, hDef2, ← prod_mul_distrib, hDef4, ← prod_inv_distrib]</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    <i>refine</i> prod_le_prod₀ (<b>fun</b> v _ =&gt; mul_nonneg (v.val.nonneg _) (v.val.nonneg _)) <b>fun</b> v hGiven =&gt; ?_</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    <i>rw</i> [← prod_inv_distrib]</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    <i>exact</i> hfin v hGiven</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>  <b>have</b> hBound3 : PT * NT ≤ auxValue := <b>by</b></span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    <b>have</b> h1 : PT * NT * auxValue⁻¹ ≤ 1 := <b>by</b></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>      <i>calc</i> PT * NT * auxValue⁻¹ ≤ PT * NT * auxValue2 :=</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>            mul_le_mul_of_nonneg_left hF (mul_nonneg hNonneg hPositive2.le)</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>        _ = (PT * auxValue2) * NT := <b>by</b> <i>ring</i></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>        _ ≤ NT⁻¹ * NT := mul_le_mul_of_nonneg_right hBound2 hPositive2.le</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>        _ = 1 := inv_mul_cancel₀ hPositive2.ne'</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    <b>have</b> h2 := mul_le_mul_of_nonneg_right h1 hPositive.le</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    <i>rwa</i> [mul_assoc, inv_mul_cancel₀ hPositive.ne', mul_one, one_mul] at h2</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <b>have</b> hLocal3 : (∏ w : InfinitePlace K, w (A.inf w).det ^ w.mult) * auxValue ≤</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>      ∏ w : InfinitePlace K,</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>        ((n.factorial : ℝ) * (Real.exp (∑ i, b w i) * ∏ j, lam j)) ^ w.mult := <b>by</b></span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <i>rw</i> [hDef, ← prod_mul_distrib]</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    <i>refine</i> prod_le_prod₀ (<b>fun</b> w _ =&gt; mul_nonneg (pow_nonneg (w.1.nonneg _) _)</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>      (pow_nonneg (w.1.nonneg _) _)) <b>fun</b> w _ =&gt; ?_</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>    <i>rw</i> [← mul_pow]</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    <i>exact</i> pow_le_pow_left₀ (mul_nonneg (w.1.nonneg _) (w.1.nonneg _)) (hinf w) _</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>  <b>have</b> hLocal4 : ∏ w : InfinitePlace K,</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>        ((n.factorial : ℝ) * (Real.exp (∑ i, b w i) * ∏ j, lam j)) ^ w.mult =</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>      (n.factorial : ℝ) ^ Module.finrank ℚ K *</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>        Real.exp (∑ w : InfinitePlace K, (w.mult : ℝ) * ∑ i, b w i) *</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>        (∏ j, lam j) ^ Module.finrank ℚ K := <b>by</b></span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>    simp_rw [mul_pow, prod_mul_distrib, prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq,</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>      ← Real.exp_nat_mul, ← Real.exp_sum]</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>    <i>ring</i></span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <i>calc</i> (∏ w : InfinitePlace K, w (A.inf w).det ^ w.mult) * PT * NT</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>      = (∏ w : InfinitePlace K, w (A.inf w).det ^ w.mult) * (PT * NT) := <b>by</b> <i>ring</i></span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>    _ ≤ (∏ w : InfinitePlace K, w (A.inf w).det ^ w.mult) * auxValue :=</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>        mul_le_mul_of_nonneg_left hBound3 (prod_nonneg <b>fun</b> w _ =&gt; pow_nonneg (w.1.nonneg _) _)</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    _ ≤ _ := hLocal3</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    _ = _ := hLocal4</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a></span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#60356" title="Show dependencies">detFactorial_le_13</a> {R : ℕ} {L : Fin R → Fin n → K} {h₁ : ℝ} (hL : IntegralFormsBound L h₁)</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>    (J : Fin n → Fin R) (w : InfinitePlace K) :</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    w (Matrix.of <b>fun</b> i j =&gt; L (J i) j).det ≤ n.factorial * Real.exp (n * h₁) := <b>by</b></span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <b>have</b> h := det_le (A := Matrix.of <b>fun</b> i j =&gt; L (J i) j) (abv := w.1) (x := Real.exp h₁)</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>    <b>fun</b> i j =&gt; <b>by</b></span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>      <i>calc</i> w.1 (L (J i) j) = ‖w.embedding (L (J i) j)‖ :=</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>            (InfinitePlace.norm_embedding_eq w _).symm</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>        _ ≤ house (L (J i) j) := norm_embedding_le_house _ _</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>        _ ≤ Real.exp h₁ := (hL (J i) j).2</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>  <i>rw</i> [Fintype.card_fin, nsmul_eq_mul, ← Real.exp_nat_mul] at h</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>  <i>exact</i> h</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a></span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a><b>theorem</b> <a href="../../graph/index.html#60357" title="Show dependencies">finrankLocalFormSystem_le</a> {R : ℕ} (L : Fin R → Fin n → K) (h₁ : ℝ) (hL : IntegralFormsBound L h₁)</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    (hh : 0 ≤ h₁) (T : Finset (FinitePlace K)) (hLocal5 : InfinitePlace K → Fin n → Fin R)</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>    (hLocal6 : FinitePlace K → Fin n → Fin R) (hF : IsLocalFrame L T hLocal5 hLocal6) :</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    1 ≤ ((n.factorial : ℝ) * Real.exp (n * h₁)) ^</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>        (Module.finrank ℚ K * Module.finrank ℚ K + Module.finrank ℚ K * R ^ n) *</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>      ((∏ w : InfinitePlace K, w ((LocalFormSystem.ofForms L T hLocal5 hLocal6).inf w).det ^ w.mult) *</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>        ∏ v ∈ T, v ((LocalFormSystem.ofForms L T hLocal5 hLocal6).fin v).det) := <b>by</b></span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>  classical</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  set d := Module.finrank ℚ K <b>with</b> hd</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>  set H : ℝ := n.factorial * Real.exp (n * h₁) <b>with</b> hH</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  <b>have</b> hOneLe : 1 ≤ H := one_le_mul_of_one_le_of_one_le</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>    (<b>by</b> exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.factorial_ne_zero n))</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>    (Real.one_le_exp (<b>by</b> <i>positivity</i>))</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>  <b>have</b> hMem : ∀ J : Fin n → Fin R, ((∃ w : InfinitePlace K, hLocal5 w = J) ∨ ∃ v ∈ T, hLocal6 v = J) →</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>      (Matrix.of <b>fun</b> i j =&gt; L (J i) j).det ≠ 0 := <b>by</b></span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    <i>rintro</i> J (⟨w, <i>rfl</i>⟩ | ⟨v, hGiven, <i>rfl</i>⟩)</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>    · <i>exact</i> ((isUnit_iff_isUnit_det _).mp ((linearIndependent_rows_iff_isUnit</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>        (A := Matrix.of <b>fun</b> i j =&gt; L (hLocal5 w i) j)).mp (hF.1 w))).ne_zero</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>    · <i>exact</i> ((isUnit_iff_isUnit_det _).mp ((linearIndependent_rows_iff_isUnit</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>        (A := Matrix.of <b>fun</b> i j =&gt; L (hLocal6 v i) j)).mp (hF.2 v hGiven))).ne_zero</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>  <b>have</b> hint : ∀ J : Fin n → Fin R, IsIntegral ℤ (Matrix.of <b>fun</b> i j =&gt; L (J i) j).det :=</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>    <b>fun</b> J =&gt; isIntegralDet_lemma_2 _ <b>fun</b> i j =&gt; (hL (J i) j).1</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>  <b>have</b> hcard : Fintype.card (InfinitePlace K) ≤ d := <b>by</b></span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>    <i>rw</i> [hd, ← InfinitePlace.sum_mult_eq, Fintype.card_eq_sum_ones]</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>    <i>exact</i> sum_le_sum <b>fun</b> w _ =&gt; Nat.succ_le_of_lt InfinitePlace.mult_pos</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>  <b>have</b> hI : 1 ≤ H ^ (d * d) *</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>      ∏ w : InfinitePlace K, w ((LocalFormSystem.ofForms L T hLocal5 hLocal6).inf w).det ^ w.mult := <b>by</b></span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>    <b>have</b> h1 : ∀ w : InfinitePlace K,</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>        1 ≤ H ^ d * w ((LocalFormSystem.ofForms L T hLocal5 hLocal6).inf w).det ^ w.mult :=</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>      <b>fun</b> w =&gt; finrankMult_le (hint (hLocal5 w)) (hMem _ (Or.inl ⟨w, <i>rfl</i>⟩)) hOneLe</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>        (<b>fun</b> w' =&gt; detFactorial_le_13 hL (hLocal5 w) w') w</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>    <b>have</b> h2 : (1 : ℝ) ≤ ∏ w : InfinitePlace K,</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>        H ^ d * w ((LocalFormSystem.ofForms L T hLocal5 hLocal6).inf w).det ^ w.mult := <b>by</b></span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>      <i>exact</i> one_le_prod₀ <b>fun</b> w _ =&gt; h1 w</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>    <i>calc</i> (1 : ℝ) ≤ ∏ w : InfinitePlace K,</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>          H ^ d * w ((LocalFormSystem.ofForms L T hLocal5 hLocal6).inf w).det ^ w.mult := h2</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>      _ = (H ^ d) ^ Fintype.card (InfinitePlace K) *</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>          ∏ w : InfinitePlace K, w ((LocalFormSystem.ofForms L T hLocal5 hLocal6).inf w).det ^ w.mult := <b>by</b></span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>          <i>rw</i> [prod_mul_distrib, prod_const, card_univ]</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>      _ ≤ H ^ (d * d) *</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>          ∏ w : InfinitePlace K, w ((LocalFormSystem.ofForms L T hLocal5 hLocal6).inf w).det ^ w.mult := <b>by</b></span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>          <i>refine</i> mul_le_mul_of_nonneg_right ?_</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>            (prod_nonneg <b>fun</b> w _ =&gt; pow_nonneg (w.1.nonneg _) _)</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>          <i>rw</i> [← pow_mul]</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>          <i>exact</i> pow_le_pow_right₀ hOneLe (Nat.mul_le_mul_left _ hcard)</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>  <b>have</b> hT : 1 ≤ H ^ (d * R ^ n) * ∏ v ∈ T, v ((LocalFormSystem.ofForms L T hLocal5 hLocal6).fin v).det := <b>by</b></span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>    set α : (Fin n → Fin R) → K := <b>fun</b> J =&gt; (Matrix.of <b>fun</b> i j =&gt; L (J i) j).det <b>with</b> hα</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>    <b>have</b> hMem2 : ∏ v ∈ T, v ((LocalFormSystem.ofForms L T hLocal5 hLocal6).fin v).det =</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>        ∏ J ∈ T.image hLocal6, ∏ v ∈ T <b>with</b> hLocal6 v = J, v (α J) := <b>by</b></span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>      <i>rw</i> [← prod_fiberwise_of_maps_to (g := hLocal6) (t := T.image hLocal6)</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>        (<b>fun</b> v hGiven =&gt; mem_image_of_mem hLocal6 hGiven)]</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>      <i>refine</i> prod_congr <i>rfl</i> <b>fun</b> J _ =&gt; prod_congr <i>rfl</i> <b>fun</b> v hGiven =&gt; ?_</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>      <b>show</b> v (Matrix.of <b>fun</b> i j =&gt; L (hLocal6 v i) j).det = v (α J)</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>      <i>rw</i> [(mem_filter.1 hGiven).2]</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>    <b>have</b> hThreshold : ∀ J ∈ T.image hLocal6, 1 ≤ H ^ d * ∏ v ∈ T <b>with</b> hLocal6 v = J, v (α J) := <b>by</b></span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>      <i>intro</i> J hThreshold</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>      <i>obtain</i> ⟨v, hGiven, <i>rfl</i>⟩ := mem_image.1 hThreshold</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>      <i>exact</i> finrank_le_25 (hint (hLocal6 v)) (hMem _ (Or.inr ⟨v, hGiven, <i>rfl</i>⟩)) hOneLe</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>        (<b>fun</b> w =&gt; detFactorial_le_13 hL (hLocal6 v) w) _</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>    <b>have</b> h2 : (1 : ℝ) ≤ ∏ J ∈ T.image hLocal6, H ^ d * ∏ v ∈ T <b>with</b> hLocal6 v = J, v (α J) := <b>by</b></span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>      <i>exact</i> one_le_prod₀ hThreshold</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>    <b>have</b> hBound4 : (T.image hLocal6).card ≤ R ^ n := <b>by</b></span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>      <i>calc</i> (T.image hLocal6).card ≤ Fintype.card (Fin n → Fin R) := card_le_univ _</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>        _ = R ^ n := <b>by</b> <i>simp</i> [Fintype.card_fun, Fintype.card_fin]</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>    <i>rw</i> [hMem2]</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>    <i>calc</i> (1 : ℝ) ≤ ∏ J ∈ T.image hLocal6, H ^ d * ∏ v ∈ T <b>with</b> hLocal6 v = J, v (α J) := h2</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>      _ = (H ^ d) ^ (T.image hLocal6).card *</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>          ∏ J ∈ T.image hLocal6, ∏ v ∈ T <b>with</b> hLocal6 v = J, v (α J) := <b>by</b></span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>          <i>rw</i> [prod_mul_distrib, prod_const]</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>      _ ≤ H ^ (d * R ^ n) * ∏ J ∈ T.image hLocal6, ∏ v ∈ T <b>with</b> hLocal6 v = J, v (α J) := <b>by</b></span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>          <i>refine</i> mul_le_mul_of_nonneg_right ?_</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>            (prod_nonneg <b>fun</b> J _ =&gt; prod_nonneg <b>fun</b> v _ =&gt; v.val.nonneg _)</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>          <i>rw</i> [← pow_mul]</span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>          <i>exact</i> pow_le_pow_right₀ hOneLe (Nat.mul_le_mul_left _ hBound4)</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>  <i>calc</i> (1 : ℝ) ≤ (H ^ (d * d) *</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>        ∏ w : InfinitePlace K, w ((LocalFormSystem.ofForms L T hLocal5 hLocal6).inf w).det ^ w.mult) *</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>        (H ^ (d * R ^ n) * ∏ v ∈ T, v ((LocalFormSystem.ofForms L T hLocal5 hLocal6).fin v).det) :=</span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>        one_le_mul_of_one_le_of_one_le hI hT</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>    _ = _ := <b>by</b> <i>rw</i> [pow_add]; <i>ring</i></span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a></span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a><b>end</b> Arithmetic.Roth.Subspace</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

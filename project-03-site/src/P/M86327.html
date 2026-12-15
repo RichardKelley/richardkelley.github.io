@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M86327 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>146 lines</span></div>
+<h1>P.M86327</h1>
+<div class="lean-file"><details class="lean-outline"><summary>10 declarations</summary><ul><li><a href="#L16"><span>16</span>IsTensorDegeneration.exists_isTensorDegeneration</a></li><li><a href="#L26"><span>26</span>TensorFunctional.exists_finiteDimensionSystem</a></li><li><a href="#L41"><span>41</span>membershipValue_8</a></li><li><a href="#L44"><span>44</span>exists_isTensorDegeneration_2</a></li><li><a href="#L59"><span>59</span>membershipValue_16</a></li><li><a href="#L63"><span>63</span>labelTensorLog_le_18</a></li><li><a href="#L87"><span>87</span>kroneckerPower_holds_2</a></li><li><a href="#L94"><span>94</span>log_le_126</a></li><li><a href="#L102"><span>102</span>labelTensorLog_le_14</a></li><li><a href="#L121"><span>121</span>TensorFunctional.labelTensorInsert_eq</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M00506.html" title="Open imported module">P.M00506</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>import</b> <a href="M61983.html" title="Open imported module">P.M61983</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>import</b> <a href="M52881.html" title="Open imported module">P.M52881</a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> Finset Filter Topology</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>namespace</b> EntropyGeometry</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>variable</b> {V V' : <b>Type</b>} {X Y Z : V → <b>Type</b>} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)]</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  [∀ v, Fintype (Z v)]</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>theorem</b> <a href="../../graph/index.html#74764" title="Show dependencies">IsTensorDegeneration.exists_isTensorDegeneration</a> (A : ∀ v, X v → Y v → Polynomial ℚ) (e : ℕ) (o : V) : ∃ D : ℕ, ∀ n : ℕ,</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    ∃ B : Fin (D * n + 1) → ∀ v, (Fin n → X v) → (Fin n → Y v) → ℚ,</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>      (∀ j v, v ≠ o → ∀ a : X v → Y v → ℚ, (∀ x y, A v x y = Polynomial.C (a x y)) →</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>        ∀ x y, B j v x y = ∏ i, a (x i) (y i)) ∧</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>      ∀ S T, IsTensorDegeneration A e S T → kroneckerPower n S = ∑ j, applyTensorMaps (B j) (kroneckerPower n T) := <b>by</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>refine</i> ⟨CoeffLemmas_5.univNatDegreeSum A, <b>fun</b> n =&gt; ⟨<b>fun</b> j v a b =&gt; (<b>if</b> v = o <b>then</b> (CoeffLemmas_5.lagrangeBasisValue j).coeff (e * n) <b>else</b> 1) *</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    ∏ i, (A v (a i) (b i)).eval (CoeffLemmas_5.natValue j), <b>fun</b> j v hGiven a ha x y =&gt; ?_, <b>fun</b> S T h =&gt; <i>funext</i> <b>fun</b> x =&gt; ?_⟩⟩</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  · <i>simp</i> only [ite_eq_right hGiven, ha, Polynomial.eval_C, one_mul]</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  · <i>simp</i> only [CoeffLemmas_5.kroneckerPower_eq_32 h n x, Finset.sum_apply, CoeffLemmas_5.applyTensorMaps_eq_11]</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a><b>theorem</b> <a href="../../graph/index.html#74765" title="Show dependencies">TensorFunctional.exists_finiteDimensionSystem</a> {P : <b>Type</b>} (F : TensorFunctional P) {A : ∀ v, X v → Y v → Polynomial ℚ} {e : ℕ} {S : (∀ v, X v) → ℚ}</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    {T : (∀ v, Y v) → ℚ} (h : IsTensorDegeneration A e S T) (y : V → P) : F.val (labelTensor S y) ≤ F.val (labelTensor T y) := <b>by</b></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>rcases</i> isEmpty_or_nonempty V <b>with</b> hV | ⟨⟨o⟩⟩</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  · <i>rw</i> [F.congrArgField_12 S y <b>fun</b> u =&gt; hV.elim u, F.congrArgField_12 T y <b>fun</b> u =&gt; hV.elim u]</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  by_cases hS : S = 0</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  · <i>rw</i> [hS, F.zero]</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <i>exact</i> F.value_nonneg _</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>obtain</i> ⟨D, hD⟩ := IsTensorDegeneration.exists_isTensorDegeneration A e o</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>refine</i> CoeffLemmas_5.leOfForallPosLeAdd_le_2 D (F.valueNonneg_nonneg y) <b>fun</b> n =&gt; ?_</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>obtain</i> ⟨B, -, hB⟩ := hD n</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>have</b> hsum := F.labelTensorLog_le (<b>fun</b> j =&gt; applyTensorMaps (B j) (kroneckerPower n T)) y (s := F.val (labelTensor (kroneckerPower n T) y))</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    (<b>fun</b> j _ =&gt; F.value_mono ⟨B j, <b>fun</b> _ =&gt; <i>rfl</i>⟩ y) (hB S T h ▸ kroneckerPower_ne_zero hS n)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>rw</i> [← hB S T h, F.pow, F.pow, Fintype.card_fin] at hsum</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  exact_mod_cast hsum</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a><b>def</b> <a href="../../graph/index.html#74766" title="Show dependencies">membershipValue_8</a> {M : ℕ} (S : Finset V) (q : V) (c : ∀ v, X v → Fin M) (T : (∀ v, X v) → ℚ) (z : ∀ v, X v × Fin M) : ℚ :=</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>if</b> (∀ u ∈ S, c u (z u).1 = (z q).2) ∧ ∀ u ∈ S, ∀ v ∈ S, (z u).2 = (z v).2 <b>then</b> T <b>fun</b> v =&gt; (z v).1 <b>else</b> 0</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>theorem</b> <a href="../../graph/index.html#74767" title="Show dependencies">exists_isTensorDegeneration_2</a> [∀ v, DecidableEq (X v)] (M : ℕ) [NeZero M] (S : Finset V) (hS : S.Nonempty) (q : V)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    (hq : q ∉ S) (c : ∀ v, X v → Fin M) :</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    ∃ (A : ∀ v, X v × Fin M → X v × Fin (2 * S.card * M + 1) → Polynomial ℚ) (e : ℕ),</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>      (∀ v ∉ insert q S, ∀ a b, A v a b = <b>if</b> b = (a.1, 0) <b>then</b> 1 <b>else</b> 0) ∧</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>      ∀ T : (∀ v, X v) → ℚ, (∀ x, T x ≠ 0 → ∀ u ∈ S, ∀ v ∈ S, c u (x u) = c v (x v)) →</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>        IsTensorDegeneration A e (membershipValue_8 S q c T) (kroneckerProduct T (diagonalTensor (A := Fin (2 * S.card * M + 1)) (insert q S))) := <b>by</b></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>obtain</i> ⟨s₀, hs⟩ := hS</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>refine</i> ⟨CoeffLemmas_5.membershipValue_7 (insert q S) (CoeffLemmas_5.polynomialCoeffValue_2 _ ((S.erase s₀).card * M) q s₀ c),</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    2 * M * ((S.erase s₀).card * M) + M ^ 2, <b>fun</b> v hGiven a b =&gt; ite_eq_right hGiven, <b>fun</b> T hT x i hi =&gt; ?_⟩</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>rw</i> [CoeffLemmas_5.kroneckerProduct_mem (mem_insert_self q S), Polynomial.coeff_mul_C]</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  by_cases h0 : T (<b>fun</b> v =&gt; (x v).1) = 0</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  · <i>simp</i> [membershipValue_8, h0]</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  · <i>rw</i> [CoeffLemmas_5.insertCoeff_eq hq hs c x (hT _ h0) <i>rfl</i> hi]</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    <i>simp</i> only [membershipValue_8, ite_mul, one_mul, zero_mul]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#74768" title="Show dependencies">membershipValue_16</a> {M : <b>Type</b>} [DecidableEq M] (S : Finset V) (q : V) (c : ∀ v, X v → M) (T : (∀ v, X v) → ℚ)</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    (z : ∀ v, X v × M) : ℚ :=</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <b>if</b> ∀ u ∈ S, c u (z u).1 = (z q).2 <b>then</b> T <b>fun</b> v =&gt; (z v).1 <b>else</b> 0</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#74769" title="Show dependencies">labelTensorLog_le_18</a> {P : <b>Type</b>} (F : TensorFunctional P) {M : <b>Type</b>} [Fintype M] [DecidableEq M] [Nonempty M]</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    (T : (∀ v, X v) → ℚ) (y : V → P) {S : Finset V} (hS : S.Nonempty) {c : ∀ v, X v → M}</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    (hc : ∀ x, T x ≠ 0 → ∀ u ∈ S, ∀ v ∈ S, c u (x u) = c v (x v)) {q : V} (hq : q ∉ S) (h0 : membershipValue_16 S q c T ≠ 0) :</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    F.val (labelTensor (membershipValue_16 S q c T) y) + (F.g <b>fun</b> v : S =&gt; y v) * Real.log (Fintype.card M) ≤ F.val (labelTensor T y) +</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      (F.g <b>fun</b> v : (insert q S : Finset V) =&gt; y v) * Real.log (2 * S.card * Fintype.card M + 1 : ℕ) := <b>by</b></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  classical</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>let</b> e := Fintype.equivFin M</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>obtain</i> ⟨A, k, -, hA⟩ := exists_isTensorDegeneration_2 (Fintype.card M) S hS q hq <b>fun</b> v a =&gt; e (c v a)</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> hBound := F.exists_finiteDimensionSystem (hA T <b>fun</b> x hx u hu v hGiven =&gt; congrArg e (hc x hx u hu v hGiven)) y</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> hres : IsTensorRestriction (kroneckerProduct (membershipValue_16 S q c T) (diagonalTensor (A := M) S)) (membershipValue_8 S q (<b>fun</b> v a =&gt; e (c v a)) T) := <b>by</b></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    <i>refine</i> IsTensorRestriction.sub' (<b>fun</b> v z =&gt; (z.1.1, e (<b>if</b> v = q <b>then</b> z.1.2 <b>else</b> z.2))) <b>fun</b> z =&gt; ?_</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    <b>have</b> hu : (∀ u ∈ S, ∀ v ∈ S, (<b>if</b> u = q <b>then</b> (z u).1.2 <b>else</b> (z u).2) = <b>if</b> v = q <b>then</b> (z v).1.2 <b>else</b> (z v).2) ↔</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>        ∀ u ∈ S, ∀ v ∈ S, (z u).2 = (z v).2 :=</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>      forall₂_congr <b>fun</b> u hu =&gt; forall₂_congr <b>fun</b> v hGiven =&gt; <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>        <i>rw</i> [ite_eq_right (ne_of_mem_of_not_mem hu hq), ite_eq_right (ne_of_mem_of_not_mem hGiven hq)]</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>simp</i> only [kroneckerProduct, membershipValue_16, diagonalTensor, membershipValue_8, e.apply_eq_iff_eq, ite_true, hu, ite_and, mul_ite, mul_one, mul_zero]</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    split_ifs &lt;;&gt; <i>rfl</i></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> h1 := F.value_mono hres y</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> h2 := F.labelTensor_le T (diagonalTensor (A := Fin (2 * S.card * Fintype.card M + 1)) (insert q S)) y</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <i>rw</i> [F.mul _ _ y h0 (diagonalTensor_ne_zero S), F.labelTensor_eq_2] at h1</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <i>rw</i> [F.labelTensor_eq_2, Fintype.card_fin] at h2</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <i>exact</i> h1.trans (hBound.trans h2)</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>omit [∀ v, Fintype (X v)] <b>in</b></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#74770" title="Show dependencies">kroneckerPower_holds_2</a> {M : <b>Type</b>} [DecidableEq M] (S : Finset V) (q : V) (c : ∀ v, X v → M)</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    (T : (∀ v, X v) → ℚ) (n : ℕ) (z : ∀ v, Fin n → X v × M) : kroneckerPower n (membershipValue_16 S q c T) z =</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      membershipValue_16 S q (<b>fun</b> v a i =&gt; c v (a i)) (kroneckerPower n T) <b>fun</b> v =&gt; (<b>fun</b> i =&gt; (z v i).1, <b>fun</b> i =&gt; (z v i).2) := <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  <b>have</b> h : (∀ i, ∀ u ∈ S, c u (z u i).1 = (z q i).2) ↔ ∀ u ∈ S, ∀ i, c u (z u i).1 = (z q i).2 :=</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    ⟨<b>fun</b> h u hu i =&gt; h i u hu, <b>fun</b> h i u hu =&gt; h u hu i⟩</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>simp</i> only [membershipValue_16, kroneckerPower, Fintype.prod_ite_zero, funext_iff, h]</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#74771" title="Show dependencies">log_le_126</a> {s m : ℕ} (hm : 0 &lt; m) (n : ℕ) :</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    Real.log (2 * s * m ^ n + 1 : ℕ) ≤ Real.log (2 * s + 1) + n * Real.log m := <b>by</b></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>have</b> h1 : (1 : ℝ) ≤ (m : ℝ) ^ n := one_le_pow₀ (<b>by</b> exact_mod_cast hm)</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <i>rw</i> [← Real.log_pow, ← Real.log_mul (<b>by</b> <i>positivity</i>) (<b>by</b> <i>positivity</i>)]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <i>refine</i> Real.log_le_log (<b>by</b> <i>positivity</i>) ?_</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  push_cast</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>linarith</i></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#74772" title="Show dependencies">labelTensorLog_le_14</a> {P : <b>Type</b>} (F : TensorFunctional P) {M : <b>Type</b>} [Fintype M] [DecidableEq M] [Nonempty M]</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    (T : (∀ v, X v) → ℚ) (y : V → P) {S : Finset V} (hS : S.Nonempty) {c : ∀ v, X v → M}</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    (hc : ∀ x, T x ≠ 0 → ∀ u ∈ S, ∀ v ∈ S, c u (x u) = c v (x v)) {q : V} (hq : q ∉ S) (h0 : membershipValue_16 S q c T ≠ 0) :</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    F.val (labelTensor (membershipValue_16 S q c T) y) + (F.g <b>fun</b> v : S =&gt; y v) * Real.log (Fintype.card M) ≤ F.val (labelTensor T y) +</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      (F.g <b>fun</b> v : (insert q S : Finset V) =&gt; y v) * Real.log (Fintype.card M) := <b>by</b></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <i>refine</i> CoeffLemmas_5.existsNatGt_le (c := (F.g <b>fun</b> v : (insert q S : Finset V) =&gt; y v) * Real.log (2 * S.card + 1))</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <b>fun</b> n =&gt; ?_</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <b>have</b> hres : IsTensorRestriction (kroneckerPower n (membershipValue_16 S q c T)) (membershipValue_16 S q (<b>fun</b> v a i =&gt; c v (a i)) (kroneckerPower n T)) :=</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    IsTensorRestriction.sub' (<b>fun</b> v a =&gt; (<b>fun</b> i =&gt; (a i).1, <b>fun</b> i =&gt; (a i).2)) (kroneckerPower_holds_2 S q c T n)</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <b>have</b> hNonzero : ∀ x, kroneckerPower n T x ≠ 0 → ∀ u ∈ S, ∀ v ∈ S, (<b>fun</b> i =&gt; c u (x u i)) = <b>fun</b> i =&gt; c v (x v i) :=</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <b>fun</b> x hx u hu v hGiven =&gt; <i>funext</i> <b>fun</b> i =&gt; hc _ (prod_ne_zero_iff.1 hx i (mem_univ i)) u hu v hGiven</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <b>have</b> h1 := labelTensorLog_le_18 F (kroneckerPower n T) y hS hNonzero hq (hres.some_ne_zero_2 (kroneckerPower_ne_zero h0 n))</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <b>have</b> h2 := F.value_mono hres y</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <b>have</b> h3 := mul_le_mul_of_nonneg_left (log_le_126 (s := S.card) (Fintype.card_pos (α := M)) n)</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    (F.valueNonneg_nonneg <b>fun</b> v : (insert q S : Finset V) =&gt; y v)</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <i>rw</i> [F.pow] at h2</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <i>rw</i> [F.pow, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Real.log_pow] at h1</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <i>linarith</i></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a><b>theorem</b> <a href="../../graph/index.html#74773" title="Show dependencies">TensorFunctional.labelTensorInsert_eq</a> {P : <b>Type</b>} (F : TensorFunctional P) {M : <b>Type</b>} [Fintype M] [DecidableEq M] (T : (∀ v, X v) → ℚ)</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    (y : V → P) (S : Finset V) (hS : S.Nonempty) (c : ∀ v, X v → M)</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    (hc : ∀ x, T x ≠ 0 → ∀ u ∈ S, ∀ v ∈ S, c u (x u) = c v (x v)) (q : V) :</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    F.val (labelTensor (<b>fun</b> z : ∀ v, X v × M =&gt; <b>if</b> ∀ u ∈ S, c u (z u).1 = (z q).2 <b>then</b> T <b>fun</b> v =&gt; (z v).1 <b>else</b> 0) y)</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>      ≤ F.val (labelTensor T y) +</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>        ((F.g <b>fun</b> v : (insert q S : Finset V) =&gt; y v) - F.g <b>fun</b> v : S =&gt; y v) * Real.log (Fintype.card M) := <b>by</b></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>change</i> F.val (labelTensor (membershipValue_16 S q c T) y) ≤ _</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>have</b> hg : (F.g <b>fun</b> v : S =&gt; y v) ≤ F.g <b>fun</b> v : (insert q S : Finset V) =&gt; y v :=</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    F.isEmptyOrNonempty_le <b>fun</b> _ ⟨v, hGiven⟩ =&gt; ⟨⟨v, mem_insert_of_mem v.2⟩, hGiven⟩</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <b>have</b> hMul_nonneg := mul_nonneg (sub_nonneg.2 hg) (Real.log_natCast_nonneg (Fintype.card M))</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  by_cases h0 : membershipValue_16 S q c T = 0</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  · <i>rw</i> [h0, F.zero]</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    <i>exact</i> add_nonneg (F.value_nonneg _) hMul_nonneg</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  by_cases hq : q ∈ S</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  · <i>refine</i> (F.value_mono (IsTensorRestriction.isTensorRestriction_holds (<b>fun</b> v a =&gt; <b>if</b> v = q <b>then</b> <b>if</b> c v a.1 = a.2 <b>then</b> 1 <b>else</b> 0 <b>else</b> 1) (<b>fun</b> _ a =&gt; a.1)</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>      <b>fun</b> z =&gt; ?_) y).trans (le_add_of_nonneg_right hMul_nonneg)</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    by_cases hz : T (<b>fun</b> v =&gt; (z v).1) = 0</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    · <i>simp</i> [membershipValue_16, hz]</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    · <i>rw</i> [prod_ite_eq', ite_eq_left (mem_univ q), ite_mul, one_mul, zero_mul]</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>      <i>exact</i> if_congr ⟨<b>fun</b> h =&gt; h q hq, <b>fun</b> h u hu =&gt; (hc _ hz u hu q hq).trans h⟩ <i>rfl</i> <i>rfl</i></span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  · <i>obtain</i> ⟨z, -⟩ := Function.ne_iff.1 h0</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <b>have</b> : Nonempty M := ⟨(z q).2⟩</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <b>have</b> := labelTensorLog_le_14 F T y hS hc hq h0</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <i>linarith</i></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a><b>end</b> EntropyGeometry</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

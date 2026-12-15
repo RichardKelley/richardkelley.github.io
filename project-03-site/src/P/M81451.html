@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M81451 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>487 lines</span></div>
+<h1>P.M81451</h1>
+<div class="lean-file"><details class="lean-outline"><summary>31 declarations</summary><ul><li><a href="#L17"><span>17</span>frobeniusLinearSubstitution_eq_9</a></li><li><a href="#L23"><span>23</span>frobeniusLinearSubstitution_eq_8</a></li><li><a href="#L27"><span>27</span>frobeniusLinearSubstitution_eq_2</a></li><li><a href="#L43"><span>43</span>frobeniusLinearSubstitution_eq</a></li><li><a href="#L59"><span>59</span>depWittTuple_eq_5</a></li><li><a href="#L66"><span>66</span>shiftWittTuple_eq</a></li><li><a href="#L91"><span>91</span>weightedInitialForm_eq</a></li><li><a href="#L99"><span>99</span>weightedOrderAtLeast_holds_3</a></li><li><a href="#L103"><span>103</span>shift_eq_5</a></li><li><a href="#L117"><span>117</span>entropyGeometry_eq_3</a></li><li><a href="#L124"><span>124</span>universalWittTuple_eq_9</a></li><li><a href="#L131"><span>131</span>shiftCoeff_eq</a></li><li><a href="#L151"><span>151</span>supportShift_le</a></li><li><a href="#L161"><span>161</span>constantCoeff_eq_6</a></li><li><a href="#L182"><span>182</span>power_le_578</a></li><li><a href="#L193"><span>193</span>exists_weightedOrderAtLeast</a></li><li><a href="#L246"><span>246</span>wittCoordinateWeight_mem</a></li><li><a href="#L257"><span>257</span>weightSingle_eq</a></li><li><a href="#L261"><span>261</span>supportWeight_le</a></li><li><a href="#L271"><span>271</span>supportWeight_le_2</a></li><li><a href="#L285"><span>285</span>supportWeight_le_3</a></li><li><a href="#L302"><span>302</span>frobeniusLinearSubstitution_le</a></li><li><a href="#L354"><span>354</span>wittWeight_eq_6</a></li><li><a href="#L365"><span>365</span>isWeightedHomogeneous_lemma_8</a></li><li><a href="#L382"><span>382</span>frobeniusLinearSubstitution_eq_4</a></li><li><a href="#L403"><span>403</span>wittCoordinateValue_27</a></li><li><a href="#L407"><span>407</span>injective_lemma_139</a></li><li><a href="#L416"><span>416</span>frobeniusLinearSubstitution_holds</a></li><li><a href="#L432"><span>432</span>mapDomain_eq_4</a></li><li><a href="#L444"><span>444</span>frobeniusLinearSubstitution_eq_5</a></li><li><a href="#L475"><span>475</span>frobeniusLinearSubstitution_eq_3</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M56476.html" title="Open imported module">P.M56476</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Arithmetic.V.WittHeightTransfer.EvalWittHomIdentity</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> MvPolynomial WittPolynomialBounds EntropyGeometry.WittVanishing.TruncatedWittPolynomials Arithmetic.AbcDescent.WittAuxiliaryPolynomials Arithmetic.AbcDescent.LocalCoordinateChanges Arithmetic.V.QuantitativeBounds</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> Arithmetic.AbcDescent.WittElimination (JetPolynomial evalWittHom)</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> Arithmetic.AbcDescent.Core (AgreeBelow)</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> Fintype (card)</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>section</b> Helpers</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>variable</b> {p : ℕ} [Fact p.Prime] {m : ℕ}</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>omit [Fact p.Prime] <b>in</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>lemma</b> <a href="../../graph/index.html#70707" title="Show dependencies">frobeniusLinearSubstitution_eq_9</a> {ι κ S : <b>Type</b>} [Fintype κ] [CommRing S] (J : ι → κ → S)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    (v : WittCoordinate <b>fun</b> _ : ι =&gt; m + 1) :</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    frobeniusLinearSubstitution p m J (X v) = ∑ k, C (J v.1.1 k ^ p ^ v.1.2) * X ⟨(k, v.1.2), v.2⟩ :=</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  MvPolynomial.aeval_X _ _</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>omit [Fact p.Prime] <b>in</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>lemma</b> <a href="../../graph/index.html#70708" title="Show dependencies">frobeniusLinearSubstitution_eq_8</a> {ι κ S : <b>Type</b>} [Fintype κ] [CommRing S] (J : ι → κ → S) (s : S) :</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    frobeniusLinearSubstitution p m J (C s : WittPolynomialRing S <b>fun</b> _ : ι =&gt; m + 1) = C s :=</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  MvPolynomial.aeval_C _ _</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>lemma</b> <a href="../../graph/index.html#70709" title="Show dependencies">frobeniusLinearSubstitution_eq_2</a> {ι κ μ S : <b>Type</b>} [Fintype κ] [Fintype μ] [CommRing S] [CharP S p]</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    (J : ι → κ → S) (B : κ → μ → S) (P : WittPolynomialRing S <b>fun</b> _ : ι =&gt; m + 1) :</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    frobeniusLinearSubstitution p m B (frobeniusLinearSubstitution p m J P) = frobeniusLinearSubstitution p m (<b>fun</b> l a =&gt; ∑ k, J l k * B k a) P := <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <b>have</b> : ExpChar S p := ExpChar.prime (Fact.out)</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <b>have</b> h : (frobeniusLinearSubstitution p m B).comp (frobeniusLinearSubstitution p m J) = frobeniusLinearSubstitution p m (<b>fun</b> l a =&gt; ∑ k, J l k * B k a) := <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <i>apply</i> MvPolynomial.algHom_ext</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    <i>intro</i> v</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>rw</i> [AlgHom.comp_apply, frobeniusLinearSubstitution_eq_9, frobeniusLinearSubstitution_eq_9, map_sum]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <i>simp</i> only [map_mul, frobeniusLinearSubstitution_eq_8, sum_pow_char_pow, mul_pow, map_sum, Finset.sum_mul, mul_assoc]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>rw</i> [Finset.sum_comm]</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> k _ =&gt; ?_</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    erw [frobeniusLinearSubstitution_eq_9]</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    <i>simp</i> only [Finset.mul_sum]</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>exact</i> congrArg (<b>fun</b> φ =&gt; φ P) h</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>omit [Fact p.Prime] <b>in</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a><b>lemma</b> <a href="../../graph/index.html#70710" title="Show dependencies">frobeniusLinearSubstitution_eq</a> {ι κ S S' : <b>Type</b>} [Fintype κ] [CommRing S] [CommRing S'] (f : S →+* S')</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    (J : ι → κ → S) (P : WittPolynomialRing S <b>fun</b> _ : ι =&gt; m + 1) :</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    (frobeniusLinearSubstitution p m J P).map f = frobeniusLinearSubstitution p m (<b>fun</b> l k =&gt; f (J l k)) (P.map f) := <b>by</b></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <b>have</b> h : (MvPolynomial.map f).comp (frobeniusLinearSubstitution p m J).toRingHom =</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>      (frobeniusLinearSubstitution p m (<b>fun</b> l k =&gt; f (J l k))).toRingHom.comp (MvPolynomial.map f) := <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <i>apply</i> MvPolynomial.ringHom_ext</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    · <i>intro</i> s</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      <i>simp</i> only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, frobeniusLinearSubstitution_eq_8,</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>        MvPolynomial.map_C]</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    · <i>intro</i> v</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>      <i>simp</i> only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, frobeniusLinearSubstitution_eq_9,</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>        MvPolynomial.map_X, map_sum, map_mul, MvPolynomial.map_C, map_pow]</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>      <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> k _ =&gt; ?_</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>      <i>exact</i> congrArg _ (MvPolynomial.map_X _ _)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>exact</i> congrArg (<b>fun</b> φ =&gt; φ P) h</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a><b>lemma</b> <a href="../../graph/index.html#70711" title="Show dependencies">depWittTuple_eq_5</a> {ι K S S' : <b>Type</b>} [CommRing K] [CommRing S] [CommRing S'] [Algebra K S]</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    [Algebra K S'] {dep : ι → ℕ} (f : S →ₐ[K] S') (z : WittTuple p ι S) (Q : WittPolynomialRing K dep) :</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    f (ev K dep z Q) = ev K dep (WittTuple.map (f : S →+* S') z) Q := <b>by</b></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>simp</i> only [EntropyGeometry.WittVanishing.TruncatedWittPolynomials.ev]</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>rw</i> [← AlgHom.comp_apply, MvPolynomial.comp_aeval]</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>congr</i> 1</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a><b>lemma</b> <a href="../../graph/index.html#70712" title="Show dependencies">shiftWittTuple_eq</a> {ι K S S' : <b>Type</b>} [Field K] [CommRing S] [CommRing S'] [Algebra K S]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    [Algebra K S'] (f : S →ₐ[K] S') (x : WittTuple p ι S) (Q : JetPolynomial K (m + 1) ι) :</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    (shift p m x Q).map (f : S →+* S') = shift p m (WittTuple.map (f : S →+* S') x) Q := <b>by</b></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>have</b> h := depWittTuple_eq_5 (MvPolynomial.mapAlgHom (σ := WittCoordinate <b>fun</b> _ : ι =&gt; m + 1) f)</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    (WittTuple.map (C : S →+* WittPolynomialRing S <b>fun</b> _ : ι =&gt; m + 1) x + universalWittTuple p _ S) Q</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>rw</i> [MvPolynomial.mapAlgHom_apply] at h</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> hz : WittTuple.map ((MvPolynomial.mapAlgHom (σ := WittCoordinate <b>fun</b> _ : ι =&gt; m + 1) f :</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      WittPolynomialRing S (<b>fun</b> _ : ι =&gt; m + 1) →ₐ[K] WittPolynomialRing S' <b>fun</b> _ : ι =&gt; m + 1) :</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>      WittPolynomialRing S (<b>fun</b> _ : ι =&gt; m + 1) →+* WittPolynomialRing S' <b>fun</b> _ : ι =&gt; m + 1)</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      (WittTuple.map (C : S →+* WittPolynomialRing S <b>fun</b> _ : ι =&gt; m + 1) x + universalWittTuple p _ S) =</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>      WittTuple.map (C : S' →+* WittPolynomialRing S' <b>fun</b> _ : ι =&gt; m + 1) (WittTuple.map (f : S →+* S') x) + universalWittTuple p _ S' := <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    <i>funext</i> l</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>simp</i> only [WittTuple.map, Pi.add_apply, map_add]</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>congr</i> 1</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    · <i>refine</i> WittVector.ext <b>fun</b> j =&gt; ?_</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      <i>simp</i> [WittVector.map_coeff]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    · <i>refine</i> WittVector.ext <b>fun</b> j =&gt; ?_</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>      <i>simp</i> only [WittVector.map_coeff, EntropyGeometry.WittVanishing.TruncatedWittPolynomials.universalWittTuple, WittVector.coeff_mk]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>      split_ifs</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>      · <i>exact</i> MvPolynomial.map_X _ _</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>      · <i>simp</i></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>unfold</i> shift</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <i>rw</i> [h, hz]</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>omit [Fact p.Prime] <b>in</b></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a><b>lemma</b> <a href="../../graph/index.html#70713" title="Show dependencies">weightedInitialForm_eq</a> {ι S S' : <b>Type</b>} [CommRing S] [CommRing S'] (f : S →+* S') (w : ℕ)</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    (P : WittPolynomialRing S <b>fun</b> _ : ι =&gt; m + 1) : (weightedInitialForm p m w P).map f = weightedInitialForm p m w (P.map f) := <b>by</b></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  classical</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <i>ext</i> a</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>simp</i> only [weightedInitialForm, coeff_map, coeff_weightedHomogeneousComponent]</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  split_ifs &lt;;&gt; <i>simp</i></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>omit [Fact p.Prime] <b>in</b></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a><b>lemma</b> <a href="../../graph/index.html#70714" title="Show dependencies">weightedOrderAtLeast_holds_3</a> {ι S S' : <b>Type</b>} [CommRing S] [CommRing S'] (f : S →+* S') {w : ℕ}</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    {P : WittPolynomialRing S <b>fun</b> _ : ι =&gt; m + 1} (h : WeightedOrderAtLeast p m w P) : WeightedOrderAtLeast p m w (P.map f) :=</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <b>fun</b> a ha =&gt; h a (support_map_subset f P ha)</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a><b>lemma</b> <a href="../../graph/index.html#70715" title="Show dependencies">shift_eq_5</a> {ι K S : <b>Type</b>} [Field K] [CommRing S] [Algebra K S] {x y : WittTuple p ι S}</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    (h : ∀ l, ∀ j &lt; m + 1, (x l).coeff j = (y l).coeff j) (Q : JetPolynomial K (m + 1) ι) :</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    shift p m x Q = shift p m y Q := <b>by</b></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <i>unfold</i> shift</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <i>congr</i> 1</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>apply</i> EntropyGeometry.WittVanishing.TruncatedWittPolynomials.dep_eq</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <i>intro</i> l</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <i>simp</i> only [Pi.add_apply, map_add]</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <i>congr</i> 1</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <i>ext</i> i</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <i>simp</i> only [WittTuple.map, WittVector.coeff_truncate, WittVector.map_coeff]</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <i>rw</i> [h l i i.2]</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>omit [Fact p.Prime] <b>in</b></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a><b>lemma</b> <a href="../../graph/index.html#70716" title="Show dependencies">entropyGeometry_eq_3</a> {ι S : <b>Type</b>} [CommRing S] (v : WittCoordinate <b>fun</b> _ : ι =&gt; m + 1) :</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    (EntropyGeometry.WittVanishing.TruncatedWittPolynomials.universalWittTuple p (<b>fun</b> _ : ι =&gt; m + 1) S v.1.1).coeff v.1.2 = X v := <b>by</b></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <i>unfold</i> EntropyGeometry.WittVanishing.TruncatedWittPolynomials.universalWittTuple</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <i>simp</i> only [WittVector.coeff_mk, v.2, ↓reduceDIte]</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <i>rfl</i></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>omit [Fact p.Prime] <b>in</b></span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a><b>lemma</b> <a href="../../graph/index.html#70717" title="Show dependencies">universalWittTuple_eq_9</a> {ι K S : <b>Type</b>} [Field K] [CommRing S] [Algebra K S]</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    (I : TruncatedExponents <b>fun</b> _ : ι =&gt; m + 1) :</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    ev K _ (universalWittTuple p (<b>fun</b> _ : ι =&gt; m + 1) S) (monomial I (1 : K)) = monomial I 1 := <b>by</b></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>rw</i> [EntropyGeometry.WittVanishing.TruncatedWittPolynomials.ev, aeval_monomial, monomial_eq, map_one, one_mul, C_1, one_mul]</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <i>refine</i> Finset.prod_congr <i>rfl</i> <b>fun</b> v _ =&gt; ?_</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <i>exact</i> congrArg (· ^ I v) (entropyGeometry_eq_3 (p := p) v)</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a><b>lemma</b> <a href="../../graph/index.html#70718" title="Show dependencies">shiftCoeff_eq</a> {ι K S : <b>Type</b>} [Field K] [CommRing S] [Algebra K S] (x : WittTuple p ι S)</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    (Q : JetPolynomial K (m + 1) ι) (a : TruncatedExponents <b>fun</b> _ : ι =&gt; m + 1) :</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    (shift p m x Q).coeff a = ev K _ x (D p K a Q) := <b>by</b></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  classical</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <b>have</b> key := depMonomial_eq (WittTuple.map (C : S →+* WittPolynomialRing S <b>fun</b> _ : ι =&gt; m + 1) x) (universalWittTuple p _ S) Q</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    (subset_refl _)</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <b>have</b> hC : ∀ I, ev K _ (WittTuple.map (C : S →+* WittPolynomialRing S <b>fun</b> _ : ι =&gt; m + 1) x) (D p K I Q) =</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>      C (ev K _ x (D p K I Q)) := <b>by</b></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <i>intro</i> I</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>simp</i> only [EntropyGeometry.WittVanishing.TruncatedWittPolynomials.ev]</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <i>rw</i> [← MvPolynomial.algebraMap_eq, ← aeval_algebraMap_apply]</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <i>congr</i> 1</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <i>rw</i> [shift, key, coeff_sum]</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  simp_rw [hC, universalWittTuple_eq_9, coeff_C_mul, coeff_monomial, mul_ite, mul_one, mul_zero]</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <i>rw</i> [Finset.sum_ite_eq']</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  split_ifs <b>with</b> h</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  · <i>rfl</i></span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  · <i>rw</i> [mem_support_iff, not_not] at h</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    <i>rw</i> [wittAdditionMapDep_eq, h, map_zero]</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a><b>lemma</b> <a href="../../graph/index.html#70719" title="Show dependencies">supportShift_le</a> {ι K S : <b>Type</b>} [Field K] [CommRing S] [Algebra K S] [DecidableEq ι]</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    (x : WittTuple p ι S) (Q : JetPolynomial K (m + 1) ι) :</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    ∀ a ∈ (shift p m x Q).support, ∃ b ∈ Q.support, ∀ l, wittMultidegree p a l ≤ wittMultidegree p b l := <b>by</b></span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <i>intro</i> a ha</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>rw</i> [mem_support_iff, shiftCoeff_eq] at ha</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>have</b> hD : D p K a Q ≠ 0 := <b>fun</b> h =&gt; ha (<b>by</b> <i>rw</i> [h, map_zero])</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <i>obtain</i> ⟨a', ha'⟩ := Finset.nonempty_iff_ne_empty.mpr (mt support_eq_empty.mp hD)</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <i>obtain</i> ⟨b, hb, hbt⟩ := exists_support ha'</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <i>exact</i> ⟨b, hb, <b>fun</b> l =&gt; <b>by</b> <i>rw</i> [hbt, Pi.add_apply]; <i>exact</i> Nat.le_add_left _ _⟩</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a><b>lemma</b> <a href="../../graph/index.html#70720" title="Show dependencies">constantCoeff_eq_6</a> {ι K : <b>Type</b>} [Field K] (Q : JetPolynomial K (m + 1) ι)</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    (a : TruncatedExponents <b>fun</b> _ : ι =&gt; m + 1) : Q.coeff a = constantCoeff (D p K a Q) := <b>by</b></span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <b>have</b> h1 : shift p m (0 : WittTuple p ι K) Q = Q := <b>by</b></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <b>have</b> h0 : WittTuple.map (C : K →+* WittPolynomialRing K <b>fun</b> _ : ι =&gt; m + 1) (0 : WittTuple p ι K) + universalWittTuple p _ K =</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>        universalWittTuple p _ K := <b>by</b></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>      <i>funext</i> l</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      <i>simp</i> [WittTuple.map]</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    <i>rw</i> [shift, h0]</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    conv_rhs =&gt; <i>rw</i> [← AlgHom.id_apply (R := K) Q, ← aeval_X_left]</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <i>simp</i> only [EntropyGeometry.WittVanishing.TruncatedWittPolynomials.ev]</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>congr</i> 2</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    <i>funext</i> v</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    <i>exact</i> entropyGeometry_eq_3 v</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <b>have</b> h2 := shiftCoeff_eq (p := p) (m := m) (0 : WittTuple p ι K) Q a</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <i>rw</i> [h1] at h2</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  <i>rw</i> [h2]</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  <i>simp</i> only [EntropyGeometry.WittVanishing.TruncatedWittPolynomials.ev, WittVector.zero_coeff, Pi.zero_apply]</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  <i>rw</i> [← eval_zero, ← coe_aeval_eq_eval]</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  <i>rfl</i></span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a></span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>omit [Fact p.Prime] <b>in</b></span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a><b>lemma</b> <a href="../../graph/index.html#70721" title="Show dependencies">power_le_578</a> {ι : <b>Type</b>} [DecidableEq ι] (a : TruncatedExponents <b>fun</b> _ : ι =&gt; m + 1)</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    (v : WittCoordinate <b>fun</b> _ : ι =&gt; m + 1) : a v * p ^ v.1.2 ≤ wittMultidegree p a v.1.1 := <b>by</b></span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>  classical</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>  <i>rw</i> [wittMultidegree, Finsupp.weight_apply, Finsupp.sum]</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  by_cases hGiven : v ∈ a.support</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  · <i>refine</i> le_trans ?_ (Finset.single_le_sum (f := <b>fun</b> u =&gt; a u • (<b>if</b> u.1.1 = v.1.1 <b>then</b></span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>      p ^ u.1.2 <b>else</b> 0)) (<b>fun</b> _ _ =&gt; Nat.zero_le _) hGiven)</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    <i>simp</i></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>  · <i>rw</i> [Finsupp.notMem_support_iff.mp hGiven, zero_mul]</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    <i>exact</i> Nat.zero_le _</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a><b>lemma</b> <a href="../../graph/index.html#70722" title="Show dependencies">exists_weightedOrderAtLeast</a> {ι K Ω : <b>Type</b>} [Field K] [Field Ω] [Algebra K Ω] (x : WittTuple p ι Ω)</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    (Q : JetPolynomial K (m + 1) ι) (hQ : Q ≠ 0) :</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    ∃ w, WeightedOrderAtLeast p m w (shift p m x Q) ∧ weightedInitialForm p m w (shift p m x Q) ≠ 0 := <b>by</b></span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  classical</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <b>have</b> hContradiction : shift p m x Q ≠ 0 := <b>by</b></span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    <b>have</b> hs : Q.support.Nonempty :=</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>      Finset.nonempty_iff_ne_empty.mpr (mt support_eq_empty.mp hQ)</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    <i>obtain</i> ⟨t, ht⟩ := Finset.exists_maximal (hs.image (wittMultidegree p))</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <i>obtain</i> ⟨I, hI, <i>rfl</i>⟩ := Finset.mem_image.mp ht.1</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <b>have</b> hsupp : ∀ a' ∈ (D p K I Q).support, a' = 0 := <b>by</b></span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>      <i>intro</i> a' ha'</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>      <i>obtain</i> ⟨b, hb, hbt⟩ := exists_support ha'</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>      <b>have</b> hle : wittMultidegree p I ≤ wittMultidegree p b := <b>fun</b> l =&gt; <b>by</b> <i>rw</i> [hbt, Pi.add_apply]; <i>exact</i> Nat.le_add_left _ _</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>      <b>have</b> hLe_226 := ht.2 (Finset.mem_image_of_mem _ hb) hle</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>      <b>have</b> hz : ∀ l, wittMultidegree p a' l = 0 := <b>by</b></span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>        <i>intro</i> l</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>        <b>have</b> h1 := hLe_226 l</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>        <i>rw</i> [hbt, Pi.add_apply] at h1</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>        <i>exact</i> Nat.le_zero.mp (add_le_iff_nonpos_left.mp h1)</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>      <i>ext</i> v</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>      by_contra hGiven</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>      <b>have</b> h1 := power_le_578 (p := p) a' v</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>      <i>rw</i> [hz] at h1</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>      <b>have</b> : 0 &lt; a' v * p ^ v.1.2 :=</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>        Nat.mul_pos (Nat.pos_of_ne_zero hGiven) (pow_pos (Fact.out : p.Prime).pos _)</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>      <i>simp</i> only [Finsupp.coe_zero, Pi.zero_apply] at hGiven</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>      <i>omega</i></span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    <b>have</b> hEq : D p K I Q = C (Q.coeff I) := <b>by</b></span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>      <i>ext</i> a</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>      <i>rw</i> [coeff_C]</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>      split_ifs <b>with</b> h</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>      · subst h</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>        <i>rw</i> [constantCoeff_eq_6 (p := p) (m := m) Q I, constantCoeff_eq]</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>      · by_contra hc</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>        <i>exact</i> h (hsupp a (mem_support_iff.mpr hc)).symm</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>    <i>intro</i> h0</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>    <b>have</b> h1 : (shift p m x Q).coeff I = 0 := <b>by</b> <i>rw</i> [h0, multivariateCoeff_eq_zero]</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>    <i>rw</i> [shiftCoeff_eq, hEq] at h1</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>    <i>simp</i> only [EntropyGeometry.WittVanishing.TruncatedWittPolynomials.ev, aeval_C] at h1</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    <i>exact</i> (mem_support_iff.mp hI) ((map_eq_zero_iff _ (algebraMap K Ω).injective).mp h1)</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  <b>have</b> hs : (shift p m x Q).support.Nonempty :=</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>    Finset.nonempty_iff_ne_empty.mpr (mt support_eq_empty.mp hContradiction)</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>  <i>obtain</i> ⟨a₀, ha₀, hPart⟩ := (shift p m x Q).support.exists_min_image</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>    (Finsupp.weight (<b>fun</b> v : WittCoordinate (<b>fun</b> _ : ι =&gt; m + 1) =&gt; tangentWeight p m v.1.2)) hs</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>  <i>refine</i> ⟨Finsupp.weight (<b>fun</b> v : WittCoordinate (<b>fun</b> _ : ι =&gt; m + 1) =&gt; tangentWeight p m v.1.2) a₀,</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    <b>fun</b> a ha =&gt; hPart a ha, <b>fun</b> h =&gt; ?_⟩</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>  <b>have</b> h1 := congrArg (<b>fun</b> F : WittPolynomialRing Ω (<b>fun</b> _ : ι =&gt; m + 1) =&gt; F.coeff a₀) h</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>  <i>simp</i> only [multivariateCoeff_eq_zero] at h1</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>  <i>rw</i> [weightedInitialForm, coeff_weightedHomogeneousComponent] at h1</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  <i>simp</i> only [↓reduceIte] at h1</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>  <i>exact</i> mem_support_iff.mp ha₀ h1</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a></span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>omit [Fact p.Prime] <b>in</b></span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a><b>lemma</b> <a href="../../graph/index.html#70723" title="Show dependencies">wittCoordinateWeight_mem</a> {ι : <b>Type</b>} [DecidableEq ι] {dep : ι → ℕ} (a : TruncatedExponents dep)</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>    (U : Finset ι) :</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>    ∑ k ∈ U, wittMultidegree p a k =</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>      Finsupp.weight (<b>fun</b> v : WittCoordinate dep =&gt; <b>if</b> v.1.1 ∈ U <b>then</b> p ^ v.1.2 <b>else</b> 0) a := <b>by</b></span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>  <i>simp</i> only [wittMultidegree, Finsupp.weight_apply, Finsupp.sum]</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>  <i>rw</i> [Finset.sum_comm]</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>  <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> v _ =&gt; ?_</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>  <i>simp</i> only [smul_eq_mul, mul_ite, mul_zero]</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>  <i>rw</i> [Finset.sum_ite_eq]</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a></span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>omit [Fact p.Prime] <b>in</b></span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a><b>lemma</b> <a href="../../graph/index.html#70724" title="Show dependencies">weightSingle_eq</a> {τ : <b>Type</b>} (ω : τ → ℕ) (v : τ) :</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>    Finsupp.weight ω (Finsupp.single v 1) = ω v := <b>by</b></span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>  <i>simp</i> [Finsupp.weight_apply, Finsupp.sum_single_index]</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a></span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a><b>lemma</b> <a href="../../graph/index.html#70725" title="Show dependencies">supportWeight_le</a> {τ S : <b>Type</b>} [CommRing S] (ω : τ → ℕ) {F G : MvPolynomial τ S}</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>    {c d : ℕ} (hF : ∀ a ∈ F.support, Finsupp.weight ω a ≤ c)</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>    (hG : ∀ a ∈ G.support, Finsupp.weight ω a ≤ d) :</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>    ∀ a ∈ (F * G).support, Finsupp.weight ω a ≤ c + d := <b>by</b></span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>  classical</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>  <i>intro</i> a ha</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>  <i>obtain</i> ⟨y, hy, z, hz, <i>rfl</i>⟩ := Finset.mem_add.mp (support_mul F G ha)</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>  <i>rw</i> [map_add]</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>  <i>exact</i> add_le_add (hF y hy) (hG z hz)</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a></span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a><b>lemma</b> <a href="../../graph/index.html#70726" title="Show dependencies">supportWeight_le_2</a> {τ S : <b>Type</b>} [CommRing S] (ω : τ → ℕ) {F : MvPolynomial τ S}</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>    {c : ℕ} (hF : ∀ a ∈ F.support, Finsupp.weight ω a ≤ c) (n : ℕ) :</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>    ∀ a ∈ (F ^ n).support, Finsupp.weight ω a ≤ n * c := <b>by</b></span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>  <i>induction</i> n <b>with</b></span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>  | zero =&gt;</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>    <i>intro</i> a ha</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>    <i>rw</i> [pow_zero, ← C_1, C_apply] at ha</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>    <i>rw</i> [Finset.mem_singleton.mp (support_monomial_subset ha)]; <i>simp</i></span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>  | succ n ih =&gt;</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>    <i>intro</i> a ha</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>    <i>rw</i> [pow_succ] at ha</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>    <b>have</b> := supportWeight_le ω ih hF a ha</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>    <i>linarith</i> [this, <b>show</b> (n + 1) * c = n * c + c <b>by</b> <i>ring</i>]</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a></span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a><b>lemma</b> <a href="../../graph/index.html#70727" title="Show dependencies">supportWeight_le_3</a> {τ S α : <b>Type</b>} [CommRing S] (ω : τ → ℕ) (s : Finset α)</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>    (F : α → MvPolynomial τ S) (c : α → ℕ) (hF : ∀ i ∈ s, ∀ a ∈ (F i).support,</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>      Finsupp.weight ω a ≤ c i) :</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>    ∀ a ∈ (∏ i ∈ s, F i).support, Finsupp.weight ω a ≤ ∑ i ∈ s, c i := <b>by</b></span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>  classical</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>  <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>  | empty =&gt;</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>    <i>intro</i> a ha</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>    <i>rw</i> [Finset.prod_empty, ← C_1, C_apply] at ha</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>    <i>rw</i> [Finset.mem_singleton.mp (support_monomial_subset ha)]; <i>simp</i></span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>  | insert j s hj ih =&gt;</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>    <i>intro</i> a ha</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>    <i>rw</i> [Finset.prod_insert hj] at ha</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>    <i>rw</i> [Finset.sum_insert hj]</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>    <i>exact</i> supportWeight_le ω (hF j (Finset.mem_insert_self j s))</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>      (ih <b>fun</b> i hi =&gt; hF i (Finset.mem_insert_of_mem hi)) a ha</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a></span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a><b>lemma</b> <a href="../../graph/index.html#70728" title="Show dependencies">frobeniusLinearSubstitution_le</a> {ι κ S : <b>Type</b>} [Fintype κ] [DecidableEq ι] [DecidableEq κ]</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>    [CommRing S] (J : ι → κ → S) (P : WittPolynomialRing S <b>fun</b> _ : ι =&gt; m + 1) (U : Finset κ) (V : Finset ι)</span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>    (hUV : ∀ l k, k ∈ U → J l k ≠ 0 → l ∈ V) :</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>    ∀ a ∈ (frobeniusLinearSubstitution p m J P).support, ∃ b ∈ P.support, ∑ k ∈ U, wittMultidegree p a k ≤ ∑ l ∈ V, wittMultidegree p b l := <b>by</b></span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>  classical</span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>  set auxMap : WittCoordinate (<b>fun</b> _ : κ =&gt; m + 1) → ℕ := <b>fun</b> v =&gt; <b>if</b> v.1.1 ∈ U <b>then</b> p ^ v.1.2 <b>else</b> 0</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>  set auxMap2 : WittCoordinate (<b>fun</b> _ : ι =&gt; m + 1) → ℕ := <b>fun</b> v =&gt; <b>if</b> v.1.1 ∈ V <b>then</b> p ^ v.1.2 <b>else</b> 0</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>  <b>have</b> hX : ∀ v : WittCoordinate (<b>fun</b> _ : ι =&gt; m + 1), ∀ a ∈ (frobeniusLinearSubstitution p m J (X v)).support,</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>      Finsupp.weight auxMap a ≤ auxMap2 v := <b>by</b></span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>    <i>intro</i> v a ha</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>    <i>simp</i> only [frobeniusLinearSubstitution, aeval_X] at ha</span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a>    <i>obtain</i> ⟨k, -, hk⟩ := Finset.mem_biUnion.mp (support_sum ha)</span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a>    <b>have</b> hk' := support_mul _ _ hk</span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>    <i>obtain</i> ⟨y, hy, z, hz, <i>rfl</i>⟩ := Finset.mem_add.mp hk'</span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>    <i>rw</i> [C_apply] at hy</span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>    <b>have</b> hy0 : y = 0 := Finset.mem_singleton.mp (support_monomial_subset hy)</span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>    <i>change</i> z ∈ (monomial (Finsupp.single _ 1) (1 : S)).support at hz</span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a>    <b>have</b> hNezero_97 := Finset.mem_singleton.mp (support_monomial_subset hz)</span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a>    subst hy0; subst hNezero_97</span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a>    <i>rw</i> [zero_add]</span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a>    erw [weightSingle_eq]</span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>    <i>simp</i> only [auxMap, auxMap2]</span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>    split_ifs <b>with</b> h1 h2</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a>    · <i>exact</i> le_rfl</span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a>    · exfalso</span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>      <i>refine</i> h2 (hUV _ _ h1 <b>fun</b> h0 =&gt; ?_)</span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a>      <i>rw</i> [h0, zero_pow (pow_ne_zero _ (Nat.Prime.ne_zero Fact.out)), C_0, zero_mul] at hk</span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a>      <i>simp</i> at hk</span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>    · <i>exact</i> Nat.zero_le _</span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>    · <i>exact</i> le_rfl</span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a>  <b>have</b> hMem : ∀ (b : TruncatedExponents <b>fun</b> _ : ι =&gt; m + 1) (c : S), ∀ a ∈ (frobeniusLinearSubstitution p m J (monomial b c)).support,</span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a>      Finsupp.weight auxMap a ≤ Finsupp.weight auxMap2 b := <b>by</b></span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a>    <i>intro</i> b c a ha</span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a>    <i>simp</i> only [frobeniusLinearSubstitution, aeval_monomial] at ha</span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>    <b>have</b> h1 : ∀ a ∈ (algebraMap S (WittPolynomialRing S <b>fun</b> _ : κ =&gt; m + 1) c).support, Finsupp.weight auxMap a ≤ 0 := <b>by</b></span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>      <i>intro</i> a ha</span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a>      <i>rw</i> [MvPolynomial.algebraMap_eq, C_apply] at ha</span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a>      <i>rw</i> [Finset.mem_singleton.mp (support_monomial_subset ha)]; <i>simp</i></span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>    <b>have</b> h2 := supportWeight_le_3 auxMap b.support (<b>fun</b> v =&gt; (frobeniusLinearSubstitution p m J (X v)) ^ b v) (<b>fun</b> v =&gt; b v * auxMap2 v)</span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a>      (<b>fun</b> v _ =&gt; supportWeight_le_2 auxMap (hX v) (b v))</span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>    <b>have</b> := supportWeight_le auxMap h1 (<b>by</b> <i>simpa</i> [Finsupp.prod, frobeniusLinearSubstitution] using h2) a ha</span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>    <i>rw</i> [zero_add] at this</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a>    <i>refine</i> this.trans (le_of_eq ?_)</span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a>    <i>rw</i> [Finsupp.weight_apply, Finsupp.sum]</span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a>    <i>simp</i> [smul_eq_mul]</span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a>  <i>intro</i> a ha</span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a>  <i>rw</i> [as_sum P, map_sum] at ha</span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a>  <i>obtain</i> ⟨b, hb, hab⟩ := Finset.mem_biUnion.mp (support_sum ha)</span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a>  <i>refine</i> ⟨b, hb, ?_⟩</span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a>  <i>rw</i> [wittCoordinateWeight_mem, wittCoordinateWeight_mem]</span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>  <i>exact</i> hMem b _ a hab</span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a></span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a><b>lemma</b> <a href="../../graph/index.html#70729" title="Show dependencies">wittWeight_eq_6</a> {ι : <b>Type</b>} [Fintype ι] [DecidableEq ι] (I : TruncatedExponents <b>fun</b> _ : ι =&gt; m + 1) :</span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a>    wittWeight p (1 : ι → ℝ) I = ((∑ i, wittMultidegree p I i : ℕ) : ℝ) / (p : ℝ) ^ m := <b>by</b></span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a>  <i>rw</i> [<b>show</b> (∑ i, wittMultidegree p I i) = ∑ i ∈ Finset.univ, wittMultidegree p I i <b>from</b> <i>rfl</i>, wittCoordinateWeight_mem]</span>
+<span id="L357"><a href="#L357" aria-label="Line 357"></a>  <i>simp</i> only [wittWeight, coordinateWeight, Finsupp.weight_apply, Finsupp.sum, Pi.one_apply, one_mul,</span>
+<span id="L358"><a href="#L358" aria-label="Line 358"></a>    Finset.mem_univ, ite_true, smul_eq_mul, Nat.cast_sum, Nat.cast_mul, Nat.cast_pow]</span>
+<span id="L359"><a href="#L359" aria-label="Line 359"></a>  <i>rw</i> [Finset.sum_div]</span>
+<span id="L360"><a href="#L360" aria-label="Line 360"></a>  <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> v _ =&gt; ?_</span>
+<span id="L361"><a href="#L361" aria-label="Line 361"></a>  <b>have</b> hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.Prime.ne_zero Fact.out)</span>
+<span id="L362"><a href="#L362" aria-label="Line 362"></a>  <i>rw</i> [nsmul_eq_mul, pow_succ, pow_succ, mul_div_mul_right _ _ hp]</span>
+<span id="L363"><a href="#L363" aria-label="Line 363"></a>  <i>ring</i></span>
+<span id="L364"><a href="#L364" aria-label="Line 364"></a></span>
+<span id="L365"><a href="#L365" aria-label="Line 365"></a><b>lemma</b> <a href="../../graph/index.html#70730" title="Show dependencies">isWeightedHomogeneous_lemma_8</a> {σ τ R : <b>Type</b>} [CommSemiring R] {w : σ → ℕ}</span>
+<span id="L366"><a href="#L366" aria-label="Line 366"></a>    {w' : τ → ℕ} (g : σ → MvPolynomial τ R) (hg : ∀ v, IsWeightedHomogeneous w' (g v) (w v))</span>
+<span id="L367"><a href="#L367" aria-label="Line 367"></a>    {F : MvPolynomial σ R} {n : ℕ} (hF : IsWeightedHomogeneous w F n) :</span>
+<span id="L368"><a href="#L368" aria-label="Line 368"></a>    IsWeightedHomogeneous w' (aeval g F) n := <b>by</b></span>
+<span id="L369"><a href="#L369" aria-label="Line 369"></a>  classical</span>
+<span id="L370"><a href="#L370" aria-label="Line 370"></a>  <i>rw</i> [F.as_sum, map_sum]</span>
+<span id="L371"><a href="#L371" aria-label="Line 371"></a>  <i>apply</i> IsWeightedHomogeneous.sum</span>
+<span id="L372"><a href="#L372" aria-label="Line 372"></a>  <i>intro</i> a ha</span>
+<span id="L373"><a href="#L373" aria-label="Line 373"></a>  <i>rw</i> [aeval_monomial, Finsupp.prod]</span>
+<span id="L374"><a href="#L374" aria-label="Line 374"></a>  <b>have</b> ha' : Finsupp.weight w a = n := hF (mem_support_iff.mp ha)</span>
+<span id="L375"><a href="#L375" aria-label="Line 375"></a>  <b>have</b> h := (IsWeightedHomogeneous.prod a.support (<b>fun</b> i =&gt; g i ^ a i) (<b>fun</b> i =&gt; a i • w i)</span>
+<span id="L376"><a href="#L376" aria-label="Line 376"></a>    (<b>fun</b> i _ =&gt; (hg i).pow (a i))).C_mul (F.coeff a)</span>
+<span id="L377"><a href="#L377" aria-label="Line 377"></a>  convert h using 1</span>
+<span id="L378"><a href="#L378" aria-label="Line 378"></a>  · <i>rw</i> [algebraMap_eq]</span>
+<span id="L379"><a href="#L379" aria-label="Line 379"></a>  · <i>rw</i> [← ha', Finsupp.weight_apply, Finsupp.sum]</span>
+<span id="L380"><a href="#L380" aria-label="Line 380"></a></span>
+<span id="L381"><a href="#L381" aria-label="Line 381"></a>omit [Fact p.Prime] <b>in</b></span>
+<span id="L382"><a href="#L382" aria-label="Line 382"></a><b>lemma</b> <a href="../../graph/index.html#70731" title="Show dependencies">frobeniusLinearSubstitution_eq_4</a> {ι κ S : <b>Type</b>} [Fintype κ] [CommRing S] (J : ι → κ → S) (w : ℕ)</span>
+<span id="L383"><a href="#L383" aria-label="Line 383"></a>    (P : WittPolynomialRing S <b>fun</b> _ : ι =&gt; m + 1) :</span>
+<span id="L384"><a href="#L384" aria-label="Line 384"></a>    ∀ a ∈ (frobeniusLinearSubstitution p m J (weightedInitialForm p m w P)).support,</span>
+<span id="L385"><a href="#L385" aria-label="Line 385"></a>      Finsupp.weight (<b>fun</b> v =&gt; tangentWeight p m v.1.2) a = w := <b>by</b></span>
+<span id="L386"><a href="#L386" aria-label="Line 386"></a>  <i>intro</i> a ha</span>
+<span id="L387"><a href="#L387" aria-label="Line 387"></a>  <b>have</b> hom := isWeightedHomogeneous_lemma_8</span>
+<span id="L388"><a href="#L388" aria-label="Line 388"></a>    (w := <b>fun</b> v : WittCoordinate (<b>fun</b> _ : ι =&gt; m + 1) =&gt; tangentWeight p m v.1.2)</span>
+<span id="L389"><a href="#L389" aria-label="Line 389"></a>    (w' := <b>fun</b> v : WittCoordinate (<b>fun</b> _ : κ =&gt; m + 1) =&gt; tangentWeight p m v.1.2)</span>
+<span id="L390"><a href="#L390" aria-label="Line 390"></a>    (<b>fun</b> v =&gt; ∑ k, C (J v.1.1 k ^ p ^ v.1.2) * X (⟨(k, v.1.2), v.2⟩ : WittCoordinate <b>fun</b> _ : κ =&gt; m + 1))</span>
+<span id="L391"><a href="#L391" aria-label="Line 391"></a>    (<b>fun</b> v =&gt; <b>by</b></span>
+<span id="L392"><a href="#L392" aria-label="Line 392"></a>      <i>apply</i> IsWeightedHomogeneous.sum</span>
+<span id="L393"><a href="#L393" aria-label="Line 393"></a>      <i>intro</i> k _</span>
+<span id="L394"><a href="#L394" aria-label="Line 394"></a>      <b>have</b> h := (isWeightedHomogeneous_C</span>
+<span id="L395"><a href="#L395" aria-label="Line 395"></a>        (<b>fun</b> v : WittCoordinate (<b>fun</b> _ : κ =&gt; m + 1) =&gt; tangentWeight p m v.1.2) (J v.1.1 k ^ p ^ v.1.2)).mul</span>
+<span id="L396"><a href="#L396" aria-label="Line 396"></a>        (isWeightedHomogeneous_X S (<b>fun</b> v : WittCoordinate (<b>fun</b> _ : κ =&gt; m + 1) =&gt; tangentWeight p m v.1.2)</span>
+<span id="L397"><a href="#L397" aria-label="Line 397"></a>          (⟨(k, v.1.2), v.2⟩ : WittCoordinate <b>fun</b> _ : κ =&gt; m + 1))</span>
+<span id="L398"><a href="#L398" aria-label="Line 398"></a>      <i>rw</i> [zero_add] at h</span>
+<span id="L399"><a href="#L399" aria-label="Line 399"></a>      <i>exact</i> h)</span>
+<span id="L400"><a href="#L400" aria-label="Line 400"></a>    (weightedHomogeneousComponent_isWeightedHomogeneous w P)</span>
+<span id="L401"><a href="#L401" aria-label="Line 401"></a>  <i>exact</i> hom (mem_support_iff.mp ha)</span>
+<span id="L402"><a href="#L402" aria-label="Line 402"></a></span>
+<span id="L403"><a href="#L403" aria-label="Line 403"></a><b>def</b> <a href="../../graph/index.html#70732" title="Show dependencies">wittCoordinateValue_27</a> (m : ℕ) {μ ν : <b>Type</b>} (e : μ ≃ ν) :</span>
+<span id="L404"><a href="#L404" aria-label="Line 404"></a>    WittCoordinate (<b>fun</b> _ : μ =&gt; m + 1) → WittCoordinate (<b>fun</b> _ : ν =&gt; m + 1) :=</span>
+<span id="L405"><a href="#L405" aria-label="Line 405"></a>  <b>fun</b> v =&gt; ⟨(e v.1.1, v.1.2), v.2⟩</span>
+<span id="L406"><a href="#L406" aria-label="Line 406"></a></span>
+<span id="L407"><a href="#L407" aria-label="Line 407"></a><b>lemma</b> <a href="../../graph/index.html#70733" title="Show dependencies">injective_lemma_139</a> (m : ℕ) {μ ν : <b>Type</b>} (e : μ ≃ ν) :</span>
+<span id="L408"><a href="#L408" aria-label="Line 408"></a>    Function.Injective (wittCoordinateValue_27 m e) := <b>by</b></span>
+<span id="L409"><a href="#L409" aria-label="Line 409"></a>  <i>intro</i> v w h</span>
+<span id="L410"><a href="#L410" aria-label="Line 410"></a>  <i>apply</i> Subtype.ext</span>
+<span id="L411"><a href="#L411" aria-label="Line 411"></a>  <b>have</b> h' := congrArg (<b>fun</b> z =&gt; z.1) h</span>
+<span id="L412"><a href="#L412" aria-label="Line 412"></a>  <i>simp</i> only [wittCoordinateValue_27, Prod.mk.injEq] at h'</span>
+<span id="L413"><a href="#L413" aria-label="Line 413"></a>  <i>exact</i> Prod.ext (e.injective h'.1) h'.2</span>
+<span id="L414"><a href="#L414" aria-label="Line 414"></a></span>
+<span id="L415"><a href="#L415" aria-label="Line 415"></a>omit [Fact p.Prime] <b>in</b></span>
+<span id="L416"><a href="#L416" aria-label="Line 416"></a><b>lemma</b> <a href="../../graph/index.html#70734" title="Show dependencies">frobeniusLinearSubstitution_holds</a> {μ ν S : <b>Type</b>} [Fintype μ] [Fintype ν] [CommRing S] (e : μ ≃ ν)</span>
+<span id="L417"><a href="#L417" aria-label="Line 417"></a>    (a : μ → μ → S) (P : WittPolynomialRing S <b>fun</b> _ : μ =&gt; m + 1) :</span>
+<span id="L418"><a href="#L418" aria-label="Line 418"></a>    frobeniusLinearSubstitution p m (<b>fun</b> i j =&gt; a (e.symm i) (e.symm j)) (rename (wittCoordinateValue_27 m e) P) =</span>
+<span id="L419"><a href="#L419" aria-label="Line 419"></a>      rename (wittCoordinateValue_27 m e) (frobeniusLinearSubstitution p m a P) := <b>by</b></span>
+<span id="L420"><a href="#L420" aria-label="Line 420"></a>  <i>rw</i> [← AlgHom.comp_apply, ← AlgHom.comp_apply]</span>
+<span id="L421"><a href="#L421" aria-label="Line 421"></a>  <i>congr</i> 1</span>
+<span id="L422"><a href="#L422" aria-label="Line 422"></a>  <i>apply</i> MvPolynomial.algHom_ext</span>
+<span id="L423"><a href="#L423" aria-label="Line 423"></a>  <i>intro</i> v</span>
+<span id="L424"><a href="#L424" aria-label="Line 424"></a>  <i>simp</i> only [frobeniusLinearSubstitution, AlgHom.comp_apply, rename_X, aeval_X, map_sum, map_mul, rename_C]</span>
+<span id="L425"><a href="#L425" aria-label="Line 425"></a>  <i>rw</i> [← e.sum_comp]</span>
+<span id="L426"><a href="#L426" aria-label="Line 426"></a>  <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> k _ =&gt; ?_</span>
+<span id="L427"><a href="#L427" aria-label="Line 427"></a>  <i>congr</i> 1</span>
+<span id="L428"><a href="#L428" aria-label="Line 428"></a>  · <i>simp</i> [wittCoordinateValue_27]</span>
+<span id="L429"><a href="#L429" aria-label="Line 429"></a>  · <i>exact</i> (rename_X (R := S) (wittCoordinateValue_27 m e) (⟨(k, v.1.2), v.2⟩ : WittCoordinate <b>fun</b> _ : μ =&gt; m + 1)).symm</span>
+<span id="L430"><a href="#L430" aria-label="Line 430"></a></span>
+<span id="L431"><a href="#L431" aria-label="Line 431"></a>omit [Fact p.Prime] <b>in</b></span>
+<span id="L432"><a href="#L432" aria-label="Line 432"></a><b>lemma</b> <a href="../../graph/index.html#70735" title="Show dependencies">mapDomain_eq_4</a> {μ ν : <b>Type</b>} [DecidableEq μ] [DecidableEq ν] (e : μ ≃ ν)</span>
+<span id="L433"><a href="#L433" aria-label="Line 433"></a>    (I : TruncatedExponents <b>fun</b> _ : μ =&gt; m + 1) (i : μ) :</span>
+<span id="L434"><a href="#L434" aria-label="Line 434"></a>    wittMultidegree p (Finsupp.mapDomain (wittCoordinateValue_27 m e) I) (e i) = wittMultidegree p I i := <b>by</b></span>
+<span id="L435"><a href="#L435" aria-label="Line 435"></a>  <i>unfold</i> wittMultidegree</span>
+<span id="L436"><a href="#L436" aria-label="Line 436"></a>  <i>induction</i> I using Finsupp.induction_linear <b>with</b></span>
+<span id="L437"><a href="#L437" aria-label="Line 437"></a>  | zero =&gt; <i>simp</i></span>
+<span id="L438"><a href="#L438" aria-label="Line 438"></a>  | add f g hf hg =&gt; <i>rw</i> [Finsupp.mapDomain_add, map_add, map_add, hf, hg]</span>
+<span id="L439"><a href="#L439" aria-label="Line 439"></a>  | single v n =&gt;</span>
+<span id="L440"><a href="#L440" aria-label="Line 440"></a>    <i>rw</i> [Finsupp.mapDomain_single]</span>
+<span id="L441"><a href="#L441" aria-label="Line 441"></a>    <i>simp</i> only [Finsupp.weight_apply]</span>
+<span id="L442"><a href="#L442" aria-label="Line 442"></a>    <i>rw</i> [Finsupp.sum_single_index, Finsupp.sum_single_index] &lt;;&gt; <i>simp</i> [wittCoordinateValue_27]</span>
+<span id="L443"><a href="#L443" aria-label="Line 443"></a></span>
+<span id="L444"><a href="#L444" aria-label="Line 444"></a><b>lemma</b> <a href="../../graph/index.html#70736" title="Show dependencies">frobeniusLinearSubstitution_eq_5</a> (hT : WittPolynomialRingIdentity) {μ : <b>Type</b>} [Fintype μ] [DecidableEq μ] {n : ℕ}</span>
+<span id="L445"><a href="#L445" aria-label="Line 445"></a>    (e : μ ≃ Fin n) {S : <b>Type</b>} [CommRing S] (P : WittPolynomialRing S <b>fun</b> _ : μ =&gt; m + 1)</span>
+<span id="L446"><a href="#L446" aria-label="Line 446"></a>    (I : TruncatedExponents <b>fun</b> _ : μ =&gt; m + 1) (a : μ → μ → S)</span>
+<span id="L447"><a href="#L447" aria-label="Line 447"></a>    (hI : ∀ I' ∈ P.support, toLex (<b>fun</b> i =&gt; wittMultidegree p I' (e.symm i)) ≤</span>
+<span id="L448"><a href="#L448" aria-label="Line 448"></a>      toLex (<b>fun</b> i =&gt; wittMultidegree p I (e.symm i)))</span>
+<span id="L449"><a href="#L449" aria-label="Line 449"></a>    (ha : ∀ i j, e j &lt; e i → a i j = 0) :</span>
+<span id="L450"><a href="#L450" aria-label="Line 450"></a>    (frobeniusLinearSubstitution p m a P).coeff I = (∏ i, a i i ^ wittMultidegree p I i) * P.coeff I := <b>by</b></span>
+<span id="L451"><a href="#L451" aria-label="Line 451"></a>  classical</span>
+<span id="L452"><a href="#L452" aria-label="Line 452"></a>  <b>have</b> hAll : ∀ J : TruncatedExponents <b>fun</b> _ : μ =&gt; m + 1,</span>
+<span id="L453"><a href="#L453" aria-label="Line 453"></a>      wittMultidegree p (Finsupp.mapDomain (wittCoordinateValue_27 m e) J) = <b>fun</b> i =&gt; wittMultidegree p J (e.symm i) := <b>by</b></span>
+<span id="L454"><a href="#L454" aria-label="Line 454"></a>    <i>intro</i> J</span>
+<span id="L455"><a href="#L455" aria-label="Line 455"></a>    <i>funext</i> i</span>
+<span id="L456"><a href="#L456" aria-label="Line 456"></a>    <i>simpa</i> using mapDomain_eq_4 (p := p) e J (e.symm i)</span>
+<span id="L457"><a href="#L457" aria-label="Line 457"></a>  <b>have</b> key := hT p m n S (rename (wittCoordinateValue_27 m e) P) (Finsupp.mapDomain (wittCoordinateValue_27 m e) I)</span>
+<span id="L458"><a href="#L458" aria-label="Line 458"></a>    (<b>fun</b> i j =&gt; a (e.symm i) (e.symm j)) ?_ ?_</span>
+<span id="L459"><a href="#L459" aria-label="Line 459"></a>  · <i>rw</i> [frobeniusLinearSubstitution_holds, coeff_rename_mapDomain _ (injective_lemma_139 m e),</span>
+<span id="L460"><a href="#L460" aria-label="Line 460"></a>      coeff_rename_mapDomain _ (injective_lemma_139 m e)] at key</span>
+<span id="L461"><a href="#L461" aria-label="Line 461"></a>    <i>rw</i> [key]</span>
+<span id="L462"><a href="#L462" aria-label="Line 462"></a>    <i>congr</i> 1</span>
+<span id="L463"><a href="#L463" aria-label="Line 463"></a>    <i>rw</i> [← e.prod_comp]</span>
+<span id="L464"><a href="#L464" aria-label="Line 464"></a>    <i>refine</i> Finset.prod_congr <i>rfl</i> <b>fun</b> i _ =&gt; ?_</span>
+<span id="L465"><a href="#L465" aria-label="Line 465"></a>    <i>simp</i> [mapDomain_eq_4]</span>
+<span id="L466"><a href="#L466" aria-label="Line 466"></a>  · <i>intro</i> I' hI'</span>
+<span id="L467"><a href="#L467" aria-label="Line 467"></a>    <i>rw</i> [support_rename_of_injective (injective_lemma_139 m e), Finset.mem_image] at hI'</span>
+<span id="L468"><a href="#L468" aria-label="Line 468"></a>    <i>obtain</i> ⟨J, hThreshold, <i>rfl</i>⟩ := hI'</span>
+<span id="L469"><a href="#L469" aria-label="Line 469"></a>    <i>rw</i> [hAll, hAll]</span>
+<span id="L470"><a href="#L470" aria-label="Line 470"></a>    <i>exact</i> hI J hThreshold</span>
+<span id="L471"><a href="#L471" aria-label="Line 471"></a>  · <i>intro</i> i j hij</span>
+<span id="L472"><a href="#L472" aria-label="Line 472"></a>    <i>apply</i> ha</span>
+<span id="L473"><a href="#L473" aria-label="Line 473"></a>    <i>simpa</i> using hij</span>
+<span id="L474"><a href="#L474" aria-label="Line 474"></a></span>
+<span id="L475"><a href="#L475" aria-label="Line 475"></a><b>lemma</b> <a href="../../graph/index.html#70737" title="Show dependencies">frobeniusLinearSubstitution_eq_3</a> (hT : WittPolynomialRingIdentity) {r' r : ℕ} {S : <b>Type</b>} [CommRing S]</span>
+<span id="L476"><a href="#L476" aria-label="Line 476"></a>    (P : WittPolynomialRing S <b>fun</b> _ : Fin r' ⊕ Fin r =&gt; m + 1) (I : TruncatedExponents <b>fun</b> _ : Fin r' ⊕ Fin r =&gt; m + 1)</span>
+<span id="L477"><a href="#L477" aria-label="Line 477"></a>    (a : Fin r' ⊕ Fin r → Fin r' ⊕ Fin r → S)</span>
+<span id="L478"><a href="#L478" aria-label="Line 478"></a>    (hI : ∀ I' ∈ P.support, toLex (<b>fun</b> i =&gt; wittMultidegree p I' (finSumFinEquiv.symm i)) ≤</span>
+<span id="L479"><a href="#L479" aria-label="Line 479"></a>      toLex (<b>fun</b> i =&gt; wittMultidegree p I (finSumFinEquiv.symm i)))</span>
+<span id="L480"><a href="#L480" aria-label="Line 480"></a>    (ha : ∀ i j, finSumFinEquiv j &lt; finSumFinEquiv i → a i j = 0) :</span>
+<span id="L481"><a href="#L481" aria-label="Line 481"></a>    (frobeniusLinearSubstitution p m a P).coeff I = (∏ i, a i i ^ wittMultidegree p I i) * P.coeff I :=</span>
+<span id="L482"><a href="#L482" aria-label="Line 482"></a>  frobeniusLinearSubstitution_eq_5 hT finSumFinEquiv P I a hI ha</span>
+<span id="L483"><a href="#L483" aria-label="Line 483"></a></span>
+<span id="L484"><a href="#L484" aria-label="Line 484"></a></span>
+<span id="L485"><a href="#L485" aria-label="Line 485"></a><b>end</b> Helpers</span>
+<span id="L486"><a href="#L486" aria-label="Line 486"></a></span>
+<span id="L487"><a href="#L487" aria-label="Line 487"></a><b>end</b> Arithmetic.V.WittHeightTransfer.EvalWittHomIdentity</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

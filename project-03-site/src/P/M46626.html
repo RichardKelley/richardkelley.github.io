@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M46626 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>286 lines</span></div>
+<h1>P.M46626</h1>
+<div class="lean-file"><details class="lean-outline"><summary>9 declarations</summary><ul><li><a href="#L13"><span>13</span>quotient_iff</a></li><li><a href="#L22"><span>22</span>rangeFilter_iff</a></li><li><a href="#L44"><span>44</span>conditionalCopy_nonneg</a></li><li><a href="#L47"><span>47</span>conditionalCopy_le</a></li><li><a href="#L124"><span>124</span>probability_le_10</a></li><li><a href="#L132"><span>132</span>probability_le_8</a></li><li><a href="#L146"><span>146</span>logValue5_le_3</a></li><li><a href="#L156"><span>156</span>probability_le_17</a></li><li><a href="#L164"><span>164</span>exists_finiteDistribution_2</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M50486.html" title="Open imported module">P.M50486</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Corollaries.SumProduct.ProbabilityLemmas_10</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> Finset Real ProbabilityLemmas_9 ProbabilityLemmas_13 ConditionalCopyLemmas</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> <b>scoped</b> Classical</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>variable</b> {Ω γ : <b>Type</b>}</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>theorem</b> <a href="../../graph/index.html#39849" title="Show dependencies">quotient_iff</a> (j a : ℤ) : ((j : ℝ) + 1 / 2 &lt; a) ↔ j &lt; a := <b>by</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <i>constructor</i></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  · <i>intro</i> h</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    <b>have</b> : (j : ℝ) &lt; a := <b>by</b> <i>linarith</i></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    exact_mod_cast this</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  · <i>intro</i> h</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    <b>have</b> : (j : ℝ) + 1 ≤ a := <b>by</b> exact_mod_cast Int.add_one_le_iff.mpr h</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    <i>linarith</i></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>theorem</b> <a href="../../graph/index.html#39850" title="Show dependencies">rangeFilter_iff</a> (a b : ℤ) (r : ℕ) :</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    (((Finset.range r).filter <b>fun</b> j : ℕ =&gt; ¬ (((j : ℝ) + 1 / 2 &lt; a) ↔ ((j : ℝ) + 1 / 2 &lt; b))).card : ℤ) ≤</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>      |a - b| := <b>by</b></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <b>have</b> hsub := Finset.card_le_card_of_injOn (s := (Finset.range r).filter <b>fun</b> j : ℕ =&gt;</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>      ¬ (((j : ℝ) + 1 / 2 &lt; a) ↔ ((j : ℝ) + 1 / 2 &lt; b)))</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    (t := Finset.Ico (min a b) (max a b)) (<b>fun</b> j : ℕ =&gt; (j : ℤ)) (<b>by</b></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>      <i>intro</i> j hj</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>      <i>simp</i> only [Finset.coe_filter, Set.mem_ofPred_eq] at hj</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>      <b>have</b> h := hj.2</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>      <b>have</b> e1 := quotient_iff j a</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>      <b>have</b> e2 := quotient_iff j b</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>      push_cast at e1 e2</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>      <i>rw</i> [e1, e2] at h</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>      <i>simp</i> only [Finset.coe_Ico, Set.mem_Ico, min_le_iff, lt_max_iff]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>      <i>omega</i>)</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    (<b>fun</b> x _ y _ hxy =&gt; <b>by</b> <i>simpa</i> using hxy)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>rw</i> [Int.card_Ico] at hsub</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <b>have</b> h0 : 0 ≤ max a b - min a b := <b>by</b> <i>omega</i></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <b>have</b> : ((max a b - min a b).toNat : ℤ) = |a - b| := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    <i>rw</i> [Int.toNat_of_nonneg h0, max_sub_min_eq_abs, abs_sub_comm]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <i>omega</i></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>theorem</b> <a href="../../graph/index.html#39851" title="Show dependencies">conditionalCopy_nonneg</a> (ν : FiniteDistribution Ω) (hν : ν.IsProbability) (W : Ω → γ) (p : Ω × Ω) : 0 ≤ (ν.conditionalCopy W).w p :=</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  div_nonneg (mul_nonneg (hν.1 _) (hν.1 _)) (Finset.sum_nonneg <b>fun</b> ω _ =&gt; hν.1 ω)</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>theorem</b> <a href="../../graph/index.html#39852" title="Show dependencies">conditionalCopy_le</a> (ν : FiniteDistribution Ω) (hν : ν.IsProbability) (W : Ω → γ) (D : Ω → ℤ) (r : ℕ) (hr : 1 ≤ r)</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    (κ c : ℝ) (hκ : 0 &lt; κ) (hBound : 2 * κ ≤ 1) (hc : logValue_5 (2 * κ) ≤ c)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    (hStrict : ∀ j &lt; r, c &lt; ν.conditionalEntropy (<b>fun</b> ω =&gt; (j : ℝ) + 1 / 2 &lt; D ω) W) :</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    κ ≤ (ν.conditionalCopy W).probability (<b>fun</b> p =&gt; (⌈κ * r⌉₊ : ℤ) ≤ |D p.1 - D p.2|) := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  set wittAdditionMap := ν.conditionalCopy W <b>with</b> hcop</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  set Δ : ℕ := ⌈κ * r⌉₊ <b>with</b> hΔ</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  set E : ℕ → Ω × Ω → <b>Prop</b> := <b>fun</b> j p =&gt; ¬ (((j : ℝ) + 1 / 2 &lt; D p.1) ↔ ((j : ℝ) + 1 / 2 &lt; D p.2)) <b>with</b> hE</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  set q : ℕ → ℝ := <b>fun</b> j =&gt; wittAdditionMap.probability (E j) <b>with</b> hDef</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> hw : ∀ p, 0 ≤ wittAdditionMap.w p := conditionalCopy_nonneg ν hν W</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> hq : ∀ j ∈ Finset.range r, c &lt; logValue_5 (q j) := <b>fun</b> j hj =&gt;</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    (hStrict j (Finset.mem_range.mp hj)).trans_le (conditionalEntropy_iff ν hν _ W)</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> hNezero_56 : ∀ j, 0 ≤ q j := <b>fun</b> j =&gt; Finset.sum_nonneg <b>fun</b> p _ =&gt; hw p</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  by_contra hlt</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  push Not at hlt</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <b>have</b> hStrict2 : (0 : ℝ) &lt; r := <b>by</b> exact_mod_cast hr</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <b>have</b> hsum : ∑ j ∈ Finset.range r, q j ≤ r * wittAdditionMap.probability (<b>fun</b> p =&gt; (Δ : ℤ) ≤ |D p.1 - D p.2|) + κ * r := <b>by</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    <b>have</b> h1 : ∑ j ∈ Finset.range r, q j =</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>        ∑ p ∈ wittAdditionMap.supp, wittAdditionMap.w p * ((Finset.range r).filter <b>fun</b> j =&gt; E j p).card := <b>by</b></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>      <i>simp</i> only [hDef, FiniteDistribution.probability, Finset.sum_filter]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      <i>rw</i> [Finset.sum_comm]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> p _ =&gt; ?_</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>      <i>simp</i> [Finset.sum_ite, mul_comm]</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>      left</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>      <i>congr</i></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <b>have</b> hOne : ∑ p ∈ wittAdditionMap.supp, wittAdditionMap.w p = 1 := <b>by</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      <b>have</b> := conditionalCopy_eq_one ν hν W</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      <i>simpa</i> [FiniteDistribution.probability] using this</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    <b>have</b> h2 : ∀ p ∈ wittAdditionMap.supp, wittAdditionMap.w p * (((Finset.range r).filter <b>fun</b> j =&gt; E j p).card : ℝ) ≤</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>        r * (<b>if</b> (Δ : ℤ) ≤ |D p.1 - D p.2| <b>then</b> wittAdditionMap.w p <b>else</b> 0) + κ * r * wittAdditionMap.w p := <b>by</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>      <i>intro</i> p _</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>      <b>have</b> hN := rangeFilter_iff (D p.1) (D p.2) r</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>      <b>have</b> hBound2 : (((Finset.range r).filter <b>fun</b> j =&gt; E j p).card : ℝ) ≤ r := <b>by</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>        exact_mod_cast (Finset.card_filter_le _ _).trans (Finset.card_range r).le</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>      <b>have</b> hStep := mul_le_mul_of_nonneg_left hBound2 (hw p)</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      <b>have</b> hNonneg : 0 ≤ κ * r * wittAdditionMap.w p := <b>by</b> <b>have</b> := hw p; <i>positivity</i></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>      split_ifs <b>with</b> h</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>      · <i>nlinarith</i> [hw p]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>      · push Not at h</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>        <b>have</b> hN' : (((Finset.range r).filter <b>fun</b> j =&gt; E j p).card : ℝ) ≤ Δ - 1 := <b>by</b></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>          <b>have</b> : (((Finset.range r).filter <b>fun</b> j =&gt; E j p).card : ℤ) ≤ Δ - 1 := <b>by</b></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>            <i>simp</i> only [hE] at hN ⊢; <i>omega</i></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>          exact_mod_cast this</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>        <b>have</b> hStrict3 : (Δ : ℝ) &lt; κ * r + 1 := Nat.ceil_lt_add_one (<b>by</b> <i>positivity</i>)</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>        <b>have</b> := mul_le_mul_of_nonneg_left hN' (hw p)</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>        <i>nlinarith</i> [hw p]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>rw</i> [h1]</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>calc</i> ∑ p ∈ wittAdditionMap.supp, wittAdditionMap.w p * (((Finset.range r).filter <b>fun</b> j =&gt; E j p).card : ℝ)</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>        ≤ ∑ p ∈ wittAdditionMap.supp, (r * (<b>if</b> (Δ : ℤ) ≤ |D p.1 - D p.2| <b>then</b> wittAdditionMap.w p <b>else</b> 0) + κ * r * wittAdditionMap.w p) :=</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>          Finset.sum_le_sum h2</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      _ = r * wittAdditionMap.probability (<b>fun</b> p =&gt; (Δ : ℤ) ≤ |D p.1 - D p.2|) + κ * r := <b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>          <i>rw</i> [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hOne, ← Finset.sum_filter]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>          <i>simp</i> [FiniteDistribution.probability]</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>have</b> hOne2 : ∑ _j ∈ Finset.range r, (1 / (r : ℝ)) = 1 := <b>by</b></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <i>rw</i> [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; <i>field_simp</i></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <b>have</b> hThreshold := concaveOnIci_lemma.le_map_sum (t := Finset.range r) (w := <b>fun</b> _ =&gt; 1 / (r : ℝ)) (p := q)</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    (<b>fun</b> _ _ =&gt; <b>by</b> <i>positivity</i>) hOne2 (<b>fun</b> j _ =&gt; Set.mem_Ici.mpr (hNezero_56 j))</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <i>simp</i> only [smul_eq_mul] at hThreshold</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>have</b> hMem : c &lt; ∑ j ∈ Finset.range r, 1 / (r : ℝ) * logValue_5 (q j) := <b>by</b></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <b>have</b> := Finset.sum_lt_sum_of_nonempty (s := Finset.range r) (f := <b>fun</b> _ =&gt; 1 / (r : ℝ) * c)</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      (g := <b>fun</b> j =&gt; 1 / (r : ℝ) * logValue_5 (q j)) (Finset.nonempty_range_iff.mpr (<b>by</b> <i>omega</i>))</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      (<b>fun</b> j hj =&gt; mul_lt_mul_of_pos_left (hq j hj) (<b>by</b> <i>positivity</i>))</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>rwa</i> [← Finset.sum_mul, hOne2, one_mul] at this</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <b>have</b> hMem2 : ∑ j ∈ Finset.range r, 1 / (r : ℝ) * q j ≤ 2 * κ := <b>by</b></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <i>rw</i> [← Finset.mul_sum]</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <b>have</b> : 1 / (r : ℝ) * ∑ j ∈ Finset.range r, q j ≤ 1 / (r : ℝ) * (r * wittAdditionMap.probability (<b>fun</b> p =&gt; (Δ : ℤ) ≤ |D p.1 - D p.2|) + κ * r) :=</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>      mul_le_mul_of_nonneg_left hsum (<b>by</b> <i>positivity</i>)</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <b>have</b> e : 1 / (r : ℝ) * (r * wittAdditionMap.probability (<b>fun</b> p =&gt; (Δ : ℤ) ≤ |D p.1 - D p.2|) + κ * r) =</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>        wittAdditionMap.probability (<b>fun</b> p =&gt; (Δ : ℤ) ≤ |D p.1 - D p.2|) + κ := <b>by</b> <i>field_simp</i></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <i>linarith</i></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <b>have</b> hm0 : 0 ≤ ∑ j ∈ Finset.range r, 1 / (r : ℝ) * q j :=</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    Finset.sum_nonneg <b>fun</b> j _ =&gt; mul_nonneg (<b>by</b> <i>positivity</i>) (hNezero_56 j)</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <b>have</b> := logValue5_le hm0 hMem2 hBound</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <i>linarith</i></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a><b>section</b> FiltrationScales</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a><b>variable</b> {Ω₁ Ω₂ α β : <b>Type</b>}</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a></span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a><b>theorem</b> <a href="../../graph/index.html#39853" title="Show dependencies">probability_le_10</a> {Ω' : <b>Type</b>} (ν : FiniteDistribution Ω') (hw : ∀ ω, 0 ≤ ν.w ω) {E F : Ω' → <b>Prop</b>}</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    (h : ∀ ω ∈ ν.supp, E ω → F ω) : ν.probability E ≤ ν.probability F := <b>by</b></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <i>unfold</i> FiniteDistribution.probability</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>refine</i> Finset.sum_le_sum_of_subset_of_nonneg ?_ <b>fun</b> ω _ _ =&gt; hw ω</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <i>intro</i> ω hω</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <i>simp</i> only [Finset.mem_filter] at hω ⊢</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <i>exact</i> ⟨hω.1, h ω hω.1 hω.2⟩</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a><b>theorem</b> <a href="../../graph/index.html#39854" title="Show dependencies">probability_le_8</a> {Ω' : <b>Type</b>} (ν : FiniteDistribution Ω') (hw : ∀ ω, 0 ≤ ν.w ω) {E F G : Ω' → <b>Prop</b>}</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    (h : ∀ ω ∈ ν.supp, G ω → E ω ∨ F ω) : ν.probability G ≤ ν.probability E + ν.probability F := <b>by</b></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <i>unfold</i> FiniteDistribution.probability</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <i>calc</i> ∑ ω ∈ ν.supp.filter G, ν.w ω ≤ ∑ ω ∈ ν.supp.filter E ∪ ν.supp.filter F, ν.w ω := <b>by</b></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>        <i>refine</i> Finset.sum_le_sum_of_subset_of_nonneg ?_ <b>fun</b> ω _ _ =&gt; hw ω</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>        <i>intro</i> ω hω</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>        <i>simp</i> only [Finset.mem_filter, Finset.mem_union] at hω ⊢</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>        <i>rcases</i> h ω hω.1 hω.2 <b>with</b> h' | h'</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>        · <i>exact</i> Or.inl ⟨hω.1, h'⟩</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>        · <i>exact</i> Or.inr ⟨hω.1, h'⟩</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    _ ≤ _ := <b>by</b></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>        <i>rw</i> [← Finset.sum_union_inter]</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>        <i>linarith</i> [Finset.sum_nonneg <b>fun</b> ω (_ : ω ∈ ν.supp.filter E ∩ ν.supp.filter F) =&gt; hw ω]</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a><b>theorem</b> <a href="../../graph/index.html#39855" title="Show dependencies">logValue5_le_3</a> {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1) : logValue_5 (t ^ 2) ≤ 3 * t := <b>by</b></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <i>rcases</i> eq_or_lt_of_le h0 <b>with</b> <i>rfl</i> | ht</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  · <i>simp</i> [logValue_5]</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <b>have</b> hl : 1 - t⁻¹ ≤ Real.log t := Real.one_sub_inv_le_log_of_pos ht</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> hEq : Real.log (t ^ 2) = 2 * Real.log t := <b>by</b> <i>rw</i> [Real.log_pow]; <i>norm_num</i></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <b>have</b> : t ^ 2 * (1 - t⁻¹) ≤ t ^ 2 * Real.log t := mul_le_mul_of_nonneg_left hl (<b>by</b> <i>positivity</i>)</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <b>have</b> e : t ^ 2 * (1 - t⁻¹) = t ^ 2 - t := <b>by</b> <i>field_simp</i></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>simp</i> only [logValue_5, hEq]</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <i>nlinarith</i></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a></span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a><b>theorem</b> <a href="../../graph/index.html#39856" title="Show dependencies">probability_le_17</a> (μ : FiniteDistribution Ω₁) (hμ : μ.IsProbability) (Z : Ω₁ → ℤ) (lam : Ω₁ → α)</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    (hEq2 : ∀ l, 2 * μ.probability (<b>fun</b> ω =&gt; lam ω = l ∧ 0 &lt; Z ω) ≤ μ.probability <b>fun</b> ω =&gt; lam ω = l) (ρ : ℝ) (hρ : 0 &lt; ρ) :</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    μ.probability (<b>fun</b> ω =&gt; ρ &lt; (Z ω : ℝ)) ≤ 2 * μ.conditionalEntropy (<b>fun</b> ω =&gt; ρ &lt; (Z ω : ℝ)) lam := <b>by</b></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <i>refine</i> probability_le_16 μ hμ _ lam <b>fun</b> l =&gt; le_trans ?_ (hEq2 l)</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>  <b>have</b> := probability_le_10 μ hμ.1 (E := <b>fun</b> ω =&gt; ρ &lt; (Z ω : ℝ) ∧ lam ω = l) (F := <b>fun</b> ω =&gt; lam ω = l ∧ 0 &lt; Z ω)</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    (<b>fun</b> ω _ h =&gt; ⟨h.2, <b>by</b> <b>have</b> : (0 : ℝ) &lt; Z ω := hρ.trans h.1; exact_mod_cast this⟩)</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  <i>linarith</i></span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a><b>theorem</b> <a href="../../graph/index.html#39857" title="Show dependencies">exists_finiteDistribution_2</a> (ε θ : ℝ) (hε : 0 &lt; ε) (hBound3 : ε ≤ 1) (hθ : 0 &lt; θ) (hBound4 : θ ≤ 1 / 2) :</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    ∃ κ₁ : ℝ, 0 &lt; κ₁ ∧ κ₁ ≤ 1 ∧</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    ∀ {Ω₁ Ω₂ α β γ : <b>Type</b>} (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ → α) (Y : Ω₂ → ℤ) (mu : Ω₂ → β)</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      (W : Ω₁ × Ω₂ → γ), IsProbabilityIdentity ε μ₁ μ₂ X lam Y mu W → ∀ r : ℕ, 1 ≤ r → θ &lt; probabilityValue μ₁ μ₂ X Y (r - 1 : ℕ) →</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>      κ₁ ≤ ((μ₁.independentProduct μ₂).conditionalCopy W).probability (<b>fun</b> p =&gt; (⌈κ₁ * r⌉₊ : ℤ) ≤ |Y p.1.2 - Y p.2.2|) := <b>by</b></span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  set t := ε * θ / 24 <b>with</b> ht</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  <b>have</b> hPositive : 0 &lt; t := <b>by</b> <i>positivity</i></span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  <b>have</b> hBound5 : t ≤ 1 := <b>by</b> <i>rw</i> [ht]; <i>nlinarith</i></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <i>refine</i> ⟨t ^ 2 / 2, <b>by</b> <i>positivity</i>, <b>by</b> <i>nlinarith</i>, ?_⟩</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <i>intro</i> Ω₁ Ω₂ α β γ μ₁ μ₂ X lam Y mu W H r hr hArg</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <i>obtain</i> ⟨h₁, h₂, hm₁, hm₂, hW, hn₁, hn₂⟩ := H</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  set ν := μ₁.independentProduct μ₂ <b>with</b> hDef2</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  <b>have</b> hν : ν.IsProbability := <b>by</b></span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>refine</i> ⟨<b>fun</b> ω =&gt; mul_nonneg (h₁.1 _) (h₂.1 _), ?_⟩</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    <b>show</b> ∑ ω ∈ μ₁.supp ×ˢ μ₂.supp, μ₁.w ω.1 * μ₂.w ω.2 = 1</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    <i>rw</i> [Finset.sum_product, ← Finset.sum_mul_sum, h₁.2, h₂.2, one_mul]</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  set c := ε * θ / 8 <b>with</b> hDef3</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>  <b>have</b> hBound : 2 * (t ^ 2 / 2) ≤ 1 := <b>by</b> <i>nlinarith</i></span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <b>have</b> hBound6 : logValue_5 (2 * (t ^ 2 / 2)) ≤ c := <b>by</b></span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    <i>rw</i> [<b>show</b> 2 * (t ^ 2 / 2) = t ^ 2 <b>by</b> <i>ring</i>]</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <b>have</b> := logValue5_le_3 hPositive.le hBound5</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    <i>rw</i> [hDef3]; <i>rw</i> [ht] at this; <i>linarith</i></span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <b>have</b> hEq3 : ((r - 1 : ℕ) : ℝ) = r - 1 := <b>by</b> <i>rw</i> [Nat.cast_sub hr]; <i>simp</i></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  <b>have</b> hsupp : ∀ p ∈ (ν.conditionalCopy W).supp, X p.1.1 + Y p.1.2 = X p.2.1 + Y p.2.2 := <b>by</b></span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    <i>intro</i> p hp</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    <i>simp</i> only [FiniteDistribution.conditionalCopy, Finset.mem_filter, Finset.mem_product] at hp</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    <b>have</b> := hW p.1 hp.1.1 p.2 hp.1.2 hp.2</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    <i>simp</i> only [Prod.mk.injEq] at this</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    <i>exact</i> this.2.2</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  <b>have</b> hStep2 := conditionalCopy_nonneg ν hν W</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  <b>have</b> hStrict4 : μ₁.probability (<b>fun</b> ω =&gt; ((r - 1 : ℕ) : ℝ) &lt; |(X ω : ℝ)|) ≤</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>      μ₁.probability (<b>fun</b> ω =&gt; (r : ℝ) - 1 / 2 &lt; ((1 * X ω : ℤ) : ℝ)) +</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>        μ₁.probability (<b>fun</b> ω =&gt; (r : ℝ) - 1 / 2 &lt; ((-1 * X ω : ℤ) : ℝ)) := <b>by</b></span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    <i>refine</i> probability_le_8 μ₁ h₁.1 <b>fun</b> ω _ h =&gt; ?_</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    <i>rw</i> [hEq3] at h</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    <b>have</b> hr' : (r : ℤ) - 1 &lt; |X ω| := <b>by</b> exact_mod_cast h</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    push_cast</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <i>rcases</i> le_or_gt 0 (X ω) <b>with</b> hx | hx</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    · left; <i>rw</i> [abs_of_nonneg hx] at hr'; <b>have</b> : (r : ℝ) ≤ X ω := <b>by</b> exact_mod_cast (<b>by</b> <i>omega</i> : (r : ℤ) ≤ X ω)</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>      <i>linarith</i></span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    · right; <i>rw</i> [abs_of_neg hx] at hr'; <b>have</b> : (r : ℝ) ≤ -X ω := <b>by</b> exact_mod_cast (<b>by</b> <i>omega</i> : (r : ℤ) ≤ -X ω)</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>      <i>linarith</i></span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <b>have</b> hStrict5 : μ₂.probability (<b>fun</b> ω =&gt; ((r - 1 : ℕ) : ℝ) &lt; |(Y ω : ℝ)|) ≤</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>      μ₂.probability (<b>fun</b> ω =&gt; (r : ℝ) - 1 / 2 &lt; ((1 * Y ω : ℤ) : ℝ)) +</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>        μ₂.probability (<b>fun</b> ω =&gt; (r : ℝ) - 1 / 2 &lt; ((-1 * Y ω : ℤ) : ℝ)) := <b>by</b></span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    <i>refine</i> probability_le_8 μ₂ h₂.1 <b>fun</b> ω _ h =&gt; ?_</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    <i>rw</i> [hEq3] at h</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    <b>have</b> hr' : (r : ℤ) - 1 &lt; |Y ω| := <b>by</b> exact_mod_cast h</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>    push_cast</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    <i>rcases</i> le_or_gt 0 (Y ω) <b>with</b> hx | hx</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>    · left; <i>rw</i> [abs_of_nonneg hx] at hr'; <b>have</b> : (r : ℝ) ≤ Y ω := <b>by</b> exact_mod_cast (<b>by</b> <i>omega</i> : (r : ℤ) ≤ Y ω)</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>      <i>linarith</i></span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    · right; <i>rw</i> [abs_of_neg hx] at hr'; <b>have</b> : (r : ℝ) ≤ -Y ω := <b>by</b> exact_mod_cast (<b>by</b> <i>omega</i> : (r : ℤ) ≤ -Y ω)</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>      <i>linarith</i></span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>  <b>have</b> side : ∀ {Ω' δ : <b>Type</b>} (μ : FiniteDistribution Ω') (hμ : μ.IsProbability) (Z : Ω' → ℤ) (cl : Ω' → δ) (D : Ω₁ × Ω₂ → ℤ),</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>      (∀ l, 2 * μ.probability (<b>fun</b> ω =&gt; cl ω = l ∧ 0 &lt; Z ω) ≤ μ.probability <b>fun</b> ω =&gt; cl ω = l) →</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>      (∀ ρ : ℝ, 0 &lt; ρ → μ.conditionalEntropy (<b>fun</b> ω =&gt; ρ &lt; (Z ω : ℝ)) cl = 0 ∨</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>        ε * μ.conditionalEntropy (<b>fun</b> ω =&gt; ρ &lt; (Z ω : ℝ)) cl &lt; ν.conditionalEntropy (<b>fun</b> ω =&gt; ρ &lt; (D ω : ℝ)) W) →</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>      θ / 4 &lt; μ.probability (<b>fun</b> ω =&gt; (r : ℝ) - 1 / 2 &lt; (Z ω : ℝ)) →</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>      t ^ 2 / 2 ≤ (ν.conditionalCopy W).probability (<b>fun</b> p =&gt; (⌈t ^ 2 / 2 * r⌉₊ : ℤ) ≤ |D p.1 - D p.2|) := <b>by</b></span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    <i>intro</i> Ω' δ μ hμ Z cl D hEq2 hnc hArg2</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>    <i>refine</i> conditionalCopy_le ν hν W D r hr (t ^ 2 / 2) c (<b>by</b> <i>positivity</i>) hBound hBound6 <b>fun</b> j hj =&gt; ?_</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>    <b>have</b> hρ : (0 : ℝ) &lt; j + 1 / 2 := <b>by</b> <i>positivity</i></span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    <b>have</b> hBound7 : (j : ℝ) + 1 / 2 ≤ r - 1 / 2 := <b>by</b></span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>      <b>have</b> : (j : ℝ) + 1 ≤ r := <b>by</b> exact_mod_cast hj</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>      <i>linarith</i></span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>    <b>have</b> hP := probability_le_17 μ hμ Z cl hEq2 _ hρ</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>    <b>have</b> hmono := probability_le_10 μ hμ.1 (E := <b>fun</b> ω =&gt; (r : ℝ) - 1 / 2 &lt; (Z ω : ℝ))</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>      (F := <b>fun</b> ω =&gt; (j : ℝ) + 1 / 2 &lt; (Z ω : ℝ)) (<b>fun</b> ω _ h =&gt; lt_of_le_of_lt hBound7 h)</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    <b>have</b> hH : θ / 8 &lt; μ.conditionalEntropy (<b>fun</b> ω =&gt; (j : ℝ) + 1 / 2 &lt; (Z ω : ℝ)) cl := <b>by</b> <i>linarith</i></span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>    <i>rcases</i> hnc _ hρ <b>with</b> h0 | hlt</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    · <i>linarith</i></span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>    · <b>have</b> : c &lt; ε * μ.conditionalEntropy (<b>fun</b> ω =&gt; (j : ℝ) + 1 / 2 &lt; (Z ω : ℝ)) cl := <b>by</b></span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>        <i>rw</i> [hDef3]; <i>nlinarith</i></span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>      <i>linarith</i></span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>  <b>have</b> hAll : ∀ (D : Ω₁ × Ω₂ → ℤ),</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>      (∀ p ∈ (ν.conditionalCopy W).supp, |D p.1 - D p.2| = |Y p.1.2 - Y p.2.2|) →</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>      t ^ 2 / 2 ≤ (ν.conditionalCopy W).probability (<b>fun</b> p =&gt; (⌈t ^ 2 / 2 * r⌉₊ : ℤ) ≤ |D p.1 - D p.2|) →</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>      t ^ 2 / 2 ≤ (ν.conditionalCopy W).probability (<b>fun</b> p =&gt; (⌈t ^ 2 / 2 * r⌉₊ : ℤ) ≤ |Y p.1.2 - Y p.2.2|) := <b>by</b></span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    <i>intro</i> D hD h</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>    <i>exact</i> h.trans (probability_le_10 _ hStep2 <b>fun</b> p hp hle =&gt; (hD p hp) ▸ hle)</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  <b>have</b> hOne3 : ∀ s : ℤ, s = 1 ∨ s = -1 → ∀ p ∈ (ν.conditionalCopy W).supp,</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>      |s * X p.1.1 - s * X p.2.1| = |Y p.1.2 - Y p.2.2| := <b>by</b></span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>    <i>intro</i> s hs p hp</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>    <b>have</b> := hsupp p hp</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    <i>rw</i> [← mul_sub, abs_mul, <b>show</b> X p.1.1 - X p.2.1 = Y p.2.2 - Y p.1.2 <b>by</b> <i>linarith</i>, abs_sub_comm]</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>    <i>rcases</i> hs <b>with</b> <i>rfl</i> | <i>rfl</i> &lt;;&gt; <i>simp</i></span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>  <b>have</b> hOne4 : ∀ s : ℤ, s = 1 ∨ s = -1 → ∀ p ∈ (ν.conditionalCopy W).supp,</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>      |s * Y p.1.2 - s * Y p.2.2| = |Y p.1.2 - Y p.2.2| := <b>by</b></span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>    <i>intro</i> s hs p _</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>    <i>rw</i> [← mul_sub, abs_mul]</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>    <i>rcases</i> hs <b>with</b> <i>rfl</i> | <i>rfl</i> &lt;;&gt; <i>simp</i></span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>  <b>have</b> hOne5 : ∀ s : ℤ, s = 1 ∨ s = -1 →</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>      ∀ l, 2 * μ₁.probability (<b>fun</b> ω =&gt; lam ω = l ∧ 0 &lt; s * X ω) ≤ μ₁.probability <b>fun</b> ω =&gt; lam ω = l :=</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>    <b>fun</b> s hs l =&gt; hm₁ l s hs</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>  <b>have</b> hOne6 : ∀ s : ℤ, s = 1 ∨ s = -1 →</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>      ∀ l, 2 * μ₂.probability (<b>fun</b> ω =&gt; mu ω = l ∧ 0 &lt; s * Y ω) ≤ μ₂.probability <b>fun</b> ω =&gt; mu ω = l :=</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>    <b>fun</b> s hs l =&gt; hm₂ l s hs</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>  <b>have</b> hStrict6 : θ / 4 &lt; μ₁.probability (<b>fun</b> ω =&gt; (r : ℝ) - 1 / 2 &lt; ((1 * X ω : ℤ) : ℝ)) ∨</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>      θ / 4 &lt; μ₁.probability (<b>fun</b> ω =&gt; (r : ℝ) - 1 / 2 &lt; ((-1 * X ω : ℤ) : ℝ)) ∨</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>      θ / 4 &lt; μ₂.probability (<b>fun</b> ω =&gt; (r : ℝ) - 1 / 2 &lt; ((1 * Y ω : ℤ) : ℝ)) ∨</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>      θ / 4 &lt; μ₂.probability (<b>fun</b> ω =&gt; (r : ℝ) - 1 / 2 &lt; ((-1 * Y ω : ℤ) : ℝ)) := <b>by</b></span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>    <i>unfold</i> probabilityValue at hArg</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>    by_contra hno</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>    push Not at hno</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>    <i>linarith</i> [hno.1, hno.2.1, hno.2.2.1, hno.2.2.2]</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>  <i>rcases</i> hStrict6 <b>with</b> h | h | h | h</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>  · <i>exact</i> hAll (<b>fun</b> ω =&gt; 1 * X ω.1) (hOne3 1 (Or.inl <i>rfl</i>))</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>      (side μ₁ h₁ (<b>fun</b> ω =&gt; 1 * X ω) lam (<b>fun</b> ω =&gt; 1 * X ω.1) (hOne5 1 (Or.inl <i>rfl</i>))</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>        (<b>fun</b> ρ hρ =&gt; hn₁ 1 ρ (Or.inl <i>rfl</i>) hρ) h)</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>  · <i>exact</i> hAll (<b>fun</b> ω =&gt; -1 * X ω.1) (hOne3 (-1) (Or.inr <i>rfl</i>))</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>      (side μ₁ h₁ (<b>fun</b> ω =&gt; -1 * X ω) lam (<b>fun</b> ω =&gt; -1 * X ω.1) (hOne5 (-1) (Or.inr <i>rfl</i>))</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>        (<b>fun</b> ρ hρ =&gt; hn₁ (-1) ρ (Or.inr <i>rfl</i>) hρ) h)</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>  · <i>exact</i> hAll (<b>fun</b> ω =&gt; 1 * Y ω.2) (hOne4 1 (Or.inl <i>rfl</i>))</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>      (side μ₂ h₂ (<b>fun</b> ω =&gt; 1 * Y ω) mu (<b>fun</b> ω =&gt; 1 * Y ω.2) (hOne6 1 (Or.inl <i>rfl</i>))</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>        (<b>fun</b> ρ hρ =&gt; hn₂ 1 ρ (Or.inl <i>rfl</i>) hρ) h)</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>  · <i>exact</i> hAll (<b>fun</b> ω =&gt; -1 * Y ω.2) (hOne4 (-1) (Or.inr <i>rfl</i>))</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>      (side μ₂ h₂ (<b>fun</b> ω =&gt; -1 * Y ω) mu (<b>fun</b> ω =&gt; -1 * Y ω.2) (hOne6 (-1) (Or.inr <i>rfl</i>))</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>        (<b>fun</b> ρ hρ =&gt; hn₂ (-1) ρ (Or.inr <i>rfl</i>) hρ) h)</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a></span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a><b>end</b> FiltrationScales</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a></span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a><b>end</b> Corollaries.SumProduct.ProbabilityLemmas_10</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

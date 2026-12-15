@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M91065 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>224 lines</span></div>
+<h1>P.M91065</h1>
+<div class="lean-file"><details class="lean-outline"><summary>9 declarations</summary><ul><li><a href="#L12"><span>12</span>exists_submatrixDet</a></li><li><a href="#L25"><span>25</span>aeval_ne_zero_2</a></li><li><a href="#L33"><span>33</span>rootComplexity_le_3</a></li><li><a href="#L44"><span>44</span>rootComplexityRootScale_le</a></li><li><a href="#L47"><span>47</span>complexityIncrement_lemma_5</a></li><li><a href="#L68"><span>68</span>size_le_54</a></li><li><a href="#L88"><span>88</span>powerBound10_le_3</a></li><li><a href="#L120"><span>120</span>power_le_557</a></li><li><a href="#L135"><span>135</span>logTangent_of_rows</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M47429.html" title="Open imported module">P.M47429</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M48751.html" title="Open imported module">P.M48751</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>namespace</b> Arithmetic.V.LogTangent</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>open</b> MvPolynomial NumberField Module Matrix Height Arithmetic.V.WittHeightTransfer Arithmetic.V.QuantitativeBounds</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> Arithmetic.AbcDescent.ResolventDescent (HasPolynomialBound)</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> Fintype (card)</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>namespace</b> LogTangentFromRows</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>theorem</b> <a href="../../graph/index.html#79030" title="Show dependencies">exists_submatrixDet</a> {K : <b>Type</b>} [Field K] {m s : ℕ} (B : Matrix (Fin m) (Fin s) K)</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    (hB : B.rank = s) : ∃ I : Fin s → Fin m, (B.submatrix I id).det ≠ 0 := <b>by</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <i>obtain</i> ⟨κ, a, -, hSubmodule_14, hli⟩ := exists_linearIndependent' K B.row</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <b>have</b> : Finite κ := hli.finite_of_isNoetherian</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <b>have</b> := Fintype.ofFinite κ</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <b>have</b> hcard : Fintype.card κ = s := <b>by</b></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <i>rw</i> [← finrank_span_eq_card hli, hSubmodule_14, ← rank_eq_finrank_span_row, hB]</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <b>let</b> e := Fintype.equivFinOfCardEq hcard</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>refine</i> ⟨a ∘ e.symm, ?_⟩</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <b>have</b> hrows : LinearIndependent K (B.submatrix (a ∘ e.symm) id).row :=</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    hli.comp e.symm e.symm.injective</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>exact</i> ((Matrix.isUnit_iff_isUnit_det _).mp (linearIndependent_rows_iff_isUnit.mp hrows)).ne_zero</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a><b>theorem</b> <a href="../../graph/index.html#79031" title="Show dependencies">aeval_ne_zero_2</a> {K ι : <b>Type</b>} [Field K] [CharZero K] {y : ι → K}</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    (hy : AlgebraicIndependent ℚ y) {H : MvPolynomial ι ℤ} (hH : H ≠ 0) : aeval y H ≠ 0 := <b>by</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>intro</i> h0</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>apply</i> hH</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> h1 : aeval y (map (algebraMap ℤ ℚ) H) = 0 := <b>by</b> <i>rw</i> [aeval_map_algebraMap]; <i>exact</i> h0</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <b>have</b> h2 := hy.eq_zero_of_aeval_eq_zero _ h1</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>exact</i> map_injective _ (algebraMap ℤ ℚ).injective_int (<b>by</b> <i>rw</i> [h2, map_zero])</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>theorem</b> <a href="../../graph/index.html#79032" title="Show dependencies">rootComplexity_le_3</a> (a β : ℕ) : a + 2 ^ β ≤ rootComplexity a β := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>unfold</i> rootComplexity</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <b>have</b> h1 : a + 2 ^ β ≤ 2 ^ (a + β + 1) := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <b>have</b> ha : a &lt; 2 ^ a := Nat.lt_two_pow_self</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <b>have</b> h2 : 2 ^ a ≤ 2 ^ (a + β) := Nat.pow_le_pow_right (<b>by</b> <i>norm_num</i>) (<b>by</b> <i>omega</i>)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <b>have</b> h3 : 2 ^ β ≤ 2 ^ (a + β) := Nat.pow_le_pow_right (<b>by</b> <i>norm_num</i>) (<b>by</b> <i>omega</i>)</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    <i>rw</i> [pow_succ]; <i>omega</i></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>refine</i> h1.trans (Nat.pow_le_pow_right (<b>by</b> <i>norm_num</i>) ?_)</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <b>have</b> h4 : a + 11 ≤ (a + 11) ^ 163 := Nat.le_self_pow (<b>by</b> <i>norm_num</i>) _</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <i>nlinarith</i></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>theorem</b> <a href="../../graph/index.html#79033" title="Show dependencies">rootComplexityRootScale_le</a> (hM : InductionComplexityBounds) (a β : ℕ) : rootComplexity a β ≤ rootScale a β :=</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  (hM.1 0 0 _ _ le_rfl le_rfl).2.2.1.trans (Nat.le_self_pow (<b>by</b> <i>norm_num</i>) _)</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>theorem</b> <a href="../../graph/index.html#79034" title="Show dependencies">complexityIncrement_lemma_5</a> (hM : InductionComplexityBounds) {a β L : ℕ} (hL : 0 &lt; L) :</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    L + 2 * scaleEstimate (rootScale a β) 1 + scaleEstimate (rootScale a β) 2 + scaleEstimate (rootScale a β) 4 + 3 ≤</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      depth a β * L := <b>by</b></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <b>have</b> hm : 0 &lt; inductionComplexity (a ^ 2 + 1) (rootScale a β) :=</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    (hM.1 _ _ (rootScale a β) (rootScale a β) le_rfl le_rfl).2.2.2.2.1</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>have</b> hBound : scaleEstimate (rootScale a β) 9 ≤ depth a β := <b>by</b></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>unfold</i> depth; <i>exact</i> Nat.le_mul_of_pos_right _ hm</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  generalize rootScale a β = A at hBound ⊢</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> h1 : 1000 ≤ scaleEstimate A 1 := <b>by</b> <i>simp</i> [scaleEstimate]</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> h12 : scaleEstimate A 1 ≤ scaleEstimate A 4 := complexityIncrement_le A (<b>by</b> <i>norm_num</i>)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> hBound2 : scaleEstimate A 2 ≤ scaleEstimate A 4 := complexityIncrement_le A (<b>by</b> <i>norm_num</i>)</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> hBound3 : scaleEstimate A 1 ≤ scaleEstimate A 5 := complexityIncrement_le A (<b>by</b> <i>norm_num</i>)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>have</b> hEq : scaleEstimate A 9 = scaleEstimate A 4 * scaleEstimate A 5 := <b>by</b> <i>rw</i> [← complexityIncrement_eq_2]</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> hc : 2 * scaleEstimate A 1 + scaleEstimate A 2 + scaleEstimate A 4 + 4 ≤ scaleEstimate A 9 := <b>by</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <i>rw</i> [hEq]; <i>nlinarith</i> [Nat.mul_le_mul_left (scaleEstimate A 4) (h1.trans hBound3)]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>calc</i> L + 2 * scaleEstimate A 1 + scaleEstimate A 2 + scaleEstimate A 4 + 3</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      ≤ (2 * scaleEstimate A 1 + scaleEstimate A 2 + scaleEstimate A 4 + 4) * L := <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>        <i>nlinarith</i> [Nat.mul_le_mul_left (2 * scaleEstimate A 1 + scaleEstimate A 2 + scaleEstimate A 4) hL]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    _ ≤ scaleEstimate A 9 * L := Nat.mul_le_mul_right _ hc</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    _ ≤ depth a β * L := Nat.mul_le_mul_right _ hBound</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a><b>theorem</b> <a href="../../graph/index.html#79035" title="Show dependencies">size_le_54</a> {a β L₃ D : ℕ} (ha : a ≤ L₃) (hβ : β ≤ L₃) (hD : L₃ + 2 ≤ D) :</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    a ^ 2 * 2 ^ β * (2 * 2 ^ size L₃ + 2 * a) * 4 ≤ 2 ^ size D := <b>by</b></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>have</b> hS2 : 2 ≤ size L₃ := size_le_10 L₃</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> haS : a ≤ size L₃ := ha.trans (size_le_5 L₃)</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> hBound4 : β ≤ size L₃ := hβ.trans (size_le_5 L₃)</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <b>have</b> hlt : size L₃ &lt; 2 ^ size L₃ := Nat.lt_two_pow_self</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>have</b> hEq2 : size (L₃ + 2) = size L₃ ^ 4 := <b>by</b> <i>unfold</i> size; <i>rw</i> [pow_add, pow_mul]; <i>norm_num</i></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>have</b> h4 : 4 * size L₃ + 4 ≤ size D := <b>by</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <b>have</b> hBound5 : 2 ^ 3 ≤ size L₃ ^ 3 := Nat.pow_le_pow_left hS2 3</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    <b>have</b> hp : size L₃ ^ 4 = size L₃ ^ 3 * size L₃ := pow_succ _ _</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <b>have</b> : 4 * size L₃ + 4 ≤ size L₃ ^ 4 := <b>by</b> <i>rw</i> [hp]; <i>nlinarith</i></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>exact</i> this.trans (hEq2 ▸ size_le_3 hD)</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> hBound6 : a ≤ 2 ^ size L₃ := haS.trans hlt.le</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <i>calc</i> a ^ 2 * 2 ^ β * (2 * 2 ^ size L₃ + 2 * a) * 4</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>      ≤ (2 ^ size L₃) ^ 2 * 2 ^ size L₃ * (4 * 2 ^ size L₃) * 4 :=</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>        Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.pow_le_pow_left hBound6 2)</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>          (Nat.pow_le_pow_right (<b>by</b> <i>norm_num</i>) hBound4)) (<b>by</b> <i>omega</i>)) le_rfl</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    _ = 2 ^ (4 * size L₃ + 4) := <b>by</b> <i>ring</i></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    _ ≤ 2 ^ size D := Nat.pow_le_pow_right (<b>by</b> <i>norm_num</i>) h4</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a><b>theorem</b> <a href="../../graph/index.html#79036" title="Show dependencies">powerBound10_le_3</a> {a n d β : ℕ} {J powerBound_10 Λ' Λ : ℝ} (hnd : n + d ≤ a) (hThreshold : 0 ≤ J) (hNonneg : 0 ≤ powerBound_10)</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    (hLog_32 : powerBound_10 ≤ J / (2 ^ (β + 3) * a ^ 2)) (hEq3 : Λ' = J / (2 ^ (β + 1) * a ^ 2)) (hΛ : 0 ≤ Λ)</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    (hBound7 : (a : ℝ) ^ 2 * 2 ^ β * (2 * Λ + a) * 4 ≤ J) :</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    (d : ℝ) * n * (powerBound_10 + Λ' + 2 * Λ + n) ≤ J / 2 ^ β := <b>by</b></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>rcases</i> Nat.eq_zero_or_pos a <b>with</b> <i>rfl</i> | ha</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  · <b>have</b> hn : n = 0 := <b>by</b> <i>omega</i></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <b>have</b> hd : d = 0 := <b>by</b> <i>omega</i></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    subst hn hd</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    <i>simp</i> only [Nat.cast_zero, zero_mul]</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <i>exact</i> div_nonneg hThreshold (<b>by</b> <i>positivity</i>)</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <b>have</b> ha' : (0 : ℝ) &lt; a := <b>by</b> exact_mod_cast ha</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>have</b> hP : (0 : ℝ) &lt; 2 ^ β * a ^ 2 := <b>by</b> <i>positivity</i></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  set W := J / (2 ^ β * a ^ 2) <b>with</b> hW</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <b>have</b> hNonneg2 : 0 ≤ W := div_nonneg hThreshold hP.le</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <b>have</b> hEq4 : J / (2 ^ (β + 3) * a ^ 2) = W / 8 := <b>by</b> <i>rw</i> [hW, pow_add]; <i>field_simp</i>; <i>ring</i></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <b>have</b> e2 : J / (2 ^ (β + 1) * a ^ 2) = W / 2 := <b>by</b> <i>rw</i> [hW, pow_add]; <i>field_simp</i></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>have</b> hna : (n : ℝ) ≤ a := <b>by</b> exact_mod_cast (<b>by</b> <i>omega</i> : n ≤ a)</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>have</b> hda : (d : ℝ) ≤ a := <b>by</b> exact_mod_cast (<b>by</b> <i>omega</i> : d ≤ a)</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <b>have</b> h4 : 2 * Λ + a ≤ W / 4 := <b>by</b></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <i>rw</i> [hW, div_div, le_div_iff₀ (<b>by</b> <i>positivity</i>)]</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>calc</i> (2 * Λ + a) * (2 ^ β * a ^ 2 * 4) = (a : ℝ) ^ 2 * 2 ^ β * (2 * Λ + a) * 4 := <b>by</b> <i>ring</i></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>      _ ≤ J := hBound7</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <b>have</b> hsum : powerBound_10 + Λ' + 2 * Λ + n ≤ 7 / 8 * W := <b>by</b> <i>rw</i> [hEq3, e2]; <i>rw</i> [hEq4] at hLog_32; <i>linarith</i></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <b>have</b> hNonneg3 : 0 ≤ powerBound_10 + Λ' + 2 * Λ + n := <b>by</b></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <i>rw</i> [hEq3, e2]; <b>have</b> := Nat.cast_nonneg (α := ℝ) n; <i>linarith</i></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <b>have</b> hdn : (d : ℝ) * n ≤ a ^ 2 := <b>by</b></span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>rw</i> [sq]; <i>exact</i> mul_le_mul hda hna (Nat.cast_nonneg _) ha'.le</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <i>calc</i> (d : ℝ) * n * (powerBound_10 + Λ' + 2 * Λ + n) ≤ a ^ 2 * (7 / 8 * W) :=</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>        mul_le_mul hdn hsum hNonneg3 (<b>by</b> <i>positivity</i>)</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    _ = 7 / 8 * (J / 2 ^ β) := <b>by</b> <i>rw</i> [hW]; <i>field_simp</i></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    _ ≤ J / 2 ^ β := <b>by</b> <b>have</b> : 0 ≤ J / 2 ^ β := div_nonneg hThreshold (<b>by</b> <i>positivity</i>); <i>linarith</i></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a><b>theorem</b> <a href="../../graph/index.html#79037" title="Show dependencies">power_le_557</a> {a β : ℕ} {T Q natField_24 J : ℝ} (hcast : (a : ℝ) ^ 2 * 2 ^ β * (2 * T + 2 * a) * 4 ≤ Q)</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    (hQ : Q * natField_24 ≤ J) (hl : 1 / 2 ≤ natField_24) : (a : ℝ) ^ 2 * 2 ^ β * (2 * (T * natField_24) + a) * 4 ≤ J := <b>by</b></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> h1 : 2 * (T * natField_24) + a ≤ (2 * T + 2 * a) * natField_24 := <b>by</b></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>nlinarith</i> [mul_nonneg (Nat.cast_nonneg (α := ℝ) a) (<b>by</b> <i>linarith</i> : (0 : ℝ) ≤ 2 * natField_24 - 1)]</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <b>have</b> hc : 0 ≤ (a : ℝ) ^ 2 * 2 ^ β * 4 := <b>by</b> <i>positivity</i></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>calc</i> (a : ℝ) ^ 2 * 2 ^ β * (2 * (T * natField_24) + a) * 4 = (a ^ 2 * 2 ^ β * 4) * (2 * (T * natField_24) + a) := <b>by</b></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>        <i>ring</i></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    _ ≤ (a ^ 2 * 2 ^ β * 4) * ((2 * T + 2 * a) * natField_24) := mul_le_mul_of_nonneg_left h1 hc</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    _ = (a ^ 2 * 2 ^ β * (2 * T + 2 * a) * 4) * natField_24 := <b>by</b> <i>ring</i></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    _ ≤ Q * natField_24 := mul_le_mul_of_nonneg_right hcast (<b>by</b> <i>linarith</i>)</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    _ ≤ J := hQ</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a><b>end</b> LogTangentFromRows</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a><b>open</b> LogTangentFromRows <b>in</b></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a><b>theorem</b> <a href="../../graph/index.html#79038" title="Show dependencies">logTangent_of_rows</a> : LogTangentFromRows := <b>by</b></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <i>intro</i> hB hR hM hRA hRoot hArg hArg2 hC hSB F σ _ _ _ _ a β X L r J R x V 𝒢 c hT hD hLocal hc</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <b>have</b> hPositive : 0 &lt; L := hD.2.2.1</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <b>have</b> hStep := rootComplexityRootScale_le hM a β</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <b>have</b> hStep2 := rootComplexity_le_3 a β</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>have</b> hStrict : β &lt; 2 ^ β := Nat.lt_two_pow_self</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <b>have</b> hDL := complexityIncrement_lemma_5 (a := a) (β := β) hM hPositive</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  set A := rootScale a β <b>with</b> hDef</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  set D := depth a β * L <b>with</b> hDef2</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <b>have</b> hsA : 𝒢.s ≤ A := hD.1</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <b>have</b> hBound8 : A ≤ L := hD.2.1</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <b>have</b> hX2 : 2 ≤ X := hD.2.2.2.1</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <b>have</b> hX1 : 1 ≤ X := <b>by</b> <i>omega</i></span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  <b>have</b> hBound9 : card σ ≤ A := <b>by</b> <b>have</b> := hT.1; <i>omega</i></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <i>obtain</i> ⟨hPart, hPart2⟩ := (hR ℚ 𝒢 A X L).2.2.2.2.2.2 D J hD</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <i>obtain</i> ⟨𝒢', ε, ξ, hsurj, hU, hPart3, unfold_eq_zero, halg⟩ :=</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    hRoot F σ a β A X L r R x V 𝒢 c hT hStep hsA hBound8 hX2 <b>fun</b> k =&gt; ⟨(hc k).1, (hc k).2.1⟩</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <i>obtain</i> ⟨E, hPart4, hE⟩ := hArg F σ a β X L r J 𝒢 𝒢' ε c ξ hT.1 hD hLocal</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    (<b>fun</b> k =&gt; ⟨(hc k).1, <b>by</b> <i>rw</i> [(hc k).2.1]; <i>exact</i> (hc k).2.2⟩) hsurj hU halg</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  subst hPart3</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <b>have</b> hR1 : 𝒢'.AvoidsSmallEquations A X (L + scaleEstimate A 1) 3 := <b>by</b></span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <i>refine</i> hRA F 𝒢 𝒢' ε A X _ 3 hsurj ((hPart2 A _ 0 hsA (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>)).2.1 3 ?_)</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <b>have</b> := complexityIncrement_le A (<b>show</b> 3 ≤ 4 <b>by</b> <i>norm_num</i>); <i>omega</i></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <i>obtain</i> ⟨s, e, P, hPart5, hPart6, hind, hrows, hrank, hPart7, hA1, hP⟩ :=</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    hArg2 F σ (Fin r) 𝒢' A X (L + scaleEstimate A 1) (simpleRootEquation R) ξ V hR1 hBound9 (<b>fun</b> l =&gt; (hU.2 l).1) unfold_eq_zero</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      hT.2.2.2.2</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  <b>have</b> hbound : ∀ i, PolynomialSizeLe (size (L + scaleEstimate A 1 + scaleEstimate A 2)) (simpleRootEquation R i) := <b>fun</b> i =&gt;</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    (hB (σ ⊕ Fin r) σ (2 ^ β) _ (simpleRootEquation R i) 0).1</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>      (<b>by</b> <b>have</b> := size_le_5 (L + scaleEstimate A 1 + scaleEstimate A 2); <i>omega</i>)</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>      ((hB (Option σ) (σ ⊕ Fin r) (2 ^ β) 0 (R i) 0).2.2.2.2.2.2.2.2.2.1 (hT.2.2.1 i) _)</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <b>have</b> hcard : card σ + r + finrank ℚ F ≤ A := <b>by</b> <b>have</b> := hT.1; <b>have</b> := hT.2.1; <i>omega</i></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <i>rcases</i> hC F σ A X (L + scaleEstimate A 1 + scaleEstimate A 2) r s e (simpleRootEquation R) P (𝒢'.z.val ∘ ξ) V hPart5 hcard</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      (<b>by</b> <i>omega</i>) hX2 hT.2.2.2.1 hbound hT.2.2.2.2 hPart7 hA1 hP <b>with</b></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    hLocal2 | ⟨H, hPart8, hHs, hPart9⟩ | hcomp</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  · left</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <i>obtain</i> ⟨H, hPart8, hPart10, hPart9⟩ := hLocal2</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>exact</i> ⟨H, hPart8, (hB σ σ _ _ H 0).1</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>      (Nat.pow_le_pow_right (<b>by</b> <i>norm_num</i>) (size_le_3 (<b>by</b> <i>omega</i>))) hPart10, hPart9⟩</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  ·</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    exfalso</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    set L₃ := L + scaleEstimate A 1 + scaleEstimate A 2 + scaleEstimate A 4 <b>with</b> hDef3</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    set auxValue := X ^ 2 ^ size (L₃ + scaleEstimate A 1) <b>with</b> hXB</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <b>have</b> hBound10 : X ^ 2 ^ size L₃ ≤ auxValue :=</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>      Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) (Nat.pow_le_pow_right (<b>by</b> <i>norm_num</i>) (size_le_3 (<b>by</b> <i>omega</i>)))</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    <b>have</b> hOneLe : 1 ≤ X ^ 2 ^ size L₃ := Nat.one_le_pow _ _ (<b>by</b> <i>omega</i>)</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <b>have</b> hBound11 : X ≤ auxValue := (Nat.le_self_pow (<b>by</b> <i>positivity</i>) X).trans hBound10</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <b>have</b> hy : ∀ i, 𝒢'.RegularOfComplexity auxValue L₃ ((ξ ∘ Sum.inl ∘ e) i) := <b>fun</b> i =&gt;</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>      𝒢'.regularOfComplexity_lemma hX1 hBound11 (<b>by</b> <i>omega</i>) (hU.2 _).1</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    <b>have</b> hBound12 : s ≤ card σ := <b>by</b> <i>simpa</i> using Fintype.card_le_of_embedding e</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <b>have</b> hf := (hR F 𝒢' A auxValue L₃).2.2.2.1 (Fin s) (ξ ∘ Sum.inl ∘ e) H hR1.1 (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>)</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>      (<b>by</b> <i>rw</i> [Fintype.card_fin]; <i>exact</i> power_le_61 (<b>by</b> <i>omega</i>)) hy (hasPolynomialBound_holds hOneLe hBound10 le_rfl hHs)</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    <b>have</b> hLocal3 : 𝒢'.AvoidsSmallEquations A auxValue (L₃ + scaleEstimate A 1) 0 :=</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>      hRA F 𝒢 𝒢' ε A auxValue _ 0 hsurj</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>        ((hPart2 A (L₃ + scaleEstimate A 1) 0 hsA (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>)).2.2 0 (<b>by</b> <i>rw</i> [complexityIncrement_eq_one]; <i>omega</i>))</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    <b>have</b> hZero : 𝒢'.z.val (aeval (ξ ∘ Sum.inl ∘ e) H) = 0 := <b>by</b></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>      <i>rw</i> [(aeval_eq_2 𝒢'.z _ (<b>fun</b> i =&gt; (hy i).1) H).2]; <i>exact</i> hPart9</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    <i>exact</i> ((hR F 𝒢' A auxValue (L₃ + scaleEstimate A 1)).2.2.2.2.1 _ hLocal3 hf).1 (aeval_ne_zero_2 hind hPart8) hZero</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>  ·</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    right</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    <b>have</b> hEq5 : (E * hPart6).rank = s := <b>by</b></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>      <i>rw</i> [rank_mul_eq_right_of_isUnit_det E hPart6 (isUnit_iff_ne_zero.mpr hPart4), hrank]</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <i>obtain</i> ⟨I, hI⟩ := exists_submatrixDet (E * hPart6) hEq5</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    <i>obtain</i> ⟨N, hNezero_179, hPart11, hPart12⟩ := hE s I</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    <b>have</b> hCA : E.submatrix I id * 𝒢'.specializedDerivativeMatrix 𝒢'.D ξ = (E * hPart6).submatrix I id * hPart5 := <b>by</b></span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>      <i>rw</i> [hrows, ← Matrix.mul_assoc]</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>      <i>congr</i> 1</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <i>rw</i> [hCA] at hPart12</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <b>have</b> hNonneg4 : 0 ≤ Real.log X := Real.log_nonneg (<b>by</b> exact_mod_cast hX1)</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    <b>have</b> hBound13 : 1 / 2 ≤ Real.log X := <b>by</b></span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>      <b>have</b> h2 : Real.log 2 ≤ Real.log X := Real.log_le_log (<b>by</b> <i>norm_num</i>) (<b>by</b> exact_mod_cast hX2)</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>      <b>have</b> := Real.log_two_gt_d9</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>      <i>linarith</i></span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    <b>have</b> hHyp_3383 : 0 ≤ J := le_trans (<b>by</b> <i>positivity</i>) hPart</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    <b>have</b> hStep3 := size_le_54 (a := a) (β := β) (L₃ := L + scaleEstimate A 1 + scaleEstimate A 2 + scaleEstimate A 4) (D := D)</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>      (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>)</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    <b>have</b> hcast : (a : ℝ) ^ 2 * 2 ^ β * (2 * 2 ^ size (L + scaleEstimate A 1 + scaleEstimate A 2 + scaleEstimate A 4) + 2 * a) * 4</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>        ≤ ((2 ^ size D : ℕ) : ℝ) := <b>by</b> exact_mod_cast hStep3</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>    <b>have</b> hBound7 := power_le_557 (a := a) (β := β) hcast hPart hBound13</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    <i>unfold</i> HasLogTangentBound</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>    <i>intro</i> a' b' ha' hb'</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    <i>refine</i> (hSB F σ (Fin r) s N (2 ^ size (L + scaleEstimate A 1 + scaleEstimate A 2 + scaleEstimate A 4) * Real.log X)</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>      (J / (2 ^ (β + 1) * a ^ 2)) (𝒢'.z.val ∘ ξ) V hPart5 ((E * hPart6).submatrix I id) hNezero_179</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>      (mul_nonneg (pow_nonneg zero_le_two _) hNonneg4)</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>      (div_nonneg hHyp_3383 (mul_nonneg (pow_nonneg zero_le_two _) (sq_nonneg _))) hPart7 hI hcomp hPart12</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>      a' b' ha' hb').trans ?_</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    <i>gcongr</i></span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>    <i>exact</i> powerBound10_le_3 (<b>by</b> <b>have</b> := hT.1; <i>omega</i>) hHyp_3383 (Real.log_natCast_nonneg N) hPart11 <i>rfl</i></span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>      (mul_nonneg (pow_nonneg zero_le_two _) hNonneg4) hBound7</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a></span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a><b>end</b> Arithmetic.V.LogTangent</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

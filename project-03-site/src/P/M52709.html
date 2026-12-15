@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M52709 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>294 lines</span></div>
+<h1>P.M52709</h1>
+<div class="lean-file"><details class="lean-outline"><summary>8 declarations</summary><ul><li><a href="#L12"><span>12</span>product_le_24</a></li><li><a href="#L22"><span>22</span>detIsIntegral_le</a></li><li><a href="#L46"><span>46</span>finitePlace_le_12</a></li><li><a href="#L52"><span>52</span>relativeProjectiveHeight_eq_3</a></li><li><a href="#L57"><span>57</span>projectiveLogHeight_eq_3</a></li><li><a href="#L63"><span>63</span>projectiveLogHeight_le</a></li><li><a href="#L107"><span>107</span>logFactorial_le</a></li><li><a href="#L150"><span>150</span>integralFormsBoundBound_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M85490.html" title="Open imported module">P.M85490</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Arithmetic.Roth.Subspace</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> NumberField Matrix</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>variable</b> {K : <b>Type</b>} [Field K] [NumberField K]</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>theorem</b> <a href="../../graph/index.html#45690" title="Show dependencies">product_le_24</a> {ι : <b>Type</b>*} (s : Finset ι) (f : ι → K) :</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    house (∏ i ∈ s, f i) ≤ ∏ i ∈ s, house (f i) := <b>by</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  classical</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <i>refine</i> Finset.induction_on s ?_ ?_</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  · <b>have</b> h1 : house (1 : K) = 1 := <b>by</b> <i>simpa</i> using house_intCast (K := K) 1</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>simp</i> [h1]</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  · <i>intro</i> a s ha ih</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    <i>rw</i> [Finset.prod_insert ha, Finset.prod_insert ha]</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    <i>exact</i> (house_mul_le _ _).trans (mul_le_mul_of_nonneg_left ih (house_nonneg _))</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>theorem</b> <a href="../../graph/index.html#45691" title="Show dependencies">detIsIntegral_le</a> {ι : <b>Type</b>*} [Fintype ι] [DecidableEq ι]</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    (M : Matrix ι ι K) {B : ℝ} (hM : ∀ i j, IsIntegral ℤ (M i j) ∧ house (M i j) ≤ B) :</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    IsIntegral ℤ M.det ∧ house M.det ≤ (Fintype.card ι).factorial * B ^ Fintype.card ι := <b>by</b></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>rw</i> [Matrix.det_apply']</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>constructor</i></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  · <i>change</i> _ ∈ integralClosure ℤ K</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <i>refine</i> Subalgebra.sum_mem _ <b>fun</b> σ _ =&gt; Subalgebra.mul_mem _ (intCast_mem _ _) ?_</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <i>exact</i> Subalgebra.prod_mem _ <b>fun</b> i _ =&gt; (hM _ _).1</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  · <i>calc</i> house (∑ σ : Equiv.Perm ι, ((Equiv.Perm.sign σ : ℤ) : K) * ∏ i, M (σ i) i)</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>        ≤ ∑ σ : Equiv.Perm ι, house (((Equiv.Perm.sign σ : ℤ) : K) * ∏ i, M (σ i) i) :=</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>          house_sum_le_sum_house _ _</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>      _ ≤ ∑ _σ : Equiv.Perm ι, B ^ Fintype.card ι := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>          <i>refine</i> Finset.sum_le_sum <b>fun</b> σ _ =&gt; ?_</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>          <b>have</b> hε : house ((Equiv.Perm.sign σ : ℤ) : K) = 1 := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>            <i>rw</i> [house_intCast]</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>            <i>rcases</i> Int.units_eq_one_or (Equiv.Perm.sign σ) <b>with</b> h | h &lt;;&gt; <i>simp</i> [h]</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>          <i>calc</i> house (((Equiv.Perm.sign σ : ℤ) : K) * ∏ i, M (σ i) i)</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>              ≤ house ((Equiv.Perm.sign σ : ℤ) : K) * house (∏ i, M (σ i) i) := house_mul_le _ _</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>            _ ≤ ∏ i, house (M (σ i) i) := <b>by</b> <i>rw</i> [hε, one_mul]; <i>exact</i> product_le_24 _ _</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>            _ ≤ ∏ _i : ι, B := Finset.prod_le_prod₀ (<b>fun</b> i _ =&gt; house_nonneg _) <b>fun</b> i _ =&gt; (hM _ _).2</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>            _ = B ^ Fintype.card ι := <b>by</b> <i>rw</i> [Finset.prod_const, Finset.card_univ]</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>      _ = (Fintype.card ι).factorial * B ^ Fintype.card ι := <b>by</b></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>          <i>rw</i> [Finset.sum_const, Finset.card_univ, Fintype.card_perm, nsmul_eq_mul]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a><b>theorem</b> <a href="../../graph/index.html#45692" title="Show dependencies">finitePlace_le_12</a> {z : K} (hz : IsIntegral ℤ z) (v : FinitePlace K) :</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    v z ≤ 1 := <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>have</b> h := FinitePlace.norm_le_one K v.maximalIdeal (⟨z, hz⟩ : 𝓞 K)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>rw</i> [← FinitePlace.mk_apply, FinitePlace.mk_maximalIdeal] at h</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>exact</i> h</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a><b>theorem</b> <a href="../../graph/index.html#45693" title="Show dependencies">relativeProjectiveHeight_eq_3</a> {N : ℕ} {x : Fin N → K} (hx : x ≠ 0) :</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    relativeProjectiveHeight x = Height.mulHeight x := <b>by</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>rw</i> [NumberField.mulHeight_eq hx]</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>rfl</i></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a><b>theorem</b> <a href="../../graph/index.html#45694" title="Show dependencies">projectiveLogHeight_eq_3</a> {N : ℕ} {x : Fin N → K} (hx : x ≠ 0) {c : K} (hc : c ≠ 0) :</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    projectiveLogHeight (c • x) = projectiveLogHeight x := <b>by</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>unfold</i> projectiveLogHeight</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>rw</i> [relativeProjectiveHeight_eq_3 (smul_ne_zero hc hx), relativeProjectiveHeight_eq_3 hx,</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    Height.mulHeight_smul_eq_mulHeight _ hc]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>theorem</b> <a href="../../graph/index.html#45695" title="Show dependencies">projectiveLogHeight_le</a> {N : ℕ} {x : Fin N → K} {B : ℝ} (hB1 : 1 ≤ B)</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    (h : ∀ i, IsIntegral ℤ (x i) ∧ house (x i) ≤ B) : projectiveLogHeight x ≤ Real.log B := <b>by</b></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> hd : (0 : ℝ) &lt; Module.finrank ℚ K := <b>by</b> exact_mod_cast Module.finrank_pos</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <b>have</b> hB : 0 ≤ B := zero_le_one.trans hB1</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <b>have</b> hinf : ∀ w : InfinitePlace K, archimedeanSupNorm w x ≤ B := <b>fun</b> w =&gt;</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    Real.iSup_le (<b>fun</b> i =&gt; <b>by</b></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>      <i>rw</i> [← w.norm_embedding_eq]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>      <i>exact</i> (norm_embedding_le_house _ _).trans (h i).2) hB</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> hBound : ∀ w : InfinitePlace K, 0 ≤ archimedeanSupNorm w x := <b>fun</b> w =&gt;</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    Real.iSup_nonneg <b>fun</b> i =&gt; <b>by</b> <i>rw</i> [← w.norm_embedding_eq]; <i>exact</i> norm_nonneg _</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <b>have</b> hBound2 : ∀ v : FinitePlace K, finiteSupNorm v x ≤ 1 := <b>fun</b> v =&gt;</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    Real.iSup_le (<b>fun</b> i =&gt; finitePlace_le_12 (h i).1 v) zero_le_one</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>have</b> hBound3 : ∀ v : FinitePlace K, 0 ≤ finiteSupNorm v x := <b>fun</b> v =&gt;</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    Real.iSup_nonneg <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>      <i>rw</i> [← FinitePlace.norm_embedding_eq]; <i>exact</i> norm_nonneg _</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> hfp : ∏ᶠ v : FinitePlace K, finiteSupNorm v x ≤ 1 := <b>by</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    by_cases hs : (<b>fun</b> v : FinitePlace K =&gt; finiteSupNorm v x).HasFiniteMulSupport</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    · <i>calc</i> ∏ᶠ v : FinitePlace K, finiteSupNorm v x ≤ ∏ᶠ _v : FinitePlace K, (1 : ℝ) :=</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>            finprod_le_finprod₀ hs hBound3 (<b>by</b> fun_prop) <b>fun</b> v =&gt; hBound2 v</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>        _ = 1 := finprod_one</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    · <i>rw</i> [finprod_of_not_hasFiniteMulSupport hs]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <b>have</b> hNonneg : 0 ≤ ∏ᶠ v : FinitePlace K, finiteSupNorm v x := finprod_nonneg hBound3</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> hip : ∏ w : InfinitePlace K, archimedeanSupNorm w x ^ w.mult ≤ B ^ Module.finrank ℚ K := <b>by</b></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>calc</i> ∏ w : InfinitePlace K, archimedeanSupNorm w x ^ w.mult ≤ ∏ w : InfinitePlace K, B ^ w.mult :=</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>          Finset.prod_le_prod₀ (<b>fun</b> w _ =&gt; pow_nonneg (hBound w) _)</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>            <b>fun</b> w _ =&gt; pow_le_pow_left₀ (hBound w) (hinf w) _</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      _ = B ^ Module.finrank ℚ K := <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>          <i>rw</i> [Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <b>have</b> hle : relativeProjectiveHeight x ≤ B ^ Module.finrank ℚ K := <b>by</b></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>unfold</i> relativeProjectiveHeight</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>calc</i> (∏ w : InfinitePlace K, archimedeanSupNorm w x ^ w.mult) * ∏ᶠ v : FinitePlace K, finiteSupNorm v x</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>        ≤ B ^ Module.finrank ℚ K * 1 :=</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>          mul_le_mul hip hfp hNonneg (pow_nonneg hB _)</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      _ = B ^ Module.finrank ℚ K := mul_one _</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <b>have</b> hNonneg2 : 0 ≤ relativeProjectiveHeight x :=</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    mul_nonneg (Finset.prod_nonneg <b>fun</b> w _ =&gt; pow_nonneg (hBound w) _) hNonneg</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>unfold</i> projectiveLogHeight</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>rw</i> [div_le_iff₀ hd]</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>rcases</i> hNonneg2.eq_or_lt <b>with</b> h0 | hpos</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  · <i>rw</i> [← h0, Real.log_zero]</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <i>exact</i> mul_nonneg (Real.log_nonneg hB1) hd.le</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <i>calc</i> Real.log (relativeProjectiveHeight x) ≤ Real.log (B ^ Module.finrank ℚ K) := Real.log_le_log hpos hle</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    _ = Real.log B * Module.finrank ℚ K := <b>by</b> <i>rw</i> [Real.log_pow]; <i>ring</i></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a><b>theorem</b> <a href="../../graph/index.html#45696" title="Show dependencies">logFactorial_le</a> {n k N : ℕ} (hk : 1 ≤ k) (hBound4 : k ≤ n) (hN : 1 ≤ N)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    (hN2 : N ≤ 2 ^ n) {h₁ : ℝ} (hh : 0 ≤ h₁) :</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    Real.log ((N.factorial : ℝ) * ((k.factorial : ℝ) * Real.exp h₁ ^ k) ^ N) ≤</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      (4 : ℝ) ^ n * n * (h₁ + n) := <b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <b>have</b> hNezero_179 : (0 : ℝ) &lt; N := <b>by</b> exact_mod_cast hN</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <b>have</b> hStrict : (0 : ℝ) &lt; k := <b>by</b> exact_mod_cast hk</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <b>have</b> hBound5 : (k : ℝ) ≤ n := <b>by</b> exact_mod_cast hBound4</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <b>have</b> hn1 : (1 : ℝ) ≤ n := <b>by</b> exact_mod_cast hk.trans hBound4</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <b>have</b> hBound6 : (N : ℝ) ≤ 2 ^ n := <b>by</b> exact_mod_cast hN2</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <b>have</b> hfN : Real.log (N.factorial : ℝ) ≤ N * Real.log N := <b>by</b></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <i>rw</i> [← Real.log_pow]</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <i>exact</i> Real.log_le_log (<b>by</b> <i>positivity</i>) (<b>by</b> exact_mod_cast Nat.factorial_le_pow N)</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>have</b> hBound7 : Real.log (k.factorial : ℝ) ≤ k * Real.log k := <b>by</b></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>rw</i> [← Real.log_pow]</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>exact</i> Real.log_le_log (<b>by</b> <i>positivity</i>) (<b>by</b> exact_mod_cast Nat.factorial_le_pow k)</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> hBound8 : Real.log N ≤ n := <b>by</b></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <b>have</b> h2 : Real.log N ≤ Real.log ((2 : ℝ) ^ n) := Real.log_le_log hNezero_179 hBound6</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <i>rw</i> [Real.log_pow] at h2</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <b>have</b> := Real.log_two_lt_d9</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    <i>nlinarith</i></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> hBound9 : Real.log k ≤ n := (Real.log_le_sub_one_of_pos hStrict).trans (<b>by</b> <i>linarith</i>)</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>have</b> hNonneg3 : 0 ≤ Real.log k := Real.log_nonneg (<b>by</b> exact_mod_cast hk)</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>have</b> h2n : (2 : ℝ) ≤ 2 ^ n := <b>by</b></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>calc</i> (2 : ℝ) = 2 ^ 1 := (pow_one 2).symm</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>      _ ≤ 2 ^ n := pow_le_pow_right₀ (<b>by</b> <i>norm_num</i>) (<b>by</b> exact_mod_cast hk.trans hBound4)</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <b>have</b> h4 : (4 : ℝ) ^ n = 2 ^ n * 2 ^ n := <b>by</b> <i>rw</i> [← mul_pow]; <i>norm_num</i></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <i>rw</i> [Real.log_mul (<b>by</b> <i>positivity</i>) (<b>by</b> <i>positivity</i>), Real.log_pow,</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    Real.log_mul (<b>by</b> <i>positivity</i>) (<b>by</b> <i>positivity</i>), Real.log_pow, Real.log_exp]</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <b>have</b> hA : Real.log (k.factorial : ℝ) + k * h₁ ≤ n * n + n * h₁ := <b>by</b></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    <b>have</b> : (k : ℝ) * Real.log k ≤ n * n := <b>by</b> <i>nlinarith</i></span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <i>nlinarith</i></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <i>calc</i> Real.log (N.factorial : ℝ) + N * (Real.log (k.factorial : ℝ) + k * h₁)</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>      ≤ N * n + N * (n * n + n * h₁) := <b>by</b></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>        <b>have</b> := mul_le_mul_of_nonneg_left hBound8 hNezero_179.le</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>        <b>have</b> := mul_le_mul_of_nonneg_left hA hNezero_179.le</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>        <i>linarith</i></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    _ = N * (n * (1 + n + h₁)) := <b>by</b> <i>ring</i></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    _ ≤ 2 ^ n * (n * (1 + n + h₁)) := mul_le_mul_of_nonneg_right hBound6 (<b>by</b> <i>positivity</i>)</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    _ ≤ 2 ^ n * (n * (2 ^ n * (h₁ + n))) := <b>by</b></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>        <i>gcongr</i></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>        <i>nlinarith</i></span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    _ = (4 : ℝ) ^ n * n * (h₁ + n) := <b>by</b> <i>rw</i> [h4]; <i>ring</i></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a><b>theorem</b> <a href="../../graph/index.html#45697" title="Show dependencies">integralFormsBoundBound_holds</a> : IntegralFormsBoundBound := <b>by</b></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <i>intro</i> n R K _ _ L h₁ hL hh T hT</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  classical</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>obtain</i> ⟨hbot, -, hR⟩ := hT</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  set k := Module.finrank K T <b>with</b> hk</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  set ω := pluckerCoordinates (subspaceBasis T) <b>with</b> hDef</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>have</b> hBound4 : k ≤ n := (Submodule.finrank_le T).trans (Module.finrank_fin_fun K).le</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <b>have</b> hLe_1192 : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr <b>fun</b> h0 =&gt; hbot (Submodule.finrank_eq_zero.mp h0)</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <b>let</b> N := n.choose k</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <b>have</b> hN1 : 1 ≤ N := Nat.choose_pos hBound4</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>  <b>have</b> hN2 : N ≤ 2 ^ n := Nat.choose_le_two_pow n k</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  <b>have</b> hZero : house (0 : K) = 0 := <b>by</b> <i>simpa</i> using house_intCast (K := K) 0</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  <b>have</b> hOne : house (1 : K) = 1 := <b>by</b> <i>simpa</i> using house_intCast (K := K) 1</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <i>unfold</i> subspaceHeight</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  <i>rw</i> [← hDef]</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  by_cases hω : ω = 0</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  · <i>rw</i> [hω]</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <i>refine</i> (projectiveLogHeight_le le_rfl <b>fun</b> i =&gt; ⟨isIntegral_zero, ?_⟩).trans ?_</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    · <i>rw</i> [hZero]; <i>exact</i> zero_le_one</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    · <i>rw</i> [Real.log_one]; <i>positivity</i></span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  set B₁ : ℝ := (k.factorial : ℝ) * Real.exp h₁ ^ k <b>with</b> hB₁</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  <b>have</b> hOneLe : 1 ≤ B₁ := one_le_mul_of_one_le_of_one_le</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    (<b>by</b> exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero k))</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    (one_le_pow₀ (Real.one_le_exp hh))</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <b>have</b> hAll : ∀ (J : Fin k → Fin R) (I : Fin N),</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>      IsIntegral ℤ (exteriorForm L J I) ∧ house (exteriorForm L J I) ≤ B₁ := <b>by</b></span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    <i>intro</i> J I</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <b>have</b> h := detIsIntegral_le</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>      (Matrix.of <b>fun</b> a b : Fin k =&gt; L (J b) (minorRows n k I a)) (B := Real.exp h₁)</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>      <b>fun</b> a b =&gt; hL (J b) (minorRows n k I a)</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <i>rw</i> [Fintype.card_fin] at h</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <i>exact</i> h</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <b>let</b> S : Finset (Fin k → Fin R) := Finset.univ.filter <b>fun</b> J =&gt; exteriorForm L J ⬝ᵥ ω = 0</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  <b>let</b> F : Matrix S (Fin N) K := <b>fun</b> J =&gt; exteriorForm L J.1</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>  <b>have</b> hmem : ∀ z, z ∈ pluckerConstraintSpace L ω ↔</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>      ∀ J : Fin k → Fin R, exteriorForm L J ⬝ᵥ ω = 0 → exteriorForm L J ⬝ᵥ z = 0 := <b>fun</b> z =&gt; Iff.rfl</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <b>have</b> hEq : LinearMap.ker F.mulVecLin = pluckerConstraintSpace L ω := <b>by</b></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    <i>ext</i> z</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    <i>rw</i> [LinearMap.mem_ker, Matrix.mulVecLin_apply, hmem]</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    <i>constructor</i></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    · <i>intro</i> hz J hThreshold</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>      <i>exact</i> congrFun hz ⟨J, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hThreshold⟩⟩</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    · <i>intro</i> hz</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>      <i>funext</i> J</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>      <i>exact</i> hz J.1 (Finset.mem_filter.mp J.2).2</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  <b>have</b> hOne2 : Module.finrank K (pluckerConstraintSpace L ω) = 1 := <b>by</b></span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <i>rw</i> [hR]; <i>exact</i> finrank_span_singleton hω</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <b>have</b> hW : Module.finrank K (Submodule.span K (Set.range F)) + 1 = N := <b>by</b></span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    <b>have</b> h := LinearMap.finrank_range_add_finrank_ker F.mulVecLin</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    <i>rw</i> [hEq, hOne2, Module.finrank_fin_fun] at h</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    <b>have</b> h2 : F.rank = Module.finrank K (Submodule.span K (Set.range F)) :=</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>      F.rank_eq_finrank_span_row</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <i>unfold</i> Matrix.rank at h2</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    <i>omega</i></span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>  <i>obtain</i> ⟨s, hsF, hPart, hPart2⟩ := exists_linearIndependent K (Set.range F)</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  haveI : Fintype s := ((Set.finite_range F).subset hsF).fintype</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <b>have</b> hcard : Fintype.card s + 1 = N := <b>by</b></span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    <b>have</b> h3 := finrank_span_eq_card hPart2</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    <i>rw</i> [Subtype.range_coe, hPart] at h3</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    <b>have</b> h4 : Fintype.card s = Fintype.card {x // x ∈ s} := <i>rfl</i></span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    <i>omega</i></span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  <i>obtain</i> ⟨j₀, hPart3⟩ : ∃ j₀ : Fin N, Pi.single j₀ (1 : K) ∉ Submodule.span K (Set.range F) := <b>by</b></span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>    by_contra! H</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    <b>have</b> htop : Submodule.span K (Set.range F) = ⊤ := <b>by</b></span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>      <i>rw</i> [eq_top_iff, ← (Pi.basisFun K (Fin N)).span_eq, Submodule.span_le]</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>      <i>rintro</i> _ ⟨j, <i>rfl</i>⟩</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>      <i>rw</i> [Pi.basisFun_apply]</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>      <i>exact</i> H j</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    <i>rw</i> [htop, finrank_top, Module.finrank_fin_fun] at hW</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    <i>omega</i></span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>  <b>let</b> g : Option s → Fin N → K := <b>fun</b> o =&gt; Option.casesOn' o (Pi.single j₀ 1) Subtype.val</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>  <b>have</b> hg : LinearIndependent K g :=</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>    linearIndependent_option'.mpr ⟨hPart2, <b>by</b> <i>rw</i> [Subtype.range_coe, hPart]; <i>exact</i> hPart3⟩</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>  <b>let</b> e : Fin N ≃ Option s :=</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    Fintype.equivOfCardEq (<b>by</b> <i>rw</i> [Fintype.card_fin, Fintype.card_option, hcard])</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <b>let</b> A : Matrix (Fin N) (Fin N) K := Matrix.of <b>fun</b> i =&gt; g (e i)</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>  <b>have</b> hNonzero : A.det ≠ 0 := <b>by</b></span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    <b>have</b> hrows : LinearIndependent K A.row := hg.comp e e.injective</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>    <i>exact</i> ((Matrix.isUnit_iff_isUnit_det A).mp</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>      (Matrix.linearIndependent_rows_iff_isUnit.mp hrows)).ne_zero</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>  <b>let</b> b : Fin N → K := Pi.single (e.symm none) 1</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>  <b>let</b> v : Fin N → K := A.cramer b</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>  <b>have</b> hAv : A *ᵥ v = A.det • b := Matrix.mulVec_cramer A b</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  <b>have</b> hEq2 : ∀ i, (A *ᵥ v) i = g (e i) ⬝ᵥ v := <b>fun</b> i =&gt; <i>rfl</i></span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  <b>have</b> hvs : ∀ r ∈ s, r ⬝ᵥ v = 0 := <b>by</b></span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    <i>intro</i> r hr</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>    <b>have</b> h1 := congrFun hAv (e.symm (some ⟨r, hr⟩))</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    <i>rw</i> [hEq2, Equiv.apply_symm_apply] at h1</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    <b>have</b> hContradiction : e.symm (some ⟨r, hr⟩) ≠ e.symm none := <b>by</b> <i>simp</i></span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    <i>simpa</i> [g, b, hContradiction] using h1</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>  <b>have</b> hEq3 : v j₀ = A.det := <b>by</b></span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>    <b>have</b> h1 := congrFun hAv (e.symm none)</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>    <i>rw</i> [hEq2, Equiv.apply_symm_apply] at h1</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    <i>simpa</i> [g, b, single_dotProduct] using h1</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  <b>have</b> hNonzero2 : v ≠ 0 := <b>fun</b> h =&gt; hNonzero (<b>by</b> <i>rw</i> [← hEq3, h, Pi.zero_apply])</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  <b>have</b> hZero2 : ∀ w ∈ Submodule.span K s, w ⬝ᵥ v = 0 := <b>by</b></span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>    <i>intro</i> w hw</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>    <i>induction</i> hw using Submodule.span_induction <b>with</b></span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>    | mem x hx =&gt; <i>exact</i> hvs x hx</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    | zero =&gt; <i>exact</i> zero_dotProduct v</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>    | add x y _ _ hx hy =&gt; <i>rw</i> [add_dotProduct, hx, hy, add_zero]</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>    | smul a x _ hx =&gt; <i>rw</i> [smul_dotProduct, hx, smul_zero]</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>  <b>have</b> hMem : v ∈ pluckerConstraintSpace L ω := <b>by</b></span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>    <i>rw</i> [hmem]</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>    <i>intro</i> J hThreshold</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>    <i>apply</i> hZero2</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>    <i>rw</i> [hPart]</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>    <i>exact</i> Submodule.subset_span ⟨⟨J, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hThreshold⟩⟩, <i>rfl</i>⟩</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>  <i>rw</i> [hR] at hMem</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>  <i>obtain</i> ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hMem</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>  <b>have</b> hc0 : c ≠ 0 := <b>by</b></span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>    <i>rintro</i> <i>rfl</i></span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>    <i>exact</i> hNonzero2 (<b>by</b> <i>rw</i> [← hc, zero_smul])</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>  <i>rw</i> [← projectiveLogHeight_eq_3 hω hc0, hc]</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>  <b>have</b> hZero3 : ∀ x : K, (x = 0 ∨ x = 1) → IsIntegral ℤ x ∧ house x ≤ B₁ := <b>by</b></span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>    <i>rintro</i> x (<i>rfl</i> | <i>rfl</i>)</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>    · <i>exact</i> ⟨isIntegral_zero, <b>by</b> <i>rw</i> [hZero]; <i>linarith</i>⟩</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>    · <i>exact</i> ⟨isIntegral_one, <b>by</b> <i>rw</i> [hOne]; <i>exact</i> hOneLe⟩</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>  <b>have</b> hBound10 : ∀ o j, IsIntegral ℤ (g o j) ∧ house (g o j) ≤ B₁ := <b>by</b></span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>    <i>rintro</i> (_ | ⟨r, hr⟩) j</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>    · <i>apply</i> hZero3</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>      by_cases hj : j = j₀</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>      · right; <i>simp</i> [g, hj]</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>      · left; <i>simp</i> [g, hj]</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>    · <i>obtain</i> ⟨J, <i>rfl</i>⟩ := hsF hr</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>      <i>exact</i> hAll J.1 j</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>  <b>have</b> hBound11 : ∀ j, IsIntegral ℤ (v j) ∧ house (v j) ≤ N.factorial * B₁ ^ N := <b>by</b></span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>    <i>intro</i> j</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>    <b>have</b> h := detIsIntegral_le (A.updateCol j b) (B := B₁) <b>fun</b> i j' =&gt; <b>by</b></span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>      <i>rw</i> [Matrix.updateCol_apply]</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>      split_ifs</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>      · <i>apply</i> hZero3</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>        by_cases hi : i = e.symm none</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>        · right; <i>simp</i> [b, hi]</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>        · left; <i>simp</i> [b, hi]</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>      · <i>exact</i> hBound10 (e i) j'</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>    <i>rw</i> [Fintype.card_fin] at h</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>    <b>show</b> IsIntegral ℤ (A.cramer b j) ∧ house (A.cramer b j) ≤ _</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>    <i>rw</i> [Matrix.cramer_apply]</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>    <i>exact</i> h</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>  <b>have</b> hOneLe2 : 1 ≤ (N.factorial : ℝ) * B₁ ^ N := one_le_mul_of_one_le_of_one_le</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>    (<b>by</b> exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero N)) (one_le_pow₀ hOneLe)</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>  <i>exact</i> (projectiveLogHeight_le hOneLe2 hBound11).trans (logFactorial_le hLe_1192 hBound4 hN1 hN2 hh)</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a></span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a><b>end</b> Arithmetic.Roth.Subspace</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

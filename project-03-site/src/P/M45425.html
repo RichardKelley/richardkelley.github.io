@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M45425 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>174 lines</span></div>
+<h1>P.M45425</h1>
+<div class="lean-file"><details class="lean-outline"><summary>10 declarations</summary><ul><li><a href="#L15"><span>15</span>infinitePlaceMult_eq_9</a></li><li><a href="#L23"><span>23</span>log_eq_25</a></li><li><a href="#L33"><span>33</span>supportLog_lemma</a></li><li><a href="#L37"><span>37</span>logFinitePlace_eq_zero</a></li><li><a href="#L51"><span>51</span>supremum_pos_3</a></li><li><a href="#L56"><span>56</span>mulSupportFinitePlace_lemma_2</a></li><li><a href="#L72"><span>72</span>log_eq_29</a></li><li><a href="#L89"><span>89</span>eReal_eq_4</a></li><li><a href="#L96"><span>96</span>eRealToENNReal_lemma</a></li><li><a href="#L127"><span>127</span>topFormModelLogBound_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M04729.html" title="Open imported module">P.M04729</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>namespace</b> Arithmetic.AbelianHeights</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> NumberField IsDedekindDomain Height Module</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>variable</b> {L : <b>Type</b>} [Field L] [NumberField L]</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#39139" title="Show dependencies">infinitePlaceMult_eq_9</a> (f : InfinitePlace L → ℝ) :</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    ∑ s : L →+* ℂ, f (InfinitePlace.mk s) = ∑ v : InfinitePlace L, (v.mult : ℝ) * f v := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  classical</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>rw</i> [← Finset.sum_fiberwise Finset.univ InfinitePlace.mk (<b>fun</b> s =&gt; f (InfinitePlace.mk s))]</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> v _ =&gt; ?_</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>rw</i> [Finset.sum_congr <i>rfl</i> (g := <b>fun</b> _ =&gt; f v) (<b>fun</b> s hs =&gt; <b>by</b> <i>rw</i> [(Finset.mem_filter.mp hs).2]),</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    Finset.sum_const, InfinitePlace.card_filter_mk_eq, nsmul_eq_mul]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#39140" title="Show dependencies">log_eq_25</a> {α : <b>Type</b>*} {f : α → ℝ}</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    (hf : (Function.mulSupport f).Finite) (hpos : ∀ i, 0 &lt; f i) :</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    ∑ᶠ i, Real.log (f i) = Real.log (∏ᶠ i, f i) := <b>by</b></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>rw</i> [finprod_eq_prod_of_mulSupport_subset f (s := hf.toFinset) (<b>by</b> <i>simp</i>),</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    finsum_eq_sum_of_support_subset _ (s := hf.toFinset), Real.log_prod <b>fun</b> i _ =&gt; (hpos i).ne']</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>intro</i> i hi</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>simp</i> only [Set.Finite.coe_toFinset, Function.mem_mulSupport]</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>intro</i> h</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>exact</i> hi (<b>by</b> <i>simp</i> [h])</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#39141" title="Show dependencies">supportLog_lemma</a> {α : <b>Type</b>*} {f : α → ℝ} (hf : (Function.mulSupport f).Finite) :</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    (Function.support <b>fun</b> i =&gt; Real.log (f i)).Finite :=</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  hf.subset <b>fun</b> i hi h =&gt; hi (<b>by</b> <i>simp</i> [h])</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#39142" title="Show dependencies">logFinitePlace_eq_zero</a> {a : L} (ha : a ≠ 0) :</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    ∑ᶠ w : FinitePlace L, Real.log (w a) + ∑ s : L →+* ℂ, Real.log ‖s a‖ = 0 := <b>by</b></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <b>have</b> h := congrArg Real.log (prod_abs_eq_one ha)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>rw</i> [Real.log_one, Real.log_mul, Real.log_prod, ← log_eq_25</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    (FinitePlace.hasFiniteMulSupport ha) <b>fun</b> w =&gt; FinitePlace.pos_iff.mpr ha] at h</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  · <b>have</b> he := infinitePlaceMult_eq_9 (<b>fun</b> v : InfinitePlace L =&gt; Real.log (v a))</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    <i>rw</i> [<b>show</b> (∑ s : L →+* ℂ, Real.log ‖s a‖) = _ <b>from</b> he]</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    <i>simp</i> only [Real.log_pow] at h</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    <i>linarith</i></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  · <i>intro</i> v _</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <i>exact</i> pow_ne_zero _ (v.pos_iff.mpr ha).ne'</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  · <i>exact</i> Finset.prod_ne_zero_iff.mpr <b>fun</b> v _ =&gt; pow_ne_zero _ (v.pos_iff.mpr ha).ne'</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  · <i>exact</i> finprod_ne_zero <b>fun</b> w =&gt; (FinitePlace.pos_iff.mpr ha).ne'</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#39143" title="Show dependencies">supremum_pos_3</a> {ι : <b>Type</b>*} [Finite ι] {y : ι → L} (hy : y ≠ 0)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (w : FinitePlace L) : 0 &lt; ⨆ c, w (y c) := <b>by</b></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>obtain</i> ⟨i, hi⟩ := Function.ne_iff.mp hy</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>exact</i> lt_of_lt_of_le (FinitePlace.pos_iff.mpr hi) (Finite.le_ciSup_of_le i le_rfl)</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#39144" title="Show dependencies">mulSupportFinitePlace_lemma_2</a> {ι : <b>Type</b>*} [Finite ι] {y : ι → L}</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    (hy : y ≠ 0) : (Function.mulSupport <b>fun</b> w : FinitePlace L =&gt; ⨆ c, w (y c)).Finite := <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>obtain</i> ⟨i, hi⟩ := Function.ne_iff.mp hy</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>have</b> : Nonempty {j // y j ≠ 0} := ⟨⟨i, hi⟩⟩</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> : Nonempty ι := ⟨i⟩</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <b>have</b> key : (<b>fun</b> w : FinitePlace L =&gt; ⨆ c, w (y c)) =</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      <b>fun</b> w =&gt; ⨆ c : {j // y j ≠ 0}, w (y c) := <b>by</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    <i>funext</i> w</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>refine</i> le_antisymm (ciSup_le <b>fun</b> j =&gt; ?_) (ciSup_le <b>fun</b> j =&gt; Finite.le_ciSup_of_le j.1 le_rfl)</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <i>rcases</i> eq_or_ne (y j) 0 <b>with</b> h | h</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    · <i>rw</i> [h, map_zero]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      <i>exact</i> Real.iSup_nonneg' ⟨⟨i, hi⟩, apply_nonneg _ _⟩</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    · <i>exact</i> Finite.le_ciSup_of_le ⟨j, h⟩ le_rfl</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>rw</i> [key]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>exact</i> Function.HasFiniteMulSupport.iSup <b>fun</b> c =&gt; FinitePlace.hasFiniteMulSupport c.2</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#39145" title="Show dependencies">log_eq_29</a> {ι : <b>Type</b>*} [Fintype ι] {y : ι → L}</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    (hy : y ≠ 0) :</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    logHeight y = ∑ s : L →+* ℂ, Real.log (⨆ c, ‖s (y c)‖) +</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      ∑ᶠ w : FinitePlace L, Real.log (⨆ c, w (y c)) := <b>by</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <i>obtain</i> ⟨i, hi⟩ := Function.ne_iff.mp hy</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> hpos : ∀ v : InfinitePlace L, 0 &lt; ⨆ c, v (y c) := <b>fun</b> v =&gt;</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    lt_of_lt_of_le (v.pos_iff.mpr hi) (Finite.le_ciSup_of_le i le_rfl)</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>have</b> he := infinitePlaceMult_eq_9 (<b>fun</b> v : InfinitePlace L =&gt; Real.log (⨆ c, v (y c)))</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>rw</i> [<b>show</b> (∑ s : L →+* ℂ, Real.log (⨆ c, ‖s (y c)‖)) = _ <b>from</b> he,</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    log_eq_25 (mulSupportFinitePlace_lemma_2 hy)</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>      (supremum_pos_3 hy),</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    logHeight_eq_log_mulHeight, NumberField.mulHeight_eq hy,</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    Real.log_mul (Finset.prod_ne_zero_iff.mpr <b>fun</b> v _ =&gt; pow_ne_zero _ (hpos v).ne')</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>      (finprod_ne_zero <b>fun</b> w =&gt; (supremum_pos_3 hy w).ne'),</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    Real.log_prod <b>fun</b> v _ =&gt; pow_ne_zero _ (hpos v).ne']</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>simp</i> only [Real.log_pow]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#39146" title="Show dependencies">eReal_eq_4</a> {α : <b>Type</b>*} (s : Finset α) (f : α → ℝ) :</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    ((∑ i ∈ s, f i : ℝ) : EReal) = ∑ i ∈ s, (f i : EReal) := <b>by</b></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  classical</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  | empty =&gt; <i>simp</i></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  | insert j s hj ih =&gt; <i>rw</i> [Finset.sum_insert hj, Finset.sum_insert hj, EReal.coe_add, ih]</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#39147" title="Show dependencies">eRealToENNReal_lemma</a> {α : <b>Type</b>*} {f : α → EReal} {ℓ : α → ℝ}</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    (hℓ : (Function.support ℓ).Finite) (h : ∀ i, (ℓ i : EReal) ≤ f i) :</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    ((∑ᶠ i, ℓ i : ℝ) : EReal) ≤</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>      ((∑' i, (f i).toENNReal : ENNReal) : EReal) -</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>        ((∑' i, (-f i).toENNReal : ENNReal) : EReal) := <b>by</b></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  classical</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  set s := hℓ.toFinset <b>with</b> hs</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <b>have</b> hpos : ENNReal.ofReal (∑ i ∈ s, max (ℓ i) 0) ≤ ∑' i, (f i).toENNReal := <b>by</b></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>rw</i> [ENNReal.ofReal_sum_of_nonneg <b>fun</b> i _ =&gt; le_max_right _ _]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>refine</i> le_trans (Finset.sum_le_sum <b>fun</b> i _ =&gt; ?_) (ENNReal.sum_le_tsum s)</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <i>rw</i> [<b>show</b> ENNReal.ofReal (max (ℓ i) 0) = ((ℓ i : ℝ) : EReal).toENNReal <b>by</b> <i>simp</i>]</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <i>exact</i> EReal.toENNReal_le_toENNReal (h i)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <b>have</b> hneg : ∑' i, (-f i).toENNReal ≤ ENNReal.ofReal (∑ i ∈ s, max (-ℓ i) 0) := <b>by</b></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <i>rw</i> [ENNReal.ofReal_sum_of_nonneg <b>fun</b> i _ =&gt; le_max_right _ _]</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <i>calc</i> ∑' i, (-f i).toENNReal ≤ ∑' i, ENNReal.ofReal (max (-ℓ i) 0) :=</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>          ENNReal.tsum_le_tsum <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>            <i>rw</i> [<b>show</b> ENNReal.ofReal (max (-ℓ i) 0) = ((-ℓ i : ℝ) : EReal).toENNReal <b>by</b> <i>simp</i>]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>            <i>exact</i> EReal.toENNReal_le_toENNReal</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>              (<b>by</b> <i>rw</i> [EReal.coe_neg]; <i>exact</i> EReal.neg_le_neg_iff.mpr (h i))</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      _ = ∑ i ∈ s, ENNReal.ofReal (max (-ℓ i) 0) := tsum_eq_sum <b>fun</b> i hi =&gt; <b>by</b></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>            <b>have</b> : ℓ i = 0 := <b>by</b> <i>simpa</i> [hs] using hi</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>            <i>simp</i> [this]</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <b>have</b> key := EReal.sub_le_sub (EReal.coe_ennreal_le_coe_ennreal_iff.mpr hpos)</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    (EReal.coe_ennreal_le_coe_ennreal_iff.mpr hneg)</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <i>refine</i> le_trans (le_of_eq ?_) key</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <i>rw</i> [EReal.coe_ennreal_ofReal, EReal.coe_ennreal_ofReal,</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    max_eq_left (Finset.sum_nonneg <b>fun</b> i _ =&gt; le_max_right _ _),</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    max_eq_left (Finset.sum_nonneg <b>fun</b> i _ =&gt; le_max_right _ _), ← EReal.coe_sub,</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    ← Finset.sum_sub_distrib, finsum_eq_sum ℓ hℓ]</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>exact</i> congrArg _ (Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; (max_zero_sub_eq_self (ℓ i)).symm)</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a><b>theorem</b> <a href="../../graph/index.html#39148" title="Show dependencies">topFormModelLogBound_holds</a> : TopFormModelLogBound := <b>by</b></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <i>intro</i> g L K _ _ _ _ m ι _ y a N b hy ha hN hb hloc hInfinitePlace_8</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>have</b> hN' : (N : L) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  set ℓ : FinitePlace L → ℝ := <b>fun</b> w =&gt;</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    Real.log (w a) - 2 * Real.log (⨆ c, w (y c)) + Real.log (w (N : L)) <b>with</b> hℓ</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <b>have</b> hsa := supportLog_lemma (FinitePlace.hasFiniteMulSupport ha)</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <b>have</b> hsy := supportLog_lemma (mulSupportFinitePlace_lemma_2 hy)</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <b>have</b> hsN := supportLog_lemma (FinitePlace.hasFiniteMulSupport hN')</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <b>have</b> hLocal : (Function.support <b>fun</b> w : FinitePlace L =&gt; 2 * Real.log (⨆ c, w (y c))).Finite :=</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    hsy.subset <b>fun</b> w hw h =&gt; hw (<b>by</b> <i>simp</i> [h])</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <b>have</b> hLocal2 : (Function.support <b>fun</b> w : FinitePlace L =&gt;</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>      Real.log (w a) - 2 * Real.log (⨆ c, w (y c))).Finite :=</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    (hsa.union hLocal).subset (Function.support_sub _ _)</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>have</b> hLocal3 : (Function.support ℓ).Finite :=</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    (hLocal2.union hsN).subset (Function.support_add _ _)</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> hsum : ∑ᶠ w : FinitePlace L, ℓ w =</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>      ∑ᶠ w : FinitePlace L, Real.log (w a) - 2 * ∑ᶠ w : FinitePlace L, Real.log (⨆ c, w (y c)) +</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>        ∑ᶠ w : FinitePlace L, Real.log (w (N : L)) := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>rw</i> [hℓ, finsum_add_distrib hLocal2 hsN, finsum_sub_distrib hsa hLocal, mul_finsum]</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <b>have</b> hcomp : ((∑ᶠ w : FinitePlace L, ℓ w : ℝ) : EReal) ≤ m.finiteLogNorm := <b>by</b></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <i>rw</i> [← finsum_comp_equiv FinitePlace.equivHeightOneSpectrum.symm]</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>exact</i> eRealToENNReal_lemma</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>      (hLocal3.preimage FinitePlace.equivHeightOneSpectrum.symm.injective.injOn) <b>fun</b> w =&gt; hloc w</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> hSum_le_sum := Finset.sum_le_sum <b>fun</b> s (_ : s ∈ Finset.univ) =&gt; hInfinitePlace_8 s</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <i>rw</i> [← eReal_eq_4] at hSum_le_sum</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <b>have</b> hY : ∑ s : L →+* ℂ, (Real.log ‖s a‖ - 2 * Real.log (⨆ c, ‖s (y c)‖) + Real.log b) =</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>      ∑ s : L →+* ℂ, Real.log ‖s a‖ - 2 * ∑ s : L →+* ℂ, Real.log (⨆ c, ‖s (y c)‖) +</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>        finrank ℚ L * Real.log b := <b>by</b></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    <i>rw</i> [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const,</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>      Finset.card_univ, NumberField.Embeddings.card, nsmul_eq_mul]</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <b>have</b> h₁ := logFinitePlace_eq_zero ha</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <b>have</b> h₂ := logFinitePlace_eq_zero hN'</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <b>have</b> hN₂ : ∑ s : L →+* ℂ, Real.log ‖s (N : L)‖ = finrank ℚ L * Real.log N := <b>by</b></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <i>simp</i> only [map_natCast, Complex.norm_natCast, Finset.sum_const, Finset.card_univ,</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>      NumberField.Embeddings.card, nsmul_eq_mul]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  <b>have</b> hH := log_eq_29 hy</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <b>have</b> hAdd_le_add := add_le_add hcomp hSum_le_sum</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  <i>calc</i> m.logDegree = -(m.finiteLogNorm +</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>        ∑ s : L →+* ℂ, ((1 / 2 : ℝ) : EReal) * ENNReal.log (m.archSqNorm s)) := <i>rfl</i></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    _ ≤ -(((∑ᶠ w : FinitePlace L, ℓ w : ℝ) : EReal) +</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>        ((∑ s : L →+* ℂ, (Real.log ‖s a‖ - 2 * Real.log (⨆ c, ‖s (y c)‖) + Real.log b) : ℝ) :</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>          EReal)) := EReal.neg_le_neg_iff.mpr hAdd_le_add</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    _ = ((-(∑ᶠ w : FinitePlace L, ℓ w +</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>        ∑ s : L →+* ℂ, (Real.log ‖s a‖ - 2 * Real.log (⨆ c, ‖s (y c)‖) + Real.log b)) : ℝ) :</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>          EReal) := <b>by</b> <i>rw</i> [EReal.coe_neg, EReal.coe_add]</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    _ ≤ _ := EReal.coe_le_coe_iff.mpr (<b>by</b> <i>linarith</i> [hsum, hY, h₁, h₂, hN₂, hH])</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a></span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a><b>end</b> Arithmetic.AbelianHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

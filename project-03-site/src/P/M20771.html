@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M20771 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>111 lines</span></div>
+<h1>P.M20771</h1>
+<div class="lean-file"><details class="lean-outline"><summary>4 declarations</summary><ul><li><a href="#L22"><span>22</span>coneFunctionFieldModelsValue</a></li><li><a href="#L50"><span>50</span>thetaIndexEquivCondition_lemma</a></li><li><a href="#L61"><span>61</span>totalDegreeCoeff_le_2</a></li><li><a href="#L73"><span>73</span>thetaFrameWeight_lemma</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M69832.html" title="Open imported module">P.M69832</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M36268.html" title="Open imported module">P.M36268</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> Arithmetic.AbelianHeights.ThetaCone</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> MvPolynomial Arithmetic.V.QuantitativeBounds Fintype</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>variable</b> {g M s : ℕ} (T : ThetaConeData g M) (f : Fin s → MvPolynomial (T.cone.θ ⊕ T.cone.η) ℤ)</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  (Δ : T.cone.A → MvPolynomial (T.cone.θ ⊕ T.cone.η) ℤ)</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  (hf : ∀ j, ∃ d, (f j).IsWeightedHomogeneous T.cone.thetaGeneratorWeight d)</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  (hq : ∀ y, ∃ q : Polynomial (MvPolynomial T.cone.θ ℤ), q.Monic ∧</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    q.eval₂ (rename Sum.inl).toRingHom (X (.inr y)) ∈ Ideal.span (Set.range f))</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  (hMem : ∀ α i, T.cone.eqn α i ∈ Set.range f)</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  (hΔ : ∀ α, ∃ n : ℕ, n ≠ 0 ∧ T.cone.Δ α = n • Δ α)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  (hAll : ∀ α, (Matrix.of <b>fun</b> i j : T.cone.bound α =&gt;</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    pderiv (j : T.cone.θ ⊕ T.cone.η) (T.cone.eqn α i)).det ∣ Δ α)</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  (hSubmodule_14 : ∀ α j, Δ α * f j ∈ Ideal.span (Set.range (T.cone.eqn α)))</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>def</b> <a href="../../graph/index.html#17460" title="Show dependencies">coneFunctionFieldModelsValue</a> : Cone :=</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  { T.cone <b>with</b></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    I := Ideal.span (Set.range f)</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    subValue_5 := <b>fun</b> G hG m =&gt; Arithmetic.FunctionFieldModels.weightedHomogeneousComponent_mem_3 _ f hf hG m</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    integral := hq</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    zeroMemField := <b>fun</b> α i =&gt; Ideal.subset_span (hMem α i)</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    Δ := Δ</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    isWeightedHomogeneousOneField := <b>fun</b> α =&gt; <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>      <i>obtain</i> ⟨n, hn, h⟩ := hΔ α</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>      <i>obtain</i> ⟨m, hm⟩ := T.cone.isWeightedHomogeneousOneField α</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>      <i>refine</i> ⟨m, <b>fun</b> d hd =&gt; hm ?_⟩</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>      <i>rw</i> [h, MvPolynomial.coeff_smul, nsmul_eq_mul]</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>      <i>exact</i> mul_ne_zero (Nat.cast_ne_zero.mpr hn) hd</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    mulRightField := hAll</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    span := <b>fun</b> α G hG =&gt; <b>by</b></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>      <b>have</b> h := hSubmodule_14 α</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>      <i>induction</i> hG using Submodule.span_induction <b>with</b></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>      | mem x hx =&gt;</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>        <i>obtain</i> ⟨j, <i>rfl</i>⟩ := hx</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>        <i>exact</i> h j</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>      | zero =&gt; <i>simp</i></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>      | add x y _ _ hx hy =&gt;</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>        <i>rw</i> [mul_add]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>        <i>exact</i> add_mem hx hy</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>      | smul a x _ hx =&gt;</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>        <i>rw</i> [smul_eq_mul, mul_left_comm]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>        <i>exact</i> Ideal.mul_mem_left _ a hx }</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a><b>theorem</b> <a href="../../graph/index.html#17461" title="Show dependencies">thetaIndexEquivCondition_lemma</a> (hI : ∀ j, f j ∈ T.cone.I) :</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    (coneFunctionFieldModelsValue T f Δ hf hq hMem hΔ hAll hSubmodule_14).ThetaIndexEquivCondition g M := <b>by</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>obtain</i> ⟨hk, thetaIndexEquiv, frameIndexEquiv, value, c, hc, hPart⟩ := T.cone_lemma</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>refine</i> ⟨hk, thetaIndexEquiv, frameIndexEquiv, value, c, hc, <b>fun</b> τ hτ =&gt; ?_⟩</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>obtain</i> ⟨h₁, ⟨α, hα⟩, h₃, h₄⟩ := hPart τ hτ</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> hle : Ideal.span (Set.range f) ≤ T.cone.I := Ideal.span_le.mpr (<b>by</b> <i>rintro</i> _ ⟨j, <i>rfl</i>⟩; <i>exact</i> hI j)</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <i>refine</i> ⟨<b>fun</b> G hG =&gt; h₁ G (hle hG), ⟨α, <b>fun</b> h₀ =&gt; hα ?_⟩, h₃, h₄⟩</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>obtain</i> ⟨n, -, he⟩ := hΔ α</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>rw</i> [he, map_nsmul]</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>exact</i> (congrArg (n • ·) h₀).trans (smul_zero n)</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17462" title="Show dependencies">totalDegreeCoeff_le_2</a> {σ : <b>Type</b>} {s : ℕ} (k : ℕ) {P : MvPolynomial σ ℤ} (h : PolynomialSizeLe s P) :</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    P.totalDegree ≤ 2 ^ (s + k) ∧ ∀ a, |P.coeff a| ≤ ((2 ^ (s + k) : ℕ) : ℤ) := <b>by</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>have</b> h₂ : 2 ^ s ≤ 2 ^ (s + k) := Nat.pow_le_pow_right two_pos (Nat.le_add_right _ _)</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>refine</i> ⟨h.1.trans (Nat.lt_two_pow_self.le.trans h₂), <b>fun</b> a =&gt; ?_⟩</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> hc : (P.coeff a).natAbs ≤ 2 ^ s := <b>by</b></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    by_cases ha : a ∈ P.support</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    · <i>exact</i> (Finset.single_le_sum (f := <b>fun</b> a =&gt; (P.coeff a).natAbs) (<b>fun</b> _ _ =&gt; Nat.zero_le _) ha).trans h.2</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    · <i>rw</i> [notMem_support_iff.mp ha, Int.natAbs_zero]</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>      <i>exact</i> Nat.zero_le _</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>rw</i> [Int.abs_eq_natAbs]</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  exact_mod_cast hc.trans h₂</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a><b>theorem</b> <a href="../../graph/index.html#17463" title="Show dependencies">thetaFrameWeight_lemma</a> (h : ConePolynomialSizeLeLaws T s) (hfb : ∀ j, PolynomialSizeLe s (f j)) (hAll2 : ∀ α, PolynomialSizeLe s (Δ α))</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    (hqb : ∀ y, ∃ q : Polynomial (MvPolynomial T.cone.θ ℤ), q.Monic ∧ PolynomialTowerSizeLe s q ∧</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      q.eval₂ (rename Sum.inl).toRingHom (X (.inr y)) ∈ Ideal.span (Set.range f)) :</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    (coneFunctionFieldModelsValue T f Δ hf hq hMem hΔ hAll hSubmodule_14).EqnTotalDegreeBound (2 ^ (s + thetaFrameWeight g)) := <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  choose q hqm hLocal hLocal2 using hqb</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> hsS : s ≤ 2 ^ (s + thetaFrameWeight g) :=</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_right two_pos (Nat.le_add_right _ _))</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> hframe : card (ThetaCharacteristic g M) ≤ card (Frame g M) := <b>by</b></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <i>rw</i> [card_fun]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>exact</i> Nat.le_self_pow (<b>by</b> <i>simp</i>) _</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <b>have</b> hLevel := h.level</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <i>obtain</i> ⟨τ, _, y, hy, -, hι, -⟩ := h.sized</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <i>rw</i> [card_sum, card_sum] at hι</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <b>have</b> hθ : card T.cone.θ ≤ s := <b>by</b></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>rw</i> [card_congr T.thetaIndexEquiv]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <i>omega</i></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <b>have</b> hΦ : card T.cone.Φ ≤ s := <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>rw</i> [card_congr T.frameIndexEquiv]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>omega</i></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>refine</i> ⟨Finset.univ.image f, q, ?_, ?_, ?_, <b>fun</b> y =&gt; ⟨hqm y, hLocal2 y, (hLocal y).1.trans hsS,</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <b>fun</b> k =&gt; totalDegreeCoeff_le_2 _ ((hLocal y).2 k)⟩, hθ.trans hsS, (<b>by</b> <i>omega</i> : card T.cone.η ≤ s).trans hsS,</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    hΦ.trans hsS, h.addField_17.2.2.2.1.trans hsS, <b>fun</b> y =&gt; (h.weight y).trans hsS, ?_,</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <b>fun</b> f =&gt; totalDegreeCoeff_le_2 _ (h.forms.1 f), <b>fun</b> α =&gt; totalDegreeCoeff_le_2 _ (hAll2 α), <b>fun</b> α i =&gt; ?_⟩</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  · <b>show</b> Ideal.span ((Finset.univ.image f : Finset _) : Set (MvPolynomial (T.cone.θ ⊕ T.cone.η) ℤ)) =</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>      Ideal.span (Set.range f)</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>rw</i> [Finset.coe_image, Finset.coe_univ, Set.image_univ]</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  · <i>exact</i> Finset.card_image_le.trans ((Finset.card_univ.trans (card_fin s)).le.trans hsS)</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  · <i>intro</i> G hG</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <i>obtain</i> ⟨j, -, <i>rfl</i>⟩ := Finset.mem_image.mp hG</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <i>exact</i> totalDegreeCoeff_le_2 _ (hfb j)</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  · <i>change</i> T.cone.k₁ ≤ _</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>rw</i> [T.k₁_eq]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>exact</i> Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_right two_pos (Nat.le_add_left _ _))</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  · <i>obtain</i> ⟨j, hj⟩ := hMem α i</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <b>have</b> hb := totalDegreeCoeff_le_2 (thetaFrameWeight g) (hfb j)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>rw</i> [hj] at hb</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <i>exact</i> hb</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a><b>end</b> Arithmetic.AbelianHeights.ThetaCone</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

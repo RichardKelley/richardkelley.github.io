@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M24046 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>322 lines</span></div>
+<h1>P.M24046</h1>
+<div class="lean-file"><details class="lean-outline"><summary>24 declarations</summary><ul><li><a href="#L15"><span>15</span>MulVecEqZeroLaws</a></li><li><a href="#L29"><span>29</span>coeffMapRingHom_eq</a></li><li><a href="#L33"><span>33</span>sum_eq_89</a></li><li><a href="#L39"><span>39</span>sum_iff_3</a></li><li><a href="#L43"><span>43</span>sum_iff_2</a></li><li><a href="#L47"><span>47</span>CoeffBound_5</a></li><li><a href="#L50"><span>50</span>CoeffBound_5.map</a></li><li><a href="#L56"><span>56</span>coeffBound_5_holds</a></li><li><a href="#L59"><span>59</span>exists_coeffBound5</a></li><li><a href="#L78"><span>78</span>coeffValue_51</a></li><li><a href="#L81"><span>81</span>coeffValue_43</a></li><li><a href="#L84"><span>84</span>mapRingHom_eq_22</a></li><li><a href="#L89"><span>89</span>mapRingHom_eq_30</a></li><li><a href="#L94"><span>94</span>mulVec_iff_2</a></li><li><a href="#L123"><span>123</span>mulVec_iff</a></li><li><a href="#L140"><span>140</span>subEqZero_eq_11</a></li><li><a href="#L146"><span>146</span>totalDegreeLe_holds</a></li><li><a href="#L155"><span>155</span>monicCoeff_eq</a></li><li><a href="#L176"><span>176</span>modByMonicEqZeroIffDvd_dvd</a></li><li><a href="#L182"><span>182</span>exists_mul_8</a></li><li><a href="#L189"><span>189</span>exists_sum_6</a></li><li><a href="#L210"><span>210</span>exists_sum_18</a></li><li><a href="#L239"><span>239</span>exists_boundedMonomial</a></li><li><a href="#L266"><span>266</span>exists_boundedMonomial_3</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M83552.html" title="Open imported module">P.M83552</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> Polynomial</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> <b>scoped</b> Polynomial.Bivariate</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>namespace</b> Arithmetic.PlaneEquationHeights</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>universe</b> u</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>structure</b> <a href="../../graph/index.html#20396" title="Show dependencies">MulVecEqZeroLaws</a> {Ω : <b>Type</b> u} {B : <b>Type</b>} [CommRing B] {k : Ω → <b>Type</b>} [∀ o, Field (k o)]</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    (ev : ∀ o, B →+* k o) : <b>Prop</b> <b>where</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  eq_zero : ∀ b : B, (∀ o, ev o b = 0) → b = 0</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  solve : ∀ (m n : <b>Type</b>) [Fintype m] [Fintype n] (M : Matrix m n B) (b : m → B),</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    (∀ o, ∃ x : n → k o, (M.map (ev o)).mulVec x = <b>fun</b> i =&gt; ev o (b i)) → ∃ x : n → B, M.mulVec x = b</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  avoid : ∀ (m n : <b>Type</b>) [Fintype m] [Fintype n] (M : Matrix m n B) (c : ℕ) (γ : Ω → <b>Type</b>) [∀ o, Finite (γ o)]</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    (l : ∀ o, γ o → Module.Dual (k o) (n → k o)), (∀ o, Nat.card (γ o) ≤ c) →</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    (∀ o i, ∃ x : n → k o, (M.map (ev o)).mulVec x = 0 ∧ l o i x ≠ 0) →</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    ∃ x : n → B, M.mulVec x = 0 ∧ ∀ o i, l o i (<b>fun</b> j =&gt; ev o (x j)) ≠ 0</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a><b>section</b> Helpers</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>variable</b> {R S : <b>Type</b>} [CommRing R] [CommRing S]</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20397" title="Show dependencies">coeffMapRingHom_eq</a> (f : R →+* S) (u : R[X][Y]) (i j : ℕ) :</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    ((u.map (mapRingHom f)).coeff j).coeff i = f ((u.coeff j).coeff i) := <b>by</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>simp</i> only [coeff_map, coe_mapRingHom]</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20398" title="Show dependencies">sum_eq_89</a> {ι : <b>Type</b>} [Fintype ι] (G c : R[X][Y]) (t : ι → R) (v : ι → R[X][Y]) :</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    (c - ∑ l, t l • v l) %ₘ G = c %ₘ G - ∑ l, t l • (v l %ₘ G) := <b>by</b></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <b>have</b> h := (modByMonicHom G).map_sub c (∑ l, t l • v l)</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>simp</i> only [map_sum, LinearMap.map_smul_of_tower, modByMonicHom_apply] at h</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>exact</i> h</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20399" title="Show dependencies">sum_iff_3</a> {ι : <b>Type</b>} [Fintype ι] {G : R[X][Y]} (hG : G.Monic) (c : R[X][Y])</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    (t : ι → R) (v : ι → R[X][Y]) : G ∣ c - ∑ l, t l • v l ↔ c %ₘ G = ∑ l, t l • (v l %ₘ G) := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>rw</i> [← modByMonic_eq_zero_iff_dvd hG, sum_eq_89, sub_eq_zero]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20400" title="Show dependencies">sum_iff_2</a> {ι : <b>Type</b>} [Fintype ι] {G : R[X][Y]} (hG : G.Monic) (t : ι → R)</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    (v : ι → R[X][Y]) : G ∣ ∑ l, t l • v l ↔ 0 = ∑ l, t l • (v l %ₘ G) := <b>by</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>rw</i> [← dvd_neg, ← zero_sub, sum_iff_3 hG, zero_modByMonic]</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#20401" title="Show dependencies">CoeffBound_5</a> (D : ℕ) (u : R[X][Y]) : <b>Prop</b> :=</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  ∀ i j, (u.coeff j).coeff i ≠ 0 → i &lt; D ∧ j &lt; D</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20402" title="Show dependencies">CoeffBound_5.map</a> {D : ℕ} {u : R[X][Y]} (h : CoeffBound_5 D u) (f : R →+* S) :</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    CoeffBound_5 D (u.map (mapRingHom f)) := <b>by</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>intro</i> i j hij</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>rw</i> [coeffMapRingHom_eq] at hij</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>exact</i> h i j <b>fun</b> h' =&gt; hij (<b>by</b> <i>rw</i> [h', map_zero])</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20403" title="Show dependencies">coeffBound_5_holds</a> (D : ℕ) : CoeffBound_5 D (0 : R[X][Y]) :=</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>fun</b> _ _ h =&gt; (h (<b>by</b> <i>simp</i>)).elim</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20404" title="Show dependencies">exists_coeffBound5</a> {α : <b>Type</b>} [Finite α] (p : α → R[X][Y]) : ∃ D, ∀ a, CoeffBound_5 D (p a) := <b>by</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> one : ∀ a, ∃ D, CoeffBound_5 D (p a) := <b>by</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <i>intro</i> a</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>refine</i> ⟨(p a).natDegree +</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      ((Finset.range ((p a).natDegree + 1)).sup <b>fun</b> j =&gt; ((p a).coeff j).natDegree) + 1, ?_⟩</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>intro</i> i j h</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <b>have</b> hj : j ≤ (p a).natDegree := le_natDegree_of_ne_zero <b>fun</b> h' =&gt; h (<b>by</b> <i>rw</i> [h', coeff_zero])</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <b>have</b> hi : i ≤ ((p a).coeff j).natDegree := le_natDegree_of_ne_zero h</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <b>have</b> hs : ((p a).coeff j).natDegree ≤</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>        (Finset.range ((p a).natDegree + 1)).sup <b>fun</b> j =&gt; ((p a).coeff j).natDegree :=</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>      Finset.le_sup (f := <b>fun</b> j =&gt; ((p a).coeff j).natDegree) (Finset.mem_range.2 (Nat.lt_succ_of_le hj))</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    <i>omega</i></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  choose D hD using one</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>obtain</i> ⟨N, hN⟩ := (Set.finite_range D).bddAbove</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>refine</i> ⟨N, <b>fun</b> a i j h =&gt; ?_⟩</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>have</b> hle : D a ≤ N := hN ⟨a, <i>rfl</i>⟩</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>have</b> := hD a i j h</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <i>omega</i></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#20405" title="Show dependencies">coeffValue_51</a> {κ ι : <b>Type</b>} (D : ℕ) (P : κ → ι → R[X][Y]) : Matrix (κ × Fin D × Fin D) ι R :=</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>fun</b> r l =&gt; ((P r.1 l).coeff r.2.2).coeff r.2.1</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#20406" title="Show dependencies">coeffValue_43</a> {κ : <b>Type</b>} (D : ℕ) (Q : κ → R[X][Y]) : κ × Fin D × Fin D → R :=</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <b>fun</b> r =&gt; ((Q r.1).coeff r.2.2).coeff r.2.1</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20407" title="Show dependencies">mapRingHom_eq_22</a> {κ ι : <b>Type</b>} (D : ℕ) (P : κ → ι → R[X][Y]) (f : R →+* S) :</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    (coeffValue_51 D P).map f = coeffValue_51 D <b>fun</b> e l =&gt; (P e l).map (mapRingHom f) := <b>by</b></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>ext</i> r l</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>simp</i> only [Matrix.map_apply, coeffValue_51, coeffMapRingHom_eq]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20408" title="Show dependencies">mapRingHom_eq_30</a> {κ : <b>Type</b>} (D : ℕ) (Q : κ → R[X][Y]) (f : R →+* S) :</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    (<b>fun</b> r =&gt; f (coeffValue_43 D Q r)) = coeffValue_43 D <b>fun</b> e =&gt; (Q e).map (mapRingHom f) := <b>by</b></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <i>funext</i> r</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>simp</i> only [coeffValue_43, coeffMapRingHom_eq]</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20409" title="Show dependencies">mulVec_iff_2</a> {κ ι : <b>Type</b>} [Fintype ι] {D : ℕ} {P : κ → ι → R[X][Y]}</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    {Q : κ → R[X][Y]} (hP : ∀ e l, CoeffBound_5 D (P e l)) (hQ : ∀ e, CoeffBound_5 D (Q e)) (t : ι → R) :</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    (coeffValue_51 D P).mulVec t = coeffValue_43 D Q ↔ ∀ e, Q e = ∑ l, t l • P e l := <b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <b>have</b> key : ∀ e i j, ((∑ l, t l • P e l).coeff j).coeff i = ∑ l, ((P e l).coeff j).coeff i * t l := <b>by</b></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>intro</i> e i j</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <i>simp</i> only [finsetSum_coeff, coeff_smul, smul_eq_mul]</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> _ _ =&gt; mul_comm _ _</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>constructor</i></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  · <i>intro</i> h e</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <i>ext</i> j i</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>rw</i> [key]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    by_cases hb : i &lt; D ∧ j &lt; D</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    · <b>have</b> := congrFun h (e, ⟨i, hb.1⟩, ⟨j, hb.2⟩)</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      <i>simp</i> only [Matrix.mulVec, dotProduct, coeffValue_51, coeffValue_43] at this</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>      <i>exact</i> this.symm</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    · <b>have</b> hHyp_1612 : ((Q e).coeff j).coeff i = 0 := <b>by</b></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>        by_contra hContradiction</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>        <i>exact</i> hb (hQ e i j hContradiction)</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>      <i>rw</i> [hHyp_1612]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>      <i>refine</i> (Finset.sum_eq_zero <b>fun</b> l _ =&gt; ?_).symm</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>      <b>have</b> hP0 : ((P e l).coeff j).coeff i = 0 := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>        by_contra hContradiction</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>        <i>exact</i> hb (hP e l i j hContradiction)</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>      <i>rw</i> [hP0, zero_mul]</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  · <i>intro</i> h</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <i>funext</i> r</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>simp</i> only [Matrix.mulVec, dotProduct, coeffValue_51, coeffValue_43]</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>rw</i> [h r.1, key]</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20410" title="Show dependencies">mulVec_iff</a> {κ ι : <b>Type</b>} [Fintype ι] {D : ℕ} {P : κ → ι → R[X][Y]}</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    (hP : ∀ e l, CoeffBound_5 D (P e l)) (t : ι → R) :</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    (coeffValue_51 D P).mulVec t = 0 ↔ ∀ e, 0 = ∑ l, t l • P e l := <b>by</b></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <b>have</b> h0 : coeffValue_43 D (<b>fun</b> _ : κ =&gt; (0 : R[X][Y])) = 0 := <b>by</b></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    <i>funext</i> r</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <i>simp</i> [coeffValue_43]</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <i>rw</i> [← h0]</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <i>exact</i> mulVec_iff_2 hP (<b>fun</b> _ =&gt; coeffBound_5_holds D) t</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a><b>end</b> Helpers</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a><b>namespace</b> MulVecEqZeroLaws</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a><b>variable</b> {Ω : <b>Type</b> u} {B : <b>Type</b>} [CommRing B] {k : Ω → <b>Type</b>} [∀ o, Field (k o)] {ev : ∀ o, B →+* k o}</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  (hB : MulVecEqZeroLaws ev)</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>include hB</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a><b>theorem</b> <a href="../../graph/index.html#20411" title="Show dependencies">subEqZero_eq_11</a> {u v : B[X][Y]} (h : ∀ o, u.map (mapRingHom (ev o)) = v.map (mapRingHom (ev o))) : u = v := <b>by</b></span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <i>ext</i> j i</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <i>rw</i> [← sub_eq_zero]</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <i>refine</i> hB.eq_zero _ <b>fun</b> o =&gt; ?_</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <i>rw</i> [map_sub, ← coeffMapRingHom_eq, ← coeffMapRingHom_eq, h o, sub_self]</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a><b>theorem</b> <a href="../../graph/index.html#20412" title="Show dependencies">totalDegreeLe_holds</a> {d : ℕ} {u : B[X][Y]} (h : ∀ o, TotalDegreeLe d (u.map (mapRingHom (ev o)))) : TotalDegreeLe d u := <b>by</b></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <i>intro</i> i j hContradiction</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  by_contra hlt</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <i>apply</i> hContradiction</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <i>refine</i> hB.eq_zero _ <b>fun</b> o =&gt; ?_</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <i>rw</i> [← coeffMapRingHom_eq]</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  by_contra hne'</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>exact</i> hlt (h o i j hne')</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a><b>theorem</b> <a href="../../graph/index.html#20413" title="Show dependencies">monicCoeff_eq</a> {n : ℕ} {G : B[X][Y]} (h : ∀ o, (G.map (mapRingHom (ev o))).Monic)</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    (hn : ∀ o, (G.map (mapRingHom (ev o))).natDegree = n) : G.Monic ∧ G.coeff n = 1 ∧ G.natDegree ≤ n := <b>by</b></span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <b>have</b> hc : ∀ o, (G.map (mapRingHom (ev o))).coeff n = 1 := <b>fun</b> o =&gt; <b>by</b></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    <i>rw</i> [← hn o]</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <i>exact</i> (h o).coeff_natDegree</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>  <b>have</b> h1 : G.coeff n = 1 := <b>by</b></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>ext</i> i</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <i>rw</i> [← sub_eq_zero]</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    <i>refine</i> hB.eq_zero _ <b>fun</b> o =&gt; ?_</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <i>rw</i> [map_sub, ← coeffMapRingHom_eq, hc o]</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <i>rcases</i> eq_or_ne i 0 <b>with</b> <i>rfl</i> | hi &lt;;&gt; <i>simp</i> [coeff_one, *]</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <b>have</b> hBound : G.natDegree ≤ n := <b>by</b></span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <i>refine</i> natDegree_le_iff_coeff_eq_zero.2 <b>fun</b> m hm =&gt; ?_</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    <i>ext</i> i</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <i>rw</i> [coeff_zero]</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <i>refine</i> hB.eq_zero _ <b>fun</b> o =&gt; ?_</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>rw</i> [← coeffMapRingHom_eq,</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>      Polynomial.coeff_eq_zero_of_natDegree_lt (p := G.map (mapRingHom (ev o))) (<b>by</b> <i>rw</i> [hn o]; <i>exact</i> hm)]</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    <i>simp</i></span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <i>exact</i> ⟨monic_of_natDegree_le_of_coeff_eq_one n hBound h1, h1, hBound⟩</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a></span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a><b>theorem</b> <a href="../../graph/index.html#20414" title="Show dependencies">modByMonicEqZeroIffDvd_dvd</a> {G u : B[X][Y]} (hG : G.Monic) (h : ∀ o, G.map (mapRingHom (ev o)) ∣ u.map (mapRingHom (ev o))) :</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    G ∣ u := <b>by</b></span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  <i>rw</i> [← modByMonic_eq_zero_iff_dvd hG]</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  <i>refine</i> hB.subEqZero_eq_11 <b>fun</b> o =&gt; ?_</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  <i>rw</i> [map_modByMonic _ hG, Polynomial.map_zero, (modByMonic_eq_zero_iff_dvd (hG.map _)).2 (h o)]</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a></span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a><b>theorem</b> <a href="../../graph/index.html#20415" title="Show dependencies">exists_mul_8</a> {b : B} (h : ∀ o, ev o b ≠ 0) : ∃ b', b * b' = 1 := <b>by</b></span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  <i>obtain</i> ⟨x, hx⟩ := hB.solve Unit Unit (<b>fun</b> _ _ =&gt; b) (<b>fun</b> _ =&gt; 1) <b>fun</b> o =&gt;</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    ⟨<b>fun</b> _ =&gt; (ev o b)⁻¹, <b>by</b></span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>      <i>funext</i> i</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>      <i>simp</i> [Matrix.mulVec, dotProduct, Matrix.map, h o]⟩</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  <i>exact</i> ⟨x (), <b>by</b> <i>simpa</i> [Matrix.mulVec, dotProduct] using congrFun hx ()⟩</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a></span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a><b>theorem</b> <a href="../../graph/index.html#20416" title="Show dependencies">exists_sum_6</a> {ι κ : <b>Type</b>} [Fintype ι] [Finite κ] {G c : κ → B[X][Y]} (hG : ∀ e, (G e).Monic)</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    (v : κ → ι → B[X][Y])</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    (h : ∀ o, ∃ t : ι → k o, ∀ e, (G e).map (mapRingHom (ev o)) ∣</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>      (c e).map (mapRingHom (ev o)) - ∑ l, t l • (v e l).map (mapRingHom (ev o))) :</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    ∃ t : ι → B, ∀ e, G e ∣ c e - ∑ l, t l • v e l := <b>by</b></span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  <b>have</b> := Fintype.ofFinite κ</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  <i>obtain</i> ⟨D, hD⟩ := exists_coeffBound5 <b>fun</b> p : κ × Option ι =&gt; p.2.elim (c p.1 %ₘ G p.1) <b>fun</b> l =&gt; v p.1 l %ₘ G p.1</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  <b>have</b> hP : ∀ e l, CoeffBound_5 D (v e l %ₘ G e) := <b>fun</b> e l =&gt; hD (e, some l)</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <b>have</b> hQ : ∀ e, CoeffBound_5 D (c e %ₘ G e) := <b>fun</b> e =&gt; hD (e, none)</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <b>have</b> hAll : ∀ o, ∃ x : ι → k o, ((coeffValue_51 D <b>fun</b> e l =&gt; v e l %ₘ G e).map (ev o)).mulVec x =</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>      <b>fun</b> r =&gt; ev o (coeffValue_43 D (<b>fun</b> e =&gt; c e %ₘ G e) r) := <b>by</b></span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    <i>intro</i> o</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <i>obtain</i> ⟨t, ht⟩ := h o</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <i>refine</i> ⟨t, ?_⟩</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    <i>rw</i> [mapRingHom_eq_22, mapRingHom_eq_30, mulVec_iff_2 (<b>fun</b> e l =&gt; (hP e l).map _) (<b>fun</b> e =&gt; (hQ e).map _)]</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    <i>intro</i> e</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>    <b>have</b> := (sum_iff_3 ((hG e).map _) _ t _).1 (ht e)</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    <i>simpa</i> only [map_modByMonic _ (hG e)] using this</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>  <i>obtain</i> ⟨t, ht⟩ := hB.solve _ _ _ _ hAll</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>  <i>exact</i> ⟨t, <b>fun</b> e =&gt; (sum_iff_3 (hG e) _ _ _).2 ((mulVec_iff_2 hP hQ t).1 ht e)⟩</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a></span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a><b>theorem</b> <a href="../../graph/index.html#20417" title="Show dependencies">exists_sum_18</a> {ι κ : <b>Type</b>} [Fintype ι] [Finite κ] {G : κ → B[X][Y]} (hG : ∀ e, (G e).Monic)</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    (v : κ → ι → B[X][Y]) (c : ℕ) (γ : Ω → <b>Type</b>) [∀ o, Finite (γ o)] (hγ : ∀ o, Nat.card (γ o) ≤ c)</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>    (U : ∀ o, γ o → Submodule (k o) (ι → k o))</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    (h : ∀ o i, ∃ t : ι → k o, t ∉ U o i ∧ ∀ e, (G e).map (mapRingHom (ev o)) ∣</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>      ∑ l, t l • (v e l).map (mapRingHom (ev o))) :</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    ∃ t : ι → B, (∀ e, G e ∣ ∑ l, t l • v e l) ∧ ∀ o i, (<b>fun</b> l =&gt; ev o (t l)) ∉ U o i := <b>by</b></span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>  <b>have</b> := Fintype.ofFinite κ</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  <i>obtain</i> ⟨D, hD⟩ := exists_coeffBound5 <b>fun</b> p : κ × ι =&gt; v p.1 p.2 %ₘ G p.1</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>  <b>have</b> hP : ∀ e l, CoeffBound_5 D (v e l %ₘ G e) := <b>fun</b> e l =&gt; hD (e, l)</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>  <b>have</b> hZero : ∀ o (x : ι → k o), ((coeffValue_51 D <b>fun</b> e l =&gt; v e l %ₘ G e).map (ev o)).mulVec x = 0 ↔</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>      ∀ e, (G e).map (mapRingHom (ev o)) ∣ ∑ l, x l • (v e l).map (mapRingHom (ev o)) := <b>by</b></span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>    <i>intro</i> o x</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>    <i>rw</i> [mapRingHom_eq_22, mulVec_iff (<b>fun</b> e l =&gt; (hP e l).map _)]</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>    <i>refine</i> forall_congr' <b>fun</b> e =&gt; ?_</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    <i>rw</i> [sum_iff_2 ((hG e).map _)]</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>    <i>simp</i> only [map_modByMonic _ (hG e)]</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>  <b>have</b> hl : ∀ o i, ∃ f : Module.Dual (k o) (ι → k o), (∀ y ∈ U o i, f y = 0) ∧</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>      ∃ x : ι → k o, ((coeffValue_51 D <b>fun</b> e l =&gt; v e l %ₘ G e).map (ev o)).mulVec x = 0 ∧ f x ≠ 0 := <b>by</b></span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>    <i>intro</i> o i</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>    <i>obtain</i> ⟨t, htU, ht⟩ := h o i</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>    <i>obtain</i> ⟨f, hft, hfU⟩ := Submodule.exists_dual_map_eq_bot_of_notMem htU inferInstance</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>    <i>refine</i> ⟨f, <b>fun</b> y hy =&gt; ?_, t, (hZero o t).2 ht, hft⟩</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    <b>have</b> : f y ∈ (U o i).map f := Submodule.mem_map_of_mem hy</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    <i>rwa</i> [hfU, Submodule.mem_bot] at this</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  choose φ hLocal hLocal2 using hl</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>  <i>obtain</i> ⟨t, ht, hPart⟩ := hB.avoid _ _ (coeffValue_51 D <b>fun</b> e l =&gt; v e l %ₘ G e) c γ φ hγ hLocal2</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>  <i>exact</i> ⟨t, <b>fun</b> e =&gt; (sum_iff_2 (hG e) _ _).2 ((mulVec_iff hP t).1 ht e),</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    <b>fun</b> o i hmem =&gt; hPart o i (hLocal o i _ hmem)⟩</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a></span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a><b>theorem</b> <a href="../../graph/index.html#20418" title="Show dependencies">exists_boundedMonomial</a> {d : ℕ} {G c : B[X][Y]} (hG : G.Monic) (T : B[X][Y] →ₗ[B] B[X][Y])</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    (T' : ∀ o, (k o)[X][Y] →ₗ[k o] (k o)[X][Y])</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>    (hT : ∀ o q, (T q).map (mapRingHom (ev o)) = T' o (q.map (mapRingHom (ev o))))</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>    (h : ∀ o, ∃ q : (k o)[X][Y], TotalDegreeLe d q ∧ G.map (mapRingHom (ev o)) ∣ c.map (mapRingHom (ev o)) - T' o q) :</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    ∃ A : BoundedMonomial d → B, G ∣ c - T (polynomialOfCoefficients_2 A) := <b>by</b></span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  <b>have</b> hAll : ∀ o, ∃ t : BoundedMonomial d → k o, ∀ _ : Unit, G.map (mapRingHom (ev o)) ∣</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>      c.map (mapRingHom (ev o)) -</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>        ∑ l, t l • (T (monomial l.1.2.val (monomial l.1.1.val 1))).map (mapRingHom (ev o)) := <b>by</b></span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>    <i>intro</i> o</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>    <i>obtain</i> ⟨q, hq, hdvd⟩ := h o</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    <i>refine</i> ⟨bivariateCoeff d q, <b>fun</b> _ =&gt; ?_⟩</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>    <b>have</b> hq' : T' o q = ∑ l, bivariateCoeff d q l •</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>        (T (monomial l.1.2.val (monomial l.1.1.val 1))).map (mapRingHom (ev o)) := <b>by</b></span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>      conv_lhs =&gt; <i>rw</i> [← polynomialOfCoefficients_eq_3 hq, polynomialOfCoefficients_eq]</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>      <i>rw</i> [map_sum]</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>      <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> l _ =&gt; ?_</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>      <i>rw</i> [map_smul, hT]</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>      <i>simp</i> [map_monomial]</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>    <i>rw</i> [← hq']</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>    <i>exact</i> hdvd</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>  <i>obtain</i> ⟨t, ht⟩ := hB.exists_sum_6 (ι := BoundedMonomial d) (κ := Unit) (G := <b>fun</b> _ =&gt; G) (c := <b>fun</b> _ =&gt; c) (<b>fun</b> _ =&gt; hG)</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>    (<b>fun</b> _ l =&gt; T (monomial l.1.2.val (monomial l.1.1.val 1))) hAll</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>  <i>refine</i> ⟨t, ?_⟩</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>  convert ht () using 2</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>  <i>rw</i> [polynomialOfCoefficients_eq, map_sum]</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>  <i>simp</i> only [map_smul]</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a></span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a><b>theorem</b> <a href="../../graph/index.html#20419" title="Show dependencies">exists_boundedMonomial_3</a> {α : <b>Type</b>} [Fintype α] [DecidableEq α] {d : ℕ} {G : B[X][Y]} (hG : G.Monic)</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>    (hd : TotalDegreeLe G.natDegree G) {v : α → B[X][Y]} (hGiven : ∀ a, TotalDegreeLe d (v a))</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>    (h : ∀ o (t : α → k o), G.map (mapRingHom (ev o)) ∣ ∑ a, t a • (v a).map (mapRingHom (ev o)) → t = 0) :</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>    ∃ L : α → BoundedMonomial d → B, BivariateCoeffIdentity L <b>fun</b> a =&gt; v a %ₘ G := <b>by</b></span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>  <b>have</b> hAll : ∀ a o, ∃ x : BoundedMonomial d → k o,</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>      (Matrix.map (<b>fun</b> b q =&gt; bivariateCoeff d (v b %ₘ G) q : Matrix α (BoundedMonomial d) B) (ev o)).mulVec x =</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>        <b>fun</b> b =&gt; ev o (<b>if</b> a = b <b>then</b> 1 <b>else</b> 0) := <b>by</b></span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>    <i>intro</i> a o</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>    <b>have</b> hLocal3 : (G.map (mapRingHom (ev o))).Monic := hG.map _</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>    <i>obtain</i> ⟨w, hw⟩ : ∃ w : α → BoundedMonomial d → k o, ∀ b q,</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>        w b q = bivariateCoeff d ((v b).map (mapRingHom (ev o)) %ₘ G.map (mapRingHom (ev o))) q :=</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>      ⟨_, <b>fun</b> _ _ =&gt; <i>rfl</i>⟩</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>    <b>have</b> hBound : ∀ b, TotalDegreeLe d ((v b).map (mapRingHom (ev o)) %ₘ G.map (mapRingHom (ev o))) := <b>by</b></span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>      <i>intro</i> b</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>      <i>refine</i> TotalDegreeLe.mapRingHomIdentity_holds_4 hLocal3 ?_ ((hGiven b).map _)</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>      <i>rw</i> [hG.natDegree_map]</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>      <i>exact</i> hd.map _</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>    <b>have</b> hinj : LinearMap.ker (Fintype.linearCombination (k o) w) = ⊥ := <b>by</b></span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>      <i>rw</i> [LinearMap.ker_eq_bot']</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>      <i>intro</i> t ht</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>      <i>apply</i> h o t</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>      <i>rw</i> [sum_iff_2 hLocal3]</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>      <i>rw</i> [Fintype.linearCombination_apply] at ht</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>      <b>have</b> hsum : TotalDegreeLe d (∑ b, t b • ((v b).map (mapRingHom (ev o)) %ₘ G.map (mapRingHom (ev o)))) :=</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>        TotalDegreeLe.numberFieldSizeIdentity_mem _ <b>fun</b> b _ =&gt; (hBound b).smul (t b)</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>      <b>have</b> htc : bivariateCoeff d (∑ b, t b • ((v b).map (mapRingHom (ev o)) %ₘ G.map (mapRingHom (ev o)))) =</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>          ∑ b, t b • w b := <b>by</b></span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>        <i>funext</i> q</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>        <i>simp</i> [bivariateCoeff, hw, finsetSum_coeff, Finset.sum_apply]</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>      <i>rw</i> [← polynomialOfCoefficients_eq_3 hsum, htc, ht]</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>      <i>simp</i> [polynomialOfCoefficients_2]</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>    <i>obtain</i> ⟨g, hg⟩ := LinearMap.exists_leftInverse_of_injective _ hinj</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>    <i>refine</i> ⟨<b>fun</b> q =&gt; g (Pi.single q 1) a, ?_⟩</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>    <i>funext</i> b</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>    <b>have</b> e1 : ∀ q, ev o (bivariateCoeff d (v b %ₘ G) q) = w b q := <b>fun</b> q =&gt; <b>by</b></span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>      <i>rw</i> [hw, ← map_modByMonic _ hG, bivariateCoeff_eq]</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>    <b>have</b> e2 : w b = Fintype.linearCombination (k o) w (Pi.single b 1) := <b>by</b></span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>      <i>rw</i> [Fintype.linearCombination_apply_single, one_smul]</span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>    <b>have</b> hEq : ∑ q, w b q • (Pi.single q 1 : BoundedMonomial d → k o) = w b := <b>by</b></span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>      <i>funext</i> q'</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>      <i>simp</i> [Finset.sum_apply, Pi.single_apply]</span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>    <i>simp</i> only [Matrix.mulVec, dotProduct, Matrix.map, Matrix.of_apply, e1]</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>    <i>calc</i> ∑ q, w b q * g (Pi.single q 1) a = g (∑ q, w b q • Pi.single q 1) a := <b>by</b></span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>          <i>simp</i> [map_sum, map_smul, Finset.sum_apply]</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>      _ = ev o (<b>if</b> a = b <b>then</b> 1 <b>else</b> 0) := <b>by</b></span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>          <i>rw</i> [hEq, e2, ← LinearMap.comp_apply, hg, LinearMap.id_apply, Pi.single_apply]</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>          split_ifs &lt;;&gt; <i>simp</i></span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a>  choose x hx using <b>fun</b> a =&gt; hB.solve α (BoundedMonomial d) _ _ (hAll a)</span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a>  <i>refine</i> ⟨x, <b>fun</b> a b =&gt; ?_⟩</span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>  <b>have</b> := congrFun (hx a) b</span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>  <i>simp</i> only [Matrix.mulVec, dotProduct] at this</span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>  <i>rw</i> [← this]</span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>  <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> q _ =&gt; mul_comm _ _</span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a></span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a><b>end</b> MulVecEqZeroLaws</span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a></span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a><b>end</b> Arithmetic.PlaneEquationHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

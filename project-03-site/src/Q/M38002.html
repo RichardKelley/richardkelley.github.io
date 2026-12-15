@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q.M38002 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>180 lines</span></div>
+<h1>Q.M38002</h1>
+<div class="lean-file"><details class="lean-outline"><summary>8 declarations</summary><ul><li><a href="#L13"><span>13</span>evalPolynomial_mem</a></li><li><a href="#L30"><span>30</span>ratFuncAlgebraMapValue_4</a></li><li><a href="#L46"><span>46</span>polynomialRatFunc_ne_zero</a></li><li><a href="#L50"><span>50</span>polynomialRintroValue</a></li><li><a href="#L63"><span>63</span>MultiplicativeFamily.U</a></li><li><a href="#L65"><span>65</span>Loc</a></li><li><a href="#L72"><span>72</span>exists_multiplicativeFamily</a></li><li><a href="#L143"><span>143</span>weightCoeff_dvd</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M18194.html" title="Open imported module">Q.M18194</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> WittPolynomialBounds</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> MvPolynomial</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> <b>scoped</b> Polynomial ENNReal</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>namespace</b> PolynomialLemmas_3</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>theorem</b> <a href="../../graph/index.html#86528" title="Show dependencies">evalPolynomial_mem</a> {σ k : <b>Type</b>*} [Field k] (u : σ → ℕ) (τ : k[X]) (G : MvPolynomial σ k[X])</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    (L : k[X] →ₗ[k] k) (ξ : σ → k) :</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    L (eval (<b>fun</b> v =&gt; τ ^ u v * Polynomial.C (ξ v)) G) =</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>      eval ξ (∑ I ∈ G.support, monomial I (L (G.coeff I * τ ^ Finsupp.weight u I))) := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>rw</i> [eval_eq, map_sum, map_sum]</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> I _ =&gt; ?_</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>rw</i> [eval_monomial]</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <b>have</b> h1 : (∏ v ∈ I.support, (τ ^ u v * Polynomial.C (ξ v)) ^ I v) =</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>      Polynomial.C (I.prod <b>fun</b> v e =&gt; ξ v ^ e) * τ ^ Finsupp.weight u I := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    <i>simp</i> only [mul_pow, Finset.prod_mul_distrib, Finsupp.prod, map_prod, Polynomial.C_pow,</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>      ← pow_mul, Finset.prod_pow_eq_pow_sum, Finsupp.weight_apply, Finsupp.sum, smul_eq_mul]</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    <i>rw</i> [mul_comm]</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    <i>congr</i> 2</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> v _ =&gt; mul_comm _ _</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>rw</i> [h1, ← mul_assoc, mul_comm (G.coeff I), mul_assoc, ← Polynomial.smul_eq_C_mul, map_smul,</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    smul_eq_mul, mul_comm]</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>def</b> <a href="../../graph/index.html#86529" title="Show dependencies">ratFuncAlgebraMapValue_4</a> {k : <b>Type</b>*} [Field k] (a : k) (x : ℤ) : AddSubgroup (RatFunc k) <b>where</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  carrier := {c | ∃ f g : k[X], g.eval a ≠ 0 ∧</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    c * algebraMap k[X] (RatFunc k) (Polynomial.X - Polynomial.C a) ^ x *</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>      algebraMap k[X] (RatFunc k) g = algebraMap k[X] (RatFunc k) f}</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  zero_mem' := ⟨0, 1, <b>by</b> <i>simp</i>, <b>by</b> <i>simp</i>⟩</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  add_mem' := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>rintro</i> c d ⟨f, g, hg, h1⟩ ⟨f', g', hg', h2⟩</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <i>refine</i> ⟨f * g' + f' * g, g * g', <b>by</b> <i>rw</i> [Polynomial.eval_mul]; <i>exact</i> mul_ne_zero hg hg', ?_⟩</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <i>simp</i> only [map_add, map_mul]</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    linear_combination (algebraMap k[X] (RatFunc k) g') * h1 + (algebraMap k[X] (RatFunc k) g) * h2</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  neg_mem' := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    <i>rintro</i> c ⟨f, g, hg, h⟩</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    <i>refine</i> ⟨-f, g, hg, ?_⟩</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    <i>simp</i> only [map_neg]</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    linear_combination -h</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a><b>theorem</b> <a href="../../graph/index.html#86530" title="Show dependencies">polynomialRatFunc_ne_zero</a> {k : <b>Type</b>*} [Field k] (a : k) :</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    algebraMap k[X] (RatFunc k) (Polynomial.X - Polynomial.C a) ≠ 0 :=</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  (map_ne_zero_iff _ (RatFunc.algebraMap_injective k)).2 (Polynomial.X_sub_C_ne_zero a)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a><b>def</b> <a href="../../graph/index.html#86531" title="Show dependencies">polynomialRintroValue</a> {k : <b>Type</b>*} [Field k] (a : k) : MultiplicativeFamily (RatFunc k) <b>where</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  F := ratFuncAlgebraMapValue_4 a</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  one := ⟨1, 1, <b>by</b> <i>simp</i>, <b>by</b> <i>simp</i>⟩</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  mul := <b>by</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    <i>rintro</i> x y c d ⟨f, g, hg, h1⟩ ⟨f', g', hg', h2⟩</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <i>refine</i> ⟨f * f', g * g', <b>by</b> <i>rw</i> [Polynomial.eval_mul]; <i>exact</i> mul_ne_zero hg hg', ?_⟩</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>rw</i> [zpow_add₀ (polynomialRatFunc_ne_zero a)]</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    <i>simp</i> only [map_mul]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    linear_combination (d * algebraMap k[X] (RatFunc k) (Polynomial.X - Polynomial.C a) ^ y *</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      algebraMap k[X] (RatFunc k) g') * h1 + algebraMap k[X] (RatFunc k) f * h2</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a><b>end</b> PolynomialLemmas_3</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>def</b> <a href="../../graph/index.html#86532" title="Show dependencies">MultiplicativeFamily.U</a> {K : <b>Type</b>*} [Field K] (Φ : MultiplicativeFamily K) (c : K) : <b>Prop</b> := c ≠ 0 ∧ c ∈ Φ.F 0 ∧ c⁻¹ ∈ Φ.F 0</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a><b>structure</b> <a href="../../graph/index.html#86533" title="Show dependencies">Loc</a> {K : <b>Type</b>*} [Field K] (Φ : MultiplicativeFamily K) (τ : K) : <b>Prop</b> <b>where</b></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  mono : Monotone Φ.F</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  ne : τ ≠ 0</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  mem : τ ∈ Φ.F (-1)</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  inv : τ⁻¹ ∈ Φ.F 1</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  loc : ∀ c d, Φ.U c → d ∈ Φ.F (-1) → Φ.U (c + d)</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a><b>theorem</b> <a href="../../graph/index.html#86534" title="Show dependencies">exists_multiplicativeFamily</a> {k : <b>Type</b>*} [Field k] (a : k) : ∃ Φ : MultiplicativeFamily (RatFunc k),</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    Loc Φ (algebraMap k[X] (RatFunc k) (Polynomial.X - Polynomial.C a)) ∧</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    (∀ f : k[X], algebraMap k[X] (RatFunc k) f ∈ Φ.F 0) ∧</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    (∀ f : k[X], f.eval a ≠ 0 → Φ.U (algebraMap k[X] (RatFunc k) f)) ∧</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    ∀ (f : k[X]) (M : ℕ), algebraMap k[X] (RatFunc k) f ∈ Φ.F (-(M : ℤ)) →</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>      (Polynomial.X - Polynomial.C a) ^ M ∣ f := <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  classical</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>have</b> hinj : Function.Injective (algebraMap k[X] (RatFunc k)) := RatFunc.algebraMap_injective k</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> hτ : (algebraMap k[X] (RatFunc k)) (Polynomial.X - Polynomial.C a) ≠ 0 := PolynomialLemmas_3.polynomialRatFunc_ne_zero a</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <i>refine</i> ⟨PolynomialLemmas_3.polynomialRintroValue a, ⟨?_, hτ, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  · <i>intro</i> x y hxy c hc</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>obtain</i> ⟨f, g, hg, h⟩ := hc</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>obtain</i> ⟨m, <i>rfl</i>⟩ := Int.le.dest hxy</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>refine</i> ⟨f * (Polynomial.X - Polynomial.C a) ^ m, g, hg, ?_⟩</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>rw</i> [zpow_add₀ hτ, zpow_natCast, map_mul, map_pow]</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    linear_combination ((algebraMap k[X] (RatFunc k)) (Polynomial.X - Polynomial.C a)) ^ m * h</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  · <i>refine</i> ⟨1, 1, <b>by</b> <i>simp</i>, ?_⟩</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>rw</i> [zpow_neg_one, mul_inv_cancel₀ hτ]; <i>simp</i></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  · <i>refine</i> ⟨1, 1, <b>by</b> <i>simp</i>, ?_⟩</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>rw</i> [zpow_one, inv_mul_cancel₀ hτ]; <i>simp</i></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  · <i>rintro</i> c d ⟨hc0, ⟨f, g, hg, h1⟩, ⟨f', g', hg', h2⟩⟩ ⟨f'', g'', hPart, h3⟩</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>simp</i> only [zpow_zero, mul_one] at h1 h2</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>rw</i> [zpow_neg_one] at h3</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <b>have</b> hff : f * f' = g * g' := <b>by</b></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      <i>apply</i> hinj</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>      <i>rw</i> [map_mul, map_mul, ← h1, ← h2]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      <i>field_simp</i></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <b>have</b> hNonzero : f.eval a ≠ 0 := <b>by</b></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      <i>intro</i> h0</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      <b>have</b> := congrArg (Polynomial.eval a) hff</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      <i>rw</i> [Polynomial.eval_mul, Polynomial.eval_mul, h0, zero_mul] at this</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>      <i>exact</i> mul_ne_zero hg hg' this.symm</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    set N := f * g'' + (Polynomial.X - Polynomial.C a) * f'' * g <b>with</b> hN</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <b>have</b> hNonzero2 : N.eval a ≠ 0 := <b>by</b></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      <i>simp</i> only [hN, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_sub,</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>        Polynomial.eval_X, Polynomial.eval_C, sub_self, zero_mul, add_zero]</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>      <i>exact</i> mul_ne_zero hNonzero hPart</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <b>have</b> hsum : (c + d) * (algebraMap k[X] (RatFunc k)) (g * g'') = (algebraMap k[X] (RatFunc k)) N := <b>by</b></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      <b>have</b> hLe_1968 : d * (algebraMap k[X] (RatFunc k)) g'' = (algebraMap k[X] (RatFunc k)) (Polynomial.X - Polynomial.C a) * (algebraMap k[X] (RatFunc k)) f'' := <b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>        <i>rw</i> [← h3]; <i>field_simp</i></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>      <i>simp</i> only [hN, map_add, map_mul]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>      linear_combination ((algebraMap k[X] (RatFunc k)) g'') * h1 + ((algebraMap k[X] (RatFunc k)) g) * hLe_1968</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <b>have</b> hg0 : (algebraMap k[X] (RatFunc k)) (g * g'') ≠ 0 :=</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      (map_ne_zero_iff _ hinj).2 (<b>fun</b> h0 =&gt; <b>by</b></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>        <b>have</b> := congrArg (Polynomial.eval a) h0</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>        <i>rw</i> [Polynomial.eval_mul, Polynomial.eval_zero] at this</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>        <i>exact</i> mul_ne_zero hg hPart this)</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <b>have</b> hNezero_179 : (algebraMap k[X] (RatFunc k)) N ≠ 0 :=</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      (map_ne_zero_iff _ hinj).2 (<b>fun</b> h0 =&gt; hNonzero2 (<b>by</b> <i>rw</i> [h0, Polynomial.eval_zero]))</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <b>have</b> hcd : c + d ≠ 0 := <b>by</b></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      <i>intro</i> h0; <i>rw</i> [h0, zero_mul] at hsum; <i>exact</i> hNezero_179 hsum.symm</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>refine</i> ⟨hcd, ⟨N, g * g'', <b>by</b> <i>rw</i> [Polynomial.eval_mul]; <i>exact</i> mul_ne_zero hg hPart, ?_⟩,</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      ⟨g * g'', N, hNonzero2, ?_⟩⟩</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    · <i>rw</i> [zpow_zero, mul_one, hsum]</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    · <i>rw</i> [zpow_zero, mul_one, ← hsum]; <i>field_simp</i></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  · <i>intro</i> f; <i>exact</i> ⟨f, 1, <b>by</b> <i>simp</i>, <b>by</b> <i>simp</i>⟩</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  · <i>intro</i> f hf</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <b>have</b> hHyp_141 : (algebraMap k[X] (RatFunc k)) f ≠ 0 :=</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>      (map_ne_zero_iff _ hinj).2 (<b>fun</b> h0 =&gt; hf (<b>by</b> <i>rw</i> [h0, Polynomial.eval_zero]))</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <i>exact</i> ⟨hHyp_141, ⟨f, 1, <b>by</b> <i>simp</i>, <b>by</b> <i>simp</i>⟩,</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>      ⟨1, f, hf, <b>by</b> <i>rw</i> [zpow_zero, mul_one, inv_mul_cancel₀ hHyp_141, map_one]⟩⟩</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  · <i>rintro</i> f M ⟨f1, g1, hg1, h⟩</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    <b>have</b> hfg : f * g1 = (Polynomial.X - Polynomial.C a) ^ M * f1 := <b>by</b></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      <i>apply</i> hinj</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>      <i>rw</i> [map_mul, map_mul, map_pow, ← h, zpow_neg, zpow_natCast]</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>      <i>field_simp</i></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <b>have</b> hcop : IsCoprime (Polynomial.X - Polynomial.C a) g1 :=</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>      (Polynomial.irreducible_X_sub_C a).coprime_iff_not_dvd.2</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>        (<b>fun</b> hd =&gt; hg1 (Polynomial.dvd_iff_isRoot.1 hd))</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <i>exact</i> (hcop.pow_left).dvd_of_dvd_mul_right ⟨f1, hfg⟩</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a><b>theorem</b> <a href="../../graph/index.html#86535" title="Show dependencies">weightCoeff_dvd</a> {σ k : <b>Type</b>*} [Field k] [Infinite k] (u : σ → ℕ) {τ : k[X]} (hτ : τ ≠ 0)</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    (G : MvPolynomial σ k[X]) (M : ℕ)</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    (h : ∀ ξ : σ → k, τ ^ M ∣ eval (<b>fun</b> v =&gt; τ ^ u v * Polynomial.C (ξ v)) G) (I : σ →₀ ℕ) :</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    τ ^ (M - Finsupp.weight u I) ∣ G.coeff I := <b>by</b></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  classical</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  set J : Ideal k[X] := Ideal.span {τ ^ M}</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <b>have</b> key : τ ^ M ∣ G.coeff I * τ ^ Finsupp.weight u I := <b>by</b></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <b>have</b> hmem : G.coeff I * τ ^ Finsupp.weight u I ∈ J := <b>by</b></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>      <i>rw</i> [← Ideal.Quotient.eq_zero_iff_mem]</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>      <b>have</b> := (Module.forall_dual_apply_eq_zero_iff k</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>        (Ideal.Quotient.mkₐ k J (G.coeff I * τ ^ Finsupp.weight u I))).1</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>      <i>apply</i> this</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>      <i>intro</i> φ</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>      set L : k[X] →ₗ[k] k := φ ∘ₗ (Ideal.Quotient.mkₐ k J).toLinearMap</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>      <b>have</b> hP : (∑ I ∈ G.support, monomial I (L (G.coeff I * τ ^ Finsupp.weight u I))) = 0 := <b>by</b></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>        <i>apply</i> MvPolynomial.funext</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>        <i>intro</i> ξ</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>        <i>rw</i> [← PolynomialLemmas_3.evalPolynomial_mem, map_zero]</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>        <b>have</b> hz : Ideal.Quotient.mkₐ k J (eval (<b>fun</b> v =&gt; τ ^ u v * Polynomial.C (ξ v)) G) = 0 := <b>by</b></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>          <i>rw</i> [Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq_zero_iff_mem]</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>          <i>exact</i> Ideal.mem_span_singleton.2 (h ξ)</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>        <i>simp</i> only [L, LinearMap.coe_comp, Function.comp_apply, AlgHom.toLinearMap_apply, hz,</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>          map_zero]</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>      <b>have</b> hc := coeff_eq I hP</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      <i>simp</i> only [coeff_sum, multivariateCoeff_eq_zero] at hc</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>      <i>rw</i> [Finset.sum_eq_single I (<b>fun</b> b _ hb =&gt; <b>by</b> <i>rw</i> [coeff_monomial, if_neg hb])</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>        (<b>fun</b> hI =&gt; <b>by</b> <i>rw</i> [coeff_monomial, if_pos <i>rfl</i>, notMem_support_iff.1 hI, zero_mul,</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>          map_zero]), coeff_monomial, if_pos <i>rfl</i>] at hc</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>      <i>simpa</i> [L] using hc</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    <i>exact</i> Ideal.mem_span_singleton.1 hmem</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <i>rcases</i> le_total M (Finsupp.weight u I) <b>with</b> hle | hle</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  · <i>rw</i> [Nat.sub_eq_zero_of_le hle, pow_zero]; <i>exact</i> one_dvd _</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  · <b>have</b> : τ ^ M = τ ^ (M - Finsupp.weight u I) * τ ^ Finsupp.weight u I := <b>by</b></span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>      <i>rw</i> [← pow_add, Nat.sub_add_cancel hle]</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>rw</i> [this] at key</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    <i>exact</i> (mul_dvd_mul_iff_right (pow_ne_zero _ hτ)).1 key</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a></span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a><b>end</b> WittPolynomialBounds</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

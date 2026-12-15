@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M41659 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>266 lines</span></div>
+<h1>P.M41659</h1>
+<div class="lean-file"><details class="lean-outline"><summary>3 declarations</summary><ul><li><a href="#L17"><span>17</span>exists_adjoinRange_2</a></li><li><a href="#L190"><span>190</span>exists_adjoinValue</a></li><li><a href="#L260"><span>260</span>exists_adjoinValue_2</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M67376.html" title="Open imported module">P.M67376</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M51492.html" title="Open imported module">P.M51492</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>namespace</b> Arithmetic.AbelianHeights</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> Matrix Complex</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>variable</b> {g : ℕ}</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>open</b> Arithmetic.FunctionFieldModels</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#35769" title="Show dependencies">exists_adjoinRange_2</a> {A : <b>Type</b>*} [CommRing A] [IsDomain A] [Algebra ℂ A]</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    [Algebra.FiniteType ℂ A] {ι : <b>Type</b>*} (w : ι → A)</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    (hint : ∀ a : A, ∃ ν : Polynomial (MvPolynomial ι ℂ), ν.Monic ∧</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>      Polynomial.eval₂ (MvPolynomial.aeval w).toRingHom a ν = 0) :</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    ∃ y D : A, D ≠ 0 ∧ D ∈ Algebra.adjoin ℂ (Set.range w) ∧</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>      ∀ F : A, ∃ k : ℕ, D ^ k * F ∈ Algebra.adjoin ℂ (insert y (Set.range w)) := <b>by</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  classical</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <b>let</b> L := FractionRing A</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <b>let</b> K : IntermediateField ℂ L := IntermediateField.adjoin ℂ (Set.range (algebraMap A L ∘ w))</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> hMem : ∀ r : ℂ, ∀ E : IntermediateField K L, algebraMap ℂ L r ∈ E := <b>fun</b> r E =&gt; <b>by</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <i>rw</i> [IsScalarTower.algebraMap_apply ℂ K L]</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <i>exact</i> E.algebraMap_mem _</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> hAll : ∀ a : A, IsIntegral K (algebraMap A L a) := <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <i>intro</i> a</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <i>obtain</i> ⟨ν, hm, hν⟩ := hint a</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <b>let</b> ρ : MvPolynomial ι ℂ →+* K := (MvPolynomial.aeval <b>fun</b> i =&gt;</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>      (⟨algebraMap A L (w i), IntermediateField.subset_adjoin ℂ _ ⟨i, <i>rfl</i>⟩⟩ : K)).toRingHom</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>refine</i> ⟨ν.map ρ, hm.map ρ, ?_⟩</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <b>have</b> hcomp : (algebraMap K L).comp ρ = (algebraMap A L).comp (MvPolynomial.aeval w).toRingHom := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>      <i>refine</i> MvPolynomial.ringHom_ext (<b>fun</b> r =&gt; ?_) (<b>fun</b> i =&gt; ?_)</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>      · <i>simp</i> only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, MvPolynomial.aeval_C, ρ]</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>        <i>rw</i> [← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply]</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>      · <i>simp</i> [ρ]</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    <i>rw</i> [Polynomial.eval₂_map, hcomp, ← Polynomial.hom_eval₂, hν, map_zero]</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>obtain</i> ⟨s, hs⟩ := Algebra.FiniteType.out (R := ℂ) (A := A)</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>have</b> hMem2 : ∀ a : A, a ∈ Algebra.adjoin ℂ (s : Set A) := <b>fun</b> a =&gt; hs ▸ Algebra.mem_top</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>let</b> S : Set L := algebraMap A L '' (s : Set A)</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>have</b> hContraHyp_3 : ∀ a : A, algebraMap A L a ∈ IntermediateField.adjoin K S := <b>by</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    <i>intro</i> a</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <i>induction</i> hMem2 a using Algebra.adjoin_induction <b>with</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    | mem x hx =&gt; <i>exact</i> IntermediateField.subset_adjoin K _ ⟨x, hx, <i>rfl</i>⟩</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    | algebraMap r =&gt;</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      <i>rw</i> [← IsScalarTower.algebraMap_apply]</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      <i>exact</i> hMem r _</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    | add x z _ _ hx hz =&gt; <i>rw</i> [map_add]; <i>exact</i> add_mem hx hz</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    | mul x z _ _ hx hz =&gt; <i>rw</i> [map_mul]; <i>exact</i> mul_mem hx hz</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> htop : IntermediateField.adjoin K S = ⊤ := <b>by</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    <i>refine</i> eq_top_iff.2 <b>fun</b> z _ =&gt; ?_</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <i>obtain</i> ⟨a, b, _, <i>rfl</i>⟩ := IsFractionRing.div_surjective (A := A) z</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>exact</i> div_mem (hContraHyp_3 a) (hContraHyp_3 b)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> hLocal : Finite S := (s.finite_toSet.image _).to_subtype</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> hfin : FiniteDimensional K L := <b>by</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <b>have</b> := IntermediateField.finiteDimensional_adjoin (K := K) (S := S)</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>      (<b>by</b> <i>rintro</i> _ ⟨a, _, <i>rfl</i>⟩; <i>exact</i> hAll a)</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <i>rw</i> [htop] at this</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>exact</i> IntermediateField.topEquiv.toLinearEquiv.finiteDimensional</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>have</b> hLocal2 : CharZero L := charZero_of_injective_algebraMap (algebraMap ℂ L).injective</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <b>have</b> hLocal3 : CharZero K := charZero_of_injective_algebraMap (algebraMap ℂ K).injective</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> hLocal4 : Finite (IntermediateField K L) :=</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    Field.finite_intermediateField_of_exists_primitive_element K L (Field.exists_primitive_element K L)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <b>have</b> hEq : ∀ (c : ℂ) (a : A), algebraMap A L (c • a) = algebraMap ℂ L c * algebraMap A L a := <b>by</b></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <i>intro</i> c a</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <i>rw</i> [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>have</b> step : ∀ y a : A, ∃ c : ℂ, algebraMap A L y ∈ IntermediateField.adjoin K {algebraMap A L (y + c • a)} ∧</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>      algebraMap A L a ∈ IntermediateField.adjoin K {algebraMap A L (y + c • a)} := <b>by</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    <i>intro</i> y a</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    <i>obtain</i> ⟨c, c', hContradiction, heq⟩ := Finite.exists_ne_map_eq_of_infinite</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>      (<b>fun</b> c : ℂ =&gt; IntermediateField.adjoin K {algebraMap A L (y + c • a)})</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    set E := IntermediateField.adjoin K {algebraMap A L (y + c • a)}</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <b>have</b> h1 : algebraMap A L (y + c • a) ∈ E := IntermediateField.mem_adjoin_simple_self K _</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    <b>have</b> h2 : algebraMap A L (y + c' • a) ∈ E := <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>      <i>rw</i> [heq]</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>      <i>exact</i> IntermediateField.mem_adjoin_simple_self K _</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <b>have</b> ha : algebraMap A L a ∈ E := <b>by</b></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      <b>have</b> hc : (c - c' : ℂ) ≠ 0 := sub_ne_zero.2 hContradiction</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>      <b>have</b> : algebraMap A L a = algebraMap ℂ L (c - c')⁻¹ *</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>          (algebraMap A L (y + c • a) - algebraMap A L (y + c' • a)) := <b>by</b></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>        <i>rw</i> [map_add, map_add, hEq, hEq, add_sub_add_left_eq_sub, ← sub_mul, ← map_sub, ← mul_assoc,</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>          ← map_mul, inv_mul_cancel₀ hc, map_one, one_mul]</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>      <i>rw</i> [this]</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>      <i>exact</i> mul_mem (hMem _ E) (sub_mem h1 h2)</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <i>refine</i> ⟨c, ?_, ha⟩</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <b>have</b> : algebraMap A L y = algebraMap A L (y + c • a) - algebraMap ℂ L c * algebraMap A L a := <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      <i>rw</i> [map_add, hEq, add_sub_cancel_right]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>rw</i> [this]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>exact</i> sub_mem h1 (mul_mem (hMem c E) ha)</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> hgen : ∀ t : Finset A, ∃ y : A, ∀ a ∈ t,</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>      algebraMap A L a ∈ IntermediateField.adjoin K {algebraMap A L y} := <b>by</b></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>intro</i> t</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    <i>induction</i> t using Finset.induction_on <b>with</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    | empty =&gt; <i>exact</i> ⟨0, <b>by</b> <i>simp</i>⟩</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    | insert b t _ ih =&gt;</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>      <i>obtain</i> ⟨y, hy⟩ := ih</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      <i>obtain</i> ⟨c, h1, h2⟩ := step y b</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      <i>refine</i> ⟨y + c • b, <b>fun</b> a ha =&gt; ?_⟩</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      <i>rcases</i> Finset.mem_insert.1 ha <b>with</b> <i>rfl</i> | ha</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>      · <i>exact</i> h2</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>      · <i>exact</i> (IntermediateField.adjoin_simple_le_iff.2 h1) (hy a ha)</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>obtain</i> ⟨y, hy⟩ := hgen s</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  set Y := algebraMap A L y</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <b>have</b> hY : ∀ z : L, z ∈ Algebra.adjoin K {Y} := <b>by</b></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>intro</i> z</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <b>have</b> hle : IntermediateField.adjoin K S ≤ IntermediateField.adjoin K {Y} := <b>by</b></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      <i>rw</i> [IntermediateField.adjoin_le_iff]</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      <i>rintro</i> _ ⟨a, ha, <i>rfl</i>⟩</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>      <i>exact</i> hy a ha</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <i>rw</i> [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic (hAll y).isAlgebraic]</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>exact</i> hle (htop ▸ IntermediateField.mem_top)</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <b>let</b> T : Subalgebra ℂ L := Algebra.adjoin ℂ (Set.range (algebraMap A L ∘ w))</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <b>let</b> U : Subalgebra ℂ L := Algebra.adjoin ℂ (insert Y (Set.range (algebraMap A L ∘ w)))</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>have</b> hTU : T ≤ U := Algebra.adjoin_mono (Set.subset_insert _ _)</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <b>have</b> hQ : ∀ z ∈ Algebra.adjoin K {Y}, ∃ d ∈ T, d ≠ 0 ∧ d * z ∈ U := <b>by</b></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <i>intro</i> z hz</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>induction</i> hz using Algebra.adjoin_induction <b>with</b></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    | mem x hx =&gt;</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      <i>rw</i> [Set.mem_singleton_iff.1 hx]</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>      <i>exact</i> ⟨1, one_mem _, one_ne_zero, <b>by</b> <i>rw</i> [one_mul]; <i>exact</i> Algebra.subset_adjoin (Set.mem_insert _ _)⟩</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    | algebraMap k =&gt;</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>      <i>obtain</i> ⟨r, hr, t, ht, hk⟩ := IntermediateField.mem_adjoin_iff_div.1 k.2</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      by_cases hCase : t = 0</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>      · <i>refine</i> ⟨1, one_mem _, one_ne_zero, ?_⟩</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>        <i>rw</i> [IntermediateField.algebraMap_apply, hk, hCase, div_zero, mul_zero]</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>        <i>exact</i> zero_mem _</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>      · <i>refine</i> ⟨t, ht, hCase, ?_⟩</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>        <i>rw</i> [IntermediateField.algebraMap_apply, hk, mul_div_cancel₀ _ hCase]</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>        <i>exact</i> hTU hr</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    | add x z _ _ hx hz =&gt;</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>      <i>obtain</i> ⟨d₁, hd₁, hPart, h₁⟩ := hx</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      <i>obtain</i> ⟨d₂, hd₂, hPart2, h₂⟩ := hz</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>      <i>refine</i> ⟨d₁ * d₂, mul_mem hd₁ hd₂, mul_ne_zero hPart hPart2, ?_⟩</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>      <i>rw</i> [<b>show</b> d₁ * d₂ * (x + z) = d₂ * (d₁ * x) + d₁ * (d₂ * z) <b>by</b> <i>ring</i>]</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>      <i>exact</i> add_mem (mul_mem (hTU hd₂) h₁) (mul_mem (hTU hd₁) h₂)</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    | mul x z _ _ hx hz =&gt;</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>      <i>obtain</i> ⟨d₁, hd₁, hPart, h₁⟩ := hx</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>      <i>obtain</i> ⟨d₂, hd₂, hPart2, h₂⟩ := hz</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>      <i>refine</i> ⟨d₁ * d₂, mul_mem hd₁ hd₂, mul_ne_zero hPart hPart2, ?_⟩</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>      <i>rw</i> [<b>show</b> d₁ * d₂ * (x * z) = (d₁ * x) * (d₂ * z) <b>by</b> <i>ring</i>]</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>      <i>exact</i> mul_mem h₁ h₂</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <b>let</b> j := IsScalarTower.toAlgHom ℂ A L</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <b>have</b> hj : ∀ a, j a = algebraMap A L a := <b>fun</b> _ =&gt; <i>rfl</i></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <b>have</b> hEq2 : T = (Algebra.adjoin ℂ (Set.range w)).map j := <b>by</b></span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>rw</i> [AlgHom.map_adjoin, ← Set.range_comp]</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    <i>rfl</i></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> hEq3 : U = (Algebra.adjoin ℂ (insert y (Set.range w))).map j := <b>by</b></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>rw</i> [AlgHom.map_adjoin, Set.image_insert_eq, ← Set.range_comp]</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <i>rfl</i></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <b>have</b> hA : ∀ F : A, ∃ d ∈ Algebra.adjoin ℂ (Set.range w), d ≠ 0 ∧</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>      d * F ∈ Algebra.adjoin ℂ (insert y (Set.range w)) := <b>by</b></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    <i>intro</i> F</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <i>obtain</i> ⟨d, hd, hEqzero_65, hdU⟩ := hQ _ (hY (algebraMap A L F))</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <i>rw</i> [hEq2] at hd</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    <i>rw</i> [hEq3] at hdU</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <i>obtain</i> ⟨d', hd', <i>rfl</i>⟩ := Subalgebra.mem_map.1 hd</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <i>obtain</i> ⟨u, hu, hu'⟩ := Subalgebra.mem_map.1 hdU</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>refine</i> ⟨d', hd', <b>fun</b> h0 =&gt; hEqzero_65 (<b>by</b> <i>rw</i> [h0, map_zero]), ?_⟩</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <b>have</b> : d' * F = u := IsFractionRing.injective A L (<b>by</b> <i>rw</i> [map_mul, ← hj, ← hj u, hu'])</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    <i>exact</i> this ▸ hu</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  choose d hLocal5 hEqzero_65 hdU using hA</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  set D := ∏ a ∈ s, d a</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <b>have</b> hMem3 : D ∈ Algebra.adjoin ℂ (Set.range w) := prod_mem <b>fun</b> a _ =&gt; hLocal5 a</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  <b>have</b> hWU : Algebra.adjoin ℂ (Set.range w) ≤ Algebra.adjoin ℂ (insert y (Set.range w)) :=</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    Algebra.adjoin_mono (Set.subset_insert _ _)</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  <i>refine</i> ⟨y, D, Finset.prod_ne_zero_iff.2 <b>fun</b> a _ =&gt; hEqzero_65 a, hMem3, <b>fun</b> F =&gt; ?_⟩</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  <i>induction</i> hMem2 F using Algebra.adjoin_induction <b>with</b></span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  | mem a ha =&gt;</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    <i>refine</i> ⟨1, ?_⟩</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    <b>show</b> (∏ b ∈ s, d b) ^ 1 * a ∈ _</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    <i>rw</i> [pow_one, ← Finset.mul_prod_erase s d ha, mul_comm (d a), mul_assoc]</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    <i>exact</i> mul_mem (hWU (prod_mem <b>fun</b> b _ =&gt; hLocal5 b)) (hdU a)</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  | algebraMap r =&gt; <i>exact</i> ⟨0, <b>by</b> <i>rw</i> [pow_zero, one_mul]; <i>exact</i> Subalgebra.algebraMap_mem _ r⟩</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  | add x z _ _ hx hz =&gt;</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    <i>obtain</i> ⟨k, hk⟩ := hx</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    <i>obtain</i> ⟨m, hm⟩ := hz</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <i>refine</i> ⟨k + m, ?_⟩</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <i>rw</i> [<b>show</b> D ^ (k + m) * (x + z) = D ^ m * (D ^ k * x) + D ^ k * (D ^ m * z) <b>by</b> <i>ring</i>]</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>    <i>exact</i> add_mem (mul_mem (pow_mem (hWU hMem3) _) hk) (mul_mem (pow_mem (hWU hMem3) _) hm)</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  | mul x z _ _ hx hz =&gt;</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <i>obtain</i> ⟨k, hk⟩ := hx</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    <i>obtain</i> ⟨m, hm⟩ := hz</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    <i>refine</i> ⟨k + m, ?_⟩</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    <i>rw</i> [<b>show</b> D ^ (k + m) * (x * z) = (D ^ k * x) * (D ^ m * z) <b>by</b> <i>ring</i>]</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    <i>exact</i> mul_mem hk hm</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a><b>theorem</b> <a href="../../graph/index.html#35770" title="Show dependencies">exists_adjoinValue</a> {g M : ℕ} {c : ℝ} (hL : QuotientBound g c M) :</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    ∃ δ : adjoinValue g M, δ ≠ 0 ∧ ∀ φ : adjoinValue g M →ₐ[ℂ] ℂ, φ δ ≠ 0 →</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>      ∃ x : siegelConeDomain g, x.1 none ≠ 0 ∧ ∀ F : adjoinValue g M, φ F = F.1.1 x := <b>by</b></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  <b>have</b> := finiteType_lemma hL</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  <i>obtain</i> ⟨N⟩ := thetaCharacteristicData_lemma hL</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  <b>have</b> hGiven := ThetaCharacteristicData.multivariatePolynomial_eq hL N</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  <b>have</b> hMem4 : ∀ i, N.coeffSum i ∈ adjoinValue g M := <b>fun</b> i =&gt;</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    Subalgebra.sum_mem _ <b>fun</b> a _ =&gt;</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>      Subalgebra.smul_mem _ (Algebra.subset_adjoin (mulValue3_mem M a)) _</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <b>let</b> w : SiegelConeIndex g → adjoinValue g M := <b>fun</b> i =&gt; ⟨N.coeffSum i, hMem4 i⟩</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <b>have</b> hEq4 : ∀ p, ((MvPolynomial.aeval w p : adjoinValue g M) : SiegelConeFunctions g) = MvPolynomial.aeval N.coeffSum p :=</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <b>fun</b> p =&gt; DFunLike.congr_fun (MvPolynomial.comp_aeval w (adjoinValue g M).val) p</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>  <b>have</b> hAll2 : ∀ a : adjoinValue g M, ∃ (ν : Polynomial (MvPolynomial (SiegelConeIndex g) ℂ))</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>      (δ : MvPolynomial (SiegelConeIndex g) ℂ), ν.Monic ∧ δ ≠ 0 ∧</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>      Polynomial.eval₂ (MvPolynomial.aeval w).toRingHom a ν = 0 ∧</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>      ∀ w₀, MvPolynomial.eval w₀ δ ≠ 0 → ∀ y₀ : ℂ, (ν.map (MvPolynomial.eval w₀)).eval y₀ = 0 →</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>        ∃ x : siegelConeDomain g, (∀ i, (N.coeffSum i).1 x = w₀ i) ∧ a.1.1 x = y₀ := <b>by</b></span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    <i>intro</i> a</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    <i>obtain</i> ⟨ν, δ, hm, hδ, hν, hx⟩ := hGiven a.1 a.2</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    <i>refine</i> ⟨ν, δ, hm, hδ, Subtype.val_injective ?_, hx⟩</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    <b>have</b> hc : ((adjoinValue g M).val : adjoinValue g M →+* SiegelConeFunctions g).comp</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>        (MvPolynomial.aeval w).toRingHom = (MvPolynomial.aeval N.coeffSum).toRingHom :=</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>      RingHom.ext <b>fun</b> p =&gt; hEq4 p</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    <b>have</b> := Polynomial.hom_eval₂ ν (MvPolynomial.aeval w).toRingHom</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>      ((adjoinValue g M).val : adjoinValue g M →+* SiegelConeFunctions g) a</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    <i>rw</i> [hc] at this</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    <i>exact</i> this.trans (hν.trans (ZeroMemClass.coe_zero _).symm)</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  <i>obtain</i> ⟨y, D, hD0, hPart3, hk⟩ := exists_adjoinRange_2 w <b>fun</b> a =&gt;</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    <b>let</b> ⟨ν, _, hm, _, hν, _⟩ := hAll2 a</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    ⟨ν, hm, hν⟩</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>  <i>obtain</i> ⟨ν, hPart4, -, hPart5, hPart6, hPart7⟩ := hAll2 y</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>  <b>have</b> hN : AlgebraicIndependent ℂ N.coeffSum := N.algebraicIndependentField</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>  <b>have</b> hNonzero : MvPolynomial.aeval w hPart4 ≠ 0 := <b>fun</b> h0 =&gt;</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>    hPart5 (hN (<b>by</b> <i>rw</i> [← hEq4, h0, map_zero, ZeroMemClass.coe_zero]))</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  <b>have</b> hNonzero2 : w none ≠ 0 := <b>fun</b> h0 =&gt; hN.ne_zero none (congrArg Subtype.val h0)</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <i>refine</i> ⟨D * MvPolynomial.aeval w hPart4 * w none, mul_ne_zero (mul_ne_zero hD0 hNonzero) hNonzero2, <b>fun</b> φ hφ =&gt; ?_⟩</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>  <i>rw</i> [map_mul, map_mul] at hφ</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>  <b>have</b> hNonzero3 : φ D ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hφ)</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>  <b>have</b> hNonzero4 : φ (MvPolynomial.aeval w hPart4) ≠ 0 := right_ne_zero_of_mul (left_ne_zero_of_mul hφ)</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>  <b>have</b> hφw : φ (w none) ≠ 0 := right_ne_zero_of_mul hφ</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>  set w₀ : SiegelConeIndex g → ℂ := <b>fun</b> i =&gt; φ (w i)</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>  <b>have</b> hEq5 : ∀ p, φ (MvPolynomial.aeval w p) = MvPolynomial.eval w₀ p := <b>fun</b> p =&gt; <b>by</b></span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    <i>rw</i> [← MvPolynomial.coe_aeval_eq_eval, ← AlgHom.comp_apply, MvPolynomial.comp_aeval]</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    <i>rfl</i></span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  <b>have</b> hZero : (ν.map (MvPolynomial.eval w₀)).eval (φ y) = 0 := <b>by</b></span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    <b>have</b> hc : (φ : adjoinValue g M →+* ℂ).comp (MvPolynomial.aeval w).toRingHom = MvPolynomial.eval w₀ :=</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>      RingHom.ext <b>fun</b> p =&gt; hEq5 p</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    <i>rw</i> [Polynomial.eval_map, ← hc, <b>show</b> φ y = (φ : adjoinValue g M →+* ℂ) y <b>from</b> <i>rfl</i>, ← Polynomial.hom_eval₂]</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    <i>change</i> φ _ = 0</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    <i>rw</i> [hPart6, map_zero]</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>  <i>obtain</i> ⟨x, hxw, hxy⟩ := hPart7 w₀ (<b>by</b> <i>rwa</i> [← hEq5]) (φ y) hZero</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>  <b>let</b> ev : adjoinValue g M →ₐ[ℂ] ℂ := (holomorphicFunctions.evaluationAt x).comp (adjoinValue g M).val</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  <b>have</b> hU : Algebra.adjoin ℂ (insert y (Set.range w)) ≤ AlgHom.equalizer φ ev := <b>by</b></span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    <i>refine</i> Algebra.adjoin_le ?_</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>    <i>rintro</i> _ (<i>rfl</i> | ⟨i, <i>rfl</i>⟩)</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>    · <i>exact</i> (AlgHom.mem_equalizer _ _ _).2 hxy.symm</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>    · <i>exact</i> (AlgHom.mem_equalizer _ _ _).2 (hxw i).symm</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>  <i>refine</i> ⟨x, <b>fun</b> hx0 =&gt; hφw ?_, <b>fun</b> F =&gt; ?_⟩</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>  · <i>rw</i> [<b>show</b> φ (w none) = holomorphicFunctions.evaluationAt x (N.coeffSum none) <b>from</b> (hxw none).symm, ThetaCharacteristicData.coeffSum,</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>      map_sum]</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>    <i>refine</i> Finset.sum_eq_zero <b>fun</b> a _ =&gt; ?_</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>    <i>rw</i> [map_smul]</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>    <i>change</i> _ • (scaledThetaConstant M a).1 x = 0</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>    <i>rw</i> [thetaNull_eq_2, hx0, zero_mul, smul_zero]</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>  · <i>obtain</i> ⟨k, hk'⟩ := hk F</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>    <b>have</b> h1 := (AlgHom.mem_equalizer _ _ _).1 (hU hk')</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>    <b>have</b> h2 := (AlgHom.mem_equalizer _ _ _).1 (hU (Algebra.adjoin_mono (Set.subset_insert _ _) hPart3))</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>    <i>rw</i> [map_mul, map_mul, map_pow, map_pow, h2] at h1</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>    <i>exact</i> mul_left_cancel₀ (pow_ne_zero _ (h2 ▸ hNonzero3)) h1</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a></span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a><b>theorem</b> <a href="../../graph/index.html#35771" title="Show dependencies">exists_adjoinValue_2</a> (h : NatBound_2) (g : ℕ) : ∃ M₀ : ℕ, ∀ M : ℕ, M₀ ≤ M → 0 &lt; M → 4 ∣ M →</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>    ∃ δ : adjoinValue g M, δ ≠ 0 ∧ ∀ φ : adjoinValue g M →ₐ[ℂ] ℂ, φ δ ≠ 0 →</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>      ∃ x : siegelConeDomain g, x.1 none ≠ 0 ∧ ∀ F : adjoinValue g M, φ F = F.1.1 x := <b>by</b></span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>  <i>obtain</i> ⟨c, M₀, hM⟩ := exists_quotientBound h g</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>  <i>exact</i> ⟨M₀, <b>fun</b> M hM₁ hNonneg_160 h4 =&gt; exists_adjoinValue (hM M hM₁ hNonneg_160 h4)⟩</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a></span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a><b>end</b> Arithmetic.AbelianHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

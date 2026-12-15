@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M52286 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>417 lines</span></div>
+<h1>P.M52286</h1>
+<div class="lean-file"><details class="lean-outline"><summary>10 declarations</summary><ul><li><a href="#L10"><span>10</span>logHeightFinrank_le_6</a></li><li><a href="#L22"><span>22</span>logHeightFinrank_le_2</a></li><li><a href="#L86"><span>86</span>multivariateCoeff_eq_zero_2</a></li><li><a href="#L130"><span>130</span>exists_asIdealFinrank</a></li><li><a href="#L230"><span>230</span>natAbs_eq_zero_2</a></li><li><a href="#L248"><span>248</span>univFilter_mem</a></li><li><a href="#L290"><span>290</span>exists_ideal_2</a></li><li><a href="#L321"><span>321</span>exists_asIdealPrimeIdeal</a></li><li><a href="#L371"><span>371</span>exists_primes</a></li><li><a href="#L399"><span>399</span>exists_primeIdealAsIdeal</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M13879.html" title="Open imported module">P.M13879</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.AbelianHeights</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> NumberField Height MvPolynomial IsDedekindDomain Module</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#45251" title="Show dependencies">logHeightFinrank_le_6</a> {L : <b>Type</b>} [Field L] [NumberField L] (n : ℤ) :</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    logHeight₁ (n : L) ≤ finrank ℚ L * Real.log |(n : ℝ)| := <b>by</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  <b>have</b> key : ∀ k : ℕ, logHeight₁ (k : L) ≤ finrank ℚ L * Real.log k := <b>by</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    <i>intro</i> k</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    <b>have</b> h := logHeight₁_sum_le (K := L) (Finset.range k) (<b>fun</b> _ =&gt; (1 : L))</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    <i>simp</i> only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one, logHeight₁_one,</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>      smul_zero, add_zero] at h</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>rwa</i> [totalWeight_eq_finrank L] at h</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>obtain</i> ⟨k, <i>rfl</i> | <i>rfl</i>⟩ := Int.eq_nat_or_neg n</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  · <i>simpa</i> using key k</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  · <i>simpa</i> using key k</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>public</b> <b>lemma</b> <a href="../../graph/index.html#45252" title="Show dependencies">logHeightFinrank_le_2</a> {L : <b>Type</b>} [Field L] [NumberField L] {ι : <b>Type</b>} [Fintype ι]</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    (ω : ι → L) (Φ : MvPolynomial ι ℤ) (D : ℕ) (c : ℝ) (hD : Φ.totalDegree ≤ D)</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    (hc : ∀ m, |(Φ.coeff m : ℝ)| ≤ c) (hc1 : 1 ≤ c) :</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    logHeight₁ (aeval ω Φ) ≤ ((D + 1 : ℝ) ^ Fintype.card ι) *</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>      (finrank ℚ L * (Fintype.card ι * Real.log (D + 1) + Real.log c) +</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>        D * ∑ f, logHeight₁ (ω f)) := <b>by</b></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  classical</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  set T := ∑ f, logHeight₁ (ω f) <b>with</b> hDef</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <b>have</b> hT : 0 ≤ T := Finset.sum_nonneg <b>fun</b> f _ =&gt; zero_le_logHeight₁ _</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <b>have</b> hNonneg : 0 ≤ Real.log c := Real.log_nonneg hc1</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <b>have</b> hn : (0 : ℝ) ≤ finrank ℚ L := <b>by</b> <i>positivity</i></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> hD0 : (0 : ℝ) ≤ D := Nat.cast_nonneg D</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <b>have</b> hNonneg2 : 0 ≤ Real.log (D + 1) := Real.log_nonneg (<b>by</b> <i>linarith</i>)</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <b>have</b> hBound : (1 : ℝ) ≤ (D + 1 : ℝ) ^ Fintype.card ι := one_le_pow₀ (<b>by</b> <i>linarith</i>)</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>have</b> hmf : ∀ m ∈ Φ.support, ∀ f, m f ≤ D := <b>fun</b> m hm f =&gt;</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    (monomial_le_degreeOf f hm).trans ((degreeOf_le_totalDegree Φ f).trans hD)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <b>have</b> hcard : (Φ.support.card : ℝ) ≤ (D + 1 : ℝ) ^ Fintype.card ι := <b>by</b></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    <b>have</b> : Φ.support.card ≤ (D + 1) ^ Fintype.card ι := <b>by</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      <i>calc</i> Φ.support.card ≤ (Finset.univ : Finset (ι → Fin (D + 1))).card := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>            <i>refine</i> Finset.card_le_card_of_injOn (<b>fun</b> m f =&gt; ⟨min (m f) D, <b>by</b> <i>omega</i>⟩)</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>              (<b>fun</b> _ _ =&gt; Finset.mem_univ _) ?_</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>            <i>intro</i> m hm m' hm' h</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>            <i>ext</i> f</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>            <b>have</b> h1 := hmf m hm f</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>            <b>have</b> h2 := hmf m' hm' f</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>            <b>have</b> h3 := congrArg Fin.val (congrFun h f)</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>            <i>simp</i> only at h3</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>            <i>omega</i></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>        _ = (D + 1) ^ Fintype.card ι := <b>by</b> <i>simp</i></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    exact_mod_cast this</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>have</b> hBound2 : Real.log Φ.support.card ≤ Fintype.card ι * Real.log (D + 1) := <b>by</b></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>rcases</i> Nat.eq_zero_or_pos Φ.support.card <b>with</b> h0 | h0</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    · <i>rw</i> [h0]; <i>simp</i> only [Nat.cast_zero, Real.log_zero]; <i>positivity</i></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    · <i>rw</i> [← Real.log_pow]</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>      <i>exact</i> Real.log_le_log (<b>by</b> exact_mod_cast h0) hcard</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> hMem : ∀ m ∈ Φ.support, logHeight₁ (algebraMap ℤ L (Φ.coeff m) * ∏ f, ω f ^ m f) ≤</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>      finrank ℚ L * Real.log c + D * T := <b>by</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <i>intro</i> m hm</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    <i>refine</i> (logHeight₁_mul_le _ _).trans (add_le_add ?_ ?_)</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    · <i>rw</i> [eq_intCast]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      <i>refine</i> (logHeightFinrank_le_6 _).trans (mul_le_mul_of_nonneg_left ?_ hn)</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      <b>have</b> : 0 &lt; |(Φ.coeff m : ℝ)| := <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>        <i>simpa</i> [abs_pos] using (MvPolynomial.mem_support_iff.mp hm)</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>      <i>exact</i> Real.log_le_log this (hc m)</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    · <i>refine</i> (logHeight₁_prod_le _ _).trans ?_</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      <i>rw</i> [hDef, Finset.mul_sum]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>      <i>refine</i> Finset.sum_le_sum <b>fun</b> f _ =&gt; ?_</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>      <i>rw</i> [logHeight₁_pow]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>      <i>exact</i> mul_le_mul_of_nonneg_right (<b>by</b> exact_mod_cast hmf m hm f) (zero_le_logHeight₁ _)</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>rw</i> [aeval_def, eval₂_eq']</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>refine</i> (logHeight₁_sum_le _ _).trans ?_</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>rw</i> [totalWeight_eq_finrank L]</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>have</b> hsum := Finset.sum_le_card_nsmul _ _ _ hMem</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>rw</i> [nsmul_eq_mul] at hsum</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> h1 : (finrank ℚ L : ℝ) * Real.log Φ.support.card ≤</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>      finrank ℚ L * (Fintype.card ι * Real.log (D + 1)) := mul_le_mul_of_nonneg_left hBound2 hn</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> h2 : (Φ.support.card : ℝ) * (finrank ℚ L * Real.log c + D * T) ≤</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>      (D + 1 : ℝ) ^ Fintype.card ι * (finrank ℚ L * Real.log c + D * T) :=</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    mul_le_mul_of_nonneg_right hcard (<b>by</b> <i>positivity</i>)</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> h3 : (finrank ℚ L : ℝ) * (Fintype.card ι * Real.log (D + 1)) ≤</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>      (D + 1 : ℝ) ^ Fintype.card ι * (finrank ℚ L * (Fintype.card ι * Real.log (D + 1))) :=</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    le_mul_of_one_le_left (<b>by</b> <i>positivity</i>) hBound</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <i>nlinarith</i></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#45253" title="Show dependencies">multivariateCoeff_eq_zero_2</a> {ι : <b>Type</b>} [DecidableEq ι] (M : ℕ) (hM : 1 ≤ M)</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    (T : Finset ι) :</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    (∀ m, |(((∏ j ∈ T, (1 - X j ^ M : MvPolynomial ι ℤ)).coeff m : ℤ) : ℝ)| ≤ 1) ∧</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      ∀ m j, j ∉ T → m j ≠ 0 → (∏ j ∈ T, (1 - X j ^ M : MvPolynomial ι ℤ)).coeff m = 0 := <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  <i>induction</i> T using Finset.induction_on <b>with</b></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  | empty =&gt;</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>refine</i> ⟨<b>fun</b> m =&gt; ?_, <b>fun</b> m j _ hm =&gt; ?_⟩</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    · <i>simp</i> only [Finset.prod_empty, coeff_one]</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>      split_ifs &lt;;&gt; <i>simp</i></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    · <i>simp</i> only [Finset.prod_empty, coeff_one]</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      <i>rw</i> [ite_eq_right_iff]</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>      <i>rintro</i> <i>rfl</i></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      <i>exact</i> absurd <i>rfl</i> hm</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  | insert a T hLocal ih =&gt;</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <i>obtain</i> ⟨hb, hs⟩ := ih</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <i>rw</i> [Finset.prod_insert hLocal]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    set p := ∏ j ∈ T, (1 - X j ^ M : MvPolynomial ι ℤ)</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <b>have</b> key : ∀ m, ((1 - X a ^ M) * p).coeff m =</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>        p.coeff m - <b>if</b> Finsupp.single a M ≤ m <b>then</b> p.coeff (m - Finsupp.single a M) <b>else</b> 0 := <b>by</b></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>      <i>intro</i> m</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      <i>rw</i> [sub_mul, one_mul, coeff_sub, mul_comm, X_pow_eq_monomial, coeff_mul_monomial']</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      <i>simp</i></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>refine</i> ⟨<b>fun</b> m =&gt; ?_, <b>fun</b> m j hj hm =&gt; ?_⟩</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    · <i>rw</i> [key]</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      split_ifs <b>with</b> h</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      · <b>have</b> hNonzero : m a ≠ 0 := <b>by</b></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>          <b>have</b> := h a</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>          <i>simp</i> only [Finsupp.single_eq_same] at this</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>          <i>omega</i></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>        <i>rw</i> [hs m a hLocal hNonzero, zero_sub]</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>        push_cast</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>        <i>rw</i> [abs_neg]</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>        <i>exact</i> hb _</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>      · <i>simpa</i> using hb m</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    · <i>rw</i> [key]</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>      <b>have</b> hNe : j ≠ a := <b>fun</b> h =&gt; hj (h ▸ Finset.mem_insert_self _ _)</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      <b>have</b> hNotMem : j ∉ T := <b>fun</b> h =&gt; hj (Finset.mem_insert_of_mem h)</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>      <i>rw</i> [hs m j hNotMem hm]</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      split_ifs <b>with</b> h</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>      · <i>rw</i> [hs _ j hNotMem]</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>        · <i>simp</i></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>        · <i>simpa</i> [Finsupp.single_apply, Ne.symm hNe] using hm</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>      · <i>simp</i></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a><b>public</b> <b>lemma</b> <a href="../../graph/index.html#45254" title="Show dependencies">exists_asIdealFinrank</a> (d g : ℕ) (ι : <b>Type</b>) [Fintype ι] :</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    ∃ D : ℕ, ∀ (L : <b>Type</b>) [Field L] [NumberField L], finrank ℚ L ≤ d →</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>      ∀ (ω : ι → 𝓞 L) (q : ℕ), q.Prime → q ≤ d →</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>      (∀ w : HeightOneSpectrum (𝓞 L), (q : 𝓞 L) ∈ w.asIdeal → ∃ f, ω f ∉ w.asIdeal) →</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>      ∃ Φ : ι → MvPolynomial ι ℤ, (∀ f, (Φ f).totalDegree ≤ D) ∧</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>        (∀ f m, |(((Φ f).coeff m : ℤ) : ℝ)| ≤ 1) ∧</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>        ∀ w : HeightOneSpectrum (𝓞 L), (q : 𝓞 L) ∈ w.asIdeal →</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>          ∑ f, aeval ω (Φ f) * ω f ^ g ∉ w.asIdeal := <b>by</b></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  classical</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  set M := (g + 1) * (d ^ d).factorial <b>with</b> hM</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>have</b> hM1 : 1 ≤ M := Nat.one_le_iff_ne_zero.mpr (<b>by</b> <i>positivity</i>)</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <b>have</b> hBound3 : g ≤ M := le_trans (Nat.le_succ g) (Nat.le_mul_of_pos_right _ (Nat.factorial_pos _))</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  set σ := Fintype.equivFin ι</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <i>refine</i> ⟨(Fintype.card ι + 1) * M, ?_⟩</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <i>intro</i> L _ _ hL ω q hq hArg hω</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <b>let</b> Φ : ι → MvPolynomial ι ℤ := <b>fun</b> f =&gt;</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    X f ^ (M - g) * ∏ j ∈ Finset.univ.filter (<b>fun</b> j =&gt; σ j &lt; σ f), (1 - X j ^ M)</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <i>refine</i> ⟨Φ, <b>fun</b> f =&gt; ?_, <b>fun</b> f m =&gt; ?_, <b>fun</b> w hw =&gt; ?_⟩</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  ·</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    <b>have</b> h1 : ∀ j, (1 - X j ^ M : MvPolynomial ι ℤ).totalDegree ≤ M := <b>fun</b> j =&gt;</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>      (totalDegree_sub _ _).trans (<b>by</b> <i>simp</i>)</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>calc</i> (Φ f).totalDegree</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>        ≤ (X f ^ (M - g) : MvPolynomial ι ℤ).totalDegree +</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>            (∏ j ∈ Finset.univ.filter (<b>fun</b> j =&gt; σ j &lt; σ f), (1 - X j ^ M :</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>              MvPolynomial ι ℤ)).totalDegree := totalDegree_mul _ _</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>      _ ≤ M + Fintype.card ι * M := <b>by</b></span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>          <i>gcongr</i></span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>          · <i>rw</i> [totalDegree_X_pow]</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>            <i>omega</i></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>          · <i>refine</i> (totalDegree_finsetProd _ _).trans ?_</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>            <i>refine</i> (Finset.sum_le_card_nsmul _ _ M <b>fun</b> j _ =&gt; h1 j).trans ?_</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>            <i>rw</i> [smul_eq_mul]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>            <i>gcongr</i></span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>            <i>exact</i> Finset.card_filter_le _ _</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>      _ = (Fintype.card ι + 1) * M := <b>by</b> <i>ring</i></span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  ·</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    <i>obtain</i> ⟨hb, -⟩ := multivariateCoeff_eq_zero_2 M hM1 (Finset.univ.filter (<b>fun</b> j =&gt; σ j &lt; σ f))</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <i>change</i> |(((X f ^ (M - g) * ∏ j ∈ Finset.univ.filter (<b>fun</b> j =&gt; σ j &lt; σ f),</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>      (1 - X j ^ M : MvPolynomial ι ℤ)).coeff m : ℤ) : ℝ)| ≤ 1</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <i>rw</i> [mul_comm, X_pow_eq_monomial, coeff_mul_monomial']</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    split_ifs</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    · <i>simpa</i> using hb _</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    · <i>simp</i></span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  ·</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    <i>intro</i> hmem</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    set F := 𝓞 L ⧸ w.asIdeal</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    <b>let</b> _ : Field F := Ideal.Quotient.field w.asIdeal</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <b>let</b> _ : Fintype F := Fintype.ofFinite F</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    set π := Ideal.Quotient.mk w.asIdeal</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    <b>have</b> hcard : Fintype.card F ≤ d ^ d := <b>by</b></span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>      <b>have</b> hdvd : ((Ideal.absNorm w.asIdeal : ℕ) : ℤ) ∣ Algebra.norm ℤ (q : 𝓞 L) :=</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>        Ideal.absNorm_dvd_norm_of_mem hw</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>      <i>rw</i> [<b>show</b> (q : 𝓞 L) = algebraMap ℤ (𝓞 L) (q : ℤ) <b>by</b> <i>simp</i>, Algebra.norm_algebraMap,</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>        RingOfIntegers.rank] at hdvd</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>      <b>have</b> hDvd : Ideal.absNorm w.asIdeal ∣ q ^ finrank ℚ L := <b>by</b> exact_mod_cast hdvd</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>      <b>have</b> hpos : 0 &lt; q ^ finrank ℚ L := pow_pos hq.pos _</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>      <b>have</b> habs : Ideal.absNorm w.asIdeal = Fintype.card F := <b>by</b></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>        <i>rw</i> [Ideal.absNorm_apply, Submodule.cardQuot_apply, Nat.card_eq_fintype_card]</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>      <i>rw</i> [← habs]</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>      <i>calc</i> Ideal.absNorm w.asIdeal ≤ q ^ finrank ℚ L := Nat.le_of_dvd hpos hDvd</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>        _ ≤ q ^ d := Nat.pow_le_pow_right hq.pos hL</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>        _ ≤ d ^ d := Nat.pow_le_pow_left hArg d</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    <b>have</b> hNonzero2 : ∀ a : F, a ≠ 0 → a ^ M = 1 := <b>by</b></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>      <i>intro</i> a ha</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>      <b>have</b> h1 : a ^ (Fintype.card F - 1) = 1 := FiniteField.pow_card_sub_one_eq_one a ha</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>      <b>have</b> h2 : 1 &lt; Fintype.card F := Fintype.one_lt_card</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>      <b>have</b> hDvd2 : Fintype.card F - 1 ∣ M :=</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>        (Nat.dvd_factorial (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>)).trans (Dvd.intro_left _ <i>rfl</i>)</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>      <i>obtain</i> ⟨k, hk⟩ := hDvd2</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>      <i>rw</i> [hk, pow_mul, h1, one_pow]</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    <i>obtain</i> ⟨f₀, hf₀, hPart⟩ := (Finset.univ.filter (<b>fun</b> f =&gt; ω f ∉ w.asIdeal)).exists_min_image σ</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>      (<b>by</b> <i>obtain</i> ⟨f, hf⟩ := hω w hw; <i>exact</i> ⟨f, <b>by</b> <i>simp</i> [hf]⟩)</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <i>simp</i> only [Finset.mem_filter, Finset.mem_univ, true_and] at hf₀ hPart</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    <b>have</b> hbelow : ∀ j, σ j &lt; σ f₀ → π (ω j) = 0 := <b>by</b></span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>      <i>intro</i> j hj</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>      <i>rw</i> [Ideal.Quotient.eq_zero_iff_mem]</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>      by_contra hContradiction2</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>      <i>exact</i> absurd (hPart j hContradiction2) (not_le.mpr hj)</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    <b>have</b> hOne : π (ω f₀) ^ M = 1 := hNonzero2 _ (<b>by</b> <i>rwa</i> [Ne, Ideal.Quotient.eq_zero_iff_mem])</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    <b>have</b> hsum : π (∑ f, aeval ω (Φ f) * ω f ^ g) = 1 := <b>by</b></span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>      <b>have</b> hMem : ∀ f, π (aeval ω (Φ f) * ω f ^ g) = π (ω f) ^ M *</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>          ∏ j ∈ Finset.univ.filter (<b>fun</b> j =&gt; σ j &lt; σ f), (1 - π (ω j) ^ M) := <b>by</b></span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>        <i>intro</i> f</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>        <i>simp</i> only [Φ, map_mul, map_pow, map_prod, map_sub, map_one, aeval_X]</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>        <i>rw</i> [mul_right_comm, ← pow_add, Nat.sub_add_cancel hBound3]</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>      <i>rw</i> [map_sum, Finset.sum_eq_single f₀]</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>      · <i>rw</i> [hMem, hOne, one_mul]</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>        <i>refine</i> Finset.prod_eq_one <b>fun</b> j hj =&gt; ?_</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>        <i>simp</i> only [Finset.mem_filter, Finset.mem_univ, true_and] at hj</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>        <i>rw</i> [hbelow j hj, zero_pow (<b>by</b> <i>omega</i>), sub_zero]</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>      · <i>intro</i> f _ hf</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>        <i>rw</i> [hMem]</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>        <i>rcases</i> lt_or_gt_of_ne (σ.injective.ne hf) <b>with</b> h | h</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>        · <i>rw</i> [hbelow f h, zero_pow (<b>by</b> <i>omega</i>), zero_mul]</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>        · <i>refine</i> mul_eq_zero_of_right _ (Finset.prod_eq_zero (i := f₀) (<b>by</b> <i>simp</i> [h]) ?_)</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>          <i>rw</i> [hOne, sub_self]</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>      · <i>simp</i></span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    <i>rw</i> [(Ideal.Quotient.eq_zero_iff_mem).mpr hmem] at hsum</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>    <i>exact</i> zero_ne_one hsum</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a></span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#45255" title="Show dependencies">natAbs_eq_zero_2</a> {R : <b>Type</b>*} [CommRing R] (P : Ideal R) (hP : P ≠ ⊤)</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>    {q : ℕ} (hq : q.Prime) (hMem2 : (q : R) ∈ P) (m : ℤ) (hm1 : -(q : ℤ) &lt; m) (hStrict : m &lt; q)</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    (hm : (m : R) ∈ P) : m = 0 := <b>by</b></span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  by_contra h0</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  <b>have</b> hlt : m.natAbs &lt; q := <b>by</b> <i>omega</i></span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>  <b>have</b> hpos : 0 &lt; m.natAbs := Int.natAbs_pos.mpr h0</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>  <b>have</b> hDvd3 : ¬ q ∣ m.natAbs := <b>fun</b> h =&gt; absurd (Nat.le_of_dvd hpos h) (<b>by</b> <i>omega</i>)</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>  <b>have</b> hcop : IsCoprime m (q : ℤ) := <b>by</b></span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    <i>rw</i> [Int.isCoprime_iff_gcd_eq_one, Int.gcd_eq_natAbs]</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    <i>simpa</i> using ((Nat.Prime.coprime_iff_not_dvd hq).mpr hDvd3).symm</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>  <i>obtain</i> ⟨a, b, hab⟩ := hcop</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>  <b>have</b> h1 : ((a * m + b * q : ℤ) : R) ∈ P := <b>by</b></span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>    push_cast</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    <i>exact</i> P.add_mem (P.mul_mem_left _ hm) (P.mul_mem_left _ hMem2)</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  <i>rw</i> [hab, Int.cast_one] at h1</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  <i>exact</i> hP ((Ideal.eq_top_iff_one P).mpr h1)</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a></span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a><b>open</b> <b>scoped</b> Classical <b>in</b></span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#45256" title="Show dependencies">univFilter_mem</a> {R : <b>Type</b>*} [CommRing R] {ι : <b>Type</b>*} [Fintype ι]</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    (P : Ideal R) [hPp : P.IsPrime] (ω : ι → R) (g d q : ℕ) (hq : q.Prime)</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>    (hMem3 : d &lt; q) (hMem2 : (q : R) ∈ P) (f₀ : ι) (hf₀ : ω f₀ ∉ P) :</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>    (Finset.univ.filter <b>fun</b> l : ι → Fin (d + 1) =&gt; ∑ f, ((l f : ℕ) : R) * ω f ^ g ∈ P).card ≤</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>      (d + 1) ^ (Fintype.card ι - 1) := <b>by</b></span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>  classical</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>  <b>have</b> key : Set.InjOn (<b>fun</b> (l : ι → Fin (d + 1)) (f : {f // f ≠ f₀}) =&gt; l f)</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>      (Finset.univ.filter <b>fun</b> l : ι → Fin (d + 1) =&gt; ∑ f, ((l f : ℕ) : R) * ω f ^ g ∈ P) := <b>by</b></span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>    <i>intro</i> l hl l' hl' heq</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>    replace hl := (Finset.mem_filter.mp (Finset.mem_coe.mp hl)).2</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>    replace hl' := (Finset.mem_filter.mp (Finset.mem_coe.mp hl')).2</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>    <b>have</b> hoff : ∀ f, f ≠ f₀ → l f = l' f := <b>fun</b> f hf =&gt; congrFun heq ⟨f, hf⟩</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>    <b>have</b> hdiff : ((((l f₀ : ℕ) : ℤ) - ((l' f₀ : ℕ) : ℤ) : ℤ) : R) * ω f₀ ^ g ∈ P := <b>by</b></span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>      <b>have</b> hsub : ∑ f, ((l f : ℕ) : R) * ω f ^ g - ∑ f, ((l' f : ℕ) : R) * ω f ^ g =</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>          ((((l f₀ : ℕ) : ℤ) - ((l' f₀ : ℕ) : ℤ) : ℤ) : R) * ω f₀ ^ g := <b>by</b></span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>        <i>rw</i> [← Finset.sum_sub_distrib, Finset.sum_eq_single f₀]</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>        · push_cast</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>          <i>ring</i></span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>        · <i>intro</i> f _ hf</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>          <i>rw</i> [hoff f hf]</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>          <i>ring</i></span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>        · <i>simp</i></span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>      <i>rw</i> [← hsub]</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>      <i>exact</i> P.sub_mem hl hl'</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>    <b>have</b> hm : ((((l f₀ : ℕ) : ℤ) - ((l' f₀ : ℕ) : ℤ) : ℤ) : R) ∈ P := <b>by</b></span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>      <i>rcases</i> hPp.mem_or_mem hdiff <b>with</b> h | h</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>      · <i>exact</i> h</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>      · <i>exact</i> absurd (hPp.mem_of_pow_mem g h) hf₀</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>    <b>have</b> hStep := (l f₀).isLt</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>    <b>have</b> hStep2 := (l' f₀).isLt</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>    <b>have</b> h0 := natAbs_eq_zero_2 P hPp.ne_top hq hMem2 _ (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>) hm</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>    <i>funext</i> f</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>    by_cases hf : f = f₀</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>    · <i>rw</i> [hf]</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>      <i>apply</i> Fin.ext</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>      <i>omega</i></span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>    · <i>exact</i> hoff f hf</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>  <i>calc</i> _ ≤ (Finset.univ : Finset ({f // f ≠ f₀} → Fin (d + 1))).card :=</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>        Finset.card_le_card_of_injOn _ (<b>fun</b> _ _ =&gt; Finset.mem_coe.mpr (Finset.mem_univ _)) key</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>    _ = (d + 1) ^ (Fintype.card ι - 1) := <b>by</b></span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>        <i>simp</i> [Fintype.card_subtype_compl, Fintype.card_fin]</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a></span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#45257" title="Show dependencies">exists_ideal_2</a> (L : <b>Type</b>) [Field L] [NumberField L] (q : ℕ)</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>    (hq : q.Prime) : ∃ T : Finset (Ideal (𝓞 L)), T.card ≤ finrank ℚ L ∧</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>      ∀ w : HeightOneSpectrum (𝓞 L), (q : 𝓞 L) ∈ w.asIdeal → w.asIdeal ∈ T := <b>by</b></span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>  classical</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>  set p : Ideal ℤ := Ideal.span {(q : ℤ)} <b>with</b> hp</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>  <b>have</b> hirr : Irreducible (q : ℤ) := (Nat.prime_iff_prime_int.mp hq).irreducible</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>  <b>have</b> hLocal2 : p.IsMaximal := PrincipalIdealRing.isMaximal_of_irreducible hirr</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>  <b>have</b> hfin := IsDedekindDomain.primesOver_finite p (𝓞 L)</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>  <b>let</b> _ : Fintype (p.primesOver (𝓞 L)) := hfin.fintype</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>  <i>refine</i> ⟨hfin.toFinset, ?_, ?_⟩</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>  · <b>have</b> hsum := Ideal.sum_ramification_inertia_eq_finrank p (𝓞 L)</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>    <i>rw</i> [Set.Finite.card_toFinset hfin]</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>    <i>calc</i> Fintype.card (p.primesOver (𝓞 L)) = ∑ _Q : p.primesOver (𝓞 L), 1 := <b>by</b> <i>simp</i></span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>      _ ≤ ∑ Q : p.primesOver (𝓞 L), Q.1.ramificationIdx ℤ * Q.1.inertiaDeg ℤ := <b>by</b></span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>          <i>apply</i> Finset.sum_le_sum</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>          <i>intro</i> Q _</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>          <b>have</b> : Q.1.IsPrime := Q.2.1</span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>          <b>have</b> h1 := Ideal.ramificationIdx_pos Q.1 ℤ</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>          <b>have</b> h2 := Ideal.inertiaDeg_pos Q.1 ℤ</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>          <i>nlinarith</i></span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>      _ = finrank ℤ (𝓞 L) := hsum</span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>      _ = finrank ℚ L := RingOfIntegers.rank L</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>  · <i>intro</i> w hw</span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a>    <i>rw</i> [Set.Finite.mem_toFinset]</span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a>    <i>refine</i> ⟨w.isPrime, ⟨?_⟩⟩</span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>    <i>rw</i> [Ideal.under_def]</span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>    <b>have</b> hle : p ≤ Ideal.comap (algebraMap ℤ (𝓞 L)) w.asIdeal := <b>by</b></span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>      <i>rw</i> [hp, Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe, Ideal.mem_comap]</span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>      <i>simpa</i> using hw</span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a>    <i>exact</i> hLocal2.eq_of_le (Ideal.comap_ne_top _ w.isPrime.ne_top) hle</span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a></span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a><b>public</b> <b>lemma</b> <a href="../../graph/index.html#45258" title="Show dependencies">exists_asIdealPrimeIdeal</a> (d g : ℕ) (ι : <b>Type</b>) [Fintype ι] (L : <b>Type</b>) [Field L]</span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a>    [NumberField L] (hL : finrank ℚ L ≤ d) (ω : ι → 𝓞 L) (q : ℕ) (hq : q.Prime) (hMem3 : d &lt; q)</span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>    (hω : ∀ w : HeightOneSpectrum (𝓞 L), (q : 𝓞 L) ∈ w.asIdeal → ∃ f, ω f ∉ w.asIdeal) :</span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>    ∃ l : ι → ℕ, (∀ f, l f ≤ d) ∧ ∀ w : HeightOneSpectrum (𝓞 L), (q : 𝓞 L) ∈ w.asIdeal →</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a>      ∑ f, (l f : 𝓞 L) * ω f ^ g ∉ w.asIdeal := <b>by</b></span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a>  classical</span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>  <i>obtain</i> ⟨T, hTcard, hT⟩ := exists_ideal_2 L q hq</span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a>  set T' := T.filter <b>fun</b> P =&gt; P.IsPrime ∧ (q : 𝓞 L) ∈ P ∧ ∃ f, ω f ∉ P</span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a>  <b>have</b> hLocal3 : (Finset.univ.filter <b>fun</b> l : ι → Fin (d + 1) =&gt;</span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>      ∃ P ∈ T', ∑ f, ((l f : ℕ) : 𝓞 L) * ω f ^ g ∈ P).card &lt; (d + 1) ^ Fintype.card ι := <b>by</b></span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>    <i>rcases</i> T'.eq_empty_or_nonempty <b>with</b> hE | ⟨P₀, hP₀⟩</span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a>    · <i>simp</i> [hE]</span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a>    <b>have</b> hι : 0 &lt; Fintype.card ι := <b>by</b></span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a>      <i>obtain</i> ⟨f, -⟩ := (Finset.mem_filter.mp hP₀).2.2.2</span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a>      <i>exact</i> Fintype.card_pos_iff.mpr ⟨f⟩</span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>    <i>calc</i> _ ≤ ∑ P ∈ T', (Finset.univ.filter <b>fun</b> l : ι → Fin (d + 1) =&gt;</span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>          ∑ f, ((l f : ℕ) : 𝓞 L) * ω f ^ g ∈ P).card := <b>by</b></span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a>          <i>refine</i> (Finset.card_le_card ?_).trans Finset.card_biUnion_le</span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a>          <i>intro</i> l hl</span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>          <i>simp</i> only [Finset.mem_filter, Finset.mem_biUnion, Finset.mem_univ, true_and] at hl ⊢</span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a>          <i>exact</i> hl</span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>      _ ≤ ∑ _P ∈ T', (d + 1) ^ (Fintype.card ι - 1) := <b>by</b></span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>          <i>apply</i> Finset.sum_le_sum</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a>          <i>intro</i> P hP</span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a>          <i>obtain</i> ⟨-, hPp, hMem2, f₀, hf₀⟩ := Finset.mem_filter.mp hP</span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a>          <i>exact</i> univFilter_mem P ω g d q hq hMem3 hMem2 f₀ hf₀</span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a>      _ = T'.card * (d + 1) ^ (Fintype.card ι - 1) := <b>by</b> <i>simp</i></span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a>      _ ≤ d * (d + 1) ^ (Fintype.card ι - 1) := <b>by</b></span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a>          <i>gcongr</i></span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a>          <i>exact</i> (Finset.card_filter_le _ _).trans (hTcard.trans hL)</span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a>      _ &lt; (d + 1) * (d + 1) ^ (Fintype.card ι - 1) := <b>by</b></span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>          <b>have</b> : 0 &lt; (d + 1) ^ (Fintype.card ι - 1) := <b>by</b> <i>positivity</i></span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a>          <i>nlinarith</i></span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a>      _ = (d + 1) ^ Fintype.card ι := <b>by</b></span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a>          <i>rw</i> [← pow_succ']</span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a>          <i>congr</i> 1</span>
+<span id="L357"><a href="#L357" aria-label="Line 357"></a>          <i>omega</i></span>
+<span id="L358"><a href="#L358" aria-label="Line 358"></a>  <i>obtain</i> ⟨l, -, hl⟩ : ∃ l ∈ Finset.univ, l ∉ (Finset.univ.filter <b>fun</b> l : ι → Fin (d + 1) =&gt;</span>
+<span id="L359"><a href="#L359" aria-label="Line 359"></a>      ∃ P ∈ T', ∑ f, ((l f : ℕ) : 𝓞 L) * ω f ^ g ∈ P) := <b>by</b></span>
+<span id="L360"><a href="#L360" aria-label="Line 360"></a>    by_contra hcon</span>
+<span id="L361"><a href="#L361" aria-label="Line 361"></a>    push Not at hcon</span>
+<span id="L362"><a href="#L362" aria-label="Line 362"></a>    <b>have</b> : (Finset.univ : Finset (ι → Fin (d + 1))) ⊆ _ := <b>fun</b> l hl =&gt; hcon l hl</span>
+<span id="L363"><a href="#L363" aria-label="Line 363"></a>    <b>have</b> := Finset.card_le_card this</span>
+<span id="L364"><a href="#L364" aria-label="Line 364"></a>    <i>simp</i> at this</span>
+<span id="L365"><a href="#L365" aria-label="Line 365"></a>    <i>omega</i></span>
+<span id="L366"><a href="#L366" aria-label="Line 366"></a>  <i>refine</i> ⟨<b>fun</b> f =&gt; (l f : ℕ), <b>fun</b> f =&gt; Nat.lt_succ_iff.mp (l f).isLt, <b>fun</b> w hw hmem =&gt; hl ?_⟩</span>
+<span id="L367"><a href="#L367" aria-label="Line 367"></a>  <i>obtain</i> ⟨f, hf⟩ := hω w hw</span>
+<span id="L368"><a href="#L368" aria-label="Line 368"></a>  <i>exact</i> Finset.mem_filter.mpr ⟨Finset.mem_univ _, w.asIdeal,</span>
+<span id="L369"><a href="#L369" aria-label="Line 369"></a>    Finset.mem_filter.mpr ⟨hT w hw, w.isPrime, hw, f, hf⟩, hmem⟩</span>
+<span id="L370"><a href="#L370" aria-label="Line 370"></a></span>
+<span id="L371"><a href="#L371" aria-label="Line 371"></a><b>public</b> <b>lemma</b> <a href="../../graph/index.html#45259" title="Show dependencies">exists_primes</a> (S : Finset Nat.Primes) : ∃ e : Nat.Primes → ℤ,</span>
+<span id="L372"><a href="#L372" aria-label="Line 372"></a>    (∀ q ∈ S, ((q : ℕ) : ℤ) ∣ e q - 1) ∧ (∀ q ∈ S, ∀ p ∈ S, p ≠ q → ((p : ℕ) : ℤ) ∣ e q) ∧</span>
+<span id="L373"><a href="#L373" aria-label="Line 373"></a>    ∀ q ∈ S, 0 ≤ e q ∧ e q ≤ ∏ p ∈ S, ((p : ℕ) : ℤ) := <b>by</b></span>
+<span id="L374"><a href="#L374" aria-label="Line 374"></a>  classical</span>
+<span id="L375"><a href="#L375" aria-label="Line 375"></a>  <b>let</b> N : Nat.Primes → ℕ := <b>fun</b> q =&gt; ∏ p ∈ S.erase q, (p : ℕ)</span>
+<span id="L376"><a href="#L376" aria-label="Line 376"></a>  <i>refine</i> ⟨<b>fun</b> q =&gt; ((N q * ((N q : ZMod (q : ℕ))⁻¹).val : ℕ) : ℤ), ?_, ?_, ?_⟩</span>
+<span id="L377"><a href="#L377" aria-label="Line 377"></a>  · <i>intro</i> q hq</span>
+<span id="L378"><a href="#L378" aria-label="Line 378"></a>    <b>have</b> : NeZero (q : ℕ) := ⟨q.2.ne_zero⟩</span>
+<span id="L379"><a href="#L379" aria-label="Line 379"></a>    <b>have</b> hcop : Nat.Coprime (N q) q := <b>by</b></span>
+<span id="L380"><a href="#L380" aria-label="Line 380"></a>      <i>refine</i> Nat.Coprime.prod_left <b>fun</b> p hp =&gt; ?_</span>
+<span id="L381"><a href="#L381" aria-label="Line 381"></a>      <i>exact</i> (Nat.coprime_primes p.2 q.2).mpr <b>fun</b> h =&gt; (Finset.ne_of_mem_erase hp) (Subtype.ext h)</span>
+<span id="L382"><a href="#L382" aria-label="Line 382"></a>    <i>rw</i> [← ZMod.intCast_zmod_eq_zero_iff_dvd]</span>
+<span id="L383"><a href="#L383" aria-label="Line 383"></a>    push_cast</span>
+<span id="L384"><a href="#L384" aria-label="Line 384"></a>    <i>rw</i> [ZMod.natCast_zmod_val, ZMod.coe_mul_inv_eq_one _ hcop, sub_self]</span>
+<span id="L385"><a href="#L385" aria-label="Line 385"></a>  · <i>intro</i> q hq p hp hpq</span>
+<span id="L386"><a href="#L386" aria-label="Line 386"></a>    <b>have</b> hdvd : (p : ℕ) ∣ N q := Finset.dvd_prod_of_mem _ (Finset.mem_erase.mpr ⟨hpq, hp⟩)</span>
+<span id="L387"><a href="#L387" aria-label="Line 387"></a>    <i>exact</i> Int.natCast_dvd_natCast.mpr (hdvd.mul_right _)</span>
+<span id="L388"><a href="#L388" aria-label="Line 388"></a>  · <i>intro</i> q hq</span>
+<span id="L389"><a href="#L389" aria-label="Line 389"></a>    <b>have</b> : NeZero (q : ℕ) := ⟨q.2.ne_zero⟩</span>
+<span id="L390"><a href="#L390" aria-label="Line 390"></a>    <i>refine</i> ⟨<b>by</b> <i>positivity</i>, ?_⟩</span>
+<span id="L391"><a href="#L391" aria-label="Line 391"></a>    <b>have</b> hlt : ((N q : ZMod (q : ℕ))⁻¹).val ≤ q := (ZMod.val_lt _).le</span>
+<span id="L392"><a href="#L392" aria-label="Line 392"></a>    <b>have</b> hP : N q * (q : ℕ) = ∏ p ∈ S, (p : ℕ) :=</span>
+<span id="L393"><a href="#L393" aria-label="Line 393"></a>      Finset.prod_erase_mul S (<b>fun</b> p : Nat.Primes =&gt; (p : ℕ)) hq</span>
+<span id="L394"><a href="#L394" aria-label="Line 394"></a>    <b>have</b> : N q * ((N q : ZMod (q : ℕ))⁻¹).val ≤ ∏ p ∈ S, (p : ℕ) :=</span>
+<span id="L395"><a href="#L395" aria-label="Line 395"></a>      hP ▸ Nat.mul_le_mul_left _ hlt</span>
+<span id="L396"><a href="#L396" aria-label="Line 396"></a>    <i>change</i> ((N q * ((N q : ZMod (q : ℕ))⁻¹).val : ℕ) : ℤ) ≤ ∏ p ∈ S, ((p : ℕ) : ℤ)</span>
+<span id="L397"><a href="#L397" aria-label="Line 397"></a>    exact_mod_cast this</span>
+<span id="L398"><a href="#L398" aria-label="Line 398"></a></span>
+<span id="L399"><a href="#L399" aria-label="Line 399"></a><b>public</b> <b>lemma</b> <a href="../../graph/index.html#45260" title="Show dependencies">exists_primeIdealAsIdeal</a> (L : <b>Type</b>) [Field L] [NumberField L] (q : ℕ)</span>
+<span id="L400"><a href="#L400" aria-label="Line 400"></a>    (hq : q.Prime) : ∃ w : HeightOneSpectrum (𝓞 L), (q : 𝓞 L) ∈ w.asIdeal := <b>by</b></span>
+<span id="L401"><a href="#L401" aria-label="Line 401"></a>  <b>have</b> hContradiction : Ideal.span {(q : 𝓞 L)} ≠ ⊤ := <b>by</b></span>
+<span id="L402"><a href="#L402" aria-label="Line 402"></a>    <i>rw</i> [Ne, Ideal.span_singleton_eq_top]</span>
+<span id="L403"><a href="#L403" aria-label="Line 403"></a>    <i>intro</i> hu</span>
+<span id="L404"><a href="#L404" aria-label="Line 404"></a>    <b>have</b> h1 := hu.map (Algebra.norm ℤ (S := 𝓞 L))</span>
+<span id="L405"><a href="#L405" aria-label="Line 405"></a>    <i>rw</i> [<b>show</b> (q : 𝓞 L) = algebraMap ℤ (𝓞 L) (q : ℤ) <b>by</b> <i>simp</i>, Algebra.norm_algebraMap] at h1</span>
+<span id="L406"><a href="#L406" aria-label="Line 406"></a>    <b>have</b> hr : finrank ℤ (𝓞 L) ≠ 0 := Module.finrank_pos.ne'</span>
+<span id="L407"><a href="#L407" aria-label="Line 407"></a>    <i>rw</i> [isUnit_pow_iff hr, Int.isUnit_iff] at h1</span>
+<span id="L408"><a href="#L408" aria-label="Line 408"></a>    <b>have</b> := hq.two_le</span>
+<span id="L409"><a href="#L409" aria-label="Line 409"></a>    <i>omega</i></span>
+<span id="L410"><a href="#L410" aria-label="Line 410"></a>  <i>obtain</i> ⟨M, hM, hle⟩ := Ideal.exists_le_maximal _ hContradiction</span>
+<span id="L411"><a href="#L411" aria-label="Line 411"></a>  <b>have</b> hMem4 : (q : 𝓞 L) ∈ M := hle (Ideal.mem_span_singleton_self _)</span>
+<span id="L412"><a href="#L412" aria-label="Line 412"></a>  <i>refine</i> ⟨⟨M, hM.isPrime, ?_⟩, hMem4⟩</span>
+<span id="L413"><a href="#L413" aria-label="Line 413"></a>  <i>rintro</i> <i>rfl</i></span>
+<span id="L414"><a href="#L414" aria-label="Line 414"></a>  <i>rw</i> [Ideal.mem_bot, Nat.cast_eq_zero] at hMem4</span>
+<span id="L415"><a href="#L415" aria-label="Line 415"></a>  <i>exact</i> hq.ne_zero hMem4</span>
+<span id="L416"><a href="#L416" aria-label="Line 416"></a></span>
+<span id="L417"><a href="#L417" aria-label="Line 417"></a><b>end</b> Arithmetic.AbelianHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

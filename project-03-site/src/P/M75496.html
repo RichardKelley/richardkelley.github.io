@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M75496 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>143 lines</span></div>
+<h1>P.M75496</h1>
+<div class="lean-file"><details class="lean-outline"><summary>6 declarations</summary><ul><li><a href="#L13"><span>13</span>termSym_lemma</a></li><li><a href="#L25"><span>25</span>termHasDerivAt_lemma</a></li><li><a href="#L47"><span>47</span>hasDerivAtSym_lemma</a></li><li><a href="#L71"><span>71</span>SymData.DetIdentity.isSymmValueSum_holds</a></li><li><a href="#L82"><span>82</span>SymData.DetIdentity.exists_termSym</a></li><li><a href="#L120"><span>120</span>SymData.DetIdentity.exists_symmetricIndex_2</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M02744.html" title="Open imported module">P.M02744</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M39170.html" title="Open imported module">P.M39170</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> <a href="M78616.html" title="Open imported module">P.M78616</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>namespace</b> ThetaUniformization</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> PeriodLattices.K Matrix Complex Arithmetic.AbelianHeights</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>section</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>variable</b> {ν : <b>Type</b>} [Fintype ν] [DecidableEq ν] {Ω W : Matrix ν ν ℂ} {T : SymData ν} {κ : ℂ} {A : Matrix ν ν ℂ}</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>omit [DecidableEq ν] <b>in</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>theorem</b> <a href="../../graph/index.html#65726" title="Show dependencies">termSym_lemma</a> (h : Ω.IsSymm) (c a : V ν) (l : ν → ℤ) : ex (sym c a) * term Ω (a + c) l =</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    ex (isSymmValue a.1 ⬝ᵥ fromColsValue Ω a) * (ex (2 * (addValue_3 c l ⬝ᵥ fromColsValue Ω a)) * term Ω c l) := <b>by</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <b>have</b> e₁ : addValue_3 (a + c) l = isSymmValue a.1 + addValue_3 c l := <i>funext</i> <b>fun</b> i =&gt; <b>by</b> <i>simp</i> [addValue_3, isSymmValue]; <i>ring</i></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <b>have</b> e₂ : ∀ b : V ν, (<b>fun</b> i =&gt; 2 * (l i : ℂ) + b.1 i) = 2 • addValue_3 b l - isSymmValue b.1 := <b>fun</b> b =&gt;</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>funext</i> <b>fun</b> i =&gt; <b>by</b> <i>simp</i> [addValue_3, isSymmValue]; <i>ring</i></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>rw</i> [term, term, e₂, e₂, e₁]</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>simp</i> only [← mul_eq_3, sym, fromColsValue, ofReal_sub, ← isSymmValue_eq_3, Prod.fst_add, Prod.snd_add, isSymmValue_eq_4, mulVec_add,</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    add_dotProduct, dotProduct_add, two_smul, sub_dotProduct, dotProductMulVec_eq_2 h (isSymmValue a.1) (addValue_3 c l),</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    dotProduct_comm (isSymmValue c.2)]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>congr</i> 1</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>ring</i></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a><b>theorem</b> <a href="../../graph/index.html#65727" title="Show dependencies">termHasDerivAt_lemma</a> (h : (Ω.map im).PosDef) (c : V ν) (z : ν → ℂ) (j : ν) :</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    HasDerivAt (<b>fun</b> s : ℂ =&gt; ∑' l, ex (s * (2 * (addValue_3 c l ⬝ᵥ z))) * (addValue_3 c l j * term Ω c l))</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>      (Real.pi * I * ∑' l, 2 * (addValue_3 c l ⬝ᵥ z) * (addValue_3 c l j * term Ω c l)) 0 := <b>by</b></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>obtain</i> ⟨ε, hε, K, hK⟩ := exists_expTerm h c (Real.pi * (2 * ‖z‖) + 1)</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>refine</i> hasDerivAt_lemma_2 one_pos ((summableExp_implies.mul_left K).mul_left</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    (Real.exp ((Real.pi * (2 * ‖z‖) + 1) * ∑ i, |c.1 i|))) <b>fun</b> l s hs =&gt; ?_</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>refine</i> le_trans ?_ (mul_le_mul_of_nonneg_left (hK Ω (<b>fun</b> _ _ =&gt; <b>by</b> <i>simpa</i> using hε.le) l) (Real.exp_pos _).le)</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <b>have</b> h1 (i) : ‖addValue_3 c l i‖ ≤ |c.1 i| + |(l i : ℝ)| := (norm_add_le _ _).trans (<b>by</b> <i>simp</i> [add_comm])</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> h2 : ‖addValue_3 c l ⬝ᵥ z‖ ≤ ‖z‖ * ∑ i, (|c.1 i| + |(l i : ℝ)|) := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>rw</i> [Finset.mul_sum]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <i>refine</i> (norm_sum_le _ _).trans (Finset.sum_le_sum <b>fun</b> i _ =&gt; ?_)</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>rw</i> [norm_mul, mul_comm]</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <i>exact</i> mul_le_mul (norm_le_pi_norm z i) (h1 i) (norm_nonneg _) (norm_nonneg _)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <b>have</b> h3 := Finset.single_le_sum (f := <b>fun</b> i =&gt; |c.1 i| + |(l i : ℝ)|) (<b>fun</b> _ _ =&gt; <b>by</b> <i>positivity</i>) (Finset.mem_univ j)</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>rw</i> [norm_mul, norm_mul, ← mul_assoc (Real.exp _), ← Real.exp_add, exp_eq_2, ← mul_add, ← Finset.sum_add_distrib,</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    add_mul, one_mul, Real.exp_add, ← mul_assoc (Real.exp _), mul_assoc Real.pi, ← mul_neg]</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>gcongr</i></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  · <i>refine</i> (neg_le_abs _).trans ((abs_im_le_norm _).trans ?_)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    <i>rw</i> [norm_mul, norm_mul, mul_assoc, Complex.norm_two]</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    <i>exact</i> (mul_le_of_le_one_left (<b>by</b> <i>positivity</i>) (mem_ball_zero_iff.1 hs).le).trans (<b>by</b> <i>gcongr</i>)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  · <i>linarith</i> [h1 j, Real.add_one_le_exp (∑ i, (|c.1 i| + |(l i : ℝ)|))]</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>theorem</b> <a href="../../graph/index.html#65728" title="Show dependencies">hasDerivAtSym_lemma</a> (h : IsSymmPosDefCondition Ω) (c a : V ν) (j : ν) :</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    HasDerivAt (<b>fun</b> t : ℝ =&gt; ex (sym c (t • a)) * l2FiltrationValue_2 Ω (t • a + c) (some j))</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      (a.1 j * isSymmValueValue Ω c + Real.pi * I * ∑' l, 2 * (addValue_3 c l ⬝ᵥ fromColsValue Ω a) * (addValue_3 c l j * term Ω c l)) 0 := <b>by</b></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <b>have</b> h1 : HasDerivAt (<b>fun</b> s : ℂ =&gt; ex (s * s * (isSymmValue a.1 ⬝ᵥ fromColsValue Ω a))) 0 0 := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <i>simpa</i> [ex] using ((((hasDerivAt_id' (0 : ℂ)).mul (hasDerivAt_id' 0)).mul_const (isSymmValue a.1 ⬝ᵥ fromColsValue Ω a)).const_mul</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>      (Real.pi * I)).cexp</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> h2 := ((((hasDerivAt_id' (0 : ℝ)).mul_const (a.1 j)).ofReal_comp).mul (hasDerivAtSome_lemma h c a)).add</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    (HasDerivAt.comp_ofReal (z := 0) (h1.mul (termHasDerivAt_lemma h.2 c (fromColsValue Ω a) j)))</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  convert h2 using 1</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  · <i>funext</i> t</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    <b>have</b> h3 := ((summableTerm_lemma h.2 (t • a + c) (some j)).of_norm.hasSum.sub</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>      ((summableTerm_lemma h.2 (t • a + c) none).of_norm.hasSum.mul_left ((t * a.1 j : ℝ) : ℂ))).mul_left</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>        (ex (sym c (t • a)))</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    <i>rw</i> [← term_eq, ← term_eq, isSymmValueSum_eq h.1] at h3</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <i>rw</i> [Pi.add_apply, Pi.mul_apply, Pi.mul_apply, differentiableIdentity_holds, ofReal_one, one_mul, mul_left_comm, ← sub_eq_iff_eq_add',</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      ← mul_sub, ← h3.tsum_eq, ← tsum_mul_left]</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    <i>refine</i> tsum_congr <b>fun</b> l =&gt; ?_</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <b>have</b> h4 := termSym_lemma h.1 c (t • a) l</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <i>simp</i> only [fromColsValue_eq, Prod.smul_fst, isSymmValue_eq_2, smul_dotProduct, dotProduct_smul, smul_eq_mul,</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      mul_left_comm 2 (t : ℂ), ← mul_assoc (t : ℂ) t] at h4</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>simp</i> only [Option.elim, addValue_3, Prod.fst_add, Prod.smul_fst, Pi.add_apply, Pi.smul_apply, smul_eq_mul, ofReal_add]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    linear_combination ((l j : ℂ) + c.1 j) * h4</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  · <i>simp</i> [ex, differentiableIdentity_holds, sym]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a><b>theorem</b> <a href="../../graph/index.html#65729" title="Show dependencies">SymData.DetIdentity.isSymmValueSum_holds</a> (h : T.DetIdentity Ω W κ) (hHyp_5307 : IsSymmPosDefCondition Ω) (hW : IsSymmPosDefCondition W)</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    (hA : ∀ a, fromColsValue W (T.map a) = A *ᵥ fromColsValue Ω a) (c : V ν) (j : ν) : l2FiltrationValue_2 Ω c (some j) =</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      κ * ex (sym (isSymmValue2Value 2 T.indicatorFiltrationValue) (T.map c)) * ∑ i, l2FiltrationValue_2 W (T.map c + isSymmValue2Value 2 T.indicatorFiltrationValue) (some i) * A i j := <b>by</b></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>obtain</i> ⟨P, hP⟩ := hHyp_5307.exists_dim</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>obtain</i> ⟨a, ha⟩ := P.surjective (Pi.single j 1)</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> h1 := hasDerivAtSome_lemma hHyp_5307 c a</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <i>simp</i> only [h.sym_lemma c, map_smul] at h1</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> h2 := h1.unique ((hasDerivAtSome_lemma hW (T.map c + isSymmValue2Value 2 T.indicatorFiltrationValue) (T.map a)).const_mul _)</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <i>rw</i> [hA, ← hP, ha, dotProduct_single_one, mul_left_comm, mul_right_inj' two_pi_I_ne_zero] at h2</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>simp</i> [h2, dotProduct]</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a><b>theorem</b> <a href="../../graph/index.html#65730" title="Show dependencies">SymData.DetIdentity.exists_termSym</a> (h : T.DetIdentity Ω W κ) (hHyp_5307 : IsSymmPosDefCondition Ω) (hW : IsSymmPosDefCondition W)</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    (hA : ∀ a, fromColsValue W (T.map a) = A *ᵥ fromColsValue Ω a) (j k : ν) : ∃ δ, ∀ c d, d = T.map c + isSymmValue2Value 2 T.indicatorFiltrationValue →</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>      ∑' l, addValue_3 c l j * addValue_3 c l k * term Ω c l = κ * ex (sym (isSymmValue2Value 2 T.indicatorFiltrationValue) (T.map c)) *</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>        (isSymmValueValue W d * δ + ∑' l, (addValue_3 d l ᵥ* A) j * (addValue_3 d l ᵥ* A) k * term W d l) := <b>by</b></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>obtain</i> ⟨P, hP⟩ := hHyp_5307.exists_dim</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>obtain</i> ⟨a, ha⟩ := P.surjective (Pi.single k 1)</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <i>refine</i> ⟨(∑ i, (T.map a).1 i * A i j - a.1 j) / (2 * Real.pi * I), <b>fun</b> c d hd =&gt; ?_⟩</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <b>have</b> h1 := (HasDerivAt.fun_sum (u := Finset.univ) <b>fun</b> i _ =&gt;</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    (hasDerivAtSym_lemma hW d (T.map a) i).mul_const (A i j)).const_mul (κ * ex (sym (isSymmValue2Value 2 T.indicatorFiltrationValue) (T.map c)))</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <b>have</b> h2 := (hasDerivAtSym_lemma hHyp_5307 c a j).unique (h1.congr_of_eventuallyEq (.of_forall <b>fun</b> t =&gt; <b>by</b></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>simp</i> only [h.isSymmValueSum_holds hHyp_5307 hW hA, hd, map_add, map_smul, ← T.sym_map c, IsRatLemmas.sym_eq_4, IsRatLemmas.sym_eq_6,</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>      ofReal_add, IsRatLemmas.mul_eq_4, add_assoc, mul_assoc, ← Finset.mul_sum]</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>ring</i>))</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <b>have</b> h3 (i) : Summable <b>fun</b> l =&gt; (addValue_3 d l ᵥ* A) k * (addValue_3 d l i * term W d l) * A i j := <b>by</b></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    <i>simp</i> only [vecMul, dotProduct, Finset.sum_mul]</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <i>exact</i> summable_sum <b>fun</b> m _ =&gt; (((summableTerm_lemma_2 hW.2 d [m, i]).of_norm.mul_left (A m k)).mul_right</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      (A i j)).congr <b>fun</b> l =&gt; <b>by</b> <i>simp</i> only [List.map, List.prod_cons, List.prod_nil]; <i>ring</i></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>have</b> h4 : ∑' l, (addValue_3 d l ᵥ* A) j * (addValue_3 d l ᵥ* A) k * term W d l =</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      ∑ i, (∑' l, (addValue_3 d l ᵥ* A) k * (addValue_3 d l i * term W d l)) * A i j := <b>by</b></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <i>simp</i> only [← tsum_mul_right]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <i>rw</i> [← Summable.tsum_finsetSum <b>fun</b> i _ =&gt; h3 i]</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <i>refine</i> tsum_congr <b>fun</b> l =&gt; ?_</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>rw</i> [vecMul, dotProduct, Finset.sum_mul, Finset.sum_mul]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; <b>by</b> <i>ring</i></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <b>have</b> h5 : ∑' l, addValue_3 c l j * addValue_3 c l k * term Ω c l = ∑' l, addValue_3 c l k * (addValue_3 c l j * term Ω c l) :=</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    tsum_congr <b>fun</b> l =&gt; <b>by</b> <i>ring</i></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <b>have</b> hLe_1842 : ∑ i, (T.map a).1 i * (isSymmValueValue W d * A i j) = isSymmValueValue W d * ∑ i, (T.map a).1 i * A i j := <b>by</b></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <i>simp</i> only [Finset.mul_sum, mul_left_comm]</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <i>simp</i> only [hA, ← hP, ha, dotProduct_mulVec, dotProduct_single_one, mul_assoc, tsum_mul_left, add_mul,</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    Finset.sum_add_distrib, ← Finset.mul_sum, h.2.2 c, differentiableIdentity_holds, ofReal_one, one_mul, ← hd, hLe_1842] at h2</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <b>have</b> h7 := two_pi_I_ne_zero</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <i>rw</i> [h4, h5, ← mul_right_inj' h7, ← mul_div_assoc, mul_left_comm, mul_add, mul_div_cancel₀ _ h7]</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  linear_combination h2</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a><b>end</b></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a><b>variable</b> {g : ℕ} {Ω W : Matrix (Fin g) (Fin g) ℂ} {T : SymData (Fin g)} {κ : ℂ}</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a><b>theorem</b> <a href="../../graph/index.html#65731" title="Show dependencies">SymData.DetIdentity.exists_symmetricIndex_2</a> (h : T.DetIdentity Ω W κ) (hHyp_5307 : IsSymmPosDefCondition Ω) (hW : IsSymmPosDefCondition W) :</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    ∃ B : Matrix (Option (SymmetricIndex g)) (Option (SymmetricIndex g)) ℂ, B.det ^ 4 = κ ^ (8 * (g + 1)) ∧ ∀ c,</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      isSymmValueValue5Value Ω c = (κ * ex (sym (isSymmValue2Value 2 T.indicatorFiltrationValue) (T.map c))) • isSymmValueValue5Value W (T.map c + isSymmValue2Value 2 T.indicatorFiltrationValue) ᵥ* B := <b>by</b></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>obtain</i> ⟨A, hA, hper⟩ := h.2.1</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <i>obtain</i> ⟨B, hB, hq⟩ := exists_symmetricIndexDet A</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  choose δ hδ using h.exists_termSym hHyp_5307 hW hper</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <i>refine</i> ⟨of <b>fun</b> q p =&gt; q.elim (p.elim 1 <b>fun</b> p =&gt; δ p.1.1 p.1.2) <b>fun</b> q =&gt; p.elim 0 (B q), ?_,</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    <b>fun</b> c =&gt; <i>funext</i> <b>fun</b> p =&gt; ?_⟩</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  · <i>rw</i> [pow_mul, ← hA, pow_right_comm, ← hB, ← det_reindex_self (Equiv.optionEquivSumPUnit.{0} _)]</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <i>congr</i> 1</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    convert det_fromBlocks_zero₁₂ B (of <b>fun</b> (_ : PUnit.{1}) p =&gt; δ p.1.1 p.1.2) 1 using 2</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    · <i>ext</i> (i | i) (j | j) &lt;;&gt; <i>simp</i></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    · <i>simp</i></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <i>cases</i> p <b>with</b></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  | none =&gt; <i>simp</i> [vecMul, dotProduct, Fintype.sum_option, isSymmValueValue5Value_eq hHyp_5307.1, isSymmValueValue5Value_eq hW.1, h.2.2 c, differentiableIdentity_holds, mul_assoc]</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  | some p =&gt;</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    <i>rw</i> [isSymmValueValue5Value_holds, Pi.smul_apply, vecMul, dotProduct, Fintype.sum_option, isSymmValueValue5Value_eq hW.1]</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <i>refine</i> (hδ _ _ c _ <i>rfl</i>).trans (congrArg₂ (· * ·) <i>rfl</i> (congrArg₂ (· + ·) <i>rfl</i> ?_))</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <i>simp</i> only [isSymmValueValue5Value_holds, hq, Option.elim, of_apply, ← tsum_mul_right, Finset.sum_mul]</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <i>rw</i> [← Summable.tsum_finsetSum <b>fun</b> q _ =&gt; ?_]</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    · <i>exact</i> tsum_congr <b>fun</b> l =&gt; Finset.sum_congr <i>rfl</i> <b>fun</b> q _ =&gt; mul_right_comm _ _ _</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    · <i>simpa</i> using (summableTerm_lemma_2 hW.2 _ [q.1.1, q.1.2]).of_norm.mul_right (B q p)</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a><b>end</b> ThetaUniformization</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M50100 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>152 lines</span></div>
+<h1>P.M50100</h1>
+<div class="lean-file"><details class="lean-outline"><summary>3 declarations</summary><ul><li><a href="#L10"><span>10</span>detTotalDegree_le</a></li><li><a href="#L23"><span>23</span>adjugateDet_eq</a></li><li><a href="#L49"><span>49</span>totalDegreeMultivariateCondition_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M61271.html" title="Open imported module">P.M61271</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Arithmetic.PolynomialComplexity</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> MvPolynomial Matrix Fintype Finset</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>theorem</b> <a href="../../graph/index.html#43334" title="Show dependencies">detTotalDegree_le</a> {k σ n : <b>Type</b>} [Field k] [Fintype n] [DecidableEq n]</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    (M : Matrix n n (MvPolynomial σ k)) (d : ℕ) (h : ∀ i j, (M i j).totalDegree ≤ d) :</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    M.det.totalDegree ≤ Fintype.card n * d := <b>by</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  <i>rw</i> [det_apply]</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <i>refine</i> (totalDegree_finsetSum _ _).trans (Finset.sup_le <b>fun</b> p _ =&gt; ?_)</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <b>have</b> hp : (∏ i, M (p i) i).totalDegree ≤ Fintype.card n * d := <b>by</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    <i>refine</i> (totalDegree_finsetProd _ _).trans ?_</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>calc</i> ∑ i, (M (p i) i).totalDegree ≤ ∑ _i : n, d := Finset.sum_le_sum <b>fun</b> i _ =&gt; h _ _</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>      _ = Fintype.card n * d := <b>by</b> <i>simp</i></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>rcases</i> Int.units_eq_one_or (Equiv.Perm.sign p) <b>with</b> hs | hs &lt;;&gt; <i>rw</i> [hs]</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  · <i>rwa</i> [one_smul]</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  · <i>rwa</i> [Units.neg_smul, one_smul, totalDegree_neg]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>theorem</b> <a href="../../graph/index.html#43335" title="Show dependencies">adjugateDet_eq</a> {R n : <b>Type</b>} [CommRing R] [IsDomain R] [Fintype n]</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    [DecidableEq n] (M : Matrix n n R) (b c : n → R) (d : R) (hM : M.det ≠ 0)</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    (h : (fromBlocks M (of <b>fun</b> i (_ : Unit) =&gt; b i) (of <b>fun</b> (_ : Unit) j =&gt; c j)</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>      (of <b>fun</b> _ _ =&gt; d)).det = 0) :</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    M.det * d = (c ᵥ* adjugate M) ⬝ᵥ b := <b>by</b></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <b>have</b> hLocal : fromBlocks M (of <b>fun</b> i (_ : Unit) =&gt; b i) (of <b>fun</b> (_ : Unit) j =&gt; c j) (of <b>fun</b> _ _ =&gt; d) *</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>      fromBlocks (adjugate M) (-(adjugate M * of <b>fun</b> i (_ : Unit) =&gt; b i)) 0 (of <b>fun</b> _ _ =&gt; M.det) =</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>      fromBlocks (M.det • 1) 0 ((of <b>fun</b> (_ : Unit) j =&gt; c j) * adjugate M)</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>        (of <b>fun</b> _ _ =&gt; M.det * d - (c ᵥ* adjugate M) ⬝ᵥ b) := <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <i>rw</i> [fromBlocks_multiply]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    <i>refine</i> fromBlocks_inj.2 ⟨?_, ?_, ?_, ?_⟩</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    · <i>rw</i> [mul_adjugate, Matrix.mul_zero, add_zero]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    · <i>rw</i> [Matrix.mul_neg, ← Matrix.mul_assoc, mul_adjugate]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>      <i>ext</i> i u</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>      <i>simp</i> [mul_apply, mul_comm]</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    · <i>rw</i> [Matrix.mul_zero, add_zero]</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    · <i>rw</i> [Matrix.mul_neg, ← Matrix.mul_assoc]</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      <i>ext</i> u v</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>      <i>simp</i> only [Matrix.add_apply, Matrix.neg_apply, of_apply, mul_apply, Finset.univ_unique,</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>        Finset.sum_singleton, dotProduct, vecMul]</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>      <i>ring</i></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>have</b> hCongrArg := congrArg det hLocal</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>rw</i> [det_mul, h, zero_mul, det_fromBlocks_zero₁₂, det_smul, det_one, mul_one,</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    det_unique (of <b>fun</b> (_ : Unit) (_ : Unit) =&gt; M.det * d - (c ᵥ* adjugate M) ⬝ᵥ b), of_apply] at hCongrArg</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <i>exact</i> sub_eq_zero.1 ((mul_eq_zero.1 hCongrArg.symm).resolve_left (pow_ne_zero _ hM))</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a><b>theorem</b> <a href="../../graph/index.html#43336" title="Show dependencies">totalDegreeMultivariateCondition_holds</a> : TotalDegreeMultivariateCondition := <b>by</b></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>intro</i> k σ μ ι _ _ _ _ g A hι hA</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  classical</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>let</b> P : ℕ → <b>Prop</b> := <b>fun</b> n =&gt;</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    ∃ T : Finset ι, T.card = n ∧ ∃ ρ : T → μ, (A.submatrix ρ Subtype.val).det ≠ 0</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>have</b> hP : ∀ {ν : <b>Type</b>} [Fintype ν] [DecidableEq ν] (ρ : ν → μ) (κ : ν → ι), Function.Injective κ →</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>      (A.submatrix ρ κ).det ≠ 0 → P (card ν) := <b>by</b></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>intro</i> ν _ _ ρ κ hκ hContradiction</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    <b>let</b> E : ν ≃ (univ.map ⟨κ, hκ⟩ : Finset ι) := Equiv.ofBijective</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>      (<b>fun</b> v =&gt; ⟨κ v, mem_map_of_mem _ (mem_univ v)⟩)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      ⟨<b>fun</b> x y hxy =&gt; hκ (congrArg Subtype.val hxy), <b>fun</b> ⟨t, ht⟩ =&gt; <b>by</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>        <i>obtain</i> ⟨v, -, <i>rfl</i>⟩ := mem_map.1 ht</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>        <i>exact</i> ⟨v, <i>rfl</i>⟩⟩</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>refine</i> ⟨univ.map ⟨κ, hκ⟩, <b>by</b> <i>simp</i>, ρ ∘ E.symm, ?_⟩</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    <i>rw</i> [← det_submatrix_equiv_self E]</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    convert hContradiction using 2</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <i>refine</i> Matrix.ext <b>fun</b> i j =&gt; ?_</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <i>simp</i> only [submatrix_apply, Function.comp_apply, Equiv.symm_apply_apply]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>rfl</i></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <b>have</b> hP0 : P 0 := ⟨∅, <i>rfl</i>, <b>fun</b> i =&gt; absurd i.2 (Finset.notMem_empty _), <b>by</b> <i>simp</i>⟩</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>have</b> hBound2 : ∀ n, P n → n ≤ card ι := <b>fun</b> n ⟨T, hT, _⟩ =&gt; hT ▸ T.card_le_univ</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>obtain</i> ⟨T, hT, ρ, hCongrArg⟩ : P (Nat.findGreatest P (card ι)) := Nat.findGreatest_spec (Nat.zero_le _) hP0</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> hmax : ∀ n, P n → n ≤ T.card := <b>fun</b> n hn =&gt; hT ▸ Nat.le_findGreatest (hBound2 n hn) hn</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> hBound3 : Fintype.card T ≤ g := <b>by</b> <i>rw</i> [Fintype.card_coe]; <i>exact</i> T.card_le_univ.trans hι</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  set M : Matrix T T (MvPolynomial σ k) := A.submatrix ρ Subtype.val</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>have</b> hBound : ∀ N : Matrix T T (MvPolynomial σ k), (∀ i j, (N i j).totalDegree ≤ g) →</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      N.det.totalDegree ≤ g ^ 2 := <b>fun</b> N hN =&gt;</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    (detTotalDegree_le N g hN).trans (<b>by</b> <i>rw</i> [sq]; <i>exact</i> Nat.mul_le_mul_right g hBound3)</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>let</b> B : Matrix T ι (MvPolynomial σ k) := A.submatrix ρ id</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>let</b> S : Matrix T μ (MvPolynomial σ k) := of <b>fun</b> i m =&gt; <b>if</b> ρ i = m <b>then</b> 1 <b>else</b> 0</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>have</b> hSA : S * A = B := <b>by</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>ext</i> i j</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <i>simp</i> [S, B, mul_apply]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <b>have</b> hEq : ∀ m j, M.det * A m j = ∑ t : T, ((<b>fun</b> l : T =&gt; A m l) ᵥ* adjugate M) t * A (ρ t) j := <b>by</b></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>intro</i> m j</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    by_cases hj : j ∈ T</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    · <b>have</b> hc : ∀ t : T, A (ρ t) j = M t ⟨j, hj⟩ := <b>fun</b> t =&gt; <i>rfl</i></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>      simp_rw [hc]</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>      <i>change</i> _ = ((<b>fun</b> l : T =&gt; A m l) ᵥ* adjugate M ᵥ* M) ⟨j, hj⟩</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>      <i>rw</i> [vecMul_vecMul, adjugate_mul, vecMul_smul, vecMul_one]</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      <i>rfl</i></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    · <b>have</b> unfold_eq_zero : (fromBlocks M (of <b>fun</b> t (_ : Unit) =&gt; A (ρ t) j) (of <b>fun</b> (_ : Unit) (l : T) =&gt; A m l)</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>          (of <b>fun</b> _ _ =&gt; A m j)).det = 0 := <b>by</b></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>        by_contra hContradiction</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>        <b>have</b> hinj : Function.Injective (Sum.elim (Subtype.val : T → ι) <b>fun</b> _ : Unit =&gt; j) :=</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>          Subtype.val_injective.sumElim (<b>fun</b> _ _ _ =&gt; <i>rfl</i>) <b>fun</b> t _ h =&gt; hj (h ▸ t.2)</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>        <b>have</b> hsub : fromBlocks M (of <b>fun</b> t (_ : Unit) =&gt; A (ρ t) j) (of <b>fun</b> (_ : Unit) (l : T) =&gt; A m l)</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>            (of <b>fun</b> _ _ =&gt; A m j) = A.submatrix (Sum.elim ρ <b>fun</b> _ =&gt; m) (Sum.elim Subtype.val <b>fun</b> _ =&gt; j) := <b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>          <i>ext</i> (a | a) (b | b) &lt;;&gt; <i>rfl</i></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>        <b>have</b> := hmax _ (hP _ _ hinj (hsub ▸ hContradiction))</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>        <i>simp</i> [Fintype.card_coe] at this</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      <i>rw</i> [adjugateDet_eq M _ _ _ hCongrArg unfold_eq_zero, dotProduct]</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>refine</i> ⟨T, M.det, adjugate M * S, hCongrArg, hBound M <b>fun</b> i j =&gt; hA _ _, ?_, ?_, ?_, ?_⟩</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  ·</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <i>intro</i> i m</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>refine</i> (totalDegree_finsetSum _ _).trans (Finset.sup_le <b>fun</b> t _ =&gt; ?_)</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>refine</i> (totalDegree_mul _ _).trans ?_</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <b>have</b> h1 : (S t m).totalDegree = 0 := <b>by</b></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      <i>simp</i> only [S, of_apply]; split_ifs &lt;;&gt; <i>simp</i></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>rw</i> [h1, add_zero]</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <b>show</b> (adjugate M i t).totalDegree ≤ g ^ 2</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <i>rw</i> [adjugate_apply]</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>refine</i> hBound _ <b>fun</b> i' j' =&gt; ?_</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <i>rw</i> [updateRow_apply]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    split_ifs</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    · <i>rcases</i> eq_or_ne j' i <b>with</b> <i>rfl</i> | hContradiction</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      · <i>simp</i></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>      · <i>simp</i> [hContradiction]</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    · <i>exact</i> hA _ _</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  ·</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <i>intro</i> i j</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <b>have</b> hc : (adjugate M * S * A) i j = cramer M (<b>fun</b> t =&gt; B t j) i := <b>by</b></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>      <i>rw</i> [Matrix.mul_assoc, hSA, cramer_eq_adjugate_mulVec]; <i>rfl</i></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <i>rw</i> [hc, cramer_apply]</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>refine</i> hBound _ <b>fun</b> i' j' =&gt; ?_</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <i>rw</i> [updateCol_apply]</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    split_ifs</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    · <i>exact</i> hA _ _</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    · <i>exact</i> hA _ _</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  · <i>intro</i> i j</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <i>rw</i> [Matrix.mul_assoc, hSA]</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <b>have</b> : (adjugate M * B) i j = (adjugate M * M) i j := <i>rfl</i></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <i>rw</i> [this, adjugate_mul, Matrix.smul_apply, one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  · <i>intro</i> x hx</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    <i>rw</i> [Matrix.mul_assoc, hSA] at hx</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    <b>have</b> hZero : B *ᵥ x = 0 := <b>by</b></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      <b>have</b> h2 : M *ᵥ ((adjugate M * B) *ᵥ x) = M.det • (B *ᵥ x) := <b>by</b></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>        <i>rw</i> [mulVec_mulVec, ← Matrix.mul_assoc, mul_adjugate, Matrix.smul_mul, Matrix.one_mul, smul_mulVec]</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>      <i>rw</i> [hx, mulVec_zero] at h2</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>      <i>exact</i> (smul_eq_zero.1 h2.symm).resolve_left hCongrArg</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <i>funext</i> m</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <b>have</b> hBt : ∀ t : T, (A *ᵥ x) (ρ t) = 0 := <b>fun</b> t =&gt; congrFun hZero t</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <b>have</b> key : M.det * (A *ᵥ x) m = 0 := <b>by</b></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>      <i>simp</i> only [mulVec, dotProduct, Finset.mul_sum, ← mul_assoc, hEq]</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>      <i>simp</i> only [Finset.sum_mul]</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>      <i>rw</i> [Finset.sum_comm]</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>      <i>refine</i> Finset.sum_eq_zero <b>fun</b> t _ =&gt; ?_</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>      <i>simp</i> only [mul_assoc, ← Finset.mul_sum]</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>      <b>have</b> := hBt t</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>      <i>simp</i> only [mulVec, dotProduct] at this</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>      <i>rw</i> [this, mul_zero]</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <i>exact</i> (mul_eq_zero.1 key).resolve_left hCongrArg</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a></span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a><b>end</b> Arithmetic.PolynomialComplexity</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

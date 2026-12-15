@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M80062 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>509 lines</span></div>
+<h1>P.M80062</h1>
+<div class="lean-file"><details class="lean-outline"><summary>20 declarations</summary><ul><li><a href="#L19"><span>19</span>exists_multivariatePolynomial</a></li><li><a href="#L40"><span>40</span>multivariateSeparable_lemma</a></li><li><a href="#L57"><span>57</span>idealQuotientValue_3</a></li><li><a href="#L61"><span>61</span>idealQuotient_eq_4</a></li><li><a href="#L68"><span>68</span>compMultivariate_lemma</a></li><li><a href="#L79"><span>79</span>idealQuotientValue_3_holds</a></li><li><a href="#L91"><span>91</span>exists_zeroLocusEval</a></li><li><a href="#L165"><span>165</span>adjoinMultivariate_eq</a></li><li><a href="#L180"><span>180</span>multivariateIsIntegral_lemma_2</a></li><li><a href="#L209"><span>209</span>finiteTypeMultivariate_lemma</a></li><li><a href="#L218"><span>218</span>minpolyMultivariate_eq_zero</a></li><li><a href="#L232"><span>232</span>coordNcard_lemma</a></li><li><a href="#L262"><span>262</span>minpolyMultivariate_lemma_2</a></li><li><a href="#L295"><span>295</span>minpolyMultivariate_lemma</a></li><li><a href="#L335"><span>335</span>coord_lemma_2</a></li><li><a href="#L347"><span>347</span>exists_nhdsEval</a></li><li><a href="#L358"><span>358</span>resultantEval_ne_zero</a></li><li><a href="#L374"><span>374</span>evalMultivariateValue_eq</a></li><li><a href="#L378"><span>378</span>polynomialEval_eq</a></li><li><a href="#L384"><span>384</span>coordMultivariateCondition_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M71376.html" title="Open imported module">P.M71376</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> <a href="M86178.html" title="Open imported module">P.M86178</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>import</b> Mathlib.RingTheory.Polynomial.Resultant.Basic</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>import</b> Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>import</b> Mathlib.RingTheory.Nullstellensatz</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>import</b> Mathlib.RingTheory.Ideal.GoingUp</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>namespace</b> Arithmetic.AbelianHeights</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>open</b> MvPolynomial</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>section</b> Separable</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>variable</b> {R : <b>Type</b>*} [CommRing R] [IsDomain R]</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69609" title="Show dependencies">exists_multivariatePolynomial</a> [IsIntegrallyClosed R] [CharZero (FractionRing R)]</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    {F : Polynomial R} (hLocal : F.Monic) (hirr : Irreducible F) :</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    ∃ D : R, D ≠ 0 ∧ ∃ U V : Polynomial R,</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>      U * F + V * Polynomial.derivative F = Polynomial.C D := <b>by</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <b>have</b> hsep : (F.map (algebraMap R (FractionRing R))).Separable :=</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    ((hLocal.irreducible_iff_irreducible_map_fraction_map).1 hirr).separable</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>obtain</i> ⟨u, v, huv⟩ := hsep</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>obtain</i> ⟨b, hb, hbu⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors R) u</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>obtain</i> ⟨b', hb', hbv⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors R) v</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>refine</i> ⟨b * b', mul_ne_zero (nonZeroDivisors.ne_zero hb) (nonZeroDivisors.ne_zero hb'),</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    Polynomial.C b' * IsLocalization.integerNormalization (nonZeroDivisors R) u,</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    Polynomial.C b * IsLocalization.integerNormalization (nonZeroDivisors R) v, ?_⟩</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>apply</i> Polynomial.map_injective (algebraMap R (FractionRing R))</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    (IsFractionRing.injective R (FractionRing R))</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>rw</i> [← algebraMap_smul (FractionRing R) b u, Polynomial.smul_eq_C_mul] at hbu</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>rw</i> [← algebraMap_smul (FractionRing R) b' v, Polynomial.smul_eq_C_mul] at hbv</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>simp</i> only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C, hbu, hbv, map_mul]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>rw</i> [Polynomial.derivative_map] at huv</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  linear_combination (Polynomial.C (algebraMap R (FractionRing R) b) *</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    Polynomial.C (algebraMap R (FractionRing R) b')) * huv</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69610" title="Show dependencies">multivariateSeparable_lemma</a> {d : ℕ} {F U V : Polynomial (MvPolynomial (Fin d) ℂ)}</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    {D : MvPolynomial (Fin d) ℂ} (h : U * F + V * Polynomial.derivative F = Polynomial.C D)</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    {s : Fin d → ℂ} (hs : eval s D ≠ 0) : (F.map (MvPolynomial.eval s)).Separable := <b>by</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>have</b> e := congrArg (Polynomial.map (MvPolynomial.eval s)) h</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>simp</i> only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C,</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    ← Polynomial.derivative_map] at e</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <i>refine</i> ⟨Polynomial.C (eval s D)⁻¹ * U.map (MvPolynomial.eval s),</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    Polynomial.C (eval s D)⁻¹ * V.map (MvPolynomial.eval s), ?_⟩</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <i>rw</i> [mul_assoc, mul_assoc, ← mul_add, e, ← Polynomial.C_mul, inv_mul_cancel₀ hs,</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    Polynomial.C_1]</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a><b>end</b> Separable</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a><b>section</b> Points</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a><b>variable</b> {ι : <b>Type</b>} {P : Ideal (MvPolynomial ι ℂ)} {d : ℕ}</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#69611" title="Show dependencies">idealQuotientValue_3</a> {x : ι → ℂ} (hx : x ∈ zeroLocus ℂ P) : MvPolynomial ι ℂ ⧸ P →+* ℂ :=</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  Ideal.Quotient.lift P (eval x) <b>fun</b> p hp =&gt; <b>by</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <i>exact</i> hx p hp</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69612" title="Show dependencies">idealQuotient_eq_4</a> {x : ι → ℂ} (hx : x ∈ zeroLocus ℂ P) (p : MvPolynomial ι ℂ) :</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    idealQuotientValue_3 hx (Ideal.Quotient.mk P p) = eval x p :=</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  Ideal.Quotient.lift_mk _ _ _</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a><b>variable</b> [Algebra (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P)]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  {coord : Fin d → MvPolynomial ι ℂ}</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69613" title="Show dependencies">compMultivariate_lemma</a></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    (hC : ∀ a : ℂ, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (C a) =</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>      Ideal.Quotient.mk P (C a))</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    (hX : ∀ j, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (X j) =</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      Ideal.Quotient.mk P (coord j))</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    {x : ι → ℂ} (hx : x ∈ zeroLocus ℂ P) :</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    (idealQuotientValue_3 hx).comp (algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P)) =</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      eval <b>fun</b> j =&gt; eval x (coord j) :=</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  MvPolynomial.ringHom_ext (<b>fun</b> a =&gt; <b>by</b> <i>simp</i> [hC, idealQuotient_eq_4])</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    (<b>fun</b> j =&gt; <b>by</b> <i>simp</i> [hX, idealQuotient_eq_4])</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69614" title="Show dependencies">idealQuotientValue_3_holds</a></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    (hC : ∀ a : ℂ, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (C a) =</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      Ideal.Quotient.mk P (C a))</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    (hX : ∀ j, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (X j) =</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>      Ideal.Quotient.mk P (coord j))</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    {x : ι → ℂ} (hx : x ∈ zeroLocus ℂ P) (E : Polynomial (MvPolynomial (Fin d) ℂ))</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    (a : MvPolynomial ι ℂ ⧸ P) :</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    idealQuotientValue_3 hx (Polynomial.aeval a E) =</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>      evalMultivariateValue E (<b>fun</b> j =&gt; eval x (coord j)) (idealQuotientValue_3 hx a) := <b>by</b></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <i>rw</i> [Polynomial.aeval_def, Polynomial.hom_eval₂, compMultivariate_lemma hC hX hx, evalMultivariateValue,</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    Polynomial.eval_map]</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69615" title="Show dependencies">exists_zeroLocusEval</a> [Finite ι] [P.IsPrime]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    (hC : ∀ a : ℂ, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (C a) =</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>      Ideal.Quotient.mk P (C a))</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    (hX : ∀ j, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (X j) =</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>      Ideal.Quotient.mk P (coord j))</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    (hinj : Function.Injective (algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P)))</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    [Algebra.IsIntegral (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P)]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    (q : MvPolynomial ι ℂ) {s : Fin d → ℂ} {z : ℂ}</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    (hz : evalMultivariateValue (minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P q)) s z = 0) :</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    ∃ x ∈ zeroLocus ℂ P, (<b>fun</b> j =&gt; eval x (coord j)) = s ∧ eval x q = z := <b>by</b></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  classical</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <b>have</b> hint : IsIntegral (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P q) :=</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    Algebra.IsIntegral.isIntegral _</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>let</b> : SMul (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) := Algebra.toSMul</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>have</b> : FaithfulSMul (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) :=</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    (faithfulSMul_iff_algebraMap_injective _ _).mpr hinj</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <b>let</b> e := minpoly.equivAdjoin hint</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <b>have</b> hz' : Polynomial.eval₂ (eval s) z</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>      (minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P q)) = 0 := <b>by</b></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <i>rw</i> [← Polynomial.eval_map]; <i>exact</i> hz</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <b>let</b> φ := (AdjoinRoot.lift (eval s) z hz').comp e.symm.toRingEquiv.toRingHom</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <b>have</b> hEq : ∀ r, φ (algebraMap _ _ r) = eval s r := <b>by</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <i>intro</i> r</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>simp</i> [φ, AdjoinRoot.algebraMap_eq]</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <b>have</b> hφa : φ ⟨Ideal.Quotient.mk P q, Algebra.self_mem_adjoin_singleton _ _⟩ = z := <b>by</b></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <b>have</b> : e.symm ⟨Ideal.Quotient.mk P q, Algebra.self_mem_adjoin_singleton _ _⟩ =</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>        AdjoinRoot.root _ := <b>by</b></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>      <i>rw</i> [AlgEquiv.symm_apply_eq]</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>      <i>simp</i> [e, AdjoinRoot.Minpoly.toAdjoin]</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>simp</i> [φ, this]</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <b>have</b> hsurj : Function.Surjective φ := <b>fun</b> c =&gt; ⟨algebraMap _ _ (C c), <b>by</b> <i>rw</i> [hEq, eval_C]⟩</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> hmax : (RingHom.ker φ).IsMaximal := RingHom.ker_isMaximal_of_surjective φ hsurj</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <b>have</b> : Algebra.IsIntegral (Algebra.adjoin (MvPolynomial (Fin d) ℂ) {Ideal.Quotient.mk P q})</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      (MvPolynomial ι ℂ ⧸ P) := Algebra.IsIntegral.tower_top (MvPolynomial (Fin d) ℂ)</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>obtain</i> ⟨Q, hQ, hPart⟩ := Ideal.exists_ideal_over_maximal_of_isIntegral</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    (S := MvPolynomial ι ℂ ⧸ P) (RingHom.ker φ) (<b>by</b></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>      <i>intro</i> u hu</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>      <i>rw</i> [RingHom.mem_ker] at hu ⊢</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>      <b>have</b> : u = 0 := Subtype.ext hu</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>      <i>simp</i> [this])</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <b>have</b> hQ' : (Q.comap (Ideal.Quotient.mk P)).IsMaximal :=</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    Ideal.comap_isMaximal_of_surjective _ Ideal.Quotient.mk_surjective</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <i>obtain</i> ⟨x, hx⟩ := (MvPolynomial.isMaximal_iff_eq_vanishingIdeal_singleton).mp hQ'</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <b>have</b> key : ∀ f : MvPolynomial ι ℂ, Ideal.Quotient.mk P f ∈ Q ↔ eval x f = 0 := <b>by</b></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    <i>intro</i> f</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    <i>change</i> f ∈ Q.comap (Ideal.Quotient.mk P) ↔ _</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <i>rw</i> [hx, MvPolynomial.mem_vanishingIdeal_singleton_iff]</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <i>rfl</i></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <b>have</b> hZero : ∀ u, φ u = 0 → (u : MvPolynomial ι ℂ ⧸ P) ∈ Q := <b>by</b></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>intro</i> u hu</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <b>have</b> : u ∈ Q.under _ := <b>by</b> <i>rw</i> [hPart]; <i>exact</i> hu</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <i>exact</i> this</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <i>refine</i> ⟨x, <b>fun</b> f hf =&gt; ?_, <i>funext</i> <b>fun</b> j =&gt; ?_, ?_⟩</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  · <i>exact</i> (key f).mp (<b>by</b> <i>rw</i> [Ideal.Quotient.eq_zero_iff_mem.mpr hf]; <i>exact</i> Q.zero_mem)</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  · <b>have</b> h := hZero (algebraMap _ _ (X j - C (s j))) (<b>by</b> <i>rw</i> [hEq]; <i>simp</i>)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    <b>have</b> e2 : ((algebraMap (MvPolynomial (Fin d) ℂ)</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>        (Algebra.adjoin (MvPolynomial (Fin d) ℂ) {Ideal.Quotient.mk P q}) (X j - C (s j)) :</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>          Algebra.adjoin (MvPolynomial (Fin d) ℂ) {Ideal.Quotient.mk P q}) :</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>            MvPolynomial ι ℂ ⧸ P) = Ideal.Quotient.mk P (coord j - C (s j)) := <b>by</b></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>      <i>rw</i> [Subalgebra.coe_algebraMap, map_sub, map_sub, hX, hC]</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>rw</i> [e2, key, map_sub, eval_C, sub_eq_zero] at h</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <i>exact</i> h</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  · <b>have</b> h := hZero (⟨Ideal.Quotient.mk P q, Algebra.self_mem_adjoin_singleton _ _⟩ -</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>      algebraMap _ _ (C z)) (<b>by</b> <i>rw</i> [map_sub, hφa, hEq, eval_C, sub_self])</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    <b>have</b> e2 : ((⟨Ideal.Quotient.mk P q, Algebra.self_mem_adjoin_singleton _ _⟩ -</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>        algebraMap (MvPolynomial (Fin d) ℂ)</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>          (Algebra.adjoin (MvPolynomial (Fin d) ℂ) {Ideal.Quotient.mk P q}) (C z) :</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>          Algebra.adjoin (MvPolynomial (Fin d) ℂ) {Ideal.Quotient.mk P q}) :</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>            MvPolynomial ι ℂ ⧸ P) = Ideal.Quotient.mk P (q - C z) := <b>by</b></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      <i>rw</i> [Subalgebra.coe_sub, Subalgebra.coe_algebraMap, hC, map_sub]</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>rw</i> [e2, key, map_sub, eval_C, sub_eq_zero] at h</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <i>exact</i> h</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a></span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69616" title="Show dependencies">adjoinMultivariate_eq</a></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    (hC : ∀ a : ℂ, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (C a) =</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      Ideal.Quotient.mk P (C a)) :</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    Algebra.adjoin (MvPolynomial (Fin d) ℂ)</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>      (Set.range <b>fun</b> i =&gt; Ideal.Quotient.mk P (X i : MvPolynomial ι ℂ)) = ⊤ := <b>by</b></span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  <i>rw</i> [eq_top_iff]</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  <i>rintro</i> a -</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <i>obtain</i> ⟨q, <i>rfl</i>⟩ := Ideal.Quotient.mk_surjective a</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <i>induction</i> q using MvPolynomial.induction_on <b>with</b></span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  | C c =&gt; <i>rw</i> [← hC]; <i>exact</i> Subalgebra.algebraMap_mem _ _</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  | add p q hp hq =&gt; <i>rw</i> [map_add]; <i>exact</i> Subalgebra.add_mem _ hp hq</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  | mul_X p i hp =&gt;</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>rw</i> [map_mul]</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    <i>exact</i> Subalgebra.mul_mem _ hp (Algebra.subset_adjoin ⟨i, <i>rfl</i>⟩)</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a></span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69617" title="Show dependencies">multivariateIsIntegral_lemma_2</a> [Finite ι] [P.IsPrime]</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    (hC : ∀ a : ℂ, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (C a) =</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>      Ideal.Quotient.mk P (C a))</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    (hX : ∀ j, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (X j) =</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>      Ideal.Quotient.mk P (coord j))</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    (hfin : MultivariateCoordCondition P coord) :</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    Algebra.IsIntegral (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) := <b>by</b></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  <b>have</b> hφ : algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) =</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>      (Ideal.Quotient.mk P).comp (aeval coord).toRingHom :=</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    MvPolynomial.ringHom_ext (<b>fun</b> a =&gt; <b>by</b> <i>simp</i> [hC]) (<b>fun</b> j =&gt; <b>by</b> <i>simp</i> [hX])</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>  <b>have</b> hEq2 : P.radical = P := (Ideal.IsPrime.isRadical ‹_›).radical</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>  <b>have</b> hgen : ∀ i, IsIntegral (MvPolynomial (Fin d) ℂ)</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>      (Ideal.Quotient.mk P (X i : MvPolynomial ι ℂ)) := <b>by</b></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    <i>intro</i> i</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    <i>obtain</i> ⟨E, hE, hPart2⟩ := hfin.2 i</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    <i>refine</i> ⟨E, hE, ?_⟩</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <i>rw</i> [hφ, ← Polynomial.hom_eval₂, Ideal.Quotient.eq_zero_iff_mem,</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>      ← hEq2,</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>      ← vanishingIdeal_zeroLocus_eq_radical (K := ℂ)]</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    <i>intro</i> x hx</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    <b>have</b> hx' := hPart2 x hx</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <i>rw</i> [evalMultivariateValue, Polynomial.eval_map] at hx'</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <i>change</i> eval x _ = 0</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    <i>rw</i> [Polynomial.hom_eval₂, eval_X]</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    convert hx' using 2</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>    <i>exact</i> MvPolynomial.ringHom_ext (<b>fun</b> a =&gt; <b>by</b> <i>simp</i>) (<b>fun</b> j =&gt; <b>by</b> <i>simp</i>)</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <i>rw</i> [← integralClosure_eq_top_iff, eq_top_iff, ← adjoinMultivariate_eq hC]</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>  <i>exact</i> Algebra.adjoin_le (Set.range_subset_iff.mpr hgen)</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a></span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69618" title="Show dependencies">finiteTypeMultivariate_lemma</a> [Finite ι]</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    (hC : ∀ a : ℂ, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (C a) =</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>      Ideal.Quotient.mk P (C a)) :</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>    Algebra.FiniteType (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) :=</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  ⟨⟨(Set.finite_range <b>fun</b> i =&gt; Ideal.Quotient.mk P (X i : MvPolynomial ι ℂ)).toFinset, <b>by</b></span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>    <i>rw</i> [Set.Finite.coe_toFinset]; <i>exact</i> adjoinMultivariate_eq hC⟩⟩</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a></span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a></span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a></span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69619" title="Show dependencies">minpolyMultivariate_eq_zero</a></span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    (hC : ∀ a : ℂ, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (C a) =</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>      Ideal.Quotient.mk P (C a))</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>    (hX : ∀ j, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (X j) =</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>      Ideal.Quotient.mk P (coord j))</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>    (q : MvPolynomial ι ℂ) {s : Fin d → ℂ} {x : ι → ℂ} (hx : x ∈ zeroLocusCoordValue P coord s) :</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    evalMultivariateValue (minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P q)) s (eval x q) = 0 := <b>by</b></span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <b>have</b> e := idealQuotientValue_3_holds hC hX hx.1 (minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P q))</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>    (Ideal.Quotient.mk P q)</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>  <i>rw</i> [minpoly.aeval, map_zero, idealQuotient_eq_4] at e</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>  <b>have</b> hs : (<b>fun</b> j =&gt; eval x (coord j)) = s := <i>funext</i> hx.2</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>  <i>rw</i> [hs] at e</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>  <i>exact</i> e.symm</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a></span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69620" title="Show dependencies">coordNcard_lemma</a></span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    (hC : ∀ a : ℂ, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (C a) =</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>      Ideal.Quotient.mk P (C a))</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    (hX : ∀ j, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (X j) =</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>      Ideal.Quotient.mk P (coord j))</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    [Algebra.IsIntegral (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P)]</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    (q : MvPolynomial ι ℂ) (s : Fin d → ℂ)</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    (hinj : Set.InjOn (<b>fun</b> x =&gt; eval x q) (zeroLocusCoordValue P coord s)) :</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    (zeroLocusCoordValue P coord s).ncard ≤</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>      (minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P q)).natDegree := <b>by</b></span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  classical</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>  <b>have</b> hint := Algebra.IsIntegral.isIntegral (R := MvPolynomial (Fin d) ℂ)</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>    (Ideal.Quotient.mk P q)</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  set F := minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P q)</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>  <b>have</b> hLocal : (F.map (eval s)).Monic := (minpoly.monic hint).map _</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>  <b>have</b> hsub : (<b>fun</b> x =&gt; eval x q) '' zeroLocusCoordValue P coord s ⊆</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>      ((F.map (eval s)).roots.toFinset : Set ℂ) := <b>by</b></span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    <i>rintro</i> _ ⟨x, hx, <i>rfl</i>⟩</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>    <i>rw</i> [Finset.mem_coe, Multiset.mem_toFinset, Polynomial.mem_roots hLocal.ne_zero,</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>      Polynomial.IsRoot.def]</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>    <i>exact</i> minpolyMultivariate_eq_zero hC hX q hx</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>  <i>calc</i> (zeroLocusCoordValue P coord s).ncard = ((<b>fun</b> x =&gt; eval x q) '' zeroLocusCoordValue P coord s).ncard :=</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>        hinj.ncard_image.symm</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>    _ ≤ ((F.map (eval s)).roots.toFinset : Set ℂ).ncard :=</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>        Set.ncard_le_ncard hsub (Finset.finite_toSet _)</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>    _ = (F.map (eval s)).roots.toFinset.card := Set.ncard_coe_finset _</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>    _ ≤ Multiset.card (F.map (eval s)).roots := Multiset.toFinset_card_le _</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>    _ ≤ (F.map (eval s)).natDegree := Polynomial.card_roots' _</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>    _ = F.natDegree := (minpoly.monic hint).natDegree_map _</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a></span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69621" title="Show dependencies">minpolyMultivariate_lemma_2</a></span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>    (hC : ∀ a : ℂ, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (C a) =</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>      Ideal.Quotient.mk P (C a))</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>    (hX : ∀ j, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (X j) =</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>      Ideal.Quotient.mk P (coord j))</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>    [Algebra.IsIntegral (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P)]</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>    (q : MvPolynomial ι ℂ) (s : Fin d → ℂ)</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>    (hinj : Set.InjOn (<b>fun</b> x =&gt; eval x q) (zeroLocusCoordValue P coord s))</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>    (hle : (minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P q)).natDegree ≤</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>      (zeroLocusCoordValue P coord s).ncard) :</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>    ((minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P q)).map (eval s)).Separable := <b>by</b></span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>  classical</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>  <b>have</b> hint := Algebra.IsIntegral.isIntegral (R := MvPolynomial (Fin d) ℂ)</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>    (Ideal.Quotient.mk P q)</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>  set F := minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P q)</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>  <b>have</b> hLocal : (F.map (eval s)).Monic := (minpoly.monic hint).map _</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>  <b>have</b> hsplit : (F.map (eval s)).Splits := IsAlgClosed.splits _</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>  <b>have</b> hsub : (<b>fun</b> x =&gt; eval x q) '' zeroLocusCoordValue P coord s ⊆</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>      ((F.map (eval s)).roots.toFinset : Set ℂ) := <b>by</b></span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>    <i>rintro</i> _ ⟨x, hx, <i>rfl</i>⟩</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>    <i>rw</i> [Finset.mem_coe, Multiset.mem_toFinset, Polynomial.mem_roots hLocal.ne_zero,</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>      Polynomial.IsRoot.def]</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>    <i>exact</i> minpolyMultivariate_eq_zero hC hX q hx</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>  <i>rw</i> [← Polynomial.nodup_roots_iff_of_splits hLocal.ne_zero hsplit,</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>    ← Multiset.toFinset_card_eq_card_iff_nodup]</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>  <i>refine</i> le_antisymm (Multiset.toFinset_card_le _) ?_</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>  <i>rw</i> [← hsplit.natDegree_eq_card_roots, (minpoly.monic hint).natDegree_map]</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>  <i>calc</i> F.natDegree ≤ (zeroLocusCoordValue P coord s).ncard := hle</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>    _ = ((<b>fun</b> x =&gt; eval x q) '' zeroLocusCoordValue P coord s).ncard := hinj.ncard_image.symm</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>    _ ≤ ((F.map (eval s)).roots.toFinset : Set ℂ).ncard :=</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>        Set.ncard_le_ncard hsub (Finset.finite_toSet _)</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>    _ = (F.map (eval s)).roots.toFinset.card := Set.ncard_coe_finset _</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a></span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69622" title="Show dependencies">minpolyMultivariate_lemma</a> [Finite ι] [P.IsPrime]</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>    (hC : ∀ a : ℂ, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (C a) =</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>      Ideal.Quotient.mk P (C a))</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>    (hX : ∀ j, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (X j) =</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>      Ideal.Quotient.mk P (coord j))</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>    (hinj : Function.Injective (algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P)))</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>    [Algebra.IsIntegral (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P)]</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>    (hAll : ∀ s, (zeroLocusCoordValue P coord s).Finite) (q : MvPolynomial ι ℂ) {s : Fin d → ℂ}</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>    (hs : ((minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P q)).map (eval s)).Separable) :</span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>    (minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P q)).natDegree ≤</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>      (zeroLocusCoordValue P coord s).ncard := <b>by</b></span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>  classical</span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>  <b>have</b> hint := Algebra.IsIntegral.isIntegral (R := MvPolynomial (Fin d) ℂ)</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>    (Ideal.Quotient.mk P q)</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>  set F := minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P q)</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>  <b>have</b> hLocal : (F.map (eval s)).Monic := (minpoly.monic hint).map _</span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>  <b>have</b> hsplit : (F.map (eval s)).Splits := IsAlgClosed.splits _</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>  <b>have</b> hsub : ((F.map (eval s)).roots.toFinset : Set ℂ) ⊆</span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a>      (<b>fun</b> x =&gt; eval x q) '' zeroLocusCoordValue P coord s := <b>by</b></span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a>    <i>intro</i> z hz</span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>    <i>rw</i> [Finset.mem_coe, Multiset.mem_toFinset, Polynomial.mem_roots hLocal.ne_zero,</span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>      Polynomial.IsRoot.def] at hz</span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>    <i>obtain</i> ⟨x, hx, hxs, hxz⟩ := exists_zeroLocusEval hC hX hinj q (s := s) (z := z) hz</span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>    <i>exact</i> ⟨x, ⟨hx, <b>fun</b> j =&gt; congrFun hxs j⟩, hxz⟩</span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a>  <i>calc</i> F.natDegree = (F.map (eval s)).natDegree := ((minpoly.monic hint).natDegree_map _).symm</span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a>    _ = Multiset.card (F.map (eval s)).roots := hsplit.natDegree_eq_card_roots</span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a>    _ = (F.map (eval s)).roots.toFinset.card :=</span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a>        (Multiset.toFinset_card_of_nodup (Polynomial.nodup_roots hs)).symm</span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>    _ = ((F.map (eval s)).roots.toFinset : Set ℂ).ncard := (Set.ncard_coe_finset _).symm</span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>    _ ≤ ((<b>fun</b> x =&gt; eval x q) '' zeroLocusCoordValue P coord s).ncard :=</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a>        Set.ncard_le_ncard hsub ((hAll s).image _)</span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a>    _ ≤ (zeroLocusCoordValue P coord s).ncard := Set.ncard_image_le (hAll s)</span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a></span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a></span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a></span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a></span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a></span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a><b>end</b> Points</span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a></span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a></span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69623" title="Show dependencies">coord_lemma_2</a> {ι : <b>Type</b>} [Finite ι] {P : Ideal (MvPolynomial ι ℂ)} {d : ℕ}</span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>    {coord : Fin d → MvPolynomial ι ℂ} (hfin : MultivariateCoordCondition P coord) (s : Fin d → ℂ) :</span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>    (zeroLocusCoordValue P coord s).Finite := <b>by</b></span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a>  choose E hE hPart2 using hfin.2</span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a>  <i>refine</i> (Set.Finite.pi (t := <b>fun</b> i =&gt; {y : ℂ | ((E i).map (eval s)).IsRoot y}) <b>fun</b> i =&gt;</span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>    Polynomial.finite_setOfPred_isRoot ((hE i).map (eval s)).ne_zero).subset ?_</span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a>  <i>rintro</i> x ⟨hx, hxs⟩</span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>  <i>simp</i> only [Set.mem_pi, Set.mem_univ, Set.mem_ofPred_eq, forall_true_left]</span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>  <i>intro</i> i</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a>  <b>have</b> h := hPart2 i x hx</span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a>  <i>rwa</i> [<b>show</b> (<b>fun</b> j =&gt; eval x (coord j)) = s <b>from</b> <i>funext</i> hxs] at h</span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a></span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69624" title="Show dependencies">exists_nhdsEval</a> {d : ℕ} {D : MvPolynomial (Fin d) ℂ} (hD : D ≠ 0)</span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a>    (s₀ : Fin d → ℂ) : ∃ᶠ s <b>in</b> nhds s₀, eval s D ≠ 0 := <b>by</b></span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a>  by_contra h</span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a>  <i>rw</i> [Filter.not_frequently] at h</span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a>  <i>simp</i> only [ne_eq, not_not] at h</span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>  <i>obtain</i> ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff_ball.mp h</span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a>  <i>refine</i> hD (MvPolynomial.funext_set (<b>fun</b> i =&gt; Metric.ball (s₀ i) ε)</span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a>    (<b>fun</b> i =&gt; infinite_of_mem_nhds (s₀ i) (Metric.ball_mem_nhds _ hε)) <b>fun</b> x hx =&gt; ?_)</span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a>  <i>rw</i> [map_zero]</span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a>  <i>exact</i> hball x (<b>by</b> <i>rw</i> [ball_pi _ hε]; <i>exact</i> hx)</span>
+<span id="L357"><a href="#L357" aria-label="Line 357"></a></span>
+<span id="L358"><a href="#L358" aria-label="Line 358"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69625" title="Show dependencies">resultantEval_ne_zero</a> {d : ℕ} {F : Polynomial (MvPolynomial (Fin d) ℂ)}</span>
+<span id="L359"><a href="#L359" aria-label="Line 359"></a>    (hF : F.Monic) {s : Fin d → ℂ}</span>
+<span id="L360"><a href="#L360" aria-label="Line 360"></a>    (hs : (F.map (eval s)).Separable) :</span>
+<span id="L361"><a href="#L361" aria-label="Line 361"></a>    eval s (F.resultant (Polynomial.derivative F) F.natDegree (F.natDegree - 1)) ≠ 0 := <b>by</b></span>
+<span id="L362"><a href="#L362" aria-label="Line 362"></a>  <b>have</b> hBound : (F.map (eval s)).natDegree = F.natDegree := hF.natDegree_map _</span>
+<span id="L363"><a href="#L363" aria-label="Line 363"></a>  <i>rw</i> [← Polynomial.resultant_map_map, ← Polynomial.derivative_map, ← hBound,</span>
+<span id="L364"><a href="#L364" aria-label="Line 364"></a>    ← Polynomial.natDegree_derivative, Ne, Polynomial.resultant_eq_zero_iff]</span>
+<span id="L365"><a href="#L365" aria-label="Line 365"></a>  <i>rintro</i> ⟨-, h⟩</span>
+<span id="L366"><a href="#L366" aria-label="Line 366"></a>  <i>exact</i> h hs</span>
+<span id="L367"><a href="#L367" aria-label="Line 367"></a></span>
+<span id="L368"><a href="#L368" aria-label="Line 368"></a></span>
+<span id="L369"><a href="#L369" aria-label="Line 369"></a></span>
+<span id="L370"><a href="#L370" aria-label="Line 370"></a><b>section</b> LocalProofs</span>
+<span id="L371"><a href="#L371" aria-label="Line 371"></a></span>
+<span id="L372"><a href="#L372" aria-label="Line 372"></a><b>variable</b> {d : ℕ} {s : Fin d → ℂ} {y : ℂ}</span>
+<span id="L373"><a href="#L373" aria-label="Line 373"></a></span>
+<span id="L374"><a href="#L374" aria-label="Line 374"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69626" title="Show dependencies">evalMultivariateValue_eq</a> (E G : Polynomial (MvPolynomial (Fin d) ℂ)) :</span>
+<span id="L375"><a href="#L375" aria-label="Line 375"></a>    evalMultivariateValue (E * G) s y = evalMultivariateValue E s y * evalMultivariateValue G s y := <b>by</b></span>
+<span id="L376"><a href="#L376" aria-label="Line 376"></a>  <i>simp</i> [evalMultivariateValue]</span>
+<span id="L377"><a href="#L377" aria-label="Line 377"></a></span>
+<span id="L378"><a href="#L378" aria-label="Line 378"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#69627" title="Show dependencies">polynomialEval_eq</a> (r : MvPolynomial (Fin d) ℂ) :</span>
+<span id="L379"><a href="#L379" aria-label="Line 379"></a>    evalMultivariateValue (Polynomial.C r) s y = eval s r := <b>by</b></span>
+<span id="L380"><a href="#L380" aria-label="Line 380"></a>  <i>simp</i> [evalMultivariateValue]</span>
+<span id="L381"><a href="#L381" aria-label="Line 381"></a></span>
+<span id="L382"><a href="#L382" aria-label="Line 382"></a><b>end</b> LocalProofs</span>
+<span id="L383"><a href="#L383" aria-label="Line 383"></a></span>
+<span id="L384"><a href="#L384" aria-label="Line 384"></a><b>public</b> <b>theorem</b> <a href="../../graph/index.html#69628" title="Show dependencies">coordMultivariateCondition_holds</a> : CoordMultivariateCondition := <b>by</b></span>
+<span id="L385"><a href="#L385" aria-label="Line 385"></a>  <i>intro</i> ι _ P hP h d coord sep p hfin hp hh hsep hmax</span>
+<span id="L386"><a href="#L386" aria-label="Line 386"></a>  classical</span>
+<span id="L387"><a href="#L387" aria-label="Line 387"></a>  <b>have</b> : P.IsPrime := hP</span>
+<span id="L388"><a href="#L388" aria-label="Line 388"></a>  <b>let</b> g : MvPolynomial (Fin d) ℂ →ₐ[ℂ] MvPolynomial ι ℂ ⧸ P :=</span>
+<span id="L389"><a href="#L389" aria-label="Line 389"></a>    (Ideal.Quotient.mkₐ ℂ P).comp (aeval coord)</span>
+<span id="L390"><a href="#L390" aria-label="Line 390"></a>  <b>let</b> : Algebra (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) := g.toRingHom.toAlgebra</span>
+<span id="L391"><a href="#L391" aria-label="Line 391"></a>  <b>let</b> : SMul (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) := Algebra.toSMul</span>
+<span id="L392"><a href="#L392" aria-label="Line 392"></a>  <b>let</b> : Module (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) := Algebra.toModule</span>
+<span id="L393"><a href="#L393" aria-label="Line 393"></a>  <b>have</b> hC : ∀ a : ℂ, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (C a) =</span>
+<span id="L394"><a href="#L394" aria-label="Line 394"></a>      Ideal.Quotient.mk P (C a) := <b>fun</b> a =&gt; <b>by</b></span>
+<span id="L395"><a href="#L395" aria-label="Line 395"></a>    <i>change</i> g (C a) = _</span>
+<span id="L396"><a href="#L396" aria-label="Line 396"></a>    <i>rw</i> [← MvPolynomial.algebraMap_eq, g.commutes, ← Ideal.Quotient.mk_algebraMap,</span>
+<span id="L397"><a href="#L397" aria-label="Line 397"></a>      MvPolynomial.algebraMap_eq]</span>
+<span id="L398"><a href="#L398" aria-label="Line 398"></a>  <b>have</b> hX : ∀ j, algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) (X j) =</span>
+<span id="L399"><a href="#L399" aria-label="Line 399"></a>      Ideal.Quotient.mk P (coord j) := <b>fun</b> j =&gt; <b>by</b> <i>simp</i> [g, RingHom.algebraMap_toAlgebra]</span>
+<span id="L400"><a href="#L400" aria-label="Line 400"></a>  <b>have</b> hinj : Function.Injective</span>
+<span id="L401"><a href="#L401" aria-label="Line 401"></a>      (algebraMap (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P)) := <b>by</b></span>
+<span id="L402"><a href="#L402" aria-label="Line 402"></a>    <i>rw</i> [injective_iff_map_eq_zero]</span>
+<span id="L403"><a href="#L403" aria-label="Line 403"></a>    <i>intro</i> r hr</span>
+<span id="L404"><a href="#L404" aria-label="Line 404"></a>    by_contra hr0</span>
+<span id="L405"><a href="#L405" aria-label="Line 405"></a>    <i>exact</i> hfin.1 r hr0 (Ideal.Quotient.eq_zero_iff_mem.mp</span>
+<span id="L406"><a href="#L406" aria-label="Line 406"></a>      (<b>by</b> <i>simpa</i> [g, RingHom.algebraMap_toAlgebra] using hr))</span>
+<span id="L407"><a href="#L407" aria-label="Line 407"></a>  <b>have</b> : FaithfulSMul (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) :=</span>
+<span id="L408"><a href="#L408" aria-label="Line 408"></a>    (faithfulSMul_iff_algebraMap_injective _ _).mpr hinj</span>
+<span id="L409"><a href="#L409" aria-label="Line 409"></a>  <b>have</b> : Algebra.IsIntegral (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) :=</span>
+<span id="L410"><a href="#L410" aria-label="Line 410"></a>    multivariateIsIntegral_lemma_2 hC hX hfin</span>
+<span id="L411"><a href="#L411" aria-label="Line 411"></a>  <b>have</b> : Algebra.FiniteType (MvPolynomial (Fin d) ℂ) (MvPolynomial ι ℂ ⧸ P) :=</span>
+<span id="L412"><a href="#L412" aria-label="Line 412"></a>    finiteTypeMultivariate_lemma hC</span>
+<span id="L413"><a href="#L413" aria-label="Line 413"></a>  <b>have</b> : CharZero (FractionRing (MvPolynomial (Fin d) ℂ)) :=</span>
+<span id="L414"><a href="#L414" aria-label="Line 414"></a>    charZero_of_injective_algebraMap (algebraMap ℂ _).injective</span>
+<span id="L415"><a href="#L415" aria-label="Line 415"></a>  <b>have</b> hMem : ∀ {x : ι → ℂ} (hx : x ∈ zeroLocus ℂ P) (r : MvPolynomial (Fin d) ℂ),</span>
+<span id="L416"><a href="#L416" aria-label="Line 416"></a>      idealQuotientValue_3 hx (algebraMap _ _ r) = eval (<b>fun</b> j =&gt; eval x (coord j)) r := <b>fun</b> hx r =&gt;</span>
+<span id="L417"><a href="#L417" aria-label="Line 417"></a>    RingHom.congr_fun (compMultivariate_lemma hC hX hx) r</span>
+<span id="L418"><a href="#L418" aria-label="Line 418"></a>  <b>have</b> hAll : ∀ s, (zeroLocusCoordValue P coord s).Finite := coord_lemma_2 hfin</span>
+<span id="L419"><a href="#L419" aria-label="Line 419"></a>  <i>obtain</i> ⟨θ, hθ⟩ := exists_minpolyNatDegree (d := d) (A := MvPolynomial ι ℂ ⧸ P)</span>
+<span id="L420"><a href="#L420" aria-label="Line 420"></a>  <i>obtain</i> ⟨hPart3, <i>rfl</i>⟩ := Ideal.Quotient.mk_surjective θ</span>
+<span id="L421"><a href="#L421" aria-label="Line 421"></a>  <b>have</b> hIsIntegral := Algebra.IsIntegral.isIntegral (R := MvPolynomial (Fin d) ℂ)</span>
+<span id="L422"><a href="#L422" aria-label="Line 422"></a>    (Ideal.Quotient.mk P hPart3)</span>
+<span id="L423"><a href="#L423" aria-label="Line 423"></a>  <i>obtain</i> ⟨kroneckerPower_pos, hD0, U, V, hUV⟩ :=</span>
+<span id="L424"><a href="#L424" aria-label="Line 424"></a>    exists_multivariatePolynomial (minpoly.monic hIsIntegral) (minpoly.irreducible hIsIntegral)</span>
+<span id="L425"><a href="#L425" aria-label="Line 425"></a>  <i>obtain</i> ⟨s, hs1, hPart4⟩ :=</span>
+<span id="L426"><a href="#L426" aria-label="Line 426"></a>    ((exists_nhdsEval hD0 (<b>fun</b> j =&gt; eval p (coord j))).and_eventually hmax).exists</span>
+<span id="L427"><a href="#L427" aria-label="Line 427"></a>  <b>have</b> h1 := minpolyMultivariate_lemma hC hX hinj hAll hPart3 (multivariateSeparable_lemma hUV hs1)</span>
+<span id="L428"><a href="#L428" aria-label="Line 428"></a>  <b>have</b> hCoordNcard_lemma := coordNcard_lemma hC hX sep (<b>fun</b> j =&gt; eval p (coord j)) hsep</span>
+<span id="L429"><a href="#L429" aria-label="Line 429"></a>  <b>have</b> hAll2 : ∀ a : MvPolynomial ι ℂ ⧸ P, (minpoly (MvPolynomial (Fin d) ℂ) a).natDegree ≤</span>
+<span id="L430"><a href="#L430" aria-label="Line 430"></a>      (minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P sep)).natDegree :=</span>
+<span id="L431"><a href="#L431" aria-label="Line 431"></a>    <b>fun</b> a =&gt; ((hθ a).trans h1).trans (hPart4.trans hCoordNcard_lemma)</span>
+<span id="L432"><a href="#L432" aria-label="Line 432"></a>  <b>have</b> hStep := minpolyMultivariate_lemma_2 hC hX sep (<b>fun</b> j =&gt; eval p (coord j)) hsep</span>
+<span id="L433"><a href="#L433" aria-label="Line 433"></a>    (((hθ _).trans h1).trans hPart4)</span>
+<span id="L434"><a href="#L434" aria-label="Line 434"></a>  <b>have</b> hint := Algebra.IsIntegral.isIntegral (R := MvPolynomial (Fin d) ℂ)</span>
+<span id="L435"><a href="#L435" aria-label="Line 435"></a>    (Ideal.Quotient.mk P sep)</span>
+<span id="L436"><a href="#L436" aria-label="Line 436"></a>  <b>have</b> hLocal := minpoly.monic hint</span>
+<span id="L437"><a href="#L437" aria-label="Line 437"></a>  <b>have</b> hpos := minpoly.natDegree_pos hint</span>
+<span id="L438"><a href="#L438" aria-label="Line 438"></a>  choose G hG using exists_polynomialMultivariate_2 (Ideal.Quotient.mk P sep) hAll2</span>
+<span id="L439"><a href="#L439" aria-label="Line 439"></a>  <i>obtain</i> ⟨pp, qq, -, -, hpq⟩ := Polynomial.exists_mul_add_mul_eq_C_resultant</span>
+<span id="L440"><a href="#L440" aria-label="Line 440"></a>    (minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P sep))</span>
+<span id="L441"><a href="#L441" aria-label="Line 441"></a>    (Polynomial.derivative (minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P sep)))</span>
+<span id="L442"><a href="#L442" aria-label="Line 442"></a>    (m := (minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P sep)).natDegree)</span>
+<span id="L443"><a href="#L443" aria-label="Line 443"></a>    (n := (minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P sep)).natDegree - 1) le_rfl</span>
+<span id="L444"><a href="#L444" aria-label="Line 444"></a>    (Polynomial.natDegree_derivative_le _) (Or.inl hpos.ne')</span>
+<span id="L445"><a href="#L445" aria-label="Line 445"></a>  set F := minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P sep) <b>with</b> hF</span>
+<span id="L446"><a href="#L446" aria-label="Line 446"></a>  set Res := F.resultant (Polynomial.derivative F) F.natDegree (F.natDegree - 1) <b>with</b> hLocal2</span>
+<span id="L447"><a href="#L447" aria-label="Line 447"></a>  <b>have</b> hLocal3 : algebraMap _ (MvPolynomial ι ℂ ⧸ P) Res =</span>
+<span id="L448"><a href="#L448" aria-label="Line 448"></a>      Polynomial.aeval (Ideal.Quotient.mk P sep) qq *</span>
+<span id="L449"><a href="#L449" aria-label="Line 449"></a>        Polynomial.aeval (Ideal.Quotient.mk P sep) (Polynomial.derivative F) := <b>by</b></span>
+<span id="L450"><a href="#L450" aria-label="Line 450"></a>    <b>have</b> e := congrArg (Polynomial.aeval (Ideal.Quotient.mk P sep)) hpq</span>
+<span id="L451"><a href="#L451" aria-label="Line 451"></a>    <i>rw</i> [map_add, map_mul, map_mul, hF, minpoly.aeval, zero_mul, zero_add,</span>
+<span id="L452"><a href="#L452" aria-label="Line 452"></a>      Polynomial.aeval_C] at e</span>
+<span id="L453"><a href="#L453" aria-label="Line 453"></a>    <i>rw</i> [← e, mul_comm]</span>
+<span id="L454"><a href="#L454" aria-label="Line 454"></a>  <b>have</b> hnum : ∀ i, algebraMap _ (MvPolynomial ι ℂ ⧸ P) Res * Ideal.Quotient.mk P (X i) =</span>
+<span id="L455"><a href="#L455" aria-label="Line 455"></a>      Polynomial.aeval (Ideal.Quotient.mk P sep) (qq * G (Ideal.Quotient.mk P (X i))) := <b>by</b></span>
+<span id="L456"><a href="#L456" aria-label="Line 456"></a>    <i>intro</i> i</span>
+<span id="L457"><a href="#L457" aria-label="Line 457"></a>    <i>rw</i> [hLocal3, mul_assoc, hG, map_mul]</span>
+<span id="L458"><a href="#L458" aria-label="Line 458"></a>  set auxValue := minpoly (MvPolynomial (Fin d) ℂ) (Ideal.Quotient.mk P h) <b>with</b> hLocal4</span>
+<span id="L459"><a href="#L459" aria-label="Line 459"></a>  <b>have</b> hch : algebraMap _ (MvPolynomial ι ℂ ⧸ P) (-auxValue.coeff 0) =</span>
+<span id="L460"><a href="#L460" aria-label="Line 460"></a>      Ideal.Quotient.mk P h * Polynomial.aeval (Ideal.Quotient.mk P h) auxValue.divX := <b>by</b></span>
+<span id="L461"><a href="#L461" aria-label="Line 461"></a>    <b>have</b> e := congrArg (Polynomial.aeval (Ideal.Quotient.mk P h)) (Polynomial.X_mul_divX_add auxValue)</span>
+<span id="L462"><a href="#L462" aria-label="Line 462"></a>    <i>rw</i> [hLocal4, minpoly.aeval, map_add, map_mul, Polynomial.aeval_X, Polynomial.aeval_C] at e</span>
+<span id="L463"><a href="#L463" aria-label="Line 463"></a>    <i>rw</i> [map_neg]</span>
+<span id="L464"><a href="#L464" aria-label="Line 464"></a>    linear_combination -e</span>
+<span id="L465"><a href="#L465" aria-label="Line 465"></a>  <b>have</b> hc0 : eval (<b>fun</b> j =&gt; eval p (coord j)) (-auxValue.coeff 0) ≠ 0 := <b>by</b></span>
+<span id="L466"><a href="#L466" aria-label="Line 466"></a>    <i>intro</i> h0</span>
+<span id="L467"><a href="#L467" aria-label="Line 467"></a>    <b>have</b> hZero2 : evalMultivariateValue auxValue (<b>fun</b> j =&gt; eval p (coord j)) 0 = 0 := <b>by</b></span>
+<span id="L468"><a href="#L468" aria-label="Line 468"></a>      <i>rw</i> [map_neg, neg_eq_zero] at h0</span>
+<span id="L469"><a href="#L469" aria-label="Line 469"></a>      <i>rw</i> [evalMultivariateValue, ← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_map, h0]</span>
+<span id="L470"><a href="#L470" aria-label="Line 470"></a>    <i>obtain</i> ⟨x, hx, hxt, hx0⟩ := exists_zeroLocusEval hC hX hinj h hZero2</span>
+<span id="L471"><a href="#L471" aria-label="Line 471"></a>    <i>exact</i> hh x ⟨hx, <b>fun</b> j =&gt; congrFun hxt j⟩ hx0</span>
+<span id="L472"><a href="#L472" aria-label="Line 472"></a>  <b>have</b> hNonneg_50 : eval (<b>fun</b> j =&gt; eval p (coord j)) Res ≠ 0 := resultantEval_ne_zero hLocal hStep</span>
+<span id="L473"><a href="#L473" aria-label="Line 473"></a>  <i>refine</i> ⟨⟨coord, sep, F, Res * -auxValue.coeff 0,</span>
+<span id="L474"><a href="#L474" aria-label="Line 474"></a>    <b>fun</b> i =&gt; qq * G (Ideal.Quotient.mk P (X i)) * Polynomial.C (-auxValue.coeff 0)⟩, <i>rfl</i>, <i>rfl</i>,</span>
+<span id="L475"><a href="#L475" aria-label="Line 475"></a>    ⟨hLocal, minpoly.irreducible hint, ?_, hfin.1, hfin.2, ?_, ?_, ?_, ?_⟩, ?_⟩</span>
+<span id="L476"><a href="#L476" aria-label="Line 476"></a>  · <i>intro</i> h0</span>
+<span id="L477"><a href="#L477" aria-label="Line 477"></a>    <i>change</i> Res * -auxValue.coeff 0 = 0 at h0</span>
+<span id="L478"><a href="#L478" aria-label="Line 478"></a>    <b>have</b> e := congrArg (eval (<b>fun</b> j =&gt; eval p (coord j))) h0</span>
+<span id="L479"><a href="#L479" aria-label="Line 479"></a>    <i>rw</i> [map_mul, RingHom.map_zero] at e</span>
+<span id="L480"><a href="#L480" aria-label="Line 480"></a>    <i>exact</i> mul_ne_zero hNonneg_50 hc0 e</span>
+<span id="L481"><a href="#L481" aria-label="Line 481"></a>  · <i>intro</i> x hx</span>
+<span id="L482"><a href="#L482" aria-label="Line 482"></a>    <b>have</b> e := idealQuotientValue_3_holds hC hX hx F (Ideal.Quotient.mk P sep)</span>
+<span id="L483"><a href="#L483" aria-label="Line 483"></a>    <i>rw</i> [hF, minpoly.aeval, map_zero, idealQuotient_eq_4] at e</span>
+<span id="L484"><a href="#L484" aria-label="Line 484"></a>    <i>exact</i> e.symm</span>
+<span id="L485"><a href="#L485" aria-label="Line 485"></a>  · <i>intro</i> x hx hs</span>
+<span id="L486"><a href="#L486" aria-label="Line 486"></a>    <i>change</i> eval (<b>fun</b> j =&gt; eval x (coord j)) (Res * -auxValue.coeff 0) ≠ 0 at hs</span>
+<span id="L487"><a href="#L487" aria-label="Line 487"></a>    <i>refine</i> ⟨<b>fun</b> h0 =&gt; hs ?_, <b>fun</b> i =&gt; ?_⟩</span>
+<span id="L488"><a href="#L488" aria-label="Line 488"></a>    · <b>have</b> e := congrArg (idealQuotientValue_3 hx) hch</span>
+<span id="L489"><a href="#L489" aria-label="Line 489"></a>      <i>rw</i> [hMem hx, map_mul, idealQuotient_eq_4, h0, zero_mul] at e</span>
+<span id="L490"><a href="#L490" aria-label="Line 490"></a>      <i>rw</i> [map_mul, e, mul_zero]</span>
+<span id="L491"><a href="#L491" aria-label="Line 491"></a>    · <i>change</i> eval (<b>fun</b> j =&gt; eval x (coord j)) (Res * -auxValue.coeff 0) * x i =</span>
+<span id="L492"><a href="#L492" aria-label="Line 492"></a>        evalMultivariateValue (qq * G (Ideal.Quotient.mk P (X i)) * Polynomial.C (-auxValue.coeff 0))</span>
+<span id="L493"><a href="#L493" aria-label="Line 493"></a>          (<b>fun</b> j =&gt; eval x (coord j)) (eval x sep)</span>
+<span id="L494"><a href="#L494" aria-label="Line 494"></a>      <b>have</b> e := congrArg (idealQuotientValue_3 hx) (hnum i)</span>
+<span id="L495"><a href="#L495" aria-label="Line 495"></a>      <i>rw</i> [map_mul, hMem hx, idealQuotient_eq_4, eval_X, idealQuotientValue_3_holds hC hX hx, idealQuotient_eq_4] at e</span>
+<span id="L496"><a href="#L496" aria-label="Line 496"></a>      <i>rw</i> [evalMultivariateValue_eq, polynomialEval_eq, map_mul, ← e]</span>
+<span id="L497"><a href="#L497" aria-label="Line 497"></a>      <i>ring</i></span>
+<span id="L498"><a href="#L498" aria-label="Line 498"></a>  · <i>intro</i> s y _ hy</span>
+<span id="L499"><a href="#L499" aria-label="Line 499"></a>    <i>exact</i> exists_zeroLocusEval hC hX hinj sep hy</span>
+<span id="L500"><a href="#L500" aria-label="Line 500"></a>  · <i>intro</i> s hs</span>
+<span id="L501"><a href="#L501" aria-label="Line 501"></a>    <i>change</i> eval s (Res * -auxValue.coeff 0) ≠ 0 at hs</span>
+<span id="L502"><a href="#L502" aria-label="Line 502"></a>    <i>rw</i> [map_mul] at hs</span>
+<span id="L503"><a href="#L503" aria-label="Line 503"></a>    <i>exact</i> multivariateSeparable_lemma (U := pp) (V := qq) (<b>by</b> linear_combination hpq)</span>
+<span id="L504"><a href="#L504" aria-label="Line 504"></a>      (left_ne_zero_of_mul hs)</span>
+<span id="L505"><a href="#L505" aria-label="Line 505"></a>  · <i>change</i> eval (<b>fun</b> j =&gt; eval p (coord j)) (Res * -auxValue.coeff 0) ≠ 0</span>
+<span id="L506"><a href="#L506" aria-label="Line 506"></a>    <i>rw</i> [map_mul]</span>
+<span id="L507"><a href="#L507" aria-label="Line 507"></a>    <i>exact</i> mul_ne_zero hNonneg_50 hc0</span>
+<span id="L508"><a href="#L508" aria-label="Line 508"></a></span>
+<span id="L509"><a href="#L509" aria-label="Line 509"></a><b>end</b> Arithmetic.AbelianHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

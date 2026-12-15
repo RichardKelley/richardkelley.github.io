@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M25422 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>92 lines</span></div>
+<h1>P.M25422</h1>
+<div class="lean-file"><details class="lean-outline"><summary>7 declarations</summary><ul><li><a href="#L15"><span>15</span>FromBlocksFromColsData</a></li><li><a href="#L39"><span>39</span>ShiftedDimensionSystem.shiftValue</a></li><li><a href="#L41"><span>41</span>ShiftedDimensionSystem.ChainTailsLaws</a></li><li><a href="#L46"><span>46</span>ShiftedDimensionSystem.RelShiftData</a></li><li><a href="#L61"><span>61</span>CompleteDimensionSystemData_3</a></li><li><a href="#L68"><span>68</span>ShiftedDimensionSystemData</a></li><li><a href="#L79"><span>79</span>Real</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M21712.html" title="Open imported module">P.M21712</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> MeasureTheory Filter Topology</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> <b>scoped</b> NNReal ENNReal BigOperators</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>namespace</b> EntropyGeometry</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> MetricCone HadamardSpace</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>set_option</b> warn.classDefReducibility false</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>universe</b> u</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>structure</b> <a href="../../graph/index.html#21561" title="Show dependencies">FromBlocksFromColsData</a> (T : <b>Type</b>) [Preorder T] <b>where</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  o : T</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  sh : ℝ → T → T</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  wordRankValue_implies : ∀ ϑ, Monotone (sh ϑ)</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  wordRankValue_le : ∀ ϑ hLocal l, sh hLocal (sh ϑ l) ≤ sh (ϑ + hLocal) l ∧ sh (ϑ + hLocal) l ≤ sh hLocal (sh ϑ l)</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  ext1_eq : ∀ l, sh 0 l ≤ l</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  auxField_763 : ∀ ϑ, 0 ≤ ϑ → ∀ l, l ≤ sh ϑ l</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  r : ℝ → ∀ {ρ κ : <b>Type</b>} [Fintype ρ] [Fintype κ], Matrix ρ κ ℤ → (κ → T) → ℝ</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  intField_8 : ∀ φ {ρ κ} [Fintype ρ] [Fintype κ] [IsEmpty κ] (v : Matrix ρ κ ℤ) l, r φ v l = 0</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  intField_14 : ∀ φ φ', φ ≤ φ' → ∀ {ρ κ} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) l,</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    r φ' (Matrix.fromCols v (1 : Matrix ρ ρ ℤ)) (Sum.elim l <b>fun</b> _ =&gt; sh (-φ) o) = r φ v l + Fintype.card ρ * (φ' - φ)</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  scaleWindowValue3_eq : ∀ φ ϑ {ρ κ} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) l,</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    r (φ - ϑ) v (<b>fun</b> i =&gt; sh ϑ (l i)) = r φ v l</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  fromBlocks_eq_6 : ∀ φ {ρ κ ρ' κ'} [Fintype ρ] [Fintype κ] [Fintype ρ'] [Fintype κ'] (v : Matrix ρ κ ℤ) l</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    (v' : Matrix ρ' κ' ℤ) l', r φ (Matrix.fromBlocks v 0 0 v') (Sum.elim l l') = r φ v l + r φ v' l'</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  intField_7 : ∀ φ {ρ κ κ'} [Fintype ρ] [Fintype κ] [Fintype κ'] (v : Matrix ρ κ ℤ) l (q : Matrix κ κ' ℤ) l',</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    (∀ i i', q i i' ≠ 0 → l' i' ≤ l i) → r φ (v * q) l' ≤ r φ v l</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  scaleWindowValue3_le : ∀ φ {ρ ρ' κ} [Fintype ρ] [Fintype ρ'] [Fintype κ] (p : Matrix ρ' ρ ℤ) (v : Matrix ρ κ ℤ) l,</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    r φ (p * v) l ≤ r φ v l</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  fromBlocks_le : ∀ φ {ρ κ ρ' κ'} [Fintype ρ] [Fintype κ] [Fintype ρ'] [Fintype κ'] (v : Matrix ρ κ ℤ) l</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    (w : Matrix ρ κ' ℤ) (v' : Matrix ρ' κ' ℤ) l',</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    r φ v l + r φ v' l' ≤ r φ (Matrix.fromBlocks v w 0 v') (Sum.elim l l')</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  tendstoAtBot_lemma_2 : ∀ l, Tendsto (<b>fun</b> φ =&gt; r φ (<b>fun</b> _ _ : Unit =&gt; 1) <b>fun</b> _ =&gt; l) atBot (𝓝 0)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>def</b> <a href="../../graph/index.html#21562" title="Show dependencies">ShiftedDimensionSystem.shiftValue</a> {R : <b>Type</b>} [CommRing R] (N : ShiftedDimensionSystem.{u} R) (φ : ℝ) (ι : <b>Type</b>) [Fintype ι] : N.toSubmoduleSystem.Sub ι :=</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  (N.shift (-φ) ι ⟨_, N.auxField_196 ι⟩).1</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a><b>structure</b> <a href="../../graph/index.html#21563" title="Show dependencies">ShiftedDimensionSystem.ChainTailsLaws</a> {R : <b>Type</b>} [CommRing R] (N : ShiftedDimensionSystem.{u} R) : <b>Prop</b> <b>where</b></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  chain : ∀ s, 0 ≤ s → ∀ ι [Fintype ι] (A : N.L ι), A ≤ N.shift s ι A</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  tails : ∀ {ι} [Fintype ι], ∀ A ∈ N.L ι,</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    Tendsto (<b>fun</b> φ : ℝ =&gt; N.rel A (N.shiftValue (-φ) ι) + N.rel (N.shiftValue φ ι) A) atTop (𝓝 0)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a><b>structure</b> <a href="../../graph/index.html#21564" title="Show dependencies">ShiftedDimensionSystem.RelShiftData</a> {R : <b>Type</b>} [CommRing R] (N N' : ShiftedDimensionSystem.{u} R) <b>where</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  e : ∀ (ι : <b>Type</b>) [Fintype ι], N.L ι ≃o N'.L ι</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  rel : ∀ ι [Fintype ι] (A B : N.L ι), N'.rel (e ι A).1 (e ι B).1 = N.rel A.1 B.1</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  o : ∀ ι [Fintype ι], e ι ⟨_, N.auxField_196 ι⟩ = ⟨_, N'.auxField_196 ι⟩</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  shift : ∀ s ι [Fintype ι] A, e ι (N.shift s ι A) = N'.shift s ι (e ι A)</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  map : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) (A : N.L ι) (h : A.1.map t ∈ N.L κ), HasRightInverse t →</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (e κ ⟨_, h⟩).1 = (e ι A).1.map t</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  inf_comap_mem_closed : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) (A : N.L ι) (B : N.L κ),</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    (e ι ⟨_, N.auxField_839 t A.1 A.2 B.1 B.2⟩).1 = (e ι A).1 ⊓ (e κ B).1.comapMatrix t</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  blockSum_2 : ∀ {ι κ} [Fintype ι] [Fintype κ] (A : N.L ι) (B : N.L κ),</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    (e (ι ⊕ κ) ⟨_, N.blockSumField A.1 A.2 B.1 B.2⟩).1 = (e ι A).1.blockSum_2 (e κ B).1</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a><b>namespace</b> FromBlocksFromColsData</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a><b>variable</b> {T : <b>Type</b>} [Preorder T] (τ : FromBlocksFromColsData T)</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a><b>structure</b> <a href="../../graph/index.html#21565" title="Show dependencies">CompleteDimensionSystemData_3</a> <b>where</b></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  N : CompleteDimensionSystem.{0} ℤ</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  U : T → N.toSubmoduleSystem.Sub Unit</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  mono : Monotone U</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  value : ∀ φ {ρ κ : <b>Type</b>} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T),</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    N.rel (SubmoduleSystem.Sub.columnSpan v <b>fun</b> i =&gt; U (l i)) ((U (τ.sh (-φ) τ.o)).pow ρ) = ENNReal.ofReal (τ.r φ v l)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a><b>structure</b> <a href="../../graph/index.html#21566" title="Show dependencies">ShiftedDimensionSystemData</a> <b>where</b></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  N : ShiftedDimensionSystem.{0} ℤ</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  entropyGeometryValue5_mem : N.ChainTailsLaws</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  U : T → N.toSubmoduleSystem.Sub Unit</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  mono : Monotone U</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  unitField_2 : ∀ φ, U (τ.sh (-φ) τ.o) = N.shiftValue φ Unit</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  gen : N.LocalizationAwaySpace <b>fun</b> p : T × ℝ =&gt; U p.1 ⊔ N.shiftValue p.2 Unit</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  shift : ∀ ϑ φ l, (N.shift ϑ Unit ⟨_, gen.1 (l, φ)⟩).1 = U (τ.sh ϑ l) ⊔ N.shiftValue (φ - ϑ) Unit</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  value : ∀ φ {ρ κ : <b>Type</b>} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T),</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    N.degree_2 (SubmoduleSystem.Sub.columnSpan v (<b>fun</b> i =&gt; U (l i)) ⊔ N.shiftValue φ ρ) = τ.r φ v l - Fintype.card ρ * φ</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a><b>structure</b> <a href="../../graph/index.html#21567" title="Show dependencies">Real</a> <b>where</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  C : LatticeClosureSystem</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  U : T → C.Sub Unit</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  mem : ∀ l, U l ∈ C.C Unit</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  mono : Monotone U</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  unitField_2 : U τ.o = C.o</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  kroneckerPowerField_3 : ∀ ϑ l, U (τ.sh ϑ l) = C.kroneckerPower (-ϑ) (U l)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  gen : C.toShiftedDimensionSystem.LocalizationAwaySpace <b>fun</b> p : T × ℝ =&gt; C.scaleWindow p.2 (U p.1)</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  value : ∀ φ {ρ κ : <b>Type</b>} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T),</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    C.toShiftedDimensionSystem.degree_2 (C.scaleWindow φ (SubmoduleSystem.Sub.columnSpan v <b>fun</b> i =&gt; U (l i))) = τ.r φ v l - Fintype.card ρ * φ</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a><b>end</b> FromBlocksFromColsData</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a><b>end</b> EntropyGeometry</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

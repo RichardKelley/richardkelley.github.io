@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M08533 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>216 lines</span></div>
+<h1>P.M08533</h1>
+<div class="lean-file"><details class="lean-outline"><summary>9 declarations</summary><ul><li><a href="#L17"><span>17</span>PrincipalDivisorGenusLaws</a></li><li><a href="#L31"><span>31</span>orderAt_eq_10</a></li><li><a href="#L40"><span>40</span>principalDivisorOrderAt_eq_2</a></li><li><a href="#L43"><span>43</span>principalDivisorOrderAt_eq_4</a></li><li><a href="#L47"><span>47</span>transcendental_lemma_25</a></li><li><a href="#L53"><span>53</span>orderAtAeval_eq</a></li><li><a href="#L65"><span>65</span>PrincipalDivisorGenusLaws.aevalDerivative_ne_zero</a></li><li><a href="#L73"><span>73</span>PrincipalDivisorGenusLaws.pluricanonicalSpace_eq_one</a></li><li><a href="#L170"><span>170</span>PrincipalDivisorGenusLaws.aevalPrincipalDivisor_eq</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M03898.html" title="Open imported module">P.M03898</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M60464.html" title="Open imported module">P.M60464</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>public</b> <b>import</b> <a href="M52652.html" title="Open imported module">P.M52652</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> FunctionFields.V CartierOperator Polynomial IntermediateField Module</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> <b>scoped</b> WithZero Polynomial.Bivariate</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>namespace</b> Arithmetic.PlaneEquationHeights</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>variable</b> {k K : <b>Type</b>} [Field k] [IsAlgClosed k] [Field K] [Algebra k K] [IsFunctionFieldOfOneVariable k K]</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>structure</b> <a href="../../graph/index.html#7470" title="Show dependencies">PrincipalDivisorGenusLaws</a> (ξ s : K) (π : k[X]) (d : ℕ) {r : ℕ} (a : Fin r → k) : <b>Prop</b> <b>where</b></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  genusField : 2 ≤ genus k K</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  isSeparatingElement_holds : IsSeparatingElement k ξ</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  ne_zero : s ≠ 0</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  principalDivisorAffineX_eq : (principalDivisor k ξ)⁻ = principalDivisor k s + ((4 : ℕ) : ℤ) • differentialDivisor k ξ</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  functionFieldPlaceField : ∀ P : FunctionFieldPlace k K, -1 ≤ P.orderAt ξ</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  monic : π.Monic</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  natDegree_eq : π.natDegree = d</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  pos : 0 &lt; d</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  injective : Function.Injective a</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  branch : ∀ P : FunctionFieldPlace k K, P.1 ξ ≤ 1 → (∀ i, P.ev (aeval ξ π) ≠ a i) →</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    P.orderAt (aeval ξ π - algebraMap k K (P.ev (aeval ξ π))) = 1</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>omit [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#7471" title="Show dependencies">orderAt_eq_10</a> (P : FunctionFieldPlace k K) {ι : <b>Type</b>} (u : Finset ι) (f : ι → K) :</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    (∀ i ∈ u, f i ≠ 0) → P.orderAt (∏ i ∈ u, f i) = ∑ i ∈ u, P.orderAt (f i) := <b>by</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  classical</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>refine</i> Finset.induction_on u (<b>fun</b> _ =&gt; <b>by</b> <i>simp</i> [FunctionFieldPlace.orderAt]) ?_</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>intro</i> j u hj ih hf</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>have</b> hj0 := hf j (Finset.mem_insert_self j u)</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <b>have</b> hu : ∀ i ∈ u, f i ≠ 0 := <b>fun</b> i hi =&gt; hf i (Finset.mem_insert_of_mem hi)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>rw</i> [Finset.prod_insert hj, Finset.sum_insert hj, P.orderAt_eq hj0 (Finset.prod_ne_zero_iff.2 hu), ih hu]</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#7472" title="Show dependencies">principalDivisorOrderAt_eq_2</a> (f : K) (P : FunctionFieldPlace k K) : (principalDivisor k f)⁻ P = max (-P.orderAt f) 0 := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>simp</i> only [negPart_def, Finsupp.sup_apply, Finsupp.neg_apply, Finsupp.zero_apply, principalDivisorOrderAt_eq]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#7473" title="Show dependencies">principalDivisorOrderAt_eq_4</a> (f : K) (P : FunctionFieldPlace k K) : (principalDivisor k f)⁺ P = max (P.orderAt f) 0 := <b>by</b></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>simp</i> only [posPart_def, Finsupp.sup_apply, Finsupp.zero_apply, principalDivisorOrderAt_eq]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>omit [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#7474" title="Show dependencies">transcendental_lemma_25</a> {t : K} (ht : Transcendental k t) (b : k) :</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    Transcendental k (t - algebraMap k K b) := <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>rw</i> [transcendentalRange_iff] at ht ⊢</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>rintro</i> ⟨c, hc⟩</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>exact</i> ht ⟨c + b, <b>by</b> <i>rw</i> [map_add, hc, sub_add_cancel]⟩</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#7475" title="Show dependencies">orderAtAeval_eq</a> {x : K} {π : k[X]}</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    (hπ : 0 &lt; π.natDegree) (P : FunctionFieldPlace k K) (hP : P.orderAt x = -1) (b : k) :</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    P.orderAt (aeval x π - algebraMap k K b) = -π.natDegree := <b>by</b></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> e := congrArg (<b>fun</b> D : WeilDivisor k K =&gt; D P) (principalDivisorAeval_eq (π := π - C b) x (<b>by</b> <i>rwa</i> [natDegree_sub_C]))</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>simp</i> only [principalDivisorOrderAt_eq_2, Finsupp.smul_apply, smul_eq_mul, map_sub, aeval_C, natDegree_sub_C, hP] at e</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> hd : (0 : ℤ) &lt; π.natDegree := <b>by</b> exact_mod_cast hπ</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>rw</i> [neg_neg, max_eq_left zero_le_one, mul_one] at e</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>omega</i></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a><b>variable</b> [CharZero k] {ξ s η : K} {π : k[X]} {r d m w : ℕ} {a : Fin r → k}</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>omit [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a><b>theorem</b> <a href="../../graph/index.html#7476" title="Show dependencies">PrincipalDivisorGenusLaws.aevalDerivative_ne_zero</a> (h : PrincipalDivisorGenusLaws ξ s π d a) : aeval ξ (derivative π) ≠ 0 := <b>by</b></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <b>have</b> hd : derivative π ≠ 0 := <b>fun</b> e =&gt; <b>by</b></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <b>have</b> := Polynomial.derivative_eq_zero.1 e</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <b>have</b> := h.pos</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <i>rw</i> [h.natDegree_eq] at *</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    <i>omega</i></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>exact</i> <b>fun</b> e =&gt; h.isSeparatingElement_holds.1 ⟨_, hd, e⟩</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a><b>theorem</b> <a href="../../graph/index.html#7477" title="Show dependencies">PrincipalDivisorGenusLaws.pluricanonicalSpace_eq_one</a> (h : PrincipalDivisorGenusLaws ξ s π d a) (hm : r * d ≤ m) (hw : w + 1 = 4 * m)</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    (hη : η * aeval ξ (derivative π) = (∏ i, (aeval ξ π - algebraMap k K (a i))) * s ^ m) :</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    η ≠ 0 ∧ η ∈ pluricanonicalSpace k ξ w ∧ ∀ (P : FunctionFieldPlace k K) (i : Fin r), P.1 (aeval ξ π - algebraMap k K (a i)) &lt; 1 →</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>      P.orderAt η + w * differentialDivisor k ξ P = 1 := <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> hξ := h.isSeparatingElement_holds</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> hπ : 0 &lt; π.natDegree := h.natDegree_eq ▸ h.pos</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  set t := aeval ξ π <b>with</b> hDef</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> hLocal : Transcendental k t := (aevalTranscendental_eq hξ.1 hπ).1</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> hdt : derivWithRespectTo k ξ t = aeval ξ (derivative π) := <b>by</b></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>rw</i> [hDef, Derivation.map_aeval, derivWithRespectTo_eq_one hξ, smul_eq_mul, mul_one]</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <b>have</b> hLocal2 : IsSeparatingElement k t := (isSeparatingElement_iff hξ).2 (hdt ▸ h.aevalDerivative_ne_zero)</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <b>have</b> hsub : ∀ c : k, t - algebraMap k K c ≠ 0 := <b>fun</b> c e =&gt;</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    transcendentalRange_iff.1 hLocal ⟨c, (sub_eq_zero.1 e).symm⟩</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <b>have</b> hNonzero : ∏ i, (t - algebraMap k K (a i)) ≠ 0 := Finset.prod_ne_zero_iff.2 <b>fun</b> i _ =&gt; hsub _</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <b>have</b> hNonzero2 : η ≠ 0 := <b>by</b></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <i>rintro</i> <i>rfl</i></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>rw</i> [zero_mul] at hη</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>exact</i> mul_ne_zero hNonzero (pow_ne_zero _ h.ne_zero) hη.symm</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <b>have</b> key : ∀ P : FunctionFieldPlace k K, P.orderAt η + w * differentialDivisor k ξ P =</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      ∑ i, P.orderAt (t - algebraMap k K (a i)) + m * max (-P.orderAt ξ) 0 - differentialOrder k t P := <b>by</b></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>intro</i> P</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <b>have</b> e1 := congrArg P.orderAt hη</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>rw</i> [P.orderAt_eq hNonzero2 h.aevalDerivative_ne_zero, P.orderAt_eq hNonzero (pow_ne_zero _ h.ne_zero),</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      orderAt_eq_10 P _ _ <b>fun</b> i _ =&gt; hsub _, ← zpow_natCast, P.orderAt_eq_2] at e1</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <b>have</b> e2 := congrArg (<b>fun</b> D : WeilDivisor k K =&gt; D P) (differentialDivisor_eq_2 hξ hLocal2)</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>simp</i> only [Finsupp.add_apply, principalDivisorOrderAt_eq, differentialDivisor_eq hLocal2, hdt] at e2</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <b>have</b> hCongrArg := congrArg (<b>fun</b> D : WeilDivisor k K =&gt; D P) h.principalDivisorAffineX_eq</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <i>simp</i> only [principalDivisorOrderAt_eq_2, Finsupp.add_apply, Finsupp.smul_apply, principalDivisorOrderAt_eq, smul_eq_mul] at hCongrArg</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <b>have</b> hw' : (w : ℤ) + 1 = 4 * m := <b>by</b> exact_mod_cast hw</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    linear_combination e1 + e2 - (m : ℤ) * hCongrArg + differentialDivisor k ξ P * hw'</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <b>have</b> main : ∀ P : FunctionFieldPlace k K, 0 ≤ P.orderAt η + w * differentialDivisor k ξ P ∧</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>      ∀ i, P.1 (t - algebraMap k K (a i)) &lt; 1 → P.orderAt η + w * differentialDivisor k ξ P = 1 := <b>by</b></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>intro</i> P</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <i>rw</i> [key P]</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <i>rcases</i> le_or_gt (P.1 ξ) 1 <b>with</b> hx1 | hx1</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    · <b>have</b> hN : max (-P.orderAt ξ) 0 = 0 := <b>by</b></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>        <b>have</b> := (P.orderAt_iff ξ).2 hx1</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>        <i>omega</i></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      <b>have</b> hBound2 : P.1 t ≤ 1 := aeval_le P hx1 π</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>      set c := P.ev t <b>with</b> hDef2</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>      <b>have</b> hc := P.algebraMap_lt hBound2</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>      <b>have</b> he := (P.orderAt_iff_2 (hsub c)).2 hc</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      <b>have</b> hD : differentialOrder k t P = P.orderAt (t - algebraMap k K c) - 1 := <b>by</b></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>        <b>have</b> := (derivWithRespectTo_eq_2 P (hsub c) (<b>by</b> exact_mod_cast he.ne')).2</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>        <i>rwa</i> [map_sub, Derivation.map_algebraMap, sub_zero] at this</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>      <b>have</b> hreg : ∀ i, 0 ≤ P.orderAt (t - algebraMap k K (a i)) := <b>fun</b> i =&gt;</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>        (P.orderAt_iff _).2 ((P.1.map_sub _ _).trans (max_le hBound2 (algebraMap_le P _)))</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      <b>have</b> hat : ∀ j, c = a j →</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>          ∑ i, P.orderAt (t - algebraMap k K (a i)) = P.orderAt (t - algebraMap k K c) := <b>by</b></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>        <i>intro</i> j hj</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>        <i>rw</i> [Finset.sum_eq_single j, hj]</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>        · <i>intro</i> i _ hij</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>          <b>have</b> hContradiction : a j - a i ≠ 0 := sub_ne_zero.2 <b>fun</b> e =&gt; hij (h.injective e).symm</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>          <b>have</b> e : t - algebraMap k K (a i) = algebraMap k K (a j - a i) + (t - algebraMap k K c) := <b>by</b></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>            <i>rw</i> [hj, map_sub]</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>            <i>ring</i></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>          <b>have</b> hGiven : P.1 (t - algebraMap k K (a i)) = 1 := <b>by</b></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>            <i>rw</i> [e, P.1.map_add_eq_of_lt_left (<b>by</b> <i>rw</i> [P.2.2 _ hContradiction]; <i>exact</i> hc), P.2.2 _ hContradiction]</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>          <i>simp</i> [FunctionFieldPlace.orderAt, hGiven]</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>        · <i>simp</i></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>      <i>refine</i> ⟨?_, <b>fun</b> i hi =&gt; ?_⟩</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>      · by_cases hc' : ∃ j, c = a j</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>        · <i>obtain</i> ⟨j, hj⟩ := hc'</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>          <i>rw</i> [hat j hj, hN, hD]</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>          <i>omega</i></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>        · <i>simp</i> only [not_exists] at hc'</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>          <b>have</b> h1 := h.branch P hx1 hc'</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>          <i>rw</i> [hD, h1, hN]</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>          <i>simpa</i> using Finset.sum_nonneg <b>fun</b> i _ =&gt; hreg i</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>      · <i>rw</i> [hat i (P.functionFieldPlace_eq hi), hN, hD]</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>        <i>omega</i></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    · <b>have</b> hneg : P.orderAt ξ &lt; 0 := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>        by_contra hc</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>        <i>exact</i> (not_le.2 hx1) ((P.orderAt_iff ξ).1 (not_lt.1 hc))</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>      <b>have</b> hx := h.functionFieldPlaceField P</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>      <b>have</b> hxe : P.orderAt ξ = -1 := <b>by</b> <i>omega</i></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>      <b>have</b> hp : ∀ b : k, P.orderAt (t - algebraMap k K b) = -d := <b>fun</b> b =&gt; <b>by</b></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>        <i>rw</i> [orderAtAeval_eq hπ P hxe b, h.natDegree_eq]</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>      <b>have</b> hD : differentialOrder k t P = -d - 1 := <b>by</b></span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>        <b>have</b> hNonzero3 : t ≠ 0 := <b>by</b> <i>simpa</i> using hsub 0</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>        <b>have</b> hEq : P.orderAt t = -d := <b>by</b> <i>simpa</i> using hp 0</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>        <b>have</b> := (derivWithRespectTo_eq_2 P hNonzero3 (<b>by</b> <i>rw</i> [hEq]; push_cast; <i>exact</i> neg_ne_zero.2 (Nat.cast_ne_zero.2 h.pos.ne'))).2</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>        <i>rw</i> [differentialOrder, this, hEq]</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>      <b>have</b> hm' : (r : ℤ) * d ≤ m := <b>by</b> exact_mod_cast hm</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>      <i>simp</i> only [hp, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hD, hxe]</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>      <i>refine</i> ⟨<b>by</b> <i>norm_num</i>; <i>nlinarith</i>, <b>fun</b> i hi =&gt; ?_⟩</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>      <b>have</b> := (P.orderAt_iff_2 (hsub _)).2 hi</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      <i>rw</i> [hp] at this</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>      <i>omega</i></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  <i>refine</i> ⟨hNonzero2, ?_, <b>fun</b> P i hi =&gt; (main P).2 i hi⟩</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <i>rw</i> [pluricanonicalSpace, riemannRochSpaceOrderAt_iff hNonzero2]</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  <i>intro</i> P</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <b>have</b> := (main P).1</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <i>simp</i> only [Finsupp.smul_apply, smul_eq_mul]</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  <i>linarith</i></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a></span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>omit [CharZero k] <b>in</b></span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a><b>theorem</b> <a href="../../graph/index.html#7478" title="Show dependencies">PrincipalDivisorGenusLaws.aevalPrincipalDivisor_eq</a> (h : PrincipalDivisorGenusLaws ξ s π d a) (b : k) :</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    aeval ξ π - algebraMap k K b ≠ 0 ∧</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>      (principalDivisor k (aeval ξ π - algebraMap k K b))⁺.degree = ((8 * genus k K - 8) * d : ℕ) ∧</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>      (∀ P : FunctionFieldPlace k K, P.orderAt (aeval ξ π - algebraMap k K b) ≤ ((8 * genus k K - 8) * d : ℕ)) ∧</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>      Finite {P : FunctionFieldPlace k K // P.1 (aeval ξ π - algebraMap k K b) &lt; 1} ∧</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>      Nat.card {P : FunctionFieldPlace k K // P.1 (aeval ξ π - algebraMap k K b) &lt; 1} ≤ (8 * genus k K - 8) * d := <b>by</b></span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  <b>have</b> hξ := h.isSeparatingElement_holds</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  <b>have</b> hπ : 0 &lt; π.natDegree := h.natDegree_eq ▸ h.pos</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  <i>obtain</i> ⟨hLocal, hfin⟩ := aevalTranscendental_eq hξ.1 hπ</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  <b>have</b> hs := transcendental_lemma_25 hLocal b</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  <b>have</b> hHyp_141 : aeval ξ π - algebraMap k K b ≠ 0 := <b>fun</b> e =&gt; hs (e ▸ isAlgebraic_zero)</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>  <b>have</b> hBound : (finrank k⟮ξ⟯ K : ℤ) = 8 * genus k K - 8 := <b>by</b></span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>    <i>rw</i> [← degree_poleDivisor hξ.1, h.principalDivisorAffineX_eq, map_add, principalDivisorDegree_eq_zero, zero_add, map_zsmul, (degree_and_dimension_canonicalDivisor hξ).1, smul_eq_mul]</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    push_cast</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <i>ring</i></span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>  <b>have</b> hg := h.genusField</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <b>have</b> hrank : finrank k⟮aeval ξ π⟯ K = (8 * genus k K - 8) * d := <b>by</b></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    <b>have</b> : finrank k⟮ξ⟯ K = 8 * genus k K - 8 := <b>by</b> <i>omega</i></span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    <i>rw</i> [hfin, h.natDegree_eq, this, mul_comm]</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>  <b>have</b> hEq2 : finrank k⟮aeval ξ π - algebraMap k K b⟯ K = (8 * genus k K - 8) * d := <b>by</b></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    <b>have</b> e : k⟮aeval ξ π - algebraMap k K b⟯ = k⟮aeval ξ π⟯ := <b>by</b></span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>      <i>rw</i> [sub_eq_add_neg, ← map_neg, adjoin_simple_add_algebraMap]</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    <i>rw</i> [e, hrank]</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  set f := aeval ξ π - algebraMap k K b <b>with</b> hDef3</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  <b>have</b> hsupp : {P : FunctionFieldPlace k K | P.1 f &lt; 1} ⊆ ((principalDivisor k f)⁺.support : Set (FunctionFieldPlace k K)) := <b>by</b></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    <i>intro</i> P hP</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <i>rw</i> [Finset.mem_coe, Finsupp.mem_support_iff, principalDivisorOrderAt_eq_4]</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    <b>have</b> := (P.orderAt_iff_2 hHyp_141).2 hP</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    <i>omega</i></span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <b>have</b> hcard : ((principalDivisor k f)⁺.support.card : ℤ) ≤ (principalDivisor k f)⁺.degree := <b>by</b></span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    <i>rw</i> [Finsupp.degree_apply, Finset.card_eq_sum_ones, Nat.cast_sum]</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <i>refine</i> Finset.sum_le_sum <b>fun</b> P hP =&gt; ?_</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <b>have</b> := Finsupp.mem_support_iff.1 hP</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    <i>rw</i> [principalDivisorOrderAt_eq_4] at this ⊢</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    push_cast</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>    <i>omega</i></span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <i>refine</i> ⟨hHyp_141, <b>by</b> <i>rw</i> [principalDivisorDegree_eq hs, hEq2], <b>fun</b> P =&gt; hrank ▸ orderAtAlgebraMap_le hLocal P b,</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    ((principalDivisor k f)⁺.support.finite_toSet.subset hsupp).to_subtype, ?_⟩</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>  <b>have</b> hmono : Nat.card {P : FunctionFieldPlace k K // P.1 f &lt; 1} ≤ (principalDivisor k f)⁺.support.card := <b>by</b></span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    <b>have</b> := Nat.card_mono (principalDivisor k f)⁺.support.finite_toSet hsupp</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    <i>rw</i> [Nat.card_coe_set_eq (s := ((principalDivisor k f)⁺.support : Set (FunctionFieldPlace k K))), Set.ncard_coe_finset] at this</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    <i>exact</i> this</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  <b>have</b> hd : (principalDivisor k f)⁺.degree = (((8 * genus k K - 8) * d : ℕ) : ℤ) := <b>by</b> <i>rw</i> [principalDivisorDegree_eq hs, hEq2]</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  <b>have</b> : ((principalDivisor k f)⁺.support.card : ℤ) ≤ (((8 * genus k K - 8) * d : ℕ) : ℤ) := hd ▸ hcard</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <i>exact</i> hmono.trans (<b>by</b> exact_mod_cast this)</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a></span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a><b>end</b> Arithmetic.PlaneEquationHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

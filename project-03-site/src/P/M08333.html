@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M08333 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>94 lines</span></div>
+<h1>P.M08333</h1>
+<div class="lean-file"><details class="lean-outline"><summary>22 declarations</summary><ul><li><a href="#L12"><span>12</span>LocalFormSystem</a></li><li><a href="#L17"><span>17</span>LocalFormSystem.IsNonsingular</a></li><li><a href="#L20"><span>20</span>LocalFormSystem.ofForms</a></li><li><a href="#L26"><span>26</span>IntegralFormsBound</a></li><li><a href="#L29"><span>29</span>discriminantError</a></li><li><a href="#L31"><span>31</span>primeIdealNorm</a></li><li><a href="#L33"><span>33</span>congruenceLattice</a></li><li><a href="#L37"><span>37</span>twistedSupNorm</a></li><li><a href="#L40"><span>40</span>logVolumeWeight</a></li><li><a href="#L44"><span>44</span>initialSpan</a></li><li><a href="#L47"><span>47</span>IsSuccessiveMinima</a></li><li><a href="#L52"><span>52</span>initialVectors</a></li><li><a href="#L55"><span>55</span>MinorIndex</a></li><li><a href="#L57"><span>57</span>minorIndexEquiv</a></li><li><a href="#L60"><span>60</span>minorRows</a></li><li><a href="#L63"><span>63</span>compoundMatrix</a></li><li><a href="#L67"><span>67</span>pluckerCoordinates</a></li><li><a href="#L70"><span>70</span>subspaceBasis</a></li><li><a href="#L73"><span>73</span>subspaceHeight</a></li><li><a href="#L75"><span>75</span>exteriorForm</a></li><li><a href="#L78"><span>78</span>pluckerConstraintSpace</a></li><li><a href="#L91"><span>91</span>IsExceptionalSubspace</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M47247.html" title="Open imported module">P.M47247</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Arithmetic.Roth.Subspace</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> NumberField Matrix</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>variable</b> {K : <b>Type</b>} [Field K] [NumberField K] {n : ℕ}</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>structure</b> <a href="../../graph/index.html#7326" title="Show dependencies">LocalFormSystem</a> (K : <b>Type</b>) [Field K] [NumberField K] (n : ℕ) <b>where</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  T : Finset (FinitePlace K)</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  inf : InfinitePlace K → Matrix (Fin n) (Fin n) K</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  fin : FinitePlace K → Matrix (Fin n) (Fin n) K</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>def</b> <a href="../../graph/index.html#7327" title="Show dependencies">LocalFormSystem.IsNonsingular</a> (A : LocalFormSystem K n) : <b>Prop</b> :=</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  (∀ w, (A.inf w).det ≠ 0) ∧ ∀ v ∈ A.T, (A.fin v).det ≠ 0</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>def</b> <a href="../../graph/index.html#7328" title="Show dependencies">LocalFormSystem.ofForms</a> {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    (hLocal : InfinitePlace K → Fin n → Fin R) (hLocal2 : FinitePlace K → Fin n → Fin R) : LocalFormSystem K n <b>where</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  T := T</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  inf w := Matrix.of <b>fun</b> i j =&gt; L (hLocal w i) j</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  fin v := Matrix.of <b>fun</b> i j =&gt; L (hLocal2 v i) j</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a><b>def</b> <a href="../../graph/index.html#7329" title="Show dependencies">IntegralFormsBound</a> {R : ℕ} (L : Fin R → Fin n → K) (h₁ : ℝ) : <b>Prop</b> :=</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  ∀ r j, IsIntegral ℤ (L r j) ∧ house (L r j) ≤ Real.exp h₁</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>def</b> <a href="../../graph/index.html#7330" title="Show dependencies">discriminantError</a> (K : <b>Type</b>) [Field K] [NumberField K] (h₁ : ℝ) : ℝ := 1 + h₁ + Real.log |(discr K : ℝ)|</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>def</b> <a href="../../graph/index.html#7331" title="Show dependencies">primeIdealNorm</a> (v : FinitePlace K) : ℝ := (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>def</b> <a href="../../graph/index.html#7332" title="Show dependencies">congruenceLattice</a> (A : LocalFormSystem K n) (a : FinitePlace K → Fin n → ℕ) : Set (Fin n → K) :=</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  {z | (∀ j, IsIntegral ℤ (z j)) ∧</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    ∀ v ∈ A.T, ∀ i, v ((A.fin v *ᵥ z) i) ≤ primeIdealNorm v ^ (-(a v i : ℤ))}</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a><b>def</b> <a href="../../graph/index.html#7333" title="Show dependencies">twistedSupNorm</a> (A : LocalFormSystem K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K) : ℝ :=</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  ⨆ w : InfinitePlace K, ⨆ i : Fin n, Real.exp (-b w i) * w ((A.inf w *ᵥ z) i)</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a><b>def</b> <a href="../../graph/index.html#7334" title="Show dependencies">logVolumeWeight</a> (A : LocalFormSystem K n) (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ) : ℝ :=</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  (∑ w : InfinitePlace K, (w.mult : ℝ) * ∑ i, b w i) -</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    ∑ v ∈ A.T, ∑ i, (a v i : ℝ) * Real.log (primeIdealNorm v)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>def</b> <a href="../../graph/index.html#7335" title="Show dependencies">initialSpan</a> (x : Fin n → Fin n → K) (k : ℕ) : Submodule K (Fin n → K) :=</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  Submodule.span K (x '' {j | j.val &lt; k})</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>def</b> <a href="../../graph/index.html#7336" title="Show dependencies">IsSuccessiveMinima</a> (A : LocalFormSystem K n) (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    (x : Fin n → Fin n → K) (lam : Fin n → ℝ) : <b>Prop</b> :=</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  LinearIndependent K x ∧ ∀ k, x k ∈ congruenceLattice A a ∧ lam k = twistedSupNorm A b (x k) ∧</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    ∀ z ∈ congruenceLattice A a, z ∉ initialSpan x k.val → lam k ≤ twistedSupNorm A b z</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a><b>def</b> <a href="../../graph/index.html#7337" title="Show dependencies">initialVectors</a> (x : Fin n → Fin n → K) (k : ℕ) (hk : k ≤ n) : Fin k → Fin n → K :=</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>fun</b> a =&gt; x (Fin.castLE hk a)</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a><b>abbrev</b> <a href="../../graph/index.html#7338" title="Show dependencies">MinorIndex</a> (n s : ℕ) := {I : Finset (Fin n) // I.card = s}</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a><b>def</b> <a href="../../graph/index.html#7339" title="Show dependencies">minorIndexEquiv</a> (n s : ℕ) : MinorIndex n s ≃ Fin (n.choose s) :=</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  Fintype.equivFinOfCardEq (<b>by</b> <i>rw</i> [Fintype.card_finset_len, Fintype.card_fin])</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>def</b> <a href="../../graph/index.html#7340" title="Show dependencies">minorRows</a> (n s : ℕ) (I : Fin (n.choose s)) : Fin s → Fin n :=</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  ((minorIndexEquiv n s).symm I).1.orderEmbOfFin ((minorIndexEquiv n s).symm I).2</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>def</b> <a href="../../graph/index.html#7341" title="Show dependencies">compoundMatrix</a> {R : <b>Type</b>} [CommRing R] (s : ℕ) (M : Matrix (Fin n) (Fin n) R) :</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    Matrix (Fin (n.choose s)) (Fin (n.choose s)) R :=</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>fun</b> I J =&gt; (M.submatrix (minorRows n s I) (minorRows n s J)).det</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a><b>def</b> <a href="../../graph/index.html#7342" title="Show dependencies">pluckerCoordinates</a> {R : <b>Type</b>} [CommRing R] {s : ℕ} (u : Fin s → Fin n → R) : Fin (n.choose s) → R :=</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <b>fun</b> I =&gt; (Matrix.of <b>fun</b> a b =&gt; u b (minorRows n s I a)).det</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a><b>def</b> <a href="../../graph/index.html#7343" title="Show dependencies">subspaceBasis</a> (U : Submodule K (Fin n → K)) : Fin (Module.finrank K U) → Fin n → K :=</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>fun</b> j =&gt; ((Module.finBasisOfFinrankEq K U <i>rfl</i> j : U) : Fin n → K)</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a><b>def</b> <a href="../../graph/index.html#7344" title="Show dependencies">subspaceHeight</a> (U : Submodule K (Fin n → K)) : ℝ := projectiveLogHeight (pluckerCoordinates (subspaceBasis U))</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a><b>def</b> <a href="../../graph/index.html#7345" title="Show dependencies">exteriorForm</a> {R k : ℕ} (L : Fin R → Fin n → K) (J : Fin k → Fin R) : Fin (n.choose k) → K :=</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  pluckerCoordinates <b>fun</b> a =&gt; L (J a)</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a><b>def</b> <a href="../../graph/index.html#7346" title="Show dependencies">pluckerConstraintSpace</a> {R k : ℕ} (L : Fin R → Fin n → K) (om : Fin (n.choose k) → K) :</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    Submodule K (Fin (n.choose k) → K) <b>where</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  carrier := {hLocal3 | ∀ J : Fin k → Fin R, exteriorForm L J ⬝ᵥ om = 0 → exteriorForm L J ⬝ᵥ hLocal3 = 0}</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  add_mem' := <b>by</b></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>intro</i> p q hp hq J hThreshold</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>simp</i> [dotProduct_add, hp J hThreshold, hq J hThreshold]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  zero_mem' := <b>by</b></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>intro</i> J _</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>simp</i></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  smul_mem' := <b>by</b></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <i>intro</i> t p hp J hThreshold</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>simp</i> [dotProduct_smul, hp J hThreshold]</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a><b>def</b> <a href="../../graph/index.html#7347" title="Show dependencies">IsExceptionalSubspace</a> {R : ℕ} (L : Fin R → Fin n → K) (T : Submodule K (Fin n → K)) : <b>Prop</b> :=</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  T ≠ ⊥ ∧ T ≠ ⊤ ∧ pluckerConstraintSpace L (pluckerCoordinates (subspaceBasis T)) = Submodule.span K {pluckerCoordinates (subspaceBasis T)}</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a><b>end</b> Arithmetic.Roth.Subspace</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M92063 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>180 lines</span></div>
+<h1>P.M92063</h1>
+<div class="lean-file"><details class="lean-outline"><summary>28 declarations</summary><ul><li><a href="#L22"><span>22</span>IsCommonChain.symm</a></li><li><a href="#L23"><span>23</span>IsSupportedOn.isCommonChain_holds_2</a></li><li><a href="#L26"><span>26</span>IsSupportedOn.isCommonChain_holds</a></li><li><a href="#L28"><span>28</span>IsCommonChain.lift'</a></li><li><a href="#L31"><span>31</span>IsSupportedOn.isCommonChainLift_and</a></li><li><a href="#L37"><span>37</span>IsCommonChain.lift</a></li><li><a href="#L41"><span>41</span>entropyPairingDilate_eq</a></li><li><a href="#L45"><span>45</span>IsCommonChain.dilate</a></li><li><a href="#L48"><span>48</span>isCommonChain_eq</a></li><li><a href="#L55"><span>55</span>entropyPairing_eq_9</a></li><li><a href="#L58"><span>58</span>entropyPairing_eq_2</a></li><li><a href="#L60"><span>60</span>entropyPairing_eq</a></li><li><a href="#L66"><span>66</span>entropyPairing_le</a></li><li><a href="#L69"><span>69</span>entropyPairing_eq_3</a></li><li><a href="#L78"><span>78</span>entropyPairing_eq_4</a></li><li><a href="#L84"><span>84</span>norm</a></li><li><a href="#L85"><span>85</span>norm_nonneg_2</a></li><li><a href="#L89"><span>89</span>IsSupportedOn.entropyPairingNorm_eq</a></li><li><a href="#L93"><span>93</span>trivialFiltration_eq_zero</a></li><li><a href="#L95"><span>95</span>IsAdmissible_2.trivialFiltrationNorm_iff</a></li><li><a href="#L99"><span>99</span>IsAdmissible_2.dilateNorm_eq</a></li><li><a href="#L103"><span>103</span>IsAdmissible_2.normMove_eq</a></li><li><a href="#L110"><span>110</span>norm_eq_2</a></li><li><a href="#L113"><span>113</span>IsSupportedOn.dilateEntropyDistance_eq</a></li><li><a href="#L119"><span>119</span>IsSupportedOn.entropyDistance_eq_2</a></li><li><a href="#L124"><span>124</span>norm_eq_12</a></li><li><a href="#L139"><span>139</span>UniversalIndexPartitionData.sumListNorm_eq</a></li><li><a href="#L165"><span>165</span>PartitionFiltrationData.norm_eq_5</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M73749.html" title="Open imported module">P.M73749</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>import</b> <a href="M33230.html" title="Open imported module">P.M33230</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>import</b> <a href="M64137.html" title="Open imported module">P.M64137</a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> MeasureTheory Filter Topology</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> <b>scoped</b> NNReal ENNReal BigOperators</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>namespace</b> EntropyGeometry</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>set_option</b> warn.classDefReducibility false</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>universe</b> u</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>set_option</b> linter.unusedSectionVars false</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>variable</b> {N : <b>Type</b>} [Alphabet N] [DecidableEq N]</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>namespace</b> PartitionFiltration</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>open</b> RestrictToLemmas</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a><b>variable</b> {I I' : Finset N} {x x' y : PartitionFiltration N}</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>theorem</b> <a href="../../graph/index.html#79740" title="Show dependencies">IsCommonChain.symm</a> (h : IsCommonChain I x x') : IsCommonChain I x' x := isCommonChain_holds_3 h</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>theorem</b> <a href="../../graph/index.html#79741" title="Show dependencies">IsSupportedOn.isCommonChain_holds_2</a> (h : x.IsSupportedOn I) {ξ auxField_8 : ℝ} (hξ : 0 &lt; ξ) (hPositive : 0 &lt; auxField_8) :</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    IsCommonChain I (x.dilate ξ) (x.dilate auxField_8) :=</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  ⟨h.dilate hξ, h.dilate hPositive, <b>fun</b> _ _ =&gt; (isCommonChain_holds_4 h).2.2 _ _⟩</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a><b>theorem</b> <a href="../../graph/index.html#79742" title="Show dependencies">IsSupportedOn.isCommonChain_holds</a> (h : x.IsSupportedOn I) : IsCommonChain I x trivialFiltration :=</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  ⟨h, trivialFiltration_lemma, <b>fun</b> s t =&gt; trivialFiltration_eq_4 (I := I) t ▸ coordinatePartition_le_3 (restrictToIsSupportedOn_lemma x I s) _⟩</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a><b>theorem</b> <a href="../../graph/index.html#79743" title="Show dependencies">IsCommonChain.lift'</a> (h : IsCommonChain I x x') {ϱ hHyp_2447 : ℝ} (hNonneg : 0 ≤ ϱ) (hNonneg2 : 0 ≤ hHyp_2447) :</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    IsCommonChain I (x.lift ϱ I) (x'.lift hHyp_2447 I) :=</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  ⟨h.1.lift hNonneg, h.2.1.lift hNonneg2, <b>fun</b> s t =&gt; <b>by</b> <i>rw</i> [restrictToLift_eq, restrictToLift_eq]; <i>exact</i> h.2.2 _ _⟩</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>theorem</b> <a href="../../graph/index.html#79744" title="Show dependencies">IsSupportedOn.isCommonChainLift_and</a> (h : x.IsSupportedOn I) {ϱ hHyp_2447 : ℝ} (hNonneg : 0 ≤ ϱ) (hNonneg2 : 0 ≤ hHyp_2447) :</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    IsCommonChain I (x.lift ϱ I) (x.lift hHyp_2447 I) ∧ IsCommonChain I (x.lift ϱ I) (F (coordinatePartition I)) ∧</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>      IsCommonChain I x (negativeIndicator ⊤ I) :=</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  ⟨(isCommonChain_holds_4 h).lift' hNonneg hNonneg2,</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    ⟨h.lift hNonneg, isSupportedOn_lemma le_rfl, <b>fun</b> s t =&gt; coordinatePartition_eq_10 (I := I) t ▸ coordinatePartition_le_3 (restrictToIsSupportedOn_lemma _ I s) _⟩,</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    ⟨h, negativeIndicator_lemma le_top, <b>fun</b> s t =&gt; negativeIndicator_eq (I := I) t ▸ coordinatePartition_le_3 (restrictToIsSupportedOn_lemma x I s) _⟩⟩</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a><b>theorem</b> <a href="../../graph/index.html#79745" title="Show dependencies">IsCommonChain.lift</a> (h : IsCommonChain I x x') {ϱ : ℝ} (hNonneg : 0 ≤ ϱ) :</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    IsCommonChain I (x.lift ϱ I) (x'.lift ϱ I) ∧ entropyDistance I (x.lift ϱ I) (x'.lift ϱ I) = entropyDistance I x x' := <b>by</b></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>refine</i> ⟨h.lift' hNonneg hNonneg, congrArg Real.sqrt (RestrictToLemmas.shannonEntropy_eq_7 <b>fun</b> r hr =&gt; ?_)⟩</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>rw</i> [entropyQuantileLift_eq h.1 ϱ hr, entropyQuantileLift_eq h.2.1 ϱ hr, add_sub_add_left_eq_sub]</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a><b>theorem</b> <a href="../../graph/index.html#79746" title="Show dependencies">entropyPairingDilate_eq</a> (x x' : PartitionFiltration N) {ξ auxField_8 : ℝ} (hξ : 0 &lt; ξ) (hPositive : 0 &lt; auxField_8) :</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    entropyPairing I (x.dilate ξ) (x'.dilate auxField_8) = ξ * auxField_8 * entropyPairing I x x' := <b>by</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>simp</i> only [entropyPairing, entropyQuantileDilate_eq _ hξ, entropyQuantileDilate_eq _ hPositive, mul_mul_mul_comm ξ _ auxField_8,</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    intervalIntegral.integral_const_mul]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a><b>theorem</b> <a href="../../graph/index.html#79747" title="Show dependencies">IsCommonChain.dilate</a> (h : IsCommonChain I x x') {ξ auxField_8 : ℝ} (hξ : 0 &lt; ξ) (hPositive : 0 &lt; auxField_8) :</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    IsCommonChain I (x.dilate ξ) (x'.dilate auxField_8) ∧ entropyPairing I (x.dilate ξ) (x'.dilate auxField_8) = ξ * auxField_8 * entropyPairing I x x' :=</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  ⟨⟨h.1.dilate hξ, h.2.1.dilate hPositive, <b>fun</b> _ _ =&gt; h.2.2 _ _⟩, entropyPairingDilate_eq x x' hξ hPositive⟩</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a><b>theorem</b> <a href="../../graph/index.html#79748" title="Show dependencies">isCommonChain_eq</a> {Y Y' : PartitionAux N} (h : Y.IsSupportedOn_2 I) (le : Y ≤ Y') :</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    IsCommonChain I (F Y) (F Y') ∧ entropyPairing I (F Y) (F Y') = shannonEntropy I Y' := <b>by</b></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <b>have</b> h' : Y'.IsSupportedOn_2 I := h.trans le</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>refine</i> ⟨⟨isSupportedOn_lemma h, isSupportedOn_lemma h', <b>fun</b> s t =&gt; ?_⟩, entropyPairing_eq_6 h le⟩</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>rw</i> [restrictTo_eq h, restrictTo_eq h']</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  split_ifs</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>exacts</i> [.inl le_rfl, .inl h', .inl le_top, .inr h, .inl le, .inl le_top, .inr le_top, .inr le_top, .inl le_rfl]</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a><b>theorem</b> <a href="../../graph/index.html#79749" title="Show dependencies">entropyPairing_eq_9</a> (h : IsCommonChain I x x') (h' : IsCommonChain I' x x') : entropyPairing I x x' = entropyPairing I' x x' :=</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  (entropyPairing_eq_5 (h.1.isSupportedOn_lemma_5 h'.1) (h.2.1.isSupportedOn_lemma_5 h'.2.1) Finset.inter_subset_left h).trans</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    (entropyPairing_eq_5 (h.1.isSupportedOn_lemma_5 h'.1) (h.2.1.isSupportedOn_lemma_5 h'.2.1) Finset.inter_subset_right h').symm</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a><b>theorem</b> <a href="../../graph/index.html#79750" title="Show dependencies">entropyPairing_eq_2</a> (I : Finset N) (x x' : PartitionFiltration N) : entropyPairing I x x' = entropyPairing I x' x := <b>by</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>simp</i> only [entropyPairing, mul_comm]</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>theorem</b> <a href="../../graph/index.html#79751" title="Show dependencies">entropyPairing_eq</a> (h : x.IsSupportedOn I) (h' : x'.IsSupportedOn I) :</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    entropyDistance I x x' ^ 2 = entropyPairing I x x + entropyPairing I x' x' - 2 * entropyPairing I x x' := <b>by</b></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <b>have</b> := (antiLaws_4_holds h).sSupValue2_eq_2 (antiLaws_4_holds h') 1</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>simp</i> only [one_mul, one_pow, mul_one] at this</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>rw</i> [entropyDistance, Real.sq_sqrt (intervalIntegral.integral_nonneg (shannonEntropy_nonneg _ _) <b>fun</b> _ _ =&gt; sq_nonneg _)]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>exact</i> this</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a><b>theorem</b> <a href="../../graph/index.html#79752" title="Show dependencies">entropyPairing_le</a> (h : x.IsSupportedOn I) (h' : x'.IsSupportedOn I) :</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    entropyPairing I x x' ^ 2 ≤ entropyPairing I x x * entropyPairing I x' x' := (antiLaws_4_holds h).sSupValue2_lemma_2 (antiLaws_4_holds h')</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a><b>set_option</b> linter.unusedVariables false <b>in</b></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a><b>theorem</b> <a href="../../graph/index.html#79753" title="Show dependencies">entropyPairing_eq_3</a> (h : x.IsSupportedOn I) (h' : x'.IsSupportedOn I) {ϱ : ℝ} (hNonneg : 0 ≤ ϱ) :</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    entropyPairing I (x.lift ϱ I) x' = ϱ * entropyPairing I (F (coordinatePartition I)) x' + entropyPairing I x x' := <b>by</b></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> top := ((antiLaws_4_holds (isSupportedOn_lemma (I := I) le_rfl)).intervalIntegrable_lemma (antiLaws_4_holds h')).const_mul ϱ</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> pair := (antiLaws_4_holds h).intervalIntegrable_lemma (antiLaws_4_holds h')</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>simp</i> only [← entropyQuantile_eq] at top pair</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>rw</i> [entropyPairing, entropyPairing, entropyPairing, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_add top pair]</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>refine</i> RestrictToLemmas.shannonEntropy_eq_7 <b>fun</b> r hr =&gt; ?_</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <i>rw</i> [entropyQuantileLift_eq h ϱ hr, entropyQuantile_eq_2 coordinatePartition_eq_10 hr, one_mul, add_mul]</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a><b>set_option</b> linter.unusedVariables false <b>in</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a><b>theorem</b> <a href="../../graph/index.html#79754" title="Show dependencies">entropyPairing_eq_4</a> (h : x.IsSupportedOn I) : entropyPairing I (negativeIndicator ⊤ I) x = -entropyPairing I (F (coordinatePartition I)) x := <b>by</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <i>rw</i> [entropyPairing, entropyPairing, ← intervalIntegral.integral_neg]</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>refine</i> RestrictToLemmas.shannonEntropy_eq_7 <b>fun</b> r hr =&gt; ?_</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <i>rw</i> [entropyQuantile_eq_2 negativeIndicator_eq hr, entropyQuantile_eq_2 coordinatePartition_eq_10 hr, neg_mul]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a><b>open</b> Classical <b>in</b></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a><b>def</b> <a href="../../graph/index.html#79755" title="Show dependencies">norm</a> (x : PartitionFiltration N) : ℝ := <b>if</b> h : x.IsAdmissible_2 <b>then</b> √(entropyPairing h.choose x x) <b>else</b> 0</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a><b>theorem</b> <a href="../../graph/index.html#79756" title="Show dependencies">norm_nonneg_2</a> (x : PartitionFiltration N) : 0 ≤ x.norm := <b>by</b></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>rw</i> [norm]</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  split_ifs</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <i>exacts</i> [Real.sqrt_nonneg _, le_rfl]</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a><b>theorem</b> <a href="../../graph/index.html#79757" title="Show dependencies">IsSupportedOn.entropyPairingNorm_eq</a> (h : x.IsSupportedOn I) : x.norm ^ 2 = entropyPairing I x x := <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  <b>have</b> plus : x.IsAdmissible_2 := ⟨I, h⟩</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <i>rw</i> [norm, dite_eq_left plus, entropyPairing_eq_9 (isCommonChain_holds_4 plus.choose_spec) (isCommonChain_holds_4 h), Real.sq_sqrt]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>exact</i> intervalIntegral.integral_nonneg (shannonEntropy_nonneg _ _) <b>fun</b> _ _ =&gt; mul_self_nonneg _</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a><b>theorem</b> <a href="../../graph/index.html#79758" title="Show dependencies">trivialFiltration_eq_zero</a> : (trivialFiltration : PartitionFiltration N).norm = 0 :=</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  pow_eq_zero_iff two_ne_zero |&gt;.1 ((trivialFiltration_lemma (I := ∅)).entropyPairingNorm_eq.trans (entropyPairing_eq_zero _))</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a><b>theorem</b> <a href="../../graph/index.html#79759" title="Show dependencies">IsAdmissible_2.trivialFiltrationNorm_iff</a> (h : x.IsAdmissible_2) : x.norm = 0 ↔ x = trivialFiltration := <b>by</b></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <i>obtain</i> ⟨I, h⟩ := h</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <i>exact</i> ⟨<b>fun</b> h₀ =&gt; trivialFiltration_eq_6 h (<b>by</b> <i>rw</i> [← h.entropyPairingNorm_eq, h₀, zero_pow two_ne_zero]),</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <b>fun</b> h₀ =&gt; h₀ ▸ trivialFiltration_eq_zero⟩</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a><b>theorem</b> <a href="../../graph/index.html#79760" title="Show dependencies">IsAdmissible_2.dilateNorm_eq</a> (h : x.IsAdmissible_2) {ξ : ℝ} (hξ : 0 &lt; ξ) : (x.dilate ξ).norm = ξ * x.norm := <b>by</b></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>obtain</i> ⟨I, h⟩ := h</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>rw</i> [← pow_left_inj₀ (norm_nonneg_2 _) (mul_nonneg hξ.le (norm_nonneg_2 _)) two_ne_zero, (h.dilate hξ).entropyPairingNorm_eq,</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    entropyPairingDilate_eq x x hξ hξ, mul_pow, h.entropyPairingNorm_eq, sq]</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a><b>theorem</b> <a href="../../graph/index.html#79761" title="Show dependencies">IsAdmissible_2.normMove_eq</a> (h : x.IsAdmissible_2) {g : Equiv.Perm (SampleSpace N)} (hg : IsFiniteRenaming g) : (x.move g).norm = x.norm := <b>by</b></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <i>obtain</i> ⟨I, h⟩ := h</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>obtain</i> ⟨J, hg⟩ := hg</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <b>have</b> on : x.IsSupportedOn (I ∪ J) := h.isSupportedOn_lemma_2 Finset.subset_union_left</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <b>have</b> deriveIndicator_holds : Renaming g (I ∪ J) := hg.mono Finset.subset_union_right</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>rw</i> [← pow_left_inj₀ (norm_nonneg_2 _) (norm_nonneg_2 _) two_ne_zero, on.entropyPairingNorm_eq,</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    (on.move deriveIndicator_holds.coordinatePartition_eq.1 deriveIndicator_holds.coordinatePartition_eq.2).entropyPairingNorm_eq, entropyPairing, entropyPairing, entropyQuantileMove_eq deriveIndicator_holds]</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a><b>theorem</b> <a href="../../graph/index.html#79762" title="Show dependencies">norm_eq_2</a> (h : x.IsSupportedOn I) (h' : x'.IsSupportedOn I') (hd : Disjoint I I') :</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    (x.add x').norm ^ 2 = x.norm ^ 2 + x'.norm ^ 2 := <b>by</b></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <i>rw</i> [(h.add h' hd).entropyPairingNorm_eq, h.entropyPairingNorm_eq, h'.entropyPairingNorm_eq, entropyPairing_eq_7 h h' hd]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a><b>theorem</b> <a href="../../graph/index.html#79763" title="Show dependencies">IsSupportedOn.dilateEntropyDistance_eq</a> (h : x.IsSupportedOn I) {ξ auxField_8 : ℝ} (hξ : 0 &lt; ξ) (hPositive : 0 &lt; auxField_8) :</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    entropyDistance I (x.dilate ξ) (x.dilate auxField_8) = |ξ - auxField_8| * x.norm := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <i>rw</i> [← pow_left_inj₀ (<b>show</b> 0 ≤ entropyDistance I _ _ <b>from</b> Real.sqrt_nonneg _) (mul_nonneg (abs_nonneg _) (norm_nonneg_2 _))</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    two_ne_zero, entropyPairing_eq (h.dilate hξ) (h.dilate hPositive), entropyPairingDilate_eq x x hξ hξ, entropyPairingDilate_eq x x hPositive hPositive,</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    entropyPairingDilate_eq x x hξ hPositive, mul_pow, sq_abs, h.entropyPairingNorm_eq]</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <i>ring</i></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a><b>theorem</b> <a href="../../graph/index.html#79764" title="Show dependencies">IsSupportedOn.entropyDistance_eq_2</a> (h : x.IsSupportedOn I) : entropyDistance I x trivialFiltration = x.norm := <b>by</b></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <i>rw</i> [← pow_left_inj₀ (<b>show</b> 0 ≤ entropyDistance I _ _ <b>from</b> Real.sqrt_nonneg _) (norm_nonneg_2 _) two_ne_zero,</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    entropyPairing_eq h trivialFiltration_lemma, entropyPairing_eq_zero, entropyPairing_eq_zero, h.entropyPairingNorm_eq]</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <i>ring</i></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a></span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a><b>theorem</b> <a href="../../graph/index.html#79765" title="Show dependencies">norm_eq_12</a> {J : <b>Type</b>} (s : Finset J) (x : J → PartitionFiltration N) (A : J → Finset N) (h : ∀ j ∈ s, (x j).IsSupportedOn (A j))</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    (hd : (s : Set J).PairwiseDisjoint A) : (partitionFiltrationValue_6 s x).norm ^ 2 = ∑ j ∈ s, (x j).norm ^ 2 := <b>by</b></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  classical</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  | empty =&gt; <i>rw</i> [trivialFiltration_eq_2, trivialFiltration_eq_zero, Finset.sum_empty, zero_pow two_ne_zero]</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  | insert j s hj ih =&gt;</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <b>have</b> sub : (s : Set J) ⊆ (insert j s : Finset J) := Finset.coe_subset.2 (Finset.subset_insert j s)</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <b>have</b> on : ∀ k ∈ s, (x k).IsSupportedOn (A k) := <b>fun</b> k hk =&gt; h k (sub hk)</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    <b>have</b> auxField_744 : Disjoint (A j) (s.biUnion A) := (Finset.disjoint_biUnion_right _ _ _).2 <b>fun</b> k hk =&gt;</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>      hd (Finset.mem_insert_self j s) (sub hk) <b>fun</b> e =&gt; hj (e ▸ hk)</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    <i>rw</i> [insert_eq_2, norm_eq_2 (h j (Finset.mem_insert_self j s)) (isSupportedOnBiUnion_lemma s x A on (hd.subset sub)) auxField_744,</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      ih on (hd.subset sub), Finset.sum_insert hj]</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a><b>end</b> PartitionFiltration</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a><b>open</b> PartitionFiltration <b>in</b></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a><b>theorem</b> <a href="../../graph/index.html#79766" title="Show dependencies">UniversalIndexPartitionData.sumListNorm_eq</a> {m : ℕ} (c : UniversalIndexPartitionData m) {x : Fin m → PartitionFiltration UniversalIndex}</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    (h : ∀ j, (x j).IsSupportedOn (c.I j)) :</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    (c.pow x).norm = (PartitionFiltration.sumList (List.ofFn x)).norm := <b>by</b></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> castIntMatrixPairwise_lemma : ∀ {j j'} (k : Fin (c.q j)) (k' : Fin (c.q j')), (⟨j, k⟩ : Σ j, Fin (c.q j)) ≠ ⟨j', k'⟩ →</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>      Disjoint (c.I' j k) (c.I' j' k') := <b>fun</b> _ _ ne =&gt; c.pairwiseField ne</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <b>have</b> inner : ∀ j, ((Finset.univ : Finset (Fin (c.q j))) : Set _).PairwiseDisjoint (c.I' j) :=</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <b>fun</b> j k _ k' _ ne =&gt; castIntMatrixPairwise_lemma k k' <b>fun</b> e =&gt; ne (<b>by</b> <i>simpa</i> using e)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <b>have</b> copy : ∀ j k, ((x j).move (c.g j k).1).IsSupportedOn (c.I' j k) := <b>fun</b> j k =&gt; (h j).move (c.actionCompat j k) (c.complementPartitionField j k)</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <b>have</b> block : ∀ j, (partitionFiltrationValue_6 Finset.univ <b>fun</b> k =&gt; (x j).move (c.g j k).1).IsSupportedOn (Finset.univ.biUnion (c.I' j)) :=</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <b>fun</b> j =&gt; isSupportedOnBiUnion_lemma _ _ _ (<b>fun</b> k _ =&gt; copy j k) (inner j)</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <b>have</b> q_pos : ∀ j, (0 : ℝ) &lt; c.q j := <b>fun</b> j =&gt; Nat.cast_pos.2 (c.pos j)</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> auxField_28 : ∀ j, 0 &lt; 1 / √(c.q j) := <b>fun</b> j =&gt; one_div_pos.2 (Real.sqrt_pos.2 (q_pos j))</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <b>have</b> hLocal : ((Finset.univ : Finset (Fin m)) : Set _).PairwiseDisjoint <b>fun</b> j =&gt; Finset.univ.biUnion (c.I' j) :=</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <b>fun</b> j _ j' _ ne =&gt; (Finset.disjoint_biUnion_left _ _ _).2 <b>fun</b> k _ =&gt; (Finset.disjoint_biUnion_right _ _ _).2</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>      <b>fun</b> k' _ =&gt; castIntMatrixPairwise_lemma k k' <b>fun</b> e =&gt; ne (congrArg Sigma.fst e)</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <i>simp</i> only [UniversalIndexPartitionData.pow, sumListOfFn_eq]</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>rw</i> [← pow_left_inj₀ (PartitionFiltration.norm_nonneg_2 _) (PartitionFiltration.norm_nonneg_2 _) two_ne_zero,</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    norm_eq_12 _ _ _ (<b>fun</b> j _ =&gt; (block j).dilate (auxField_28 j)) hLocal,</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    norm_eq_12 _ _ c.I (<b>fun</b> j _ =&gt; h j) <b>fun</b> j _ j' _ ne =&gt; c.auxField_744 ne]</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> j _ =&gt; ?_</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <i>rw</i> [IsAdmissible_2.dilateNorm_eq ⟨_, block j⟩ (auxField_28 j), mul_pow, norm_eq_12 _ _ _ (<b>fun</b> k _ =&gt; copy j k) (inner j)]</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>  <i>simp</i> only [<b>fun</b> k =&gt; IsAdmissible_2.normMove_eq ⟨_, h j⟩ (c.g j k).2]</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  <i>rw</i> [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, div_pow, Real.sq_sqrt (q_pos j).le,</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    one_pow, ← mul_assoc, one_div_mul_cancel (q_pos j).ne', one_mul]</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a><b>open</b> PartitionFiltration <b>in</b></span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a><b>theorem</b> <a href="../../graph/index.html#79767" title="Show dependencies">PartitionFiltrationData.norm_eq_5</a> (W : PartitionFiltrationData) {x : PartitionFiltration UniversalIndex} (h : x.IsAdmissible_2) : (W.partitionFiltrationValue_5 x).norm = x.norm := <b>by</b></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <i>obtain</i> ⟨I, h⟩ := h</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  <b>have</b> copy : ∀ c, (x.isSupportedOn_lemma_3 c).norm = x.norm := <b>fun</b> c =&gt; <b>by</b></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    <i>obtain</i> ⟨g, -, -, hg⟩ := exists_universalIndex c I</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <i>rw</i> [hg x h, IsAdmissible_2.normMove_eq ⟨I, h⟩ g.2]</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  <b>have</b> castIntMatrixPairwise_lemma : (W.s : Set ℕ).PairwiseDisjoint <b>fun</b> c =&gt; I.image (UniversalIndex.pairValue c) := <b>fun</b> c _ c' _ ne =&gt;</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    Finset.disjoint_left.2 <b>fun</b> n hn hn' =&gt; <b>by</b></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>      <i>obtain</i> ⟨a, -, <i>rfl</i>⟩ := Finset.mem_image.1 hn</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>      <i>obtain</i> ⟨b, -, e⟩ := Finset.mem_image.1 hn'</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>      <i>exact</i> ne (UniversalIndex.universalIndex_eq e).1.symm</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <i>rw</i> [← pow_left_inj₀ (PartitionFiltration.norm_nonneg_2 _) (PartitionFiltration.norm_nonneg_2 _) two_ne_zero, PartitionFiltrationData.partitionFiltrationValue_5,</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    norm_eq_12 _ _ _ (<b>fun</b> c hc =&gt; (h.isSupportedOn_lemma_3 c).dilate (W.pos c hc)) castIntMatrixPairwise_lemma,</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    Finset.sum_congr <i>rfl</i> <b>fun</b> c hc =&gt; <b>by</b> <i>rw</i> [IsAdmissible_2.dilateNorm_eq ⟨_, h.isSupportedOn_lemma_3 c⟩ (W.pos c hc), copy, mul_pow],</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    ← Finset.sum_mul, W.sq, one_mul]</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a></span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a><b>end</b> EntropyGeometry</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

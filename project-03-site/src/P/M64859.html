@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M64859 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>203 lines</span></div>
+<h1>P.M64859</h1>
+<div class="lean-file"><details class="lean-outline"><summary>7 declarations</summary><ul><li><a href="#L14"><span>14</span>exists_algebraicNumbers_25</a></li><li><a href="#L43"><span>43</span>algebraicNumbersRingHomValue</a></li><li><a href="#L47"><span>47</span>algebraicNumbersEval_iff</a></li><li><a href="#L52"><span>52</span>membership_mem_185</a></li><li><a href="#L69"><span>69</span>periodLattices_eq_zero</a></li><li><a href="#L84"><span>84</span>wlog_lemma_2</a></li><li><a href="#L151"><span>151</span>AlgebraicNumbersLaws_2.exists_specAlgebraicNumbers</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M98976.html" title="Open imported module">P.M98976</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M89297.html" title="Open imported module">P.M89297</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> <a href="M66894.html" title="Open imported module">P.M66894</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>import</b> <a href="M23563.html" title="Open imported module">P.M23563</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>import</b> <a href="M57298.html" title="Open imported module">P.M57298</a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>import</b> <a href="M86976.html" title="Open imported module">P.M86976</a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>import</b> <a href="M12599.html" title="Open imported module">P.M12599</a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>namespace</b> ProjectiveGroupLaws</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianUniformization GroupVarietyPoints</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>section</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>theorem</b> <a href="../../graph/index.html#56268" title="Show dependencies">exists_algebraicNumbers_25</a> {ι L : <b>Type</b>} [Field L] (ε : AlgebraicNumbers →+* L) (f : MvPolynomial ι L) :</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    ∃ T : Set (MvPolynomial ι AlgebraicNumbers), f ∈ Ideal.span (map ε '' T) ∧</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>      ∀ z : ι → AlgebraicNumbers, eval (ε ∘ z) f = 0 → ∀ q ∈ T, eval z q = 0 := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  classical</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <b>let</b> _ := ε.toAlgebra</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <b>let</b> b := Module.Basis.ofVectorSpace AlgebraicNumbers L</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <b>let</b> q := <b>fun</b> m =&gt; ∑ d ∈ f.support, monomial d (b.repr (f.coeff d) m)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <b>let</b> M := f.support.biUnion <b>fun</b> d =&gt; (b.repr (f.coeff d)).support</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <b>have</b> e : f = ∑ m ∈ M, C (b m) * map ε (q m) := <b>by</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <i>simp</i> only [q, map_sum, map_monomial, Finset.mul_sum, C_mul_monomial]</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    <i>rw</i> [Finset.sum_comm]</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    <i>refine</i> f.as_sum.trans (Finset.sum_congr <i>rfl</i> <b>fun</b> d hd =&gt; ?_)</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    <i>rw</i> [← map_sum]</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <i>refine</i> congrArg _ ((b.linearCombination_repr _).symm.trans ?_)</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <i>rw</i> [Finsupp.linearCombination_apply, Finsupp.sum_of_support_subset _</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>      (Finset.subset_biUnion_of_mem (<b>fun</b> d =&gt; (b.repr (f.coeff d)).support) hd) _ (<b>by</b> <i>simp</i>)]</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> m _ =&gt; (Algebra.smul_def _ _).trans (mul_comm _ _)</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>refine</i> ⟨q '' M, e ▸ Ideal.sum_mem _ <b>fun</b> m hm =&gt; Ideal.mul_mem_left _ _</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    (Ideal.subset_span ⟨_, ⟨m, hm, <i>rfl</i>⟩, <i>rfl</i>⟩), <b>fun</b> z hz =&gt; ?_⟩</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>rintro</i> _ ⟨m, hm, <i>rfl</i>⟩</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>refine</i> linearIndependent_iff'.1 b.linearIndependent M (<b>fun</b> m =&gt; eval z (q m)) ?_ m hm</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>rw</i> [← hz, congrArg (eval _) e, map_sum]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> m _ =&gt; ?_</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>rw</i> [map_mul, eval_C, MvPolynomial.eval_map, ← eval₂_comp, Algebra.smul_def, mul_comm]</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>rfl</i></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a><b>variable</b> {k : NumberSubfield} {G ι : <b>Type</b>} [MulAction (algebraicNumbersValue_2 k) G] {x : G → ι → AlgebraicNumbers}</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>variable</b> (k x) <b>in</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a><b>noncomputable</b> <b>def</b> <a href="../../graph/index.html#56269" title="Show dependencies">algebraicNumbersRingHomValue</a> : Ideal (MvPolynomial ι k) :=</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  RingHom.ker (RingHom.pi <b>fun</b> z : G × AlgebraicNumbers =&gt; eval₂Hom (algebraMap k AlgebraicNumbers) (z.2 • x z.1))</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>omit [MulAction (algebraicNumbersValue_2 k) G] <b>in</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>theorem</b> <a href="../../graph/index.html#56270" title="Show dependencies">algebraicNumbersEval_iff</a> {p : MvPolynomial ι k} :</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    p ∈ algebraicNumbersRingHomValue k x ↔ ∀ a (c : AlgebraicNumbers), eval₂ (algebraMap k AlgebraicNumbers) (c • x a) p = 0 :=</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  funext_iff.trans Prod.forall</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>omit [MulAction (algebraicNumbersValue_2 k) G] <b>in</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a><b>theorem</b> <a href="../../graph/index.html#56271" title="Show dependencies">membership_mem_185</a> {p : MvPolynomial ι k} (h : p ∈ algebraicNumbersRingHomValue k x) (n : ℕ) :</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    homogeneousComponent n p ∈ algebraicNumbersRingHomValue k x := <b>by</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>refine</i> algebraicNumbersEval_iff.2 <b>fun</b> a c =&gt; ?_</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> : (∑ i ∈ Finset.range (p.totalDegree + 1), Polynomial.monomial i</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>      (eval₂ (algebraMap k AlgebraicNumbers) (x a) (homogeneousComponent i p))) = 0 :=</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    Polynomial.funext <b>fun</b> c =&gt; <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>      <i>rw</i> [Polynomial.eval_zero, ← algebraicNumbersEval_iff.1 h a c, ← congrArg (eval₂ _ _)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>        (sum_homogeneousComponent p), eval₂_sum, Polynomial.eval_finsetSum]</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>      <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; <b>by</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>        <i>rw</i> [eval_eq_3 (homogeneousComponent_isHomogeneous i p), Polynomial.eval_monomial, mul_comm]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <b>have</b> := congrArg (Polynomial.coeff · n) this</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>simp</i> only [Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finset.sum_ite_eq',</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    Finset.mem_range, Polynomial.coeff_zero] at this</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  split_ifs at this <b>with</b> c</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  · <i>rw</i> [eval_eq_3 (homogeneousComponent_isHomogeneous n p), this, mul_zero]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  · <i>rw</i> [homogeneousComponent_eq_zero _ _ (<b>by</b> <i>omega</i>), eval₂_zero]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a><b>theorem</b> <a href="../../graph/index.html#56272" title="Show dependencies">periodLattices_eq_zero</a> (h : AlgebraicNumbersLaws_2 k x) {R : <b>Type</b>} [CommRing R] (τ : MvPolynomial ι AlgebraicNumbers →+* R)</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    (hτ : ∀ p ∈ algebraicNumbersRingHomValue k x, τ (map (algebraMap k AlgebraicNumbers) p) = 0) {f : MvPolynomial ι AlgebraicNumbers}</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    (hf : ∀ a (c : AlgebraicNumbers), eval (c • x a) f = 0) : τ f = 0 := <b>by</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>obtain</i> ⟨T, h1, h2, h3⟩ := PeriodLattices.K.exists_algebraicNumbers_14 k f</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>refine</i> (Ideal.span_le (I := RingHom.ker τ)).2 (<b>fun</b> m hm =&gt; ?_) h2</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>obtain</i> ⟨p, <i>rfl</i>⟩ := (mem_range_map_iff_coeffs_subset (f := algebraMap k AlgebraicNumbers) (x := m)).2</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    <b>fun</b> c hc =&gt; <b>by</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>      <i>obtain</i> ⟨d, -, <i>rfl</i>⟩ := mem_coeffs_iff.1 hc</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>      <i>exact</i> ⟨⟨_, h1 m hm d⟩, <i>rfl</i>⟩</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <i>refine</i> hτ p (algebraicNumbersEval_iff.2 <b>fun</b> a c =&gt; (MvPolynomial.eval_map _ _ _).symm.trans (h3 _ (<b>fun</b> g =&gt; ?_) _ hm))</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <i>obtain</i> ⟨c', e⟩ := h.smul g a</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>rw</i> [← hf (g • a) (g.1 c * c'), mul_smul, ← e]</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <i>exact</i> congrArg (eval · f) (<i>funext</i> <b>fun</b> i =&gt; map_mul g.1 _ _)</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a><b>open</b> TensorProduct <b>in</b></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a><b>theorem</b> <a href="../../graph/index.html#56273" title="Show dependencies">wlog_lemma_2</a> (h : AlgebraicNumbersLaws_2 k x) {A : <b>Type</b>} [CommRing A] [Algebra k A]</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    {π : MvPolynomial ι k →ₐ[k] A} (hπ : Function.Surjective π) (z : ∀ p, π p = 0 ↔ p ∈ algebraicNumbersRingHomValue k x)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    (L : <b>Type</b>) [Field L] [Algebra k L] : IsDomain (L ⊗[k] A) := <b>by</b></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  wlog _ : IsAlgClosed L generalizing L <b>with</b> H</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  · <b>have</b> := H (AlgebraicClosure L) inferInstance</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>exact</i> Function.Injective.isDomain (Algebra.TensorProduct.map</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      (IsScalarTower.toAlgHom k L (AlgebraicClosure L)) (AlgHom.id k A))</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>      (Module.Flat.rTensor_preserves_injective_linearMap</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>        (IsScalarTower.toAlgHom k L (AlgebraicClosure L)).toLinearMap (RingHom.injective _))</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> : Algebra.IsAlgebraic ℚ AlgebraicNumbers := AlgebraicClosure.isAlgebraic ℚ</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <b>have</b> : Algebra.IsAlgebraic k AlgebraicNumbers := Algebra.IsAlgebraic.tower_top (K := ℚ) k</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <b>let</b> ε : AlgebraicNumbers →ₐ[k] L := IsAlgClosed.lift</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>let</b> τ : MvPolynomial ι L →ₐ[L] L ⊗[k] A := aeval <b>fun</b> i =&gt; 1 ⊗ₜ π (X i)</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <b>have</b> t1 : ∀ p, τ (map ε.toRingHom (map (algebraMap k AlgebraicNumbers) p)) = 1 ⊗ₜ π p := <b>fun</b> p =&gt; <b>by</b></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>induction</i> p using MvPolynomial.induction_on <b>with</b></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    | C a =&gt;</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      <i>rw</i> [map_C, map_C, aeval_C, <b>show</b> ε.toRingHom _ = _ <b>from</b> ε.commutes a,</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>        ← IsScalarTower.algebraMap_apply, Algebra.TensorProduct.algebraMap_apply']</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      <i>exact</i> congrArg _ (π.commutes a).symm</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    | add p q hp hq =&gt; <i>simp</i> only [map_add, hp, hq, tmul_add]</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    | mul_X p i hp =&gt;</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>      <i>rw</i> [map_mul, map_mul, map_mul, hp, map_mul, map_X, map_X, aeval_X,</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>        Algebra.TensorProduct.tmul_mul_tmul, one_mul]</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <b>have</b> t2 : Function.Surjective τ := <b>fun</b> z =&gt; <b>by</b></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>induction</i> z using TensorProduct.induction_on <b>with</b></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    | zero =&gt; <i>exact</i> ⟨0, map_zero _⟩</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    | tmul l a =&gt;</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      <i>obtain</i> ⟨p, <i>rfl</i>⟩ := hπ a</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>      <i>exact</i> ⟨_, (map_smul τ l _).trans ((congrArg _ (t1 p)).trans (<b>by</b> <i>simp</i> [smul_tmul']))⟩</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    | add _ _ a b =&gt;</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>      <i>obtain</i> ⟨f, <i>rfl</i>⟩ := a</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      <i>obtain</i> ⟨g, <i>rfl</i>⟩ := b</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>      <i>exact</i> ⟨f + g, map_add _ _ _⟩</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>have</b> auxField_749 : ∀ a (c : AlgebraicNumbers) f, τ f = 0 → eval (ε.toRingHom ∘ (c • x a)) f = 0 := <b>fun</b> a c f hf =&gt; <b>by</b></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <b>let</b> ψ : A →+* L := π.toRingHom.liftOfSurjective hπ ⟨(ε.comp (aeval (c • x a))).toRingHom,</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>      <b>fun</b> p hp =&gt; (congrArg ε (algebraicNumbersEval_iff.1 ((z p).1 hp) a c)).trans (map_zero _)⟩</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <b>have</b> hψ : ∀ p, ψ (π p) = ε (aeval (c • x a) p) := RingHom.liftOfSurjective_comp_apply _ _ _</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <b>let</b> Φ := Algebra.TensorProduct.lift (AlgHom.id k L) ⟨ψ, <b>fun</b> r =&gt;</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      (congrArg ψ (π.commutes r).symm).trans ((hψ _).trans ((ε.comp (aeval (c • x a))).commutes r))⟩</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>      <b>fun</b> _ _ =&gt; .all _ _</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <i>rw</i> [← map_zero Φ, ← hf]</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <i>refine</i> RingHom.congr_fun (ringHom_ext (f := eval _) (g := Φ.toRingHom.comp τ.toRingHom)</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      (<b>fun</b> l =&gt; ?_) <b>fun</b> i =&gt; ?_) f</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    · <i>simp</i> [Φ, τ]</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    · <i>simp</i> [Φ, τ, hψ]</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>have</b> auxField_677 : ∀ {f T}, f ∈ Ideal.span (map ε.toRingHom '' T) →</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>      (∀ q ∈ T, ∀ a (c : AlgebraicNumbers), eval (c • x a) q = 0) → τ f = 0 := <b>fun</b> hf hT =&gt;</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    (Ideal.span_le (I := RingHom.ker τ)).2 (<b>by</b></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>      <i>rintro</i> _ ⟨q, hq, <i>rfl</i>⟩</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>      <i>exact</i> periodLattices_eq_zero h (τ.toRingHom.comp (map ε.toRingHom)) (<b>fun</b> p hp =&gt; (t1 p).trans (<b>by</b></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>        <i>rw</i> [(z p).2 hp, tmul_zero])) (hT q hq)) hf</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <b>have</b> : Nontrivial (L ⊗[k] A) := ⟨1, 0, <b>fun</b> e =&gt;</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    h.nonempty.elim <b>fun</b> a =&gt; <b>by</b> <i>simpa</i> using auxField_749 a 1 1 ((map_one τ).trans e)⟩</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <b>have</b> : NoZeroDivisors (L ⊗[k] A) := ⟨<b>fun</b> {z w} e =&gt; <b>by</b></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <i>obtain</i> ⟨f, <i>rfl</i>⟩ := t2 z</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <i>obtain</i> ⟨g, <i>rfl</i>⟩ := t2 w</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>obtain</i> ⟨T, a1, a2⟩ := exists_algebraicNumbers_25 ε.toRingHom f</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <i>obtain</i> ⟨T', power_le_2, power_le_4⟩ := exists_algebraicNumbers_25 ε.toRingHom g</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <i>refine</i> or_iff_not_imp_left.2 <b>fun</b> c =&gt; auxField_677 power_le_2 <b>fun</b> q' hq' =&gt; by_contra <b>fun</b> c' =&gt;</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>      c (auxField_677 a1 <b>fun</b> q hq =&gt; (h.irreducibleField q q' <b>fun</b> a c =&gt; ?_).resolve_right c')</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <b>have</b> := auxField_749 a c _ ((map_mul τ f g).trans e)</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>rw</i> [map_mul, mul_eq_zero] at this ⊢</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    <i>exact</i> this.imp (a2 _ · q hq) (power_le_4 _ · q' hq')⟩</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <i>exact</i> NoZeroDivisors.to_isDomain _</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a><b>end</b></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a><b>theorem</b> <a href="../../graph/index.html#56274" title="Show dependencies">AlgebraicNumbersLaws_2.exists_specAlgebraicNumbers</a> {k : NumberSubfield} {G ι : <b>Type</b>} [Finite ι] [MulAction (algebraicNumbersValue_2 k) G] {x : G → ι → AlgebraicNumbers}</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    (h : AlgebraicNumbersLaws_2 k x) : ∃ (X : Over (Spec (.of k))) (_ : IsProper X.hom)</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>      (_ : GeometricallyIntegral X.hom) (c : OpensSpecData X ι) (θ : (spec (algebraMap k AlgebraicNumbers) ⟶ X) ≃ G),</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>      (∀ P, c.IsUnitIdentity P.left (x (θ P))) ∧ ∀ (R : <b>Type</b>) [CommRing R] (e : k →+* R) (y : ι → R),</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>        (∃ j, IsUnit (y j)) → ((∃ P : spec e ⟶ X, c.IsUnitIdentity P.left y) ↔ ∀ (p : MvPolynomial ι k) d,</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>          p.IsHomogeneous d → (∀ a, eval₂ (algebraMap k AlgebraicNumbers) (x a) p = 0) → eval₂ e y p = 0) := <b>by</b></span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <i>obtain</i> ⟨A, _, _, π, hπ, z⟩ : ∃ (A : <b>Type</b>) (_ : CommRing A) (_ : Algebra k A)</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>      (π : MvPolynomial ι k →ₐ[k] A), Function.Surjective π ∧ ∀ p, π p = 0 ↔ p ∈ algebraicNumbersRingHomValue k x :=</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    ⟨_, _, _, Ideal.Quotient.mkₐ k (algebraicNumbersRingHomValue k x), Ideal.Quotient.mkₐ_surjective k _,</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      <b>fun</b> p =&gt; Ideal.Quotient.eq_zero_iff_mem⟩</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  <b>have</b> hk : ∀ p n, π p = 0 → π (homogeneousComponent n p) = 0 := <b>fun</b> p n e =&gt;</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    (z _).2 (membership_mem_185 ((z _).1 e) n)</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <i>obtain</i> ⟨_⟩ := gradedAlgebra_lemma hπ hk</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  <b>have</b> g : ∀ n a, a ∈ (homogeneousSubmodule ι k n).map π.toLinearMap ↔</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>      ∃ p : MvPolynomial ι k, p.IsHomogeneous n ∧ π p = a := <b>fun</b> _ _ =&gt; Iff.rfl</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <b>have</b> : IsDomain A :=</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <b>have</b> := wlog_lemma_2 h hπ z k</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    (Algebra.TensorProduct.lid k _).symm.toMulEquiv.isDomain _</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  <b>have</b> : GeometricallyIntegral (specCommRingCatValue (algebraMap k A)) := <b>by</b></span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <i>refine</i> ⟨geometrically_iff_of_commRing.2 <b>fun</b> L _ _ Z a b H =&gt; ?_⟩</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <b>have</b> := wlog_lemma_2 h hπ z L</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    <i>exact</i> IsIntegral.of_isIso (H.flip.isoPullback ≪≫ pullbackSpecIso k L _).inv</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <b>have</b> un : ∀ y : ι → AlgebraicNumbers, y ≠ 0 → ∃ j, IsUnit (y j) := <b>fun</b> y hy =&gt;</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    (Function.ne_iff.1 hy).imp <b>fun</b> _ =&gt; Ne.isUnit</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <b>have</b> hAll : ∀ (R : <b>Type</b>) [CommRing R] (e : k →+* R) (y : ι → R), (∃ j, IsUnit (y j)) →</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>      ((∃ P : spec e ⟶ projOverValue _, (onePosValue g hπ).IsUnitIdentity P.left y) ↔ ∀ (p : MvPolynomial ι k) d,</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>        p.IsHomogeneous d → (∀ a, eval₂ (algebraMap k AlgebraicNumbers) (x a) p = 0) → eval₂ e y p = 0) :=</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    <b>fun</b> R _ e y hy =&gt; (specIsHomogeneous_iff g hπ hk e hy).trans (forall₃_congr <b>fun</b> p d hp =&gt; imp_congr_left</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>      ((z p).trans (algebraicNumbersEval_iff.trans ⟨<b>fun</b> H a =&gt; <b>by</b> <i>simpa</i> using H a 1, <b>fun</b> H a c =&gt; <b>by</b></span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>        <i>rw</i> [eval_eq_3 hp, H, mul_zero]⟩)))</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>  choose P hP using <b>fun</b> a =&gt; (hAll _ (algebraMap k AlgebraicNumbers) (x a) (un _ (h.ne a))).2 <b>fun</b> _ _ _ H =&gt; H a</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <b>have</b> bij : Function.Bijective P := ⟨<b>fun</b> a b e =&gt; <b>by</b></span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    <i>obtain</i> ⟨u, hu⟩ := (OpensSpecData.IsUnitIdentity.smul _ (hP b)).1 (e ▸ hP a)</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <i>exact</i> h.inj a b u hu, <b>fun</b> Q =&gt; <b>by</b></span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    <i>obtain</i> ⟨y, hy⟩ := (onePosValue g hπ).exists_isUnitIdentity Q.left</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    <b>have</b> kroneckerPower_le : ∃ j, IsUnit (y j) := hy.imp <b>fun</b> _ H =&gt; H.2.1</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    <b>have</b> hNonzero : y ≠ 0 := <b>fun</b> e =&gt; kroneckerPower_le.elim <b>fun</b> j H =&gt; H.ne_zero (congrFun e j)</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    <i>obtain</i> ⟨a, c, <i>rfl</i>⟩ := h.closed y hNonzero <b>fun</b> f hf =&gt; periodLattices_eq_zero h (eval y) (<b>fun</b> p hp =&gt; <b>by</b></span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>      <i>rw</i> [MvPolynomial.eval_map, ← sum_homogeneousComponent p, eval₂_sum]</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>      <i>exact</i> Finset.sum_eq_zero <b>fun</b> n _ =&gt; (specIsHomogeneous_iff g hπ hk _ kroneckerPower_le).1 ⟨Q, hy⟩ _ n</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>        (homogeneousComponent_isHomogeneous n p) (hk p n ((z p).2 hp))) hf</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    <i>exact</i> ⟨a, OpensSpecData.IsUnitIdentity.ext _ ((OpensSpecData.IsUnitIdentity.smul _ (hP a)).2</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>      ⟨Units.mk0 c (left_ne_zero_of_smul hNonzero), <i>rfl</i>⟩) hy⟩⟩</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  <i>obtain</i> ⟨a⟩ := h.nonempty</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  <i>obtain</i> ⟨j, hj⟩ := un _ (h.ne a)</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  <i>refine</i> ⟨_, isProper_lemma g hπ, geometricallyIntegral_lemma _ (membership_mem_11 g j) <b>fun</b> e =&gt; hj.ne_zero ?_,</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    onePosValue g hπ, (Equiv.ofBijective P bij).symm, <b>fun</b> Q =&gt; ?_, hAll⟩</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  · <i>simpa</i> using algebraicNumbersEval_iff.1 ((z _).1 e) a 1</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  · <i>obtain</i> ⟨a, <i>rfl</i>⟩ := bij.2 Q</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    <i>rw</i> [Equiv.ofBijective_symm_apply_apply]</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <i>exact</i> hP a</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a></span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a><b>end</b> ProjectiveGroupLaws</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

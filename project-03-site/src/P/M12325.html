@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M12325 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>110 lines</span></div>
+<h1>P.M12325</h1>
+<div class="lean-file"><details class="lean-outline"><summary>9 declarations</summary><ul><li><a href="#L7"><span>7</span>ack_le</a></li><li><a href="#L14"><span>14</span>ack_le_23</a></li><li><a href="#L20"><span>20</span>iterationBoundAck_le_2</a></li><li><a href="#L44"><span>44</span>iterationBoundAck_le</a></li><li><a href="#L51"><span>51</span>towerAck_le</a></li><li><a href="#L62"><span>62</span>withinTower_holds_16</a></li><li><a href="#L77"><span>77</span>integralBasisComplexity_le_2</a></li><li><a href="#L91"><span>91</span>integralBasisComplexity_le_10</a></li><li><a href="#L95"><span>95</span>natBound_holds_8</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M78429.html" title="Open imported module">P.M78429</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M26213.html" title="Open imported module">P.M26213</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>namespace</b> Arithmetic.V.QuantitativeBounds</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> Arithmetic.E Arithmetic.E.TowerBounds AbcStatement</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>theorem</b> <a href="../../graph/index.html#10384" title="Show dependencies">ack_le</a> (m n b : ℕ) : (ack m)^[n] b ≤ ack (m + 1) (n + b) := <b>by</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a>  <i>induction</i> n <b>with</b></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a>  | zero =&gt; <i>simpa</i> using (lt_ack_right _ _).le</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>  | succ n ih =&gt;</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    <i>rw</i> [Function.iterate_succ_apply', Nat.add_right_comm, ack_succ_succ]</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    <i>exact</i> ack_mono_right m ih</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>theorem</b> <a href="../../graph/index.html#10385" title="Show dependencies">ack_le_23</a> {m : ℕ} (hm : 3 ≤ m) (x : ℕ) : 8 * 2 ^ x ≤ ack m x + 3 := <b>by</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <b>have</b> h := ack_mono_left x hm</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <b>have</b> h₀ : 0 &lt; 2 ^ x := Nat.two_pow_pos x</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>simp</i> only [ack_three, pow_add] at h</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>omega</i></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>theorem</b> <a href="../../graph/index.html#10386" title="Show dependencies">iterationBoundAck_le_2</a> {G : ℕ → ℕ} {m : ℕ} (hm : 4 ≤ m) (hG : ∀ b, G b ≤ (ack m)^[5] b) (b : ℕ) :</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    iterationBound G b ≤ (ack (m + 1))^[5] b := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <b>have</b> iter : ∀ n, G^[n] b ≤ ack (m + 1) (5 * n + b) := <b>fun</b> n =&gt; <b>by</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <i>refine</i> le_trans (((ack_mono_right m).iterate 5).le_iterate_of_le hG n b) ?_</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    <i>rw</i> [← Function.iterate_mul]</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    <i>exact</i> ack_le m _ b</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> mono := ack_mono_right (m + 1)</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <b>have</b> h₁ : b + 6 ≤ ack (m + 1) b := <b>by</b> <b>have</b> := add_add_one_le_ack (m + 1) b; <i>omega</i></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <b>have</b> h₂ : 5 * 99 + b ≤ ack (m + 1) (ack (m + 1) b) := <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <b>have</b> h₃ := ack_le_23 (m := m + 1) (<b>by</b> <i>omega</i>) (b + 6)</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <b>have</b> h₄ : b &lt; 2 ^ b := Nat.lt_two_pow_self</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <b>have</b> h₅ := mono h₁</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <i>rw</i> [pow_add] at h₃</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    <i>omega</i></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <b>have</b> h₆ := (iter 99).trans (mono h₂)</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <b>have</b> h₇ : b ≤ ack (m + 1) (ack (m + 1) (ack (m + 1) b)) :=</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    le_trans (<b>by</b> <i>omega</i>) (lt_ack_right (m + 1) (ack (m + 1) (ack (m + 1) b))).le</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>refine</i> (iter _).trans (mono ?_)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>change</i> _ ≤ ack (m + 1) (ack (m + 1) (ack (m + 1) (ack (m + 1) b)))</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  generalize ack (m + 1) (ack (m + 1) (ack (m + 1) b)) = M at h₆ h₇ ⊢</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <b>have</b> h₈ := ack_le_23 (m := m + 1) (<b>by</b> <i>omega</i>) M</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <b>have</b> h₉ : M &lt; 2 ^ M := Nat.lt_two_pow_self</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <i>omega</i></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>theorem</b> <a href="../../graph/index.html#10387" title="Show dependencies">iterationBoundAck_le</a> {G : ℕ → ℕ} (hG : ∀ b, G b ≤ (ack 4)^[5] b) (i b : ℕ) : iterationBound^[i] G b ≤ (ack (4 + i))^[5] b := <b>by</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>induction</i> i generalizing b <b>with</b></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  | zero =&gt; <i>exact</i> hG b</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  | succ i ih =&gt;</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <i>rw</i> [Function.iterate_succ_apply']</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <i>exact</i> iterationBoundAck_le_2 (<b>by</b> <i>omega</i>) ih b</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a><b>theorem</b> <a href="../../graph/index.html#10388" title="Show dependencies">towerAck_le</a> (h y : ℕ) : tower h y ≤ ack 4 (h + y) := <b>by</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>refine</i> le_trans ?_ (ack_le 3 h y)</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>induction</i> h <b>with</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  | zero =&gt; <i>exact</i> le_rfl</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  | succ h ih =&gt;</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>rw</i> [Function.iterate_succ_apply', tower]</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    <b>have</b> h₁ := ack_le_23 le_rfl (tower h y)</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    <b>have</b> h₂ := ack_mono_right 3 ih</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <b>have</b> h₃ := Nat.two_pow_pos (tower h y)</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    <i>omega</i></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a><b>theorem</b> <a href="../../graph/index.html#10389" title="Show dependencies">withinTower_holds_16</a> (k : ℕ) : WithinTower 6 (k + 20) 170 (integralBasisComplexityBound coarseWittThreshold integralBasisComplexity k) := <b>by</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>have</b> hy : 20 ≤ k + 20 := <b>by</b> <i>omega</i></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <b>have</b> small : ∀ {h j : ℕ}, j ≤ k + 2 → WithinTower h (k + 20) 0 j := <b>fun</b> hj =&gt;</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    withinTower_holds_4 (le_trans (<b>by</b> <i>omega</i>) (Nat.lt_two_pow_self (n := k + 20 + 0)).le)</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <b>have</b> term : ∀ j ∈ Finset.range (k + 1), (coarseWittThreshold (integralBasisComplexity j) + 1) * (integralBasisComplexity j + 1) ≤ 2 ^ 2 ^ tower 6 (k + 20 + 164) := <b>by</b></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>intro</i> j hj</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <b>have</b> hs : WithinTower 0 (k + 20) 30 (integralBasisComplexity j) := withinTower_holds_7 hy (small (<b>by</b> <b>have</b> := Finset.mem_range.1 hj; <i>omega</i>))</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <b>have</b> hB := (withinTower_holds_8 (le_add_right hy) hs.withinTower_holds_6).withinTower_holds_9</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    <i>exact</i> ((hB.add (small (<b>by</b> <i>omega</i>))).mul (hs.up.up.up.up.up.up.add (small (<b>by</b> <i>omega</i>)))).mono (<b>by</b> <i>decide</i>)</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> hsum := Finset.sum_le_card_nsmul _ _ _ term</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>rw</i> [Finset.card_range, smul_eq_mul] at hsum</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <b>have</b> hLocal : WithinTower 6 (k + 20) _ _ := ((small (<b>by</b> <i>omega</i> : k + 1 ≤ k + 2)).mul</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    (<b>show</b> WithinTower 6 (k + 20) 164 (2 ^ 2 ^ tower 6 (k + 20 + 164)) <b>from</b> le_rfl)).withinTower_holds hsum</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>exact</i> ((((small le_rfl).withinTower_holds_2 (small (h := 5) le_rfl))).add hLocal).mono (<b>by</b> <i>decide</i>)</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a><b>theorem</b> <a href="../../graph/index.html#10390" title="Show dependencies">integralBasisComplexity_le_2</a> (k : ℕ) : integralBasisComplexityBound coarseWittThreshold integralBasisComplexity k ≤ (ack 4)^[5] k := <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <i>refine</i> le_trans (withinTower_holds_16 k) (le_trans (towerAck_le 8 (k + 20 + 170)) ?_)</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <i>rw</i> [Function.iterate_succ_apply']</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>refine</i> ack_mono_right 4 ?_</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> h₁ : k + 5 ≤ ack 4 k := <b>by</b> <b>have</b> := add_add_one_le_ack 4 k; <i>omega</i></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <b>have</b> h₂ := ack_le_23 (m := 4) (<b>by</b> <i>omega</i>) (k + 5)</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <b>have</b> h₃ : k &lt; 2 ^ k := Nat.lt_two_pow_self</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <b>have</b> h₄ := ack_mono_right 4 h₁</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> h₅ := lt_ack_right 4 (ack 4 (ack 4 k))</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <b>have</b> h₆ := lt_ack_right 4 (ack 4 (ack 4 (ack 4 k)))</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>rw</i> [pow_add] at h₂</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <i>simp</i> only [Function.iterate_succ_apply', Function.iterate_zero_apply]</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <i>omega</i></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a><b>theorem</b> <a href="../../graph/index.html#10391" title="Show dependencies">integralBasisComplexity_le_10</a> (g : ℕ) : iterationBoundValue_3 coarseWittThreshold integralBasisComplexity g ≤ ack 12 (g + 5) := <b>by</b></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>rw</i> [Nat.add_comm]</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <i>exact</i> (iterationBoundAck_le integralBasisComplexity_le_2 7 g).trans (ack_le 11 5 g)</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a><b>theorem</b> <a href="../../graph/index.html#10392" title="Show dependencies">natBound_holds_8</a> (base : IntegralBasisComplexityImplication) (next : LiftImplication_39) (size : IteratedLiftImplication_9) (gate : IteratedLiftImplication_3) (step : IteratedLiftImplication_13)</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    (auxField_626 : IteratedLiftImplication_11) (erdosSzemeredi : IteratedLiftImplication_6) {B integralBasisComplexity : ℕ → ℕ} (wittVanishingForCurve : UniformWittVanishing B) (pass : TransferVanishingToNumberFields integralBasisComplexity) :</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    NatBound (iterationBoundValue_3 B integralBasisComplexity) FrameEstimateCondition := <b>by</b></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <i>obtain</i> ⟨h₀, hc⟩ := base B integralBasisComplexity wittVanishingForCurve pass</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>unfold</i> iterationBoundValue_3</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  generalize integralBasisComplexityBound B integralBasisComplexity = G at h₀ hc</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <b>have</b> mid : ∀ i j, IteratedLift j (iterationBound^[i] G) (iterationBound^[j + i] G) := <b>fun</b> i j =&gt;</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    ⟨h₀.isGrowthBound_holds i, <b>fun</b> b =&gt; <b>by</b> <i>rw</i> [Function.iterate_add_apply]⟩</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <b>have</b> hs : PolynomialSizeLeBound_4 (iterationBound^[4] G) :=</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    step _ _ (mid 3 1) (<b>fun</b> _ h =&gt; size _ _ ⟨h₀, h⟩) <b>fun</b> _ h =&gt; gate _ _ ⟨h₀, h⟩ hc</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>have</b> hn : ComplexityLeIdentity (iterationBound^[4] G) := next _ _ (IteratedLift.lift (i := 0) ⟨h₀, h₀.quantitativeBounds_le_5 1 3⟩)</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <i>exact</i> <b>fun</b> _ hG =&gt; erdosSzemeredi _ _ ⟨h₀.isGrowthBound_holds 6, <b>fun</b> b =&gt; ((mid 6 1).2 b).trans (hG b)⟩</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    (<b>fun</b> _ h =&gt; size _ _ ⟨h₀, <b>fun</b> b =&gt; (h₀.quantitativeBounds_le_5 3 3 b).trans (h b)⟩)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <b>fun</b> _ h =&gt; auxField_626 _ _ ⟨h₀.isGrowthBound_holds 4, <b>fun</b> b =&gt; ((mid 4 2).2 b).trans (h b)⟩ hn hs</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a><b>end</b> Arithmetic.V.QuantitativeBounds</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

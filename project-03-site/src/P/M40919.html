@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M40919 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>281 lines</span></div>
+<h1>P.M40919</h1>
+<div class="lean-file"><details class="lean-outline"><summary>8 declarations</summary><ul><li><a href="#L9"><span>9</span>multivariateEval_lemma</a></li><li><a href="#L19"><span>19</span>exists_differentiable_3</a></li><li><a href="#L29"><span>29</span>exists_continuous_3</a></li><li><a href="#L49"><span>49</span>differentiableAt_lemma_10</a></li><li><a href="#L60"><span>60</span>continuousAtEvalRingHom_lemma</a></li><li><a href="#L68"><span>68</span>differentiableOn_eq</a></li><li><a href="#L122"><span>122</span>exists_scalarMul_38</a></li><li><a href="#L151"><span>151</span>exists_differentiableAt_4</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M63081.html" title="Open imported module">P.M63081</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>namespace</b> AddMonoidLemmas.T</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> Filter Topology Polynomial</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>variable</b> {E T I : <b>Type</b>} [NormedAddCommGroup E] [NormedSpace ℂ E] [AddCommGroup T] [Fintype I]</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a>  {p : T → I → ℂ}</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>theorem</b> <a href="../../graph/index.html#34951" title="Show dependencies">multivariateEval_lemma</a> {P : MvPolynomial (I ⊕ I) ℂ} {m : ℕ × ℕ} (h : P.IsWeightedHomogeneous</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>    (Sum.elim (<b>fun</b> _ =&gt; (1, 0)) <b>fun</b> _ =&gt; (0, 1) : _ → ℕ × ℕ) m) (c c' : ℂ) (x y : I → ℂ) :</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    MvPolynomial.eval (Sum.elim (c • x) (c' • y)) P =</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>      c ^ m.1 * c' ^ m.2 * MvPolynomial.eval (Sum.elim x y) P := <b>by</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  <i>rw</i> [MvPolynomial.eval_eq', MvPolynomial.eval_eq', Finset.mul_sum]</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> d hd =&gt; ?_</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <i>rw</i> [← h (MvPolynomial.mem_support_iff.1 hd), Finsupp.weight_apply, Finsupp.sum_fintype _ _ (<b>by</b> <i>simp</i>)]</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>simp</i> [Prod.fst_sum, Prod.snd_sum, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>ring</i></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>theorem</b> <a href="../../graph/index.html#34952" title="Show dependencies">exists_differentiable_3</a> (h : LawMultivariateLaws 2 p) : ∃ Φ : I → I → (I → ℂ) × (I → ℂ) → ℂ,</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    (∀ i i', Differentiable ℂ (Φ i i')) ∧ ∀ i i' (c c' : ℂ) a b,</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>      Φ i i' (c • p a, c' • p b) = c ^ 2 * c' ^ 2 * (p (a + b) i * p (a - b) i') := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  choose P h1 h2 using <b>fun</b> i i' =&gt; h.law i i' Fin.elim0</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>refine</i> ⟨<b>fun</b> i i' v =&gt; MvPolynomial.eval (Sum.elim v.1 v.2) (P i i'), <b>fun</b> i i' v =&gt;</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    (AnalyticAt.aeval_mvPolynomial (<b>fun</b> s =&gt; ?_) _).differentiableAt, <b>fun</b> i i' c c' a b =&gt; ?_⟩</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  · <i>cases</i> s</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    <i>exacts</i> [analyticAt_pi_iff.1 analyticAt_fst _, analyticAt_pi_iff.1 analyticAt_snd _]</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  · <i>simp</i> [multivariateEval_lemma (h1 i i'), h2]</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>theorem</b> <a href="../../graph/index.html#34953" title="Show dependencies">exists_continuous_3</a> (h : LawMultivariateLaws 2 p) (a b : T) : ∃ F F' : (I → ℂ) × (I → ℂ) → I → ℂ,</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    Continuous F ∧ Continuous F' ∧ F (p a, p b) = p (a + b) ∧ F' (p a, p b) = p (a - b) ∧</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>      ∀ (c c' : ℂ) a' b', (∃ d : ℂ, F (c • p a', c' • p b') = d • p (a' + b')) ∧</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>        ∃ d : ℂ, F' (c • p a', c' • p b') = d • p (a' - b') := <b>by</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>obtain</i> ⟨Φ, h1, h2⟩ := exists_differentiable_3 h</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>obtain</i> ⟨i, hi⟩ := Function.ne_iff.1 (h.ne (a + b))</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>obtain</i> ⟨i', hi'⟩ := Function.ne_iff.1 (h.ne (a - b))</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>have</b> e := <b>fun</b> i i' =&gt; h2 i i' 1 1 a b</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>simp</i> only [one_smul, one_pow, one_mul, Pi.zero_apply] at e hi hi'</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <b>have</b> := <b>fun</b> i i' =&gt; (h1 i i').continuous</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>refine</i> ⟨<b>fun</b> v k =&gt; Φ k i' v / p (a - b) i', <b>fun</b> v k =&gt; Φ i k v / p (a + b) i, <b>by</b> fun_prop,</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    <b>by</b> fun_prop, <i>funext</i> <b>fun</b> k =&gt; ?_, <i>funext</i> <b>fun</b> k =&gt; ?_, <b>fun</b> c c' a' b' =&gt;</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>      ⟨⟨c ^ 2 * c' ^ 2 * p (a' - b') i' / p (a - b) i', <i>funext</i> <b>fun</b> k =&gt; ?_⟩,</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>        c ^ 2 * c' ^ 2 * p (a' + b') i / p (a + b) i, <i>funext</i> <b>fun</b> k =&gt; ?_⟩⟩</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  · <i>simp</i> only [e, mul_div_cancel_right₀ _ hi']</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  · <i>simp</i> only [e, mul_div_cancel_left₀ _ hi]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  all_goals</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <i>simp</i> only [h2, Pi.smul_apply, smul_eq_mul]</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <i>ring</i></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a><b>theorem</b> <a href="../../graph/index.html#34954" title="Show dependencies">differentiableAt_lemma_10</a> {h k : E → ℂ} {z : E} (h₁ : DifferentiableAt ℂ h z) (h₀ : h z = 0)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    (hk : ContinuousAt k z) : DifferentiableAt ℂ (<b>fun</b> w =&gt; k w * h w) z := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>refine</i> HasFDerivAt.differentiableAt (f' := k z • fderiv ℂ h z) (.of_isLittleO ?_)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>have</b> a := (Asymptotics.isLittleO_one_iff ℂ).2 (tendsto_sub_nhds_zero_iff.2 hk)</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> b := a.mul_isBigO (Asymptotics.isBigO_refl (<b>fun</b> w =&gt; h w - h z) _)</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>simp</i> only [one_mul] at b</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>refine</i> ((b.trans_isBigO h₁.isBigO_sub).add</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    (h₁.hasFDerivAt.isLittleO.const_mul_left (k z))).congr_left <b>fun</b> w =&gt; ?_</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>simp</i> [h₀]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>ring</i></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>theorem</b> <a href="../../graph/index.html#34955" title="Show dependencies">continuousAtEvalRingHom_lemma</a> {W : Set E} (hW : IsOpen W) {f : (E → ℂ)[X]}</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    (hf : ∀ n, DifferentiableOn ℂ (f.coeff n) W) {X : <b>Type</b>} [TopologicalSpace X] {u : X → E}</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    {r : X → ℂ} {x : X} (hu : ContinuousAt u x) (hr : ContinuousAt r x) (hx : u x ∈ W) :</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    ContinuousAt (<b>fun</b> y =&gt; f.eval₂ (Pi.evalRingHom _ (u y)) (r y)) x := <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>simp</i> only [eval₂_eq_sum_range]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>exact</i> tendsto_finsetSum _ <b>fun</b> n _ =&gt;</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    (((hf n).continuousOn.continuousAt (hW.mem_nhds hx)).comp hu).mul (hr.pow n)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a><b>theorem</b> <a href="../../graph/index.html#34956" title="Show dependencies">differentiableOn_eq</a> {W : Set E} (hW : IsOpen W) {r : E → ℂ} (hr : ∀ z ∈ W, ContinuousAt r z) (d : ℕ) :</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    ∀ f : (E → ℂ)[X], f.natDegree ≤ d → (∀ n, DifferentiableOn ℂ (f.coeff n) W) →</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>      (∃ z ∈ W, f.map (Pi.evalRingHom _ z) ≠ 0) → (∀ z ∈ W, f.eval₂ (Pi.evalRingHom _ z) (r z) = 0) →</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>      ∃ W' ⊆ W, IsOpen W' ∧ W'.Nonempty ∧ DifferentiableOn ℂ r W' := <b>by</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> c : ∀ (f : (E → ℂ)[X]) z, (derivative f).map (Pi.evalRingHom _ z) = 0 →</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      f.eval₂ (Pi.evalRingHom _ z) (r z) = 0 → f.map (Pi.evalRingHom _ z) = 0 := <b>fun</b> f z a b =&gt; <b>by</b></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    <i>rw</i> [← derivative_map] at a</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    <i>rw</i> [eval₂_eq_eval_map, eq_C_of_derivative_eq_zero a, eval_C] at b</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>rw</i> [eq_C_of_derivative_eq_zero a, b, C_0]</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <i>induction</i> d <b>with</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  | zero =&gt;</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>rintro</i> f h1 - ⟨z, hPart, mulValue_5⟩ h4</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>exact</i> (mulValue_5 (c f z (<b>by</b> <i>rw</i> [derivative_of_natDegree_zero (Nat.le_zero.1 h1), Polynomial.map_zero])</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      (h4 z hPart))).elim</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  | succ d ih =&gt;</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>rintro</i> f h1 h2 ⟨z, hPart, mulValue_5⟩ h4</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <b>have</b> d2 : ∀ n, DifferentiableOn ℂ ((derivative f).coeff n) W := <b>fun</b> n =&gt; <b>by</b></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>      <i>rw</i> [coeff_derivative]</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>      <i>exact</i> (h2 _).mul (differentiableOn_const (n + 1 : ℂ))</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    by_cases e : ∀ z ∈ W, (derivative f).eval₂ (Pi.evalRingHom _ z) (r z) = 0</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    · <i>exact</i> ih _ ((natDegree_derivative_le f).trans (<b>by</b> <i>omega</i>)) d2</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>        ⟨z, hPart, <b>fun</b> a =&gt; mulValue_5 (c f z a (h4 z hPart))⟩ e</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    push Not at e</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>refine</i> ⟨{z | z ∈ W ∧ (derivative f).eval₂ (Pi.evalRingHom _ z) (r z) ≠ 0}, <b>fun</b> _ h =&gt; h.1,</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      isOpen_iff_mem_nhds.2 <b>fun</b> y hy =&gt; (hW.eventually_mem hy.1).and</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>        ((continuousAtEvalRingHom_lemma hW d2 continuousAt_id (hr y hy.1) hy.1).eventually_ne hy.2), e,</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>      <b>fun</b> y hy =&gt; DifferentiableAt.differentiableWithinAt ?_⟩</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <b>let</b> D : E → ℂ := <b>fun</b> w =&gt; ∑ n ∈ Finset.range (f.natDegree + 1),</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      f.coeff n w * ∑ i ∈ Finset.range n, r w ^ i * r y ^ (n - 1 - i)</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <b>have</b> D1 : ContinuousAt D y := tendsto_finsetSum _ <b>fun</b> n _ =&gt;</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      ((h2 n).continuousOn.continuousAt (hW.mem_nhds hy.1)).mul</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>        (tendsto_finsetSum _ <b>fun</b> i _ =&gt; ((hr y hy.1).pow i).mul_const _)</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <b>have</b> D2 : D y ≠ 0 := <b>fun</b> a =&gt; hy.2 (<b>by</b></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      <i>rw</i> [← a, derivative_apply, sum_over_range _ (<b>by</b> <i>simp</i>), eval₂_finsetSum]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> n _ =&gt; ?_</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>      <i>simp</i> [geom_sum₂_self, mul_assoc])</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <b>have</b> hEq : ∀ w, D w * (r w - r y) = f.eval₂ (Pi.evalRingHom _ w) (r w) -</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>        f.eval₂ (Pi.evalRingHom _ w) (r y) := <b>fun</b> w =&gt; <b>by</b></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      <i>rw</i> [eval₂_eq_sum_range, eval₂_eq_sum_range, ← Finset.sum_sub_distrib, Finset.sum_mul]</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> n _ =&gt; ?_</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>      <i>rw</i> [mul_assoc, geom_sum₂_mul, mul_sub]</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>      <i>rfl</i></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <b>have</b> := (differentiableAt_lemma_10 (h := <b>fun</b> w =&gt; f.eval₂ (Pi.evalRingHom _ w) (r y)) (<b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      <i>simp</i> only [eval₂_eq_sum_range]</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>      <i>exact</i> .fun_sum <b>fun</b> n _ =&gt; ((h2 n).differentiableAt (hW.mem_nhds hy.1)).mul_const _)</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>      (h4 y hy.1) (D1.inv₀ D2)).const_sub (r y)</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>refine</i> this.congr_of_eventuallyEq ?_</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <i>filter_upwards</i> [hW.mem_nhds hy.1, D1.eventually_ne D2] <b>with</b> w auxField_224 mul_le_3</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <b>have</b> := hEq w</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <i>rw</i> [h4 w auxField_224] at this</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <i>rw</i> [Pi.inv_apply]</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <i>field_simp</i></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    linear_combination this</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a><b>theorem</b> <a href="../../graph/index.html#34957" title="Show dependencies">exists_scalarMul_38</a> (ne : ∀ a, p a ≠ 0) {K L : AddSubgroup T}</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    (par : ∀ a b, (∃ c : ℂ, p a = c • p b) → a - b ∈ L) (b : T) (R : I → I → Finset ℂ)</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    (h : ∀ a ∈ K, ∀ i k, p (a + b) i ≠ 0 → p (a + b) k / p (a + b) i ∈ R i k) :</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    ∃ n : ℕ, n ≠ 0 ∧ ∀ a ∈ K, n • a ∈ L := <b>by</b></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  classical</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> : ∀ y : K.map (QuotientAddGroup.mk' L), ∃ (a : T) (i : I), (a : T ⧸ L) = y ∧ a ∈ K ∧</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>      p (a + b) i ≠ 0 := <b>by</b></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <i>rintro</i> ⟨_, a, ha, <i>rfl</i>⟩</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>exact</i> (Function.ne_iff.1 (ne (a + b))).elim <b>fun</b> i hi =&gt; ⟨a, i, <i>rfl</i>, ha, hi⟩</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  choose a i a1 a2 a3 using this</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <b>have</b> : Finite (K.map (QuotientAddGroup.mk' L)) := Finite.of_injective</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    (β := I × (I → Finset.univ.biUnion <b>fun</b> s : I × I =&gt; R s.1 s.2))</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    (<b>fun</b> y =&gt; (i y, <b>fun</b> k =&gt; ⟨_, Finset.mem_biUnion.2</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      ⟨(i y, k), Finset.mem_univ _, h _ (a2 y) _ k (a3 y)⟩⟩)) <b>fun</b> y y' e =&gt; <b>by</b></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>      <b>have</b> e1 : i y = i y' := congrArg Prod.fst e</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>      <i>refine</i> Subtype.ext ((a1 y).symm.trans (Eq.trans (QuotientAddGroup.eq_iff_sub_mem.2 ?_) (a1 y')))</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>      <i>rw</i> [← add_sub_add_right_eq_sub _ _ b]</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>      <i>refine</i> par _ _ ⟨p (a y + b) (i y) / p (a y' + b) (i y'), <i>funext</i> <b>fun</b> k =&gt; ?_⟩</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>      <b>have</b> e2 : p (a y + b) k / p (a y + b) (i y) = p (a y' + b) k / p (a y' + b) (i y') :=</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>        congrArg Subtype.val (congrFun (congrArg Prod.snd e) k)</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>      <b>have</b> := a3 y</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>      <b>have</b> := a3 y'</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>      <i>simp</i> only [Pi.smul_apply, smul_eq_mul]</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>      <i>field_simp</i> at e2 ⊢</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>      <i>exact</i> e2</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <i>exact</i> ⟨Nat.card (K.map (QuotientAddGroup.mk' L)), Nat.card_pos.ne', <b>fun</b> k hk =&gt; <b>by</b></span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>rw</i> [← QuotientAddGroup.eq_zero_iff, QuotientAddGroup.mk_nsmul]</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    <i>exact</i> congrArg Subtype.val (card_nsmul_eq_zero' (x := (⟨_, k, hk, <i>rfl</i>⟩ : K.map _)))⟩</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a><b>theorem</b> <a href="../../graph/index.html#34958" title="Show dependencies">exists_differentiableAt_4</a> (h : LawMultivariateLaws 2 p) (G : AddSubgroup (E × T)) (L : AddSubgroup T)</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    (tot : ∀ z, ∃ a, (z, a) ∈ G) (par : ∀ a b, (∃ c : ℂ, p a = c • p b) ↔ a - b ∈ L)</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    (ker : ∀ a, (0, a) ∈ G → a ∈ L) (cl : IsClosed {v | ∃ (a : T) (c : ℂ), v = c • p a})</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    {W : Set E} (hW : IsOpen W) (h₀ : W.Nonempty) (f : I → I → (E → ℂ)[X])</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    (f₁ : ∀ i k n, DifferentiableOn ℂ ((f i k).coeff n) W)</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    (f₂ : ∀ i k, ∀ z ∈ W, (f i k).map (Pi.evalRingHom _ z) ≠ 0)</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    (f₃ : ∀ i k z a, z ∈ W → (z, a) ∈ G → p a i ≠ 0 →</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>      (f i k).eval₂ (Pi.evalRingHom _ z) (p a k / p a i) = 0) (x : E) :</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    ∃ q : E → I → ℂ, ∀ᶠ z <b>in</b> 𝓝 x, DifferentiableAt ℂ q z ∧</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      ∀ a, (z, a) ∈ G → ∃ c : ℂ, p a = c • q z := <b>by</b></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  classical</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  choose α hα using tot</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <b>have</b> hMem : ∀ {z a b}, (z, a) ∈ G → (z, b) ∈ G → a - b ∈ L := <b>fun</b> ha hb =&gt;</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    ker _ (<b>by</b> <i>simpa</i> using sub_mem ha hb)</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <b>let</b> Γ : Set (E × (I → ℂ)) := {y | ∃ a, (y.1, a) ∈ G ∧ ∃ c : ℂ, y.2 = c • p a}</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <b>have</b> g1 : ∀ {z a}, (z, a) ∈ G → (z, p a) ∈ closure Γ := <b>fun</b> ha =&gt;</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    subset_closure ⟨_, ha, 1, (one_smul _ _).symm⟩</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>  <b>have</b> g2 : ∀ {z w a b}, (z, p a) ∈ closure Γ → (w, p b) ∈ closure Γ →</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>      (z + w, p (a + b)) ∈ closure Γ ∧ (z - w, p (a - b)) ∈ closure Γ := <b>fun</b> {z w a b} ha hb =&gt; <b>by</b></span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <i>obtain</i> ⟨F, F', c1, c2, e1, e2, hPart2⟩ := exists_continuous_3 h a b</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>rw</i> [← e1, ← e2]</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    <i>refine</i> ⟨map_mem_closure₂ (f := <b>fun</b> y y' : E × (I → ℂ) =&gt; (y.1 + y'.1, F (y.2, y'.2)))</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>      (<b>by</b> fun_prop) ha hb ?_, map_mem_closure₂</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>        (f := <b>fun</b> y y' : E × (I → ℂ) =&gt; (y.1 - y'.1, F' (y.2, y'.2))) (<b>by</b> fun_prop) ha hb ?_⟩</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    all_goals <i>rintro</i> ⟨z, _⟩ ⟨a, ha, c, <i>rfl</i>⟩ ⟨w, _⟩ ⟨b, hb, c', <i>rfl</i>⟩</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    <i>exacts</i> [⟨_, add_mem ha hb, (hPart2 c c' a b).1⟩, ⟨_, sub_mem ha hb, (hPart2 c c' a b).2⟩]</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  <b>let</b> K : AddSubgroup T :=</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    { carrier := {a | (0, p a) ∈ closure Γ}</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>      zero_mem' := g1 G.zero_mem</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>      add_mem' := <b>fun</b> ha hb =&gt; <b>by</b> <i>simpa</i> using (g2 ha hb).1</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>      neg_mem' := <b>fun</b> ha =&gt; <b>by</b> <i>simpa</i> using (g2 (g1 G.zero_mem) ha).2 }</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <i>obtain</i> ⟨z₀, hz⟩ := h₀</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  <b>have</b> hNonzero : ∀ i k a, (z₀, p a) ∈ closure Γ → p a i ≠ 0 →</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>      (f i k).eval₂ (Pi.evalRingHom _ z₀) (p a k / p a i) = 0 := <b>fun</b> i k a ha hi =&gt; <b>by</b></span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    <b>have</b> ci : ∀ l, ContinuousAt (<b>fun</b> y : E × (I → ℂ) =&gt; y.2 l) (z₀, p a) := <b>fun</b> l =&gt; <b>by</b> fun_prop</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    <i>refine</i> isClosed_singleton.mem_of_frequently_of_tendsto ?_ (continuousAtEvalRingHom_lemma hW (f₁ i k)</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>      continuousAt_fst ((ci k).div₀ (ci i) hi) hz)</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    <i>refine</i> ((mem_closure_iff_frequently.1 ha).and_eventually (((ci i).eventually_ne hi).and</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>      (continuousAt_fst.eventually (hW.mem_nhds hz)))).mono ?_</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    <i>rintro</i> ⟨z, _⟩ ⟨⟨b, hb, c, <i>rfl</i>⟩, h1, h2⟩</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    <b>have</b> := f₃ i k z b h2 hb (right_ne_zero_of_mul h1)</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    <i>rwa</i> [← mul_div_mul_left _ _ (left_ne_zero_of_mul h1)] at this</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  <i>obtain</i> ⟨n, n0, hn⟩ := exists_scalarMul_38 h.ne (K := K) (<b>fun</b> a b =&gt; (par a b).1) (α z₀)</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    (<b>fun</b> i k =&gt; ((f i k).map (Pi.evalRingHom _ z₀)).roots.toFinset) <b>fun</b> a ha i k hi =&gt; <b>by</b></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>      <i>rw</i> [Multiset.mem_toFinset, mem_roots (f₂ i k _ hz), IsRoot, ← eval₂_eq_eval_map]</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>      <i>exact</i> hNonzero i k _ (<b>by</b> <i>simpa</i> using (g2 ha (g1 (hα z₀))).1) hi</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <b>have</b> nn : ∀ z : E, (z, n • α ((n : ℂ)⁻¹ • z)) ∈ G := <b>fun</b> z =&gt; <b>by</b></span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    <b>have</b> := nsmul_mem (hα ((n : ℂ)⁻¹ • z)) n</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    <i>rwa</i> [Prod.smul_mk, ← Nat.cast_smul_eq_nsmul ℂ, smul_inv_smul₀ (Nat.cast_ne_zero.2 n0)] at this</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <b>have</b> sc : ∀ i (c : ℂ) (v : I → ℂ), c • v ≠ 0 → ((c • v) i)⁻¹ • c • v = (v i)⁻¹ • v :=</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <b>fun</b> i c v e =&gt; <b>by</b></span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>      <i>rw</i> [Pi.smul_apply, smul_eq_mul, smul_smul, mul_inv_rev,</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>        inv_mul_cancel_right₀ (left_ne_zero_of_smul e)]</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>  <b>have</b> equivFinValue : ∀ i z, p (α z) i ≠ 0 → ContinuousAt (<b>fun</b> z =&gt; (p (α z) i)⁻¹ • p (α z)) z := <b>by</b></span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>    <i>intro</i> i z hi</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    <i>refine</i> (tendsto_iff_ultrafilter _ _ _).2 <b>fun</b> U hU =&gt; ?_</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    <i>obtain</i> ⟨v, v1, v2⟩ := (isCompact_sphere (0 : I → ℂ) 1).ultrafilter_le_nhds'</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>      (U.map <b>fun</b> w =&gt; ((‖p (α ((n : ℂ)⁻¹ • w))‖ : ℂ)⁻¹) • p (α ((n : ℂ)⁻¹ • w)))</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>      (mem_map.2 (Eventually.of_forall <b>fun</b> w =&gt; <b>by</b> <i>simp</i> [norm_smul, h.ne]))</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    <i>obtain</i> ⟨a, c, <i>rfl</i>⟩ := cl.mem_of_tendsto v2 (.of_forall <b>fun</b> w =&gt; ⟨_, _, <i>rfl</i>⟩)</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    <b>have</b> c0 : c ≠ 0 := <b>by</b> <i>rintro</i> <i>rfl</i>; <i>simp</i> at v1</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>    <b>have</b> v3 := Tendsto.const_smul v2 c⁻¹</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    <i>simp</i> only [inv_smul_smul₀ c0, smul_smul] at v3</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>    <b>have</b> hAll : ∀ k : ℕ, ∃ d : E → ℂ, Tendsto (<b>fun</b> w =&gt; d w • p (k • α ((n : ℂ)⁻¹ • w))) U</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>        (𝓝 (p (k • a))) := <b>fun</b> k =&gt; <b>by</b></span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>      <i>induction</i> k <b>with</b></span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>      | zero =&gt; <i>exact</i> ⟨<b>fun</b> _ =&gt; 1, <b>by</b> <i>simp</i>⟩</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>      | succ k ih =&gt;</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>        <i>obtain</i> ⟨d, hd⟩ := ih</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>        <i>obtain</i> ⟨F, _, c1, -, e1, -, hPart2⟩ := exists_continuous_3 h (k • a) a</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>        choose d' hd' using <b>fun</b> w =&gt; (hPart2 (d w) _ (k • α ((n : ℂ)⁻¹ • w)) (α ((n : ℂ)⁻¹ • w))).1</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>        <i>refine</i> ⟨d', ?_⟩</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>        <i>simp</i> only [succ_nsmul, ← hd', ← e1]</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>        <i>exact</i> (c1.tendsto _).comp (hd.prodMk_nhds v3)</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>    <i>obtain</i> ⟨d, hd⟩ := hAll n</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>    <b>have</b> hMem2 : ((n : ℂ)⁻¹ • z, p a) ∈ closure Γ := mem_closure_of_tendsto</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>      ((Tendsto.const_smul hU _).prodMk_nhds v3) (.of_forall <b>fun</b> w =&gt; ⟨_, hα _, _, <i>rfl</i>⟩)</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>    <i>obtain</i> ⟨e, he⟩ := (par (α z) (n • a)).2 (<b>by</b></span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>      <b>have</b> := hn (α _ - a) (<b>show</b> (0, _) ∈ closure Γ <b>by</b></span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>        <i>simpa</i> using (g2 (g1 (hα ((n : ℂ)⁻¹ • z))) hMem2).2)</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>      <i>simpa</i> [smul_sub] using add_mem (hMem (hα z) (nn z)) this)</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    <i>rw</i> [he] at hi</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    beta_reduce</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>    <i>rw</i> [he, sc _ _ _ (he ▸ h.ne _)]</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    <i>refine</i> ((((continuous_apply i).continuousAt.inv₀ (right_ne_zero_of_mul hi)).smul</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>      continuousAt_id).tendsto.comp hd).congr' ((hd.eventually_ne (h.ne _)).mono <b>fun</b> w hw =&gt; ?_)</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    <i>obtain</i> ⟨e', hHyp_3660⟩ := (par _ _).2 (hMem (hα w) (nn w))</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    beta_reduce</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    <i>rw</i> [hHyp_3660, sc _ _ _ (hHyp_3660 ▸ h.ne _)]</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    <i>exact</i> sc _ _ _ hw</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>  <i>obtain</i> ⟨i, hi⟩ := Function.ne_iff.1 (h.ne (α z₀))</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  <b>have</b> o : IsOpen {z | p (α z) i ≠ 0} := isOpen_iff_mem_nhds.2 <b>fun</b> z e =&gt;</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    ((((continuous_apply i).continuousAt.comp (equivFinValue i z e)).eventually_ne (y := 0)</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>      (<b>by</b> <i>simpa</i> using e)).mono <b>fun</b> w hw =&gt; <b>by</b> <i>simpa</i> using hw :)</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  <i>obtain</i> ⟨W', auxField_224, mul_le_3, ⟨z₁, hPart3⟩, hPart4⟩ : ∃ W' ⊆ W ∩ {z | p (α z) i ≠ 0}, IsOpen W' ∧ W'.Nonempty ∧</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>      ∀ k ∈ Finset.univ, DifferentiableOn ℂ (<b>fun</b> z =&gt; ((p (α z) i)⁻¹ • p (α z)) k) W' := <b>by</b></span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>    <i>induction</i> (Finset.univ : Finset I) using Finset.induction_on <b>with</b></span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>    | empty =&gt; <i>exact</i> ⟨_, subset_rfl, hW.inter o, ⟨z₀, hz, hi⟩, <b>by</b> <i>simp</i>⟩</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    | insert k s _ ih =&gt;</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>      <i>obtain</i> ⟨W₁, a1, a2, ⟨y, a3⟩, mul_le_2⟩ := ih</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>      <i>obtain</i> ⟨W₂, power_le_2, power_le_4, powerValue20Value_le, binaryCubeSpace3_le⟩ := differentiableOn_eq a2 (r := <b>fun</b> z =&gt; ((p (α z) i)⁻¹ • p (α z)) k)</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>        (<b>fun</b> z e =&gt; (continuous_apply k).continuousAt.comp (equivFinValue i z (a1 e).2)) _ (f i k) le_rfl</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>        (<b>fun</b> n =&gt; (f₁ i k n).mono <b>fun</b> z e =&gt; (a1 e).1) ⟨y, a3, f₂ i k y (a1 a3).1⟩</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>        <b>fun</b> z e =&gt; <b>by</b> <i>simpa</i> [div_eq_inv_mul] using f₃ i k z _ (a1 e).1 (hα z) (a1 e).2</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>      <i>exact</i> ⟨W₂, power_le_2.trans a1, power_le_4, powerValue20Value_le, Finset.forall_mem_insert .. |&gt;.2</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>        ⟨binaryCubeSpace3_le, <b>fun</b> k hk =&gt; (mul_le_2 k hk).mono power_le_2⟩⟩</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>  <i>obtain</i> ⟨Φ, h1, h2⟩ := exists_differentiable_3 h</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>  <i>obtain</i> ⟨i', hi'⟩ := Function.ne_iff.1 (h.ne (α z₁ - α (x - z₁)))</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>  <b>let</b> q : E → I → ℂ := <b>fun</b> z k =&gt; Φ k i' ((p (α (z - (x - z₁))) i)⁻¹ • p (α (z - (x - z₁))),</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>    (1 : ℂ) • p (α (x - z₁)))</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>  <b>have</b> hEq2 : ∀ z, q z = ((p (α (z - (x - z₁))) i)⁻¹ ^ 2 * p (α (z - (x - z₁)) - α (x - z₁)) i') •</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>      p (α (z - (x - z₁)) + α (x - z₁)) := <b>fun</b> z =&gt; <i>funext</i> <b>fun</b> k =&gt; <b>by</b></span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>    <i>simp</i> only [q, h2, Pi.smul_apply, smul_eq_mul]</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>    <i>ring</i></span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>  <b>have</b> hAll2 : ∀ᶠ z <b>in</b> 𝓝 x, DifferentiableAt ℂ q z := <b>by</b></span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>    <b>have</b> : ∀ᶠ z <b>in</b> 𝓝 x, z - (x - z₁) ∈ W' := (continuousAt_id.sub continuousAt_const).eventually</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>      (mul_le_3.mem_nhds (<b>by</b> <i>simpa</i> using hPart3))</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>    <i>refine</i> this.mono <b>fun</b> z e =&gt; differentiableAt_pi.2 <b>fun</b> k =&gt; (h1 k i' _).comp z (.prodMk</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>      (differentiableAt_pi.2 <b>fun</b> l =&gt; ?_) (differentiableAt_const _))</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>    <i>exact</i> ((hPart4 l (Finset.mem_univ l)).differentiableAt (mul_le_3.mem_nhds e)).comp z</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>      (differentiableAt_id.sub_const _)</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>  <i>refine</i> ⟨q, (hAll2.and (hAll2.self_of_nhds.continuousAt.eventually_ne (y := 0) ?_)).mono</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>    <b>fun</b> z e =&gt; ⟨e.1, <b>fun</b> a ha =&gt; ?_⟩⟩</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>  · <i>rw</i> [hEq2, sub_sub_cancel]</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>    <i>exact</i> smul_ne_zero (mul_ne_zero (pow_ne_zero _ (inv_ne_zero (auxField_224 hPart3).2)) hi') (h.ne _)</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>  · <i>obtain</i> ⟨c, hc⟩ := (par _ _).2 (hMem ha (<b>by</b> <i>simpa</i> using add_mem (hα (z - (x - z₁))) (hα (x - z₁))))</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>    <b>have</b> := e.2</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>    <i>rw</i> [hEq2] at this ⊢</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>    <i>exact</i> ⟨c * _⁻¹, <b>by</b> <i>rw</i> [mul_smul, inv_smul_smul₀ (left_ne_zero_of_smul this), hc]⟩</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a></span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a><b>end</b> AddMonoidLemmas.T</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

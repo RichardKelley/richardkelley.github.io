@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M04161 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>124 lines</span></div>
+<h1>P.M04161</h1>
+<div class="lean-file"><details class="lean-outline"><summary>9 declarations</summary><ul><li><a href="#L12"><span>12</span>gaussianExcess_lemma</a></li><li><a href="#L21"><span>21</span>gaussianExcess_eq</a></li><li><a href="#L24"><span>24</span>tendsto_lemma_22</a></li><li><a href="#L36"><span>36</span>ioi_eq</a></li><li><a href="#L49"><span>49</span>ioi_le_2</a></li><li><a href="#L67"><span>67</span>ioi_le</a></li><li><a href="#L82"><span>82</span>lim_le_2</a></li><li><a href="#L90"><span>90</span>integral_eq_6</a></li><li><a href="#L108"><span>108</span>lim_le_4</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M89238.html" title="Open imported module">P.M89238</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> MeasureTheory Filter Topology Set ProbabilityTheory</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> <b>scoped</b> BigOperators</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>namespace</b> EntropyGeometry.FilteredMatrixLemmas</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>theorem</b> <a href="../../graph/index.html#3522" title="Show dependencies">gaussianExcess_lemma</a> (d : ℝ) : Continuous (gaussianExcess d) := <b>by</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  <b>have</b> int : ∀ ϑ, Integrable (<b>fun</b> z : ℝ =&gt; max (d * z - ϑ) 0) (gaussianReal 0 1) := <b>fun</b> ϑ =&gt;</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    ((((memLp_id_gaussianReal 1).integrable le_rfl).const_mul d).sub (integrable_const ϑ)).pos_part</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <i>refine</i> (LipschitzWith.of_dist_le_mul (K := 1) <b>fun</b> s t =&gt; ?_).continuous</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>rw</i> [dist_eq_norm, gaussianExcess, gaussianExcess, ← integral_sub (int s) (int t)]</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>refine</i> (norm_integral_le_of_norm_le_const (C := dist s t) (.of_forall <b>fun</b> z =&gt; ?_)).trans (<b>by</b> <i>simp</i>)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>refine</i> (abs_max_sub_max_le_abs _ _ _).trans_eq ?_</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>rw</i> [sub_sub_sub_cancel_left, abs_sub_comm, Real.dist_eq]</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a><b>theorem</b> <a href="../../graph/index.html#3523" title="Show dependencies">gaussianExcess_eq</a> {c : ℝ} (hc : 0 ≤ c) (d ϑ : ℝ) : gaussianExcess (c * d) (c * ϑ) = c * gaussianExcess d ϑ := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>simp</i> only [gaussianExcess, ← integral_const_mul, mul_max_of_nonneg _ _ hc, mul_zero, mul_sub, mul_assoc]</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>theorem</b> <a href="../../graph/index.html#3524" title="Show dependencies">tendsto_lemma_22</a> (d b : ℝ) :</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    Tendsto (<b>fun</b> ε =&gt; probabilityTheoryValue d (b - ε)) (𝓝[&gt;] 0) (𝓝 (probabilityTheoryValue d b)) := <b>by</b></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> inter : ⋂ ε &gt; (0 : ℝ), {z | b - ε ≤ d * z} = {z | b ≤ d * z} := <b>by</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <i>ext</i> z</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <i>simp</i> only [mem_iInter, mem_ofPred_eq]</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <i>exact</i> ⟨<b>fun</b> h =&gt; le_of_forall_pos_le_add <b>fun</b> ε hε =&gt; <b>by</b> <i>linarith</i> [h ε hε], <b>fun</b> h ε hε =&gt; <b>by</b> <i>linarith</i>⟩</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <b>have</b> lim := tendsto_measure_biInter_gt (μ := gaussianReal 0 1) (s := <b>fun</b> ε : ℝ =&gt; {z | b - ε ≤ d * z}) (a := 0)</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    (<b>fun</b> ε _ =&gt; (measurableSet_le (<b>by</b> fun_prop) (<b>by</b> fun_prop)).nullMeasurableSet)</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    (<b>fun</b> ε ε' _ h z (hz : _ ≤ _) =&gt; (sub_le_sub_left h b).trans hz) ⟨1, one_pos, measure_ne_top _ _⟩</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>rw</i> [inter] at lim</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>exact</i> (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp lim</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a><b>theorem</b> <a href="../../graph/index.html#3525" title="Show dependencies">ioi_eq</a> {g h : ℝ → ℝ} (hg : IntegrableOn g (Ioi 0)) (hh : IntegrableOn h (Ioi 0))</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    (le : ∀ t, g t ≤ h t) (int : ∫ t <b>in</b> Ioi 0, h t ≤ ∫ t <b>in</b> Ioi 0, g t) (anti : Antitone g) (cont : Continuous h)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    {ϑ : ℝ} (hNonneg_84 : 0 ≤ ϑ) : g ϑ = h ϑ := <b>by</b></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <b>have</b> ae : g =ᵐ[volume.restrict (Ioi 0)] h :=</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    (integral_eq_iff_of_ae_le hg hh (.of_forall le)).1 (le_antisymm (integral_mono hg hh le) int)</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <b>have</b> dense : Dense {t | t ∈ Ioi (0 : ℝ) → g t = h t} :=</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    Measure.dense_of_ae ((ae_restrict_iff' measurableSet_Ioi).1 ae)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>refine</i> le_antisymm (le ϑ) (not_lt.1 <b>fun</b> lt =&gt; ?_)</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>obtain</i> ⟨u, hu, sub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    (mem_nhdsWithin_of_mem_nhds (cont.continuousAt.eventually (lt_mem_nhds lt)))</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <i>obtain</i> ⟨t, ht, e⟩ := dense.exists_mem_open isOpen_Ioo (nonempty_Ioo.2 hu)</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <i>exact</i> (lt_of_lt_of_eq (sub e) (ht (hNonneg_84.trans_lt e.1)).symm).not_ge (anti e.1.le)</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a><b>theorem</b> <a href="../../graph/index.html#3526" title="Show dependencies">ioi_le_2</a> {E G : ℝ → ℝ} (hE : Continuous E) (hG : IntegrableOn G (Ioi 0)) (pos : ∀ t, 0 ≤ G t)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    {n ξ : ℝ} (hn : 0 &lt; n) (hξ : 0 ≤ ξ) (h : ∀ t, n * E t - 2 ≤ G (n * t)) :</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    n ^ 2 * (∫ t <b>in</b> (0 : ℝ)..ξ, E t) - 2 * n * ξ ≤ ∫ t <b>in</b> Ioi 0, G t := <b>by</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>have</b> hNonneg : 0 ≤ n * ξ := <b>by</b> <i>positivity</i></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> int : IntervalIntegrable G volume 0 (n * ξ) :=</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    (intervalIntegrable_iff_integrableOn_Ioc_of_le hNonneg).2 (hG.mono_set Ioc_subset_Ioi_self)</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> isBoundedIntegral_holds : IntervalIntegrable (<b>fun</b> t =&gt; G (n * t)) volume 0 ξ := <b>by</b></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>simpa</i> [hn.ne'] using int.comp_mul_left (c := n)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>calc</i> n ^ 2 * (∫ t <b>in</b> (0 : ℝ)..ξ, E t) - 2 * n * ξ = n * ∫ t <b>in</b> (0 : ℝ)..ξ, (n * E t - 2) := <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>        <i>rw</i> [intervalIntegral.integral_sub ((hE.intervalIntegrable _ _).const_mul n) intervalIntegrable_const,</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>          intervalIntegral.integral_const_mul, intervalIntegral.integral_const, sub_zero, smul_eq_mul]</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>        <i>ring</i></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    _ ≤ n * ∫ t <b>in</b> (0 : ℝ)..ξ, G (n * t) := mul_le_mul_of_nonneg_left (intervalIntegral.integral_mono_on hξ</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>        (Continuous.intervalIntegrable (<b>by</b> fun_prop) _ _) isBoundedIntegral_holds <b>fun</b> t _ =&gt; h t) hn.le</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    _ = ∫ t <b>in</b> Ioc 0 (n * ξ), G t := <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>        <i>rw</i> [← intervalIntegral.integral_of_le hNonneg, intervalIntegral.mul_integral_comp_mul_left, mul_zero]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    _ ≤ ∫ t <b>in</b> Ioi 0, G t := setIntegral_mono_set hG (.of_forall pos) Ioc_subset_Ioi_self.eventuallyLE</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a><b>theorem</b> <a href="../../graph/index.html#3527" title="Show dependencies">ioi_le</a> {E : ℝ → ℝ} (hE : IntegrableOn E (Ioi 0)) {A : ℝ}</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    (h : ∀ n : ℕ, 0 &lt; n → ∀ ξ, 0 ≤ ξ → (n : ℝ) ^ 2 * (∫ t <b>in</b> (0 : ℝ)..ξ, E t) - 2 * n * ξ ≤ (n : ℝ) ^ 2 * A) :</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    ∫ t <b>in</b> Ioi 0, E t ≤ A := <b>by</b></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>refine</i> le_of_tendsto (intervalIntegral_tendsto_integral_Ioi 0 hE tendsto_id) ?_</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>filter_upwards</i> [eventually_ge_atTop 0] <b>with</b> ξ hξ</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> lim := (tendsto_const_div_atTop_nhds_zero_nat (2 * ξ)).const_add A</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>rw</i> [add_zero] at lim</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>refine</i> ge_of_tendsto lim ?_</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>filter_upwards</i> [eventually_gt_atTop 0] <b>with</b> n hn</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> pos : (0 : ℝ) &lt; n := Nat.cast_pos.2 hn</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <i>refine</i> le_of_mul_le_mul_left ?_ (pow_pos pos 2)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> e : (n : ℝ) ^ 2 * (A + 2 * ξ / n) = (n : ℝ) ^ 2 * A + 2 * n * ξ := <b>by</b> <i>field_simp</i></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <i>rw</i> [e]</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>exact</i> sub_le_iff_le_add.1 (h n hn ξ hξ)</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a><b>theorem</b> <a href="../../graph/index.html#3528" title="Show dependencies">lim_le_2</a> {a b C : ℝ} (h : ∀ ξ, 0 &lt; ξ → ξ * a - C ≤ ξ * b) : a ≤ b := <b>by</b></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <b>have</b> lim := (tendsto_const_nhds (x := C).div_atTop tendsto_id).const_add b</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <i>rw</i> [add_zero] at lim</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <i>refine</i> ge_of_tendsto lim ?_</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>filter_upwards</i> [eventually_gt_atTop 0] <b>with</b> ξ hξ</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>rw</i> [id, ← sub_le_iff_le_add', le_div_iff₀' hξ]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <i>linarith</i> [h ξ hξ]</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a><b>theorem</b> <a href="../../graph/index.html#3529" title="Show dependencies">integral_eq_6</a> {f g e : ℝ → ℝ} {m : ℝ} (hf : Antitone f) (hg : Antitone g)</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    (hBound : ∀ δ, Integrable <b>fun</b> t =&gt; (<b>if</b> t ≤ δ <b>then</b> m <b>else</b> f t) - e t)</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    (hBound2 : ∀ δ, Integrable <b>fun</b> t =&gt; (<b>if</b> t ≤ δ <b>then</b> m <b>else</b> g t) - e t)</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    (h : ∀ δ, ∫ t, ((<b>if</b> t ≤ δ <b>then</b> m <b>else</b> f t) - e t) = ∫ t, ((<b>if</b> t ≤ δ <b>then</b> m <b>else</b> g t) - e t)) {a b : ℝ}</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    (hab : a ≤ b) : ∫ t <b>in</b> a..b, f t = ∫ t <b>in</b> a..b, g t := <b>by</b></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <b>have</b> diff : ∀ δ t, ((<b>if</b> t ≤ δ <b>then</b> m <b>else</b> f t) - e t) - ((<b>if</b> t ≤ δ <b>then</b> m <b>else</b> g t) - e t) =</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      (Ioi δ).indicator (<b>fun</b> t =&gt; f t - g t) t := <b>fun</b> δ t =&gt; <b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <i>rcases</i> le_or_gt t δ <b>with</b> ht | ht</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    · <i>simp</i> [ht]</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    · <i>simp</i> [ht, ht.not_ge]</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <b>have</b> int : IntegrableOn (<b>fun</b> t =&gt; f t - g t) (Ioi a) :=</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    (integrable_indicator_iff measurableSet_Ioi).1 (((hBound a).sub (hBound2 a)).congr (.of_forall (diff a)))</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <b>have</b> zero : ∀ δ, ∫ t <b>in</b> Ioi δ, (f t - g t) = 0 := <b>fun</b> δ =&gt; <b>by</b></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <i>rw</i> [← integral_indicator measurableSet_Ioi, ← sub_eq_zero.2 (h δ), ← integral_sub (hBound δ) (hBound2 δ)]</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>simp</i> only [diff]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>rw</i> [← sub_eq_zero, ← intervalIntegral.integral_sub hf.intervalIntegrable hg.intervalIntegrable,</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    ← intervalIntegral.integral_Ioi_sub_Ioi int hab, zero, zero, sub_self]</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a><b>theorem</b> <a href="../../graph/index.html#3530" title="Show dependencies">lim_le_4</a> {f g u : ℝ → ℝ} (hf : Antitone f) (hg : Antitone g)</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    (h : ∀ {a b}, a ≤ b → ∫ t <b>in</b> a..b, f t = ∫ t <b>in</b> a..b, g t) (hu : Tendsto u (𝓝[&gt;] 0) (𝓝 0))</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    (left : ∀ ε, 0 &lt; ε → g (-ε) - g 0 ≤ u ε) : f 0 ≤ g 0 := <b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <b>have</b> lim := hu.const_add (g 0)</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <i>rw</i> [add_zero] at lim</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <i>refine</i> ge_of_tendsto lim ?_</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <i>filter_upwards</i> [self_mem_nhdsWithin] <b>with</b> ε (hε : 0 &lt; ε)</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <b>have</b> le : -ε ≤ 0 := neg_nonpos.2 hε.le</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <b>have</b> low := intervalIntegral.integral_mono_on (μ := volume) le intervalIntegrable_const hf.intervalIntegrable</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <b>fun</b> t ht =&gt; hf ht.2</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <b>have</b> high := intervalIntegral.integral_mono_on (μ := volume) le hg.intervalIntegrable intervalIntegrable_const</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <b>fun</b> t ht =&gt; hg ht.1</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <i>rw</i> [intervalIntegral.integral_const, sub_neg_eq_add, zero_add, smul_eq_mul] at low high</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <b>have</b> := le_of_mul_le_mul_left (low.trans ((h le).le.trans high)) hε</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <i>linarith</i> [left ε hε]</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a></span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a><b>end</b> EntropyGeometry.FilteredMatrixLemmas</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

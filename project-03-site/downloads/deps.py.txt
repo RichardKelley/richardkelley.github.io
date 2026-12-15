@@ -1,0 +1,158 @@
+"""Query the project graph by full original or readable Lean name.
+
+    python3 tools/deps.py EffectiveRidoutProof.proved
+    python3 tools/deps.py --reverse w439130.v447140.v804606.w972596
+    python3 tools/deps.py --path FueterPolyaExplicitProof.proved Arithmetic.Roth.Subspace.deriveZeroSumHeight
+    python3 tools/deps.py --stats
+    python3 tools/deps.py --csv > theorem-edges.csv
+
+Edges point from a declaration to a direct dependency. Paths may pass through
+definitions. A source scan is an estimate, unlike a kernel reference.
+"""
+import argparse
+from collections import deque
+from contextlib import suppress
+import csv
+from graphlib import TopologicalSorter
+from pathlib import Path
+import sys
+
+from graph import PROJECT, previous
+
+OLD, NAME, MODULE, LINE, KIND, MASK, TYPE, VALUE, SCAN = range(9)
+THEOREMS = {"theorem", "lemma"}
+
+
+def location(row):
+    return f"src/{row[MODULE].replace('.', '/')}.lean:{row[LINE]}"
+
+
+def describe(row):
+    return f"{row[NAME]}  ({row[KIND]}, {location(row)})"
+
+
+def provenance(row):
+    return "source scan" if row[SCAN] else "export" if row[MASK] else "local .olean"
+
+
+def edge(row, target):
+    body = "proof" if row[KIND] in THEOREMS else "value"
+    if target not in row[TYPE]:
+        return body
+    return "type+" + body if target in row[VALUE] else "type"
+
+
+def dependencies(row):
+    return sorted(set(row[TYPE]).union(row[VALUE]))
+
+
+def shortest(rows, start, end):
+    queue = deque([start])
+    parent = {start: None}
+    while queue and end not in parent:
+        here = queue.popleft()
+        for dep in dependencies(rows[here]):
+            if dep not in parent:
+                parent[dep] = here
+                queue.append(dep)
+    if end not in parent:
+        return []
+    path = []
+    while end is not None:
+        path.append(end)
+        end = parent[end]
+    return path[::-1]
+
+
+def theorem_csv(rows):
+    out = csv.writer(sys.stdout, lineterminator="\n")
+    out.writerow(["declaration", "dependency", "reference", "provenance", "location", "dependency_location"])
+    for row in rows:
+        if row[KIND] in THEOREMS:
+            for dep in dependencies(row):
+                target = rows[dep]
+                if target[KIND] in THEOREMS:
+                    out.writerow([row[NAME], target[NAME], edge(row, dep), provenance(row),
+                                  location(row), location(target)])
+
+
+def statistics(rows):
+    """Recompute the figures in the reading guide from the dependency edges."""
+    graph = {i: dependencies(r) for i, r in enumerate(rows)}
+    if len(list(TopologicalSorter(graph).static_order())) != len(rows):
+        raise ValueError("A dependency points outside the declaration table")
+    theorems = {i for i, r in enumerate(rows) if r[KIND] in THEOREMS}
+    edges = sum(map(len, graph.values()))
+    theorem_edges = sum(j in theorems for i in theorems for j in graph[i])
+    print(f"{len(rows):,} declarations and {edges:,} edges")
+    print(f"{len(theorems):,} theorems and lemmas with {theorem_edges:,} direct edges between them")
+    print(f"{sum(r[SCAN] for r in rows):,} declarations estimated from source")
+    common = theorems.copy()
+    print("\nTransitive counts including the conclusion, through all declaration kinds")
+    for root, row in enumerate(rows):
+        if not row[NAME].endswith("Proof.proved"):
+            continue
+        seen, todo = set(), [root]
+        while todo:
+            node = todo.pop()
+            if node not in seen:
+                seen.add(node)
+                todo.extend(graph[node])
+        common.intersection_update(seen)
+        print(f"{len(seen & theorems):>7,}  {row[NAME]}")
+    print(f"{len(common):>7,}  Common to all conclusions")
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    mode = cli.add_mutually_exclusive_group(required=True)
+    mode.add_argument("name", metavar="NAME", nargs="?", help="list direct dependencies")
+    mode.add_argument("-r", "--reverse", metavar="NAME", help="list direct dependents")
+    mode.add_argument("--path", nargs=2, metavar=("FROM", "TO"), help="show one shortest dependency path")
+    mode.add_argument("--csv", action="store_true", help="write direct theorem/lemma-to-theorem/lemma edges")
+    mode.add_argument("--stats", action="store_true", help="check acyclicity and count transitive dependencies")
+    cli.add_argument("--graph", type=Path, default=PROJECT / "graph/data.js", help="alternate data.js file")
+    args = cli.parse_args()
+    try:
+        rows = previous(args.graph)
+    except (OSError, ValueError) as exc:
+        cli.error(str(exc))
+
+    def lookup(name):
+        matches = [i for i, row in enumerate(rows) if name in (row[OLD], row[NAME])]
+        if len(matches) != 1:
+            cli.error(f"Expected one declaration named {name!r}, found {len(matches)}")
+        return matches[0]
+
+    if args.csv:
+        return theorem_csv(rows)
+    if args.stats:
+        return statistics(rows)
+    if args.path:
+        path = shortest(rows, *map(lookup, args.path))
+        if not path:
+            cli.exit(1, "No recorded dependency path in this direction.\n")
+        print(describe(rows[path[0]]))
+        for caller, dep in zip(path, path[1:]):
+            row = rows[caller]
+            print(f"  → [{edge(row, dep)}, {provenance(row)}] {describe(rows[dep])}")
+        return
+    focus = lookup(args.reverse or args.name)
+    if args.reverse:
+        ids = [i for i, row in enumerate(rows) if focus in row[TYPE] or focus in row[VALUE]]
+    else:
+        ids = dependencies(rows[focus])
+    print(describe(rows[focus]))
+    print(len(ids), "direct dependents" if args.reverse else "direct dependencies")
+    for other in ids:
+        row, dep = (rows[other], focus) if args.reverse else (rows[focus], other)
+        print(f"  [{edge(row, dep)}, {provenance(row)}] {describe(rows[other])}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+        sys.stdout.flush()
+    except BrokenPipeError:
+        with suppress(BrokenPipeError):
+            sys.stdout.close()

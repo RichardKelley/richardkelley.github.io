@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M02584 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>150 lines</span></div>
+<h1>P.M02584</h1>
+<div class="lean-file"><details class="lean-outline"><summary>9 declarations</summary><ul><li><a href="#L9"><span>9</span>degreeMvPowerSeriesCondition_holds_8</a></li><li><a href="#L32"><span>32</span>equivFunOnFiniteSym2Value</a></li><li><a href="#L36"><span>36</span>natAbs_eq_8</a></li><li><a href="#L39"><span>39</span>natAbsDegree_le_2</a></li><li><a href="#L44"><span>44</span>sumValue_eq_2</a></li><li><a href="#L77"><span>77</span>isOfFinOrder_lemma</a></li><li><a href="#L92"><span>92</span>exists_natAbs</a></li><li><a href="#L112"><span>112</span>degreeMvPowerSeriesCondition_holds_3</a></li><li><a href="#L137"><span>137</span>algebraicRelationsCondition_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M02070.html" title="Open imported module">P.M02070</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M75553.html" title="Open imported module">P.M75553</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> <a href="M71594.html" title="Open imported module">P.M71594</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>namespace</b> ThetaUniformization</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> PeriodLattices.K Matrix AlgebraicRelations</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>theorem</b> <a href="../../graph/index.html#2178" title="Show dependencies">degreeMvPowerSeriesCondition_holds_8</a> {σ Λ : <b>Type</b>} [Fintype σ] {H : Set (σ → ℂ)} {A B : ℕ} {c : Λ → ℂ} {n : Λ → σ →₀ ℕ}</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>    (hc : ∀ l, MultisetIsOfFinOrderIdentity (((n l).degree + 2) ^ A) (c l))</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    (hn : ∀ d, ∃ s : Finset Λ, s.card ≤ (d.degree + 2) ^ B ∧ ∀ l, n l = d → l ∈ s)</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    (hs : ∀ ξ ∈ H, Summable <b>fun</b> l =&gt; c l * expValue_3 (n l) ξ) :</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    DegreeMvPowerSeriesCondition H (A + B) <b>fun</b> ξ =&gt; ∑' l, c l * expValue_3 (n l) ξ := <b>by</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  choose s hcard hmem using hn</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <b>have</b> hi : ∀ d, Function.Injective <b>fun</b> x : {l // n l = d} =&gt; (⟨x.1, hmem d x.1 x.2⟩ : s d) :=</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    <b>fun</b> d x y h =&gt; Subtype.ext (congrArg (<b>fun</b> z : s d =&gt; z.1) h)</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <b>have</b> : ∀ d, Fintype {l // n l = d} := <b>fun</b> d =&gt; @Fintype.ofFinite _ (Finite.of_injective _ (hi d))</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>refine</i> ⟨<b>fun</b> d =&gt; ∑ x : {l // n l = d}, c x, <b>fun</b> ξ hξ =&gt; ?_, <b>fun</b> d =&gt; ?_⟩</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  · <i>refine</i> ((Equiv.sigmaFiberEquiv n).hasSum_iff.2 (hs ξ hξ).hasSum).sigma <b>fun</b> d =&gt; ?_</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    convert hasSum_fintype _ using 1</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    <i>change</i> (∑ x : {l // n l = d}, c x) * _ = _</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    <i>rw</i> [Finset.sum_mul]</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> x _ =&gt; <b>by</b> <i>simp</i> [x.2]</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  · <i>refine</i> (MultisetIsOfFinOrderIdentity.sum_mem_2 (n := (d.degree + 2) ^ A) <b>fun</b> x _ =&gt; <b>by</b> <i>simpa</i> [x.2] using hc x.1).mono ?_</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    <i>rw</i> [pow_add, mul_comm]</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    <i>refine</i> Nat.mul_le_mul_left _ (le_trans ?_ (hcard d))</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <i>simpa</i> using Fintype.card_le_of_injective _ (hi d)</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>section</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>variable</b> {ν : <b>Type</b>} [Fintype ν] [DecidableEq ν]</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a><b>noncomputable</b> <b>def</b> <a href="../../graph/index.html#2179" title="Show dependencies">equivFunOnFiniteSym2Value</a> (v : ν → ℤ) : Sym2 ν →₀ ℕ := Finsupp.equivFunOnFinite.symm</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  (Sym2.lift ⟨<b>fun</b> i j =&gt; (v i + v j).natAbs ^ 2, <b>fun</b> i j =&gt; <b>by</b> <i>simp</i> only [add_comm]⟩)</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>omit [DecidableEq ν] <b>in</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#2180" title="Show dependencies">natAbs_eq_8</a> (v : ν → ℤ) (i j : ν) : equivFunOnFiniteSym2Value v s(i, j) = (v i + v j).natAbs ^ 2 := <i>rfl</i></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>omit [DecidableEq ν] <b>in</b></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#2181" title="Show dependencies">natAbsDegree_le_2</a> (v : ν → ℤ) (i : ν) : (v i).natAbs ≤ (equivFunOnFiniteSym2Value v).degree := <b>by</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>refine</i> le_trans ?_ (Finsupp.le_degree s(i, i) _)</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>rw</i> [natAbs_eq_8]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <i>exact</i> le_trans (<b>by</b> <i>omega</i>) (Nat.le_self_pow two_ne_zero _)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>theorem</b> <a href="../../graph/index.html#2182" title="Show dependencies">sumValue_eq_2</a> {M : ℕ} {x : ν → ℂ} {v : ν → ℤ} (h : ∀ i, M * x i = v i) (ξ : Sym2 ν → ℂ) :</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    x ⬝ᵥ sumValue M ξ *ᵥ x = ∑ s, equivFunOnFiniteSym2Value v s * ξ s := <b>by</b></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <b>let</b> a : ν × ν → ℂ := <b>fun</b> p =&gt; v p.1 * v p.2 + v p.1 ^ 2 + <b>if</b> p.1 = p.2 <b>then</b> 2 * (v p.1 : ℂ) ^ 2 <b>else</b> 0</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <b>have</b> h1 : x ⬝ᵥ sumValue M ξ *ᵥ x = ∑ p : ν × ν, a p * ξ s(p.1, p.2) := <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <i>rw</i> [Fintype.sum_prod_type]</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; ?_</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    <i>simp</i> only [sumValue, mulVec, dotProduct, of_apply, a, mul_add, add_mul, Finset.sum_add_distrib, ite_mul, mul_ite,</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>      zero_mul, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, ← h, Finset.mul_sum, Finset.sum_mul]</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>rw</i> [add_assoc, add_comm (∑ k, (M * x i) ^ 2 * ξ s(i, k))]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>congr</i> 2</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    · <i>exact</i> <i>funext</i> <b>fun</b> j =&gt; <b>by</b> <i>ring</i></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    · <i>ring</i></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    · <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> j _ =&gt; <b>by</b> <i>ring</i></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>rw</i> [h1, ← Finset.sum_fiberwise Finset.univ <b>fun</b> p : ν × ν =&gt; s(p.1, p.2)]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> s _ =&gt; ?_</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>induction</i> s using Sym2.ind <b>with</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  | h i j =&gt;</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <b>have</b> h2 : (Finset.univ.filter <b>fun</b> p : ν × ν =&gt; s(p.1, p.2) = s(i, j)) = {(i, j), (j, i)} := <b>by</b></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      <i>ext</i> p</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      <i>simp</i> [Prod.ext_iff]</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <b>have</b> h3 : ((equivFunOnFiniteSym2Value v s(i, j) : ℕ) : ℂ) = (v i + v j) ^ 2 := <b>by</b></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>      <i>rw</i> [natAbs_eq_8, ← Int.cast_natCast, Nat.cast_pow, Int.natAbs_sq]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      push_cast</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      <i>rfl</i></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <i>rw</i> [h2, h3]</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <i>obtain</i> <i>rfl</i> | hij := eq_or_ne i j</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    · <i>simp</i> only [Finset.insert_eq_of_mem (Finset.mem_singleton_self _), Finset.sum_singleton, a, ite_true]</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>      <i>ring</i></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    · <i>rw</i> [Finset.sum_pair <b>fun</b> e =&gt; hij (congrArg Prod.fst e)]</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      <i>simp</i> only [a, ite_eq_right hij, ite_eq_right hij.symm, Sym2.eq_swap (a := j)]</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>      <i>ring</i></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>omit [DecidableEq ν] <b>in</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a><b>theorem</b> <a href="../../graph/index.html#2183" title="Show dependencies">isOfFinOrder_lemma</a> {M : ℕ} (b : IsSymmSpace ν M) (l : ν → ℤ) :</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    IsOfFinOrder (ex ((<b>fun</b> i =&gt; 2 * (l i : ℂ) + (quotientValue b).1 i) ⬝ᵥ isSymmValue (quotientValue b).2)) := <b>by</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <i>rw</i> [ex, dotProduct, Finset.mul_sum, Complex.exp_sum]</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>refine</i> Finset.prod_induction _ _ (<b>fun</b> _ _ =&gt; IsOfFinOrder.mul) IsOfFinOrder.one <b>fun</b> i _ =&gt; ?_</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> h0 := (b.1 i).pos</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <b>have</b> hM : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h0.ne'</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <i>refine</i> isOfFinOrder_iff_pow_eq_one.2 ⟨2 * M ^ 2, <b>by</b> <i>positivity</i>, ?_⟩</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <i>rw</i> [← Complex.exp_nat_mul, ← Complex.exp_int_mul_two_pi_mul_I ((2 * l i * M + (b.1 i : ℕ)) * (b.2 i : ℕ))]</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <i>congr</i> 1</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>simp</i> only [quotientValue, isSymmValue]</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  push_cast</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <i>field_simp</i></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a><b>end</b></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a><b>theorem</b> <a href="../../graph/index.html#2184" title="Show dependencies">exists_natAbs</a> {g M : ℕ} (b : IsSymmSpace (Fin g) M) (n : ℕ) : ∃ s : Finset (Fin g → ℤ),</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    s.card ≤ (n + 2) ^ (2 * g) ∧ ∀ l, (∀ i, (M * l i + (b.1 i : ℕ) : ℤ).natAbs ≤ n) → l ∈ s := <b>by</b></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <i>refine</i> ⟨Fintype.piFinset <b>fun</b> _ =&gt; Finset.Icc (-(n : ℤ)) n, ?_, <b>fun</b> l hl =&gt; ?_⟩</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  · <i>rw</i> [Fintype.card_piFinset, Finset.prod_const, Finset.card_univ, Fintype.card_fin, pow_mul, Int.card_Icc]</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    <i>refine</i> Nat.pow_le_pow_left (Int.toNat_le.2 ?_) _</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    push_cast</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>nlinarith</i> [Int.natCast_nonneg n]</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  · <i>refine</i> Fintype.mem_piFinset.2 <b>fun</b> i =&gt; Finset.mem_Icc.2 (abs_le.1 ?_)</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <b>have</b> h1 : |M * l i + (b.1 i : ℕ)| ≤ (n : ℤ) := <b>by</b></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      <i>rw</i> [Int.abs_eq_natAbs]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      exact_mod_cast hl i</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <b>have</b> h2 : ((b.1 i : ℕ) : ℤ) &lt; M := <b>by</b> exact_mod_cast (b.1 i).2</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <b>have</b> h3 : (0 : ℤ) ≤ (b.1 i : ℕ) := Int.natCast_nonneg _</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>refine</i> le_trans ?_ h1</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <i>rcases</i> le_or_gt 0 (l i) <b>with</b> h | h</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    · <i>rw</i> [abs_of_nonneg h]</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>      <i>exact</i> le_trans (<b>by</b> <i>nlinarith</i>) (le_abs_self _)</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    · <i>rw</i> [abs_of_neg h]</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      <i>exact</i> le_trans (<b>by</b> <i>nlinarith</i>) (neg_le_abs _)</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a><b>theorem</b> <a href="../../graph/index.html#2185" title="Show dependencies">degreeMvPowerSeriesCondition_holds_3</a> {g M A : ℕ} (b : IsSymmSpace (Fin g) M) {p : (Fin g → ℤ) → ℤ} {w : (Fin g → ℤ) → ℂ}</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    (hp : ∀ v n, (∀ i, (v i).natAbs ≤ n) → (p v).natAbs ≤ (n + 2) ^ A)</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    (hw : ∀ (v : Fin g → ℤ) l, (∀ i, M * addValue_3 (quotientValue b) l i = v i) → w l = p v)</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    (hs : ∀ Ω, IsSymmPosDefCondition Ω → Summable <b>fun</b> l =&gt; w l * term Ω (quotientValue b) l) :</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    DegreeMvPowerSeriesCondition {ξ | IsSymmPosDefCondition (sumValue M ξ)} (A + 2 * g) <b>fun</b> ξ =&gt; ∑' l, w l * term (sumValue M ξ) (quotientValue b) l := <b>by</b></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>have</b> hM : ∀ i : Fin g, (M : ℂ) ≠ 0 := <b>fun</b> i =&gt; Nat.cast_ne_zero.2 (b.1 i).pos.ne'</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <b>let</b> v : (Fin g → ℤ) → Fin g → ℤ := <b>fun</b> l i =&gt; M * l i + (b.1 i : ℕ)</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>let</b> c : (Fin g → ℤ) → ℂ := <b>fun</b> l =&gt; p (v l) * ex ((<b>fun</b> i =&gt; 2 * (l i : ℂ) + (quotientValue b).1 i) ⬝ᵥ isSymmValue (quotientValue b).2)</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <b>have</b> hGiven : ∀ l i, (M : ℂ) * addValue_3 (quotientValue b) l i = v l i := <b>fun</b> l i =&gt; <b>by</b></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <b>have</b> := hM i</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <i>simp</i> only [addValue_3, quotientValue, v]</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    push_cast</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <i>field_simp</i></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <b>have</b> hEq : ∀ ξ l, w l * term (sumValue M ξ) (quotientValue b) l = c l * expValue_3 (equivFunOnFiniteSym2Value (v l)) ξ := <b>fun</b> ξ l =&gt; <b>by</b></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    <i>rw</i> [hw _ l (hGiven l), term, sumValue_eq_2 (hGiven l), expValue_3, ex, mul_add, Complex.exp_add]</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    <i>simp</i> only [c, ex]</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <i>ring</i></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <i>simp</i> only [hEq]</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <i>refine</i> degreeMvPowerSeriesCondition_holds_8 (<b>fun</b> l =&gt; ?_) (<b>fun</b> d =&gt; ?_) <b>fun</b> ξ hξ =&gt; ?_</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  · <i>refine</i> ((MultisetIsOfFinOrderIdentity.multisetIsOfFinOrderIdentity_holds_3 (p (v l))).mul (.multisetIsOfFinOrderIdentity_holds (isOfFinOrder_lemma b l))).mono ?_</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    <i>exact</i> (mul_one _).trans_le (hp _ _ (natAbsDegree_le_2 (v l)))</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  · <i>obtain</i> ⟨s, hs, hl⟩ := exists_natAbs b d.degree</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    <i>exact</i> ⟨s, hs, <b>fun</b> l e =&gt; hl l <b>fun</b> i =&gt; e ▸ natAbsDegree_le_2 (v l) i⟩</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  · <i>simpa</i> only [hEq] using hs _ hξ</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a></span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a><b>theorem</b> <a href="../../graph/index.html#2186" title="Show dependencies">algebraicRelationsCondition_holds</a> : AlgebraicRelationsCondition := <b>by</b></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <i>intro</i> g M b j</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <b>have</b> key := degreeMvPowerSeriesCondition_holds_3 (A := 2) b (p := <b>fun</b> v =&gt; j.elim 1 v)</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    (w := <b>fun</b> l =&gt; j.elim 1 (<b>fun</b> _ =&gt; (M : ℂ)) * j.elim 1 (addValue_3 (quotientValue b) l)) (<b>fun</b> v n h =&gt; ?_)</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    (<b>fun</b> v l h =&gt; <b>by</b> <i>cases</i> j &lt;;&gt; <i>simp</i> [h]) <b>fun</b> Ω h =&gt; ?_</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  · <i>rw</i> [add_comm] at key</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>simpa</i> only [mul_assoc, tsum_mul_left, ← term_eq] using key</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  · <i>cases</i> j <b>with</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    | none =&gt; <i>exact</i> Nat.one_le_pow _ _ (<b>by</b> <i>omega</i>)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    | some i =&gt; <i>exact</i> (h i).trans (<b>by</b> <i>nlinarith</i>)</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  · <i>simpa</i> only [mul_assoc] using</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>      (summableTerm_lemma h.2 (quotientValue b) j).of_norm.mul_left (j.elim 1 <b>fun</b> _ =&gt; (M : ℂ))</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a><b>end</b> ThetaUniformization</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M16479 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>182 lines</span></div>
+<h1>P.M16479</h1>
+<div class="lean-file"><details class="lean-outline"><summary>9 declarations</summary><ul><li><a href="#L20"><span>20</span>adjoinValue</a></li><li><a href="#L22"><span>22</span>ThetaCharacteristicData</a></li><li><a href="#L29"><span>29</span>ThetaCharacteristicData.coeffSum</a></li><li><a href="#L32"><span>32</span>someValueIdentity_holds_7</a></li><li><a href="#L54"><span>54</span>multivariateAeval_eq_zero_5</a></li><li><a href="#L67"><span>67</span>adjoin_le_3</a></li><li><a href="#L113"><span>113</span>exists_frame_4</a></li><li><a href="#L139"><span>139</span>thetaCharacteristicData_lemma</a></li><li><a href="#L177"><span>177</span>exists_thetaCharacteristicData_2</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M91100.html" title="Open imported module">P.M91100</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M55940.html" title="Open imported module">P.M55940</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>public</b> <b>import</b> <a href="M99598.html" title="Open imported module">P.M99598</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>public</b> <b>import</b> <a href="M61779.html" title="Open imported module">P.M61779</a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>public</b> <b>import</b> <a href="M51492.html" title="Open imported module">P.M51492</a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>namespace</b> Arithmetic.AbelianHeights</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>open</b> Matrix Complex</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>variable</b> {g : ℕ}</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>open</b> Arithmetic.FunctionFieldModels</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>def</b> <a href="../../graph/index.html#13989" title="Show dependencies">adjoinValue</a> (g M : ℕ) : Subalgebra ℂ (SiegelConeFunctions g) := Algebra.adjoin ℂ (thetaRootOfUnitySInfValue g M : Set (SiegelConeFunctions g))</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>structure</b> <a href="../../graph/index.html#13990" title="Show dependencies">ThetaCharacteristicData</a> (g M : ℕ) <b>where</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  coeff : SiegelConeIndex g → ThetaCharacteristic g M → ℚ</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  algebraicIndependentField : AlgebraicIndependent ℂ <b>fun</b> i =&gt; ∑ a, (coeff i a : ℂ) • scaledThetaConstant (g := g) M a</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  integral : ∀ a, ∃ (m : ℕ) (Q : ℕ → MvPolynomial (SiegelConeIndex g) ℂ), 0 &lt; m ∧ (∀ i, (Q i).IsHomogeneous i) ∧</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    scaledThetaConstant M a ^ m + ∑ i ∈ Finset.range m,</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>      MvPolynomial.aeval (<b>fun</b> i =&gt; ∑ b, (coeff i b : ℂ) • scaledThetaConstant (g := g) M b) (Q (m - i)) * scaledThetaConstant M a ^ i = 0</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>def</b> <a href="../../graph/index.html#13991" title="Show dependencies">ThetaCharacteristicData.coeffSum</a> {M : ℕ} (N : ThetaCharacteristicData g M) (i : SiegelConeIndex g) : SiegelConeFunctions g :=</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  ∑ a, (N.coeff i a : ℂ) • scaledThetaConstant M a</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#13992" title="Show dependencies">someValueIdentity_holds_7</a> {σ : <b>Type</b>*} (y : σ → SiegelConeFunctions g) (hy : ∀ i, IsHomogeneousOfWeight 1 (y i))</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    {P : MvPolynomial σ ℂ} {k : ℕ} (hP : P.IsHomogeneous k) : IsHomogeneousOfWeight k (MvPolynomial.aeval y P) := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  classical</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <b>have</b> hAll : ∀ i (e : ℕ), IsHomogeneousOfWeight e (y i ^ e) := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>intro</i> i e</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <i>induction</i> e <b>with</b></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    | zero =&gt; <i>simpa</i> using someValueIdentity_holds (g := g) 1</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    | succ e ih =&gt; <i>rw</i> [pow_succ]; <i>exact</i> ih.mul (hy i)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <b>have</b> hMem : ∀ (m : σ →₀ ℕ) (s : Finset σ), IsHomogeneousOfWeight (∑ i ∈ s, m i) (∏ i ∈ s, y i ^ m i) := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    <i>intro</i> m s</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    | empty =&gt; <i>simpa</i> using someValueIdentity_holds (g := g) 1</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    | insert a s ha ih =&gt;</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>      <i>rw</i> [Finset.prod_insert ha, Finset.sum_insert ha]</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>      <i>exact</i> (hAll a (m a)).mul ih</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  conv_rhs =&gt; <i>rw</i> [P.as_sum, map_sum]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <i>refine</i> Finset.sum_induction _ (IsHomogeneousOfWeight k) (<b>fun</b> _ _ ha hb =&gt; ha.add hb) (someValueIdentity_holds_3 k) ?_</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>intro</i> m hm</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>rw</i> [MvPolynomial.aeval_monomial, Finsupp.prod]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <b>have</b> h := (someValueIdentity_holds (g := g) (P.coeff m)).mul (hMem m m.support)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>rwa</i> [zero_add, ← hP.degree_eq_sum_deg_support hm] at h</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#13993" title="Show dependencies">multivariateAeval_eq_zero_5</a> (M : ℕ) (P : MvPolynomial (ThetaCharacteristic g M) ℂ)</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    (hP : MvPolynomial.aeval (scaledThetaConstant (g := g) M) P = 0) (k : ℕ) :</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    MvPolynomial.aeval (scaledThetaConstant (g := g) M) (MvPolynomial.homogeneousComponent k P) = 0 := <b>by</b></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> hG : ∀ d, IsHomogeneousOfWeight d (MvPolynomial.aeval (scaledThetaConstant (g := g) M)</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>      (MvPolynomial.homogeneousComponent d P)) := <b>fun</b> d =&gt;</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    someValueIdentity_holds_7 _ (someValueIdentity_holds_2 M) (MvPolynomial.homogeneousComponent_isHomogeneous d P)</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> hs : ∑ d ∈ Finset.range (P.totalDegree + 1),</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      MvPolynomial.aeval (scaledThetaConstant (g := g) M) (MvPolynomial.homogeneousComponent d P) = 0 := <b>by</b></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>rw</i> [← map_sum, MvPolynomial.sum_homogeneousComponent, hP]</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>rcases</i> lt_or_ge k (P.totalDegree + 1) <b>with</b> hk | hk</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  · <i>exact</i> inSiegelUpperHalfSpace_eq_zero hG hs k hk</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  · <i>rw</i> [MvPolynomial.homogeneousComponent_eq_zero k P (<b>by</b> <i>omega</i>), map_zero]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#13994" title="Show dependencies">adjoin_le_3</a> {A J ι : <b>Type</b>} [CommRing A] [IsDomain A] [Algebra ℂ A] [Fintype ι]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    (y : J → A) {r : ℕ} (w : Fin r → A) (hw : ∀ i, w i ∈ Algebra.adjoin ℂ (Set.range y))</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    (hint : ∀ j, ∃ (m : ℕ) (Q : ℕ → MvPolynomial (Fin r) ℂ),</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>      y j ^ m + ∑ i ∈ Finset.range m, MvPolynomial.aeval w (Q (m - i)) * y j ^ i = 0)</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    (f : ι → J) (hf : AlgebraicIndependent ℂ <b>fun</b> s =&gt; y (f s)) : Fintype.card ι ≤ r := <b>by</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  classical</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  set T := Algebra.adjoin ℂ (Set.range y)</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>let</b> y' : J → T := <b>fun</b> j =&gt; ⟨y j, Algebra.subset_adjoin ⟨j, <i>rfl</i>⟩⟩</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>let</b> w' : Fin r → T := <b>fun</b> i =&gt; ⟨w i, hw i⟩</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>let</b> R := Algebra.adjoin ℂ (Set.range w')</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> hEq : ∀ P, ((MvPolynomial.aeval w' P : T) : A) = MvPolynomial.aeval w P := <b>fun</b> P =&gt;</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    MvPolynomial.comp_aeval_apply (f := w') T.val P</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>have</b> hmem : ∀ P : MvPolynomial (Fin r) ℂ, MvPolynomial.aeval w' P ∈ R := <b>fun</b> P =&gt; <b>by</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <b>show</b> _ ∈ Algebra.adjoin ℂ (Set.range w')</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <i>rw</i> [Algebra.adjoin_range_eq_range_aeval]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>exact</i> ⟨P, <i>rfl</i>⟩</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <b>have</b> hAll2 : ∀ j, IsIntegral R (y' j) := <b>by</b></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>intro</i> j</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>obtain</i> ⟨m, Q, hQ⟩ := hint j</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>refine</i> ⟨Polynomial.X ^ m + ∑ i : Fin m,</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>      Polynomial.C (⟨MvPolynomial.aeval w' (Q (m - i)), hmem _⟩ : R) * Polynomial.X ^ (i : ℕ),</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>      Polynomial.monic_X_pow_add (Polynomial.degree_sum_fin_lt _), ?_⟩</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>apply</i> Subtype.val_injective</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>rw</i> [<b>show</b> ((0 : T) : A) = 0 <b>from</b> <i>rfl</i>, ← hQ, ← Fin.sum_univ_eq_sum_range (<b>fun</b> i =&gt; MvPolynomial.aeval w (Q (m - i)) * y j ^ i)]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>simp</i> [Polynomial.eval₂_finsetSum, y', hEq]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <b>have</b> hContraHyp_3 : Algebra.IsIntegral R T := <b>by</b></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>constructor</i></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>rintro</i> ⟨t, ht⟩</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>induction</i> ht using Algebra.adjoin_induction <b>with</b></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    | mem x hx =&gt;</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>      <i>obtain</i> ⟨j, <i>rfl</i>⟩ := hx</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      <i>exact</i> hAll2 j</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    | algebraMap c =&gt;</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      <b>show</b> IsIntegral R (algebraMap ℂ T c)</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      <i>rw</i> [IsScalarTower.algebraMap_apply ℂ R T]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      <i>exact</i> isIntegral_algebraMap</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    | add x z hx hz ihx ihz =&gt; <i>exact</i> ihx.add ihz</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    | mul x z hx hz ihx ihz =&gt; <i>exact</i> ihx.mul ihz</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>have</b> : Algebra.IsAlgebraic R T := Algebra.IsIntegral.isAlgebraic</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <b>have</b> h1 := Algebra.IsAlgebraic.trdeg_le_cardinalMk ℂ (Set.range w')</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <b>have</b> h2 : Cardinal.mk (Set.range w') ≤ Cardinal.mk (Fin r) := Cardinal.mk_range_le</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <b>have</b> h3 := (AlgebraicIndependent.of_comp T.val (x := <b>fun</b> s =&gt; y' (f s)) hf).cardinalMk_le_trdeg</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <b>have</b> h4 := h3.trans (h1.trans h2)</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <i>rw</i> [Cardinal.mk_fintype, Cardinal.mk_fintype, Fintype.card_fin] at h4</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  exact_mod_cast h4</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#13995" title="Show dependencies">exists_frame_4</a> {M : ℕ} {c : ℝ} (hL : QuotientBound g c M) :</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    ∃ f : Frame g M, AlgebraicIndependent ℂ <b>fun</b> s =&gt; scaledThetaConstant (g := g) M (f s) := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <i>obtain</i> ⟨K, -, hPart⟩ := exists_thetaFrameDetExp g hL.mono_pos_2</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <i>obtain</i> ⟨C, hC, hPart2⟩ := hPart M hL.mono_pos hL.factorialBound5Bound_holds</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <i>obtain</i> ⟨t, ht⟩ := siegelCoordinates_nonempty (g := g)</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <i>obtain</i> ⟨Γ, hΓ⟩ := hL.inSiegelUpperHalfSpaceImplication_4_holds le_rfl _ ht</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>have</b> hpos := (mul_pos hC (Real.exp_pos _)).trans_le (hPart2 _ hΓ)</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <i>obtain</i> ⟨f, hf⟩ : ∃ f, thetaFrameDet M (Γ.act (symmetricDirectionSum t)) f ≠ 0 := <b>by</b></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    by_contra! H</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <b>have</b> h0 : thetaFrameDet M (Γ.act (symmetricDirectionSum t)) = 0 := <i>funext</i> H</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>rw</i> [h0, norm_zero] at hpos</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <i>exact</i> lt_irrefl _ hpos</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>obtain</i> ⟨x, hx, hx1⟩ := exists_someValue hΓ.1 1</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <b>have</b> hNonzero : thetaConeJacobian M f ≠ 0 := <b>by</b></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    <i>intro</i> h0</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <b>have</b> h := thetaFrameWeight_eq M f x</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <i>rw</i> [h0, hx, hx1, one_pow, one_mul] at h</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>exact</i> hf (h.symm.trans <i>rfl</i>)</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <b>have</b> hLocal : holomorphicFunctions.holomorphicJacobianDet (<b>fun</b> s =&gt; scaledThetaConstant (g := g) M (f s)) ≠ 0 := <b>by</b></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    <i>intro</i> h0</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    <i>apply</i> hNonzero</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    <i>rw</i> [thetaConeJacobian, normalizedConeJacobian, h0, mul_zero, smul_zero]</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <b>have</b> hconv : Convex ℝ (siegelConeDomain g : Set (SiegelConeIndex g → ℂ)) :=</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    <b>fun</b> x hx y hy a b ha hb hab =&gt; siegelCoordinates_convex hx hy ha hb hab</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <i>exact</i> ⟨f, holomorphicFunctions.algebraicIndependent_lemma hconv.isPreconnected hLocal⟩</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a><b>theorem</b> <a href="../../graph/index.html#13996" title="Show dependencies">thetaCharacteristicData_lemma</a> {M : ℕ} {c : ℝ} (hL : QuotientBound g c M) :</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    Nonempty (ThetaCharacteristicData g M) := <b>by</b></span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  classical</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> hTrdegBound_holds := trdegBound_holds hL</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <i>obtain</i> ⟨f, hf⟩ := exists_frame_4 hL</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <i>obtain</i> ⟨r, l, hind, hint⟩ :=</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    exists_algebraicIndependent (scaledThetaConstant (g := g) M) (multivariateAeval_eq_zero_5 M)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <b>have</b> hle : r ≤ Fintype.card (SiegelConeIndex g) := <b>by</b></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <b>have</b> hmem : ∀ i, ∑ a, (l i a : ℂ) • scaledThetaConstant (g := g) M a ∈ thetaRootOfUnitySInfValue g M := <b>fun</b> i =&gt;</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>      Subalgebra.sum_mem _ <b>fun</b> a _ =&gt; <b>by</b></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>        <i>rw</i> [Rat.cast_smul_eq_qsmul ℂ]</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>        <i>exact</i> Subalgebra.smul_mem _ (mulValue3_mem M a) _</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <b>let</b> v : Fin r → thetaRootOfUnitySInfValue g M := <b>fun</b> i =&gt; ⟨_, hmem i⟩</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <b>have</b> hq : AlgebraicIndependent ℚ v :=</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>      AlgebraicIndependent.of_comp (thetaRootOfUnitySInfValue g M).val</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>        (hind.restrictScalars (K := ℂ) (algebraMap ℚ ℂ).injective)</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    <b>have</b> h1 := hq.cardinalMk_le_trdeg.trans hTrdegBound_holds</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <i>rw</i> [Cardinal.mk_fintype, Fintype.card_fin] at h1</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    exact_mod_cast h1</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <b>have</b> hLe_226 : Fintype.card (SiegelConeIndex g) ≤ r := <b>by</b></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <i>refine</i> adjoin_le_3 (scaledThetaConstant (g := g) M) (<b>fun</b> i =&gt; ∑ j, (l i j : ℂ) • scaledThetaConstant (g := g) M j)</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      (<b>fun</b> i =&gt; ?_) (<b>fun</b> j =&gt; ?_) f hf</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    · <i>exact</i> Subalgebra.sum_mem _ <b>fun</b> a _ =&gt;</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>        Subalgebra.smul_mem _ (Algebra.subset_adjoin (Set.mem_range_self a)) _</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    · <i>obtain</i> ⟨m, Q, -, -, hQ⟩ := hint j</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>      <i>exact</i> ⟨m, Q, hQ⟩</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <b>have</b> hr : Fintype.card (SiegelConeIndex g) = Fintype.card (Fin r) := <b>by</b></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    <i>rw</i> [Fintype.card_fin]</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <i>omega</i></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>  <b>let</b> e : SiegelConeIndex g ≃ Fin r := Fintype.equivOfCardEq hr</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  <i>refine</i> ⟨⟨<b>fun</b> i a =&gt; l (e i) a, hind.comp e e.injective, <b>fun</b> a =&gt; ?_⟩⟩</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  <i>obtain</i> ⟨m, Q, hm, hQ, hQe⟩ := hint a</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  <i>refine</i> ⟨m, <b>fun</b> i =&gt; MvPolynomial.rename e.symm (Q i), hm, <b>fun</b> i =&gt; (hQ i).rename_isHomogeneous, ?_⟩</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <i>rw</i> [← hQe]</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <i>congr</i> 1</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; ?_</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <i>simp</i> only [MvPolynomial.aeval_rename, Function.comp_def, Equiv.apply_symm_apply]</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a></span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a><b>theorem</b> <a href="../../graph/index.html#13997" title="Show dependencies">exists_thetaCharacteristicData_2</a> (h : NatBound_2) (g : ℕ) : ∃ M₀ : ℕ, ∀ M : ℕ, M₀ ≤ M → 0 &lt; M → 4 ∣ M →</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    Nonempty (ThetaCharacteristicData g M) := <b>by</b></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  <i>obtain</i> ⟨c, M₀, hPart3⟩ := exists_quotientBound h g</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  <i>exact</i> ⟨M₀, <b>fun</b> M hM hNonneg_160 h4 =&gt; thetaCharacteristicData_lemma (hPart3 M hM hNonneg_160 h4)⟩</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a></span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a><b>end</b> Arithmetic.AbelianHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

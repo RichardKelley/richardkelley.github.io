@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M14909 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>286 lines</span></div>
+<h1>P.M14909</h1>
+<div class="lean-file"><details class="lean-outline"><summary>13 declarations</summary><ul><li><a href="#L11"><span>11</span>exists_derivation</a></li><li><a href="#L112"><span>112</span>NatDegreeCoeffBound_13</a></li><li><a href="#L115"><span>115</span>NatDegreeCoeffBound_13.mono</a></li><li><a href="#L120"><span>120</span>NatDegreeCoeffBound_13.mul</a></li><li><a href="#L128"><span>128</span>NatDegreeCoeffBound_13.natDegreeCoeffBound_13_holds</a></li><li><a href="#L131"><span>131</span>NatDegreeCoeffBound_13.const</a></li><li><a href="#L135"><span>135</span>NatDegreeCoeffBound_13.pow</a></li><li><a href="#L145"><span>145</span>NatDegreeCoeffBound_13.natDegreeCoeffBound13_mem_2</a></li><li><a href="#L157"><span>157</span>NatDegreeCoeffBound_13.natDegreeCoeffBound13_mem</a></li><li><a href="#L163"><span>163</span>exists_coeff_9</a></li><li><a href="#L196"><span>196</span>exists_functionHasSize</a></li><li><a href="#L249"><span>249</span>exists_functionHasSize_2</a></li><li><a href="#L276"><span>276</span>functionHasSize_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M12419.html" title="Open imported module">P.M12419</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Corollaries.Curves.CoeffLemmas_3</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> NumberField Module Polynomial Arithmetic.V Arithmetic.V.QuantitativeBounds AbcStatement Corollaries.RelativeFrames</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> IntermediateField <b>in</b></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>theorem</b> <a href="../../graph/index.html#12500" title="Show dependencies">exists_derivation</a> {F K : <b>Type</b>} [Field F] [NumberField F] [Field K] [Algebra F K]</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    {P₀ : F[X][X]} {t y : K} (h : IsModel P₀ t y) : ∃ D : Derivation F K K, D t = 1 := <b>by</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  classical</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <b>have</b> : CharZero K := charZero_of_injective_algebraMap (algebraMap F K).injective</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <b>have</b> hfin : FiniteDimensional F⟮t⟯ K :=</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    Module.finite_of_finrank_pos (h.natDegree_eq ▸ h.natDegree_pos)</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  set x : Unit → K := <b>fun</b> _ =&gt; t <b>with</b> hDef</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <b>have</b> hx : AlgebraicIndependent F x := algebraicIndependent_unique_type_iff.mpr h.transcendental</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <b>let</b> auxValue : MvPolynomial Unit F →ₐ[F] TrivSqZeroExt K K :=</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    MvPolynomial.aeval <b>fun</b> _ =&gt; TrivSqZeroExt.inl t + TrivSqZeroExt.inr 1</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <b>have</b> h0 : (TrivSqZeroExt.fstHom F K K).comp auxValue = MvPolynomial.aeval x :=</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    MvPolynomial.algHom_ext <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>      <i>change</i> (auxValue (MvPolynomial.X i)).fst = MvPolynomial.aeval x (MvPolynomial.X i)</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>      <i>simp</i> only [auxValue, MvPolynomial.aeval_X, TrivSqZeroExt.fst_add, TrivSqZeroExt.fst_inl,</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>        TrivSqZeroExt.fst_inr, add_zero, hDef]</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> hEq : ∀ p, (auxValue p).fst = MvPolynomial.aeval x p := <b>fun</b> p =&gt; <b>by</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <i>rw</i> [← h0]; <i>rfl</i></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <b>have</b> hunit : ∀ q : nonZeroDivisors (MvPolynomial Unit F), IsUnit (auxValue q) := <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <i>intro</i> q</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <i>rw</i> [TrivSqZeroExt.isUnit_iff_isUnit_fst, hEq, isUnit_iff_ne_zero]</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <i>intro</i> hq</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <i>exact</i> nonZeroDivisors.coe_ne_zero q (hx (<b>by</b> <i>rw</i> [hq, map_zero]))</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>let</b> σ1 : FractionRing (MvPolynomial Unit F) →+* TrivSqZeroExt K K :=</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    IsLocalization.lift (M := nonZeroDivisors (MvPolynomial Unit F)) (g := auxValue.toRingHom) hunit</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <b>have</b> hσ1 : ∀ p, σ1 (algebraMap (MvPolynomial Unit F) (FractionRing (MvPolynomial Unit F)) p) = auxValue</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>      p :=</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <b>fun</b> p =&gt; IsLocalization.lift_eq _ _</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <b>let</b> e : FractionRing (MvPolynomial Unit F) ≃+* IntermediateField.adjoin F (Set.range x) :=</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    hx.aevalEquivField.toRingEquiv</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <b>have</b> he : ∀ p, (e (algebraMap (MvPolynomial Unit F) (FractionRing (MvPolynomial Unit F)) p) : K) =</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>      MvPolynomial.aeval x p := hx.aevalEquivField_algebraMap_apply_coe</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>let</b> L := IntermediateField.adjoin F (Set.range x)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>let</b> auxValue2 : L →+* TrivSqZeroExt K K := σ1.comp e.symm.toRingHom</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>have</b> hfst : ∀ l : L, (auxValue2 l).fst = l := <b>by</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    <i>intro</i> l</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <i>obtain</i> ⟨a, <i>rfl</i>⟩ := e.surjective l</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <b>have</b> key : (TrivSqZeroExt.fstHom F K K).toRingHom.comp σ1 = L.val.toRingHom.comp e.toRingHom :=</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>        <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      <i>refine</i> IsLocalization.ringHom_ext (nonZeroDivisors (MvPolynomial Unit F))</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>          (RingHom.ext <b>fun</b> p =&gt; ?_)</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>      <i>change</i> (σ1 (algebraMap _ _ p)).fst = ((e (algebraMap _ _ p) : L) : K)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>      <i>rw</i> [hσ1, hEq, he]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>change</i> (σ1 (e.symm (e a))).fst = ((e a : L) : K)</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    <i>rw</i> [RingEquiv.symm_apply_apply]</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <i>exact</i> RingHom.congr_fun key a</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> hMem : ∀ (p : MvPolynomial Unit F) (z : K) (hz : z ∈ L), MvPolynomial.aeval x p = z →</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      auxValue2 ⟨z, hz⟩ = auxValue p := <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    <i>intro</i> p z hz hpz</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <b>have</b> : e.symm ⟨z, hz⟩ = algebraMap (MvPolynomial Unit F) (FractionRing (MvPolynomial Unit F)) p</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>        := <b>by</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      <i>rw</i> [RingEquiv.symm_apply_eq]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      <i>exact</i> Subtype.ext ((he p).trans hpz).symm</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    <i>change</i> σ1 (e.symm _) = _</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>rw</i> [this, hσ1]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> hEq2 : L = F⟮t⟯ := <b>by</b></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <i>change</i> IntermediateField.adjoin F (Set.range x) = IntermediateField.adjoin F {t}</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>rw</i> [hDef, Set.range_const]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <b>have</b> : FiniteDimensional L K := <b>by</b> <i>rw</i> [hEq2]; <i>exact</i> hfin</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>have</b> : Algebra.IsAlgebraic L K := Algebra.IsAlgebraic.of_finite L K</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>have</b> : Algebra.IsSeparable L K := Algebra.IsAlgebraic.isSeparable_of_perfectField</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> : Algebra.FormallyEtale L K := Algebra.FormallyEtale.of_isSeparable L K</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>let</b> : Algebra L (TrivSqZeroExt K K) := auxValue2.toAlgebra</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <b>let</b> π : TrivSqZeroExt K K →ₐ[L] K :=</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    { (TrivSqZeroExt.fstHom F K K).toRingHom <b>with</b> commutes' := <b>fun</b> l =&gt; hfst l }</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>have</b> hπ : Function.Surjective π := <b>fun</b> z =&gt; ⟨TrivSqZeroExt.inl z, <i>rfl</i>⟩</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> hLocal : IsNilpotent (RingHom.ker π) := <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    <i>refine</i> ⟨2, ?_⟩</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>rw</i> [pow_two, Ideal.zero_eq_bot, eq_bot_iff, Ideal.mul_le]</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>intro</i> a ha b hb</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>rw</i> [RingHom.mem_ker] at ha hb</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <i>change</i> a.fst = 0 at ha</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>change</i> b.fst = 0 at hb</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>rw</i> [Ideal.mem_bot]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>ext</i> &lt;;&gt; <i>simp</i> [ha, hb]</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>let</b> σ : K →ₐ[L] TrivSqZeroExt K K :=</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    Algebra.FormallySmooth.liftOfSurjective (AlgHom.id L K) π hπ hLocal</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <b>have</b> hσ : ∀ z, (σ z).fst = z := <b>fun</b> z =&gt; Algebra.FormallySmooth.liftOfSurjective_apply _ π hπ</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>      hLocal z</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <b>have</b> hMem2 : ∀ (z : K) (hz : z ∈ L), σ z = auxValue2 ⟨z, hz⟩ := <b>fun</b> z hz =&gt; σ.commutes ⟨z, hz⟩</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  <b>have</b> hconst : ∀ c : F, σ (algebraMap F K c) = TrivSqZeroExt.inl (algebraMap F K c) := <b>by</b></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>intro</i> c</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <b>have</b> hMem3 : algebraMap F K c ∈ L := L.algebraMap_mem c</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>rw</i> [hMem2 _ hMem3, hMem (MvPolynomial.C c) _ hMem3 (MvPolynomial.aeval_C _ _)]</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>simp</i> only [auxValue, MvPolynomial.aeval_C]</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>rfl</i></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>let</b> f : K →ₗ[F] K :=</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    { toFun := <b>fun</b> z =&gt; (σ z).snd</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      map_add' := <b>fun</b> a b =&gt; <b>by</b> <i>simp</i></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>      map_smul' := <b>fun</b> c z =&gt; <b>by</b></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>        <i>rw</i> [Algebra.smul_def, map_mul, hconst, RingHom.id_apply, Algebra.smul_def]</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>        <i>simp</i> [TrivSqZeroExt.snd_mul, smul_eq_mul] }</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <i>refine</i> ⟨Derivation.mk' f <b>fun</b> a b =&gt; ?_, ?_⟩</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  · <i>simp</i> [f, TrivSqZeroExt.snd_mul, hσ, smul_eq_mul]</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>ring</i></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  · <b>have</b> hxL : t ∈ L := IntermediateField.subset_adjoin _ _ ⟨(), <i>rfl</i>⟩</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <i>change</i> (σ t).snd = 1</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <i>rw</i> [hMem2 t hxL, hMem (MvPolynomial.X ()) t hxL (MvPolynomial.aeval_X _ _)]</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>simp</i> only [auxValue, MvPolynomial.aeval_X, TrivSqZeroExt.snd_add, TrivSqZeroExt.snd_inl,</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>      TrivSqZeroExt.snd_inr, zero_add]</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#12501" title="Show dependencies">NatDegreeCoeffBound_13</a> {F : <b>Type</b>} [Field F] (A : F[X][X]) (a b : ℕ) : <b>Prop</b> :=</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  A.natDegree ≤ b ∧ ∀ i, (A.coeff i).natDegree ≤ a</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12502" title="Show dependencies">NatDegreeCoeffBound_13.mono</a> {F : <b>Type</b>} [Field F] {A : F[X][X]} {a b a' b' : ℕ}</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    (h : NatDegreeCoeffBound_13 A a b)</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    (ha : a ≤ a') (hb : b ≤ b') : NatDegreeCoeffBound_13 A a' b' :=</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  ⟨h.1.trans hb, <b>fun</b> i =&gt; (h.2 i).trans ha⟩</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12503" title="Show dependencies">NatDegreeCoeffBound_13.mul</a> {F : <b>Type</b>} [Field F] {A B : F[X][X]} {a b a' b' : ℕ}</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    (hA : NatDegreeCoeffBound_13 A a b)</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    (hB : NatDegreeCoeffBound_13 B a' b') : NatDegreeCoeffBound_13 (A * B) (a + a') (b + b') := <b>by</b></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>refine</i> ⟨natDegree_mul_le.trans (add_le_add hA.1 hB.1), <b>fun</b> k =&gt; ?_⟩</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <i>rw</i> [coeff_mul]</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>exact</i> natDegree_sum_le_of_forall_le _ _ <b>fun</b> x _ =&gt; natDegree_mul_le.trans</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      (add_le_add (hA.2 _) (hB.2 _))</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12504" title="Show dependencies">NatDegreeCoeffBound_13.natDegreeCoeffBound_13_holds</a> {F : <b>Type</b>} [Field F] : NatDegreeCoeffBound_13 (1 : F[X][X]) 0 0 :=</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  ⟨<b>by</b> <i>simp</i>, <b>fun</b> i =&gt; <b>by</b> <i>rw</i> [coeff_one]; split_ifs &lt;;&gt; <i>simp</i>⟩</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12505" title="Show dependencies">NatDegreeCoeffBound_13.const</a> {F : <b>Type</b>} [Field F] (b : F[X]) : NatDegreeCoeffBound_13 (Polynomial.C b)</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    b.natDegree 0 :=</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  ⟨<b>by</b> <i>simp</i>, <b>fun</b> i =&gt; <b>by</b> <i>rw</i> [coeff_C]; split_ifs &lt;;&gt; <i>simp</i>⟩</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12506" title="Show dependencies">NatDegreeCoeffBound_13.pow</a> {F : <b>Type</b>} [Field F] {A : F[X][X]} {a b : ℕ} (h : NatDegreeCoeffBound_13 A a b)</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    (n : ℕ) :</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    NatDegreeCoeffBound_13 (A ^ n) (n * a) (n * b) := <b>by</b></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <i>induction</i> n <b>with</b></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  | zero =&gt; <i>simpa</i> using NatDegreeCoeffBound_13.natDegreeCoeffBound_13_holds</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  | succ n ih =&gt;</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <i>rw</i> [pow_succ]</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <b>have</b> := ih.mul h</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>rwa</i> [<b>show</b> (n + 1) * a = n * a + a <b>by</b> <i>ring</i>, <b>show</b> (n + 1) * b = n * b + b <b>by</b> <i>ring</i>]</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12507" title="Show dependencies">NatDegreeCoeffBound_13.natDegreeCoeffBound13_mem_2</a> {F ι : <b>Type</b>} [Field F] (s : Finset ι) (A : ι → F[X][X]) (a b : ℕ)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    (h : ∀ i ∈ s, NatDegreeCoeffBound_13 (A i) a b) : NatDegreeCoeffBound_13 (∏ i ∈ s, A i) (s.card * a) (s.card * b) := <b>by</b></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  classical</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  | empty =&gt; <i>simpa</i> using NatDegreeCoeffBound_13.natDegreeCoeffBound_13_holds</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  | insert j s hj ih =&gt;</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>rw</i> [Finset.prod_insert hj, Finset.card_insert_of_notMem hj]</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <b>have</b> := (h j (Finset.mem_insert_self _ _)).mul</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>        (ih <b>fun</b> i hi =&gt; h i (Finset.mem_insert_of_mem hi))</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    <i>rwa</i> [<b>show</b> (s.card + 1) * a = a + s.card * a <b>by</b> <i>ring</i>, <b>show</b> (s.card + 1) * b = b + s.card * b <b>by</b></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>        <i>ring</i>]</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a></span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12508" title="Show dependencies">NatDegreeCoeffBound_13.natDegreeCoeffBound13_mem</a> {F ι : <b>Type</b>} [Field F] (s : Finset ι) (A : ι → F[X][X]) {a b : ℕ}</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    (h : ∀ i ∈ s, NatDegreeCoeffBound_13 (A i) a b) : NatDegreeCoeffBound_13 (∑ i ∈ s, A i) a b :=</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  ⟨natDegree_sum_le_of_forall_le _ _ <b>fun</b> i hi =&gt; (h i hi).1, <b>fun</b> k =&gt; <b>by</b></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <i>rw</i> [finsetSum_coeff]</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>exact</i> natDegree_sum_le_of_forall_le _ _ <b>fun</b> i hi =&gt; (h i hi).2 k⟩</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a></span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12509" title="Show dependencies">exists_coeff_9</a> {F : <b>Type</b>} [Field F] [NumberField F] (A : F[X][X]) (B : F[X])</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    (H₀ : ℝ) :</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    ∃ H' ≥ H₀, (∀ i j, ht ((A.coeff i).coeff j) ≤ H') ∧ ∀ j, ht (B.coeff j) ≤ H' := <b>by</b></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  classical</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  set S₁ := ∑ i ∈ A.support, ∑ j ∈ (A.coeff i).support, |ht ((A.coeff i).coeff j)|</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>  set S₂ := ∑ j ∈ B.support, |ht (B.coeff j)|</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  <b>have</b> h1 : 0 ≤ S₁ := Finset.sum_nonneg <b>fun</b> _ _ =&gt; Finset.sum_nonneg <b>fun</b> _ _ =&gt; abs_nonneg _</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  <b>have</b> h2 : 0 ≤ S₂ := Finset.sum_nonneg <b>fun</b> _ _ =&gt; abs_nonneg _</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  <b>have</b> h0 := abs_nonneg (ht (0 : F))</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <b>have</b> hEq := le_abs_self (ht (0 : F))</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <b>have</b> hH := abs_nonneg H₀</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <i>refine</i> ⟨|H₀| + |ht (0 : F)| + S₁ + S₂, <b>by</b> <i>linarith</i> [le_abs_self H₀], <b>fun</b> i j =&gt; ?_, <b>fun</b> j =&gt; ?_⟩</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  · by_cases hi : i ∈ A.support</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    · by_cases hj : j ∈ (A.coeff i).support</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>      · <b>have</b> : |ht ((A.coeff i).coeff j)| ≤ S₁ :=</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>          <i>calc</i> _ ≤ ∑ j ∈ (A.coeff i).support, |ht ((A.coeff i).coeff j)| :=</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>                Finset.single_le_sum (f := <b>fun</b> j =&gt; |ht ((A.coeff i).coeff j)|)</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>                  (<b>fun</b> _ _ =&gt; abs_nonneg _) hj</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>            _ ≤ S₁ := Finset.single_le_sum</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>                (f := <b>fun</b> i =&gt; ∑ j ∈ (A.coeff i).support, |ht ((A.coeff i).coeff j)|)</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>                (<b>fun</b> _ _ =&gt; Finset.sum_nonneg <b>fun</b> _ _ =&gt; abs_nonneg _) hi</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>        <i>linarith</i> [le_abs_self (ht ((A.coeff i).coeff j))]</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>      · <i>rw</i> [Polynomial.notMem_support_iff.mp hj]</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>        <i>linarith</i></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    · <i>rw</i> [Polynomial.notMem_support_iff.mp hi, Polynomial.coeff_zero]</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>      <i>linarith</i></span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>  · by_cases hj : j ∈ B.support</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    · <b>have</b> : |ht (B.coeff j)| ≤ S₂ :=</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>        Finset.single_le_sum (f := <b>fun</b> j =&gt; |ht (B.coeff j)|) (<b>fun</b> _ _ =&gt; abs_nonneg _) hj</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>      <i>linarith</i> [le_abs_self (ht (B.coeff j))]</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    · <i>rw</i> [Polynomial.notMem_support_iff.mp hj]</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>      <i>linarith</i></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a></span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a><b>theorem</b> <a href="../../graph/index.html#12510" title="Show dependencies">exists_functionHasSize</a> {F K : <b>Type</b>} [Field F] [NumberField F] [Field K] [Algebra F K] {t y : K} {g D : ℕ}</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    {ψ : <b>Type</b>} [Fintype ψ] (Ψ : ψ → K) (hΨ : ∀ f, ∃ H, FunctionHasSize F t y g H (Ψ f)) (q : MvPolynomial ψ F)</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    (hq : q.totalDegree ≤ D) (H₀ : ℝ) :</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    ∃ H' ≥ H₀, FunctionHasSize F t y ((Fintype.card ψ + 1) * (D + 1) * (g + 1)) H' (MvPolynomial.aeval Ψ q) :=</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>        <b>by</b></span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>  classical</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>  <i>simp</i> only [FunctionHasSize] at hΨ</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>  choose H₁ A₁ B₁ hB₁ hA₁ hLocal2 _ _ heq using hΨ</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>  set c := Fintype.card ψ</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  set n := (c + 1) * (D + 1) * (g + 1)</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <b>have</b> hMem4 : ∀ m ∈ q.support, ∀ f, m f ≤ D := <b>fun</b> m hm f =&gt;</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    (MvPolynomial.monomial_le_degreeOf f hm).trans</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>        ((MvPolynomial.degreeOf_le_totalDegree q f).trans hq)</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>  <b>have</b> hn : c * (D * g) ≤ n := <b>by</b></span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    <i>rw</i> [← mul_assoc]</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    <i>exact</i> Nat.mul_le_mul (Nat.mul_le_mul (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>)) (<b>by</b> <i>omega</i>)</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  set B : F[X] := ∏ f, B₁ f ^ D</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  set A : F[X][X] := ∑ m ∈ q.support, Polynomial.C (Polynomial.C (q.coeff m)) *</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>    ∏ f, (A₁ f ^ m f * Polynomial.C (B₁ f) ^ (D - m f))</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <i>obtain</i> ⟨H', hPart, hPart2, hPart3⟩ := exists_coeff_9 A B H₀</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>  <i>refine</i> ⟨H', hPart, A, B, ?_, ?_, ?_, hPart2, hPart3, ?_⟩</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  · <i>exact</i> Finset.prod_ne_zero_iff.mpr <b>fun</b> f _ =&gt; pow_ne_zero _ (hB₁ f)</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>  · <b>have</b> hfac : ∀ m ∈ q.support, ∀ f,</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>        NatDegreeCoeffBound_13 (A₁ f ^ m f * Polynomial.C (B₁ f) ^ (D - m f)) (D * g) (D * g) := <b>by</b></span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>      <i>intro</i> m hm f</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>      <b>have</b> h1 : NatDegreeCoeffBound_13 (A₁ f) g g := ⟨(hA₁ f).1, (hA₁ f).2⟩</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>      <b>have</b> h2 := (h1.pow (m f)).mul</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>          (((NatDegreeCoeffBound_13.const (B₁ f)).mono (hLocal2 f) le_rfl).pow (D - m f))</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>      <i>refine</i> h2.mono ?_ ?_</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>      · <i>rw</i> [← add_mul, Nat.add_sub_cancel' (hMem4 m hm f)]</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>      · <i>nlinarith</i> [hMem4 m hm f]</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    <b>have</b> hsum : NatDegreeCoeffBound_13 A (c * (D * g)) (c * (D * g)) := <b>by</b></span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>      <i>refine</i> NatDegreeCoeffBound_13.natDegreeCoeffBound13_mem _ _ <b>fun</b> m hm =&gt; ?_</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>      <b>have</b> := ((NatDegreeCoeffBound_13.const (Polynomial.C (q.coeff m))).mono (a' := 0) (<b>by</b> <i>simp</i>) le_rfl).mul</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>        (NatDegreeCoeffBound_13.natDegreeCoeffBound13_mem_2 Finset.univ _ _ _ (<b>fun</b> f _ =&gt; hfac m hm f))</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>      <i>simpa</i> [c] using this</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    <i>exact</i> ⟨hsum.1.trans hn, <b>fun</b> i =&gt; (hsum.2 i).trans hn⟩</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  · <i>refine</i> le_trans (natDegree_prod_le _ _) ((Finset.sum_le_sum <b>fun</b> f _ =&gt; natDegree_pow_le.trans</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>      (Nat.mul_le_mul_left D (hLocal2 f))).trans ?_)</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    <i>simp</i> only [Finset.sum_const, Finset.card_univ, smul_eq_mul]</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>    <i>exact</i> hn</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>  · <i>rw</i> [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq', Finset.mul_sum]</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    <i>simp</i> only [A, eval₂_finsetSum, eval₂_mul, eval₂_C, Polynomial.eval₂_finsetProd, eval₂_pow]</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> m hm =&gt; ?_</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    <i>simp</i> only [B, map_prod, map_pow, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_C]</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>    <i>simp</i> only [AlgHom.toRingHom_eq_coe] at heq</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>    <i>simp</i> only [← heq]</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    <b>have</b> hD : ∀ f, aeval t (B₁ f) ^ D = aeval t (B₁ f) ^ m f * aeval t (B₁ f) ^ (D - m f) := <b>fun</b> f</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>        =&gt; <b>by</b></span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>      <i>rw</i> [← pow_add, Nat.add_sub_cancel' (hMem4 m hm f)]</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>    <i>simp</i> only [hD, mul_pow, Finset.prod_mul_distrib]</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>    <i>ring</i></span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a></span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a><b>theorem</b> <a href="../../graph/index.html#12511" title="Show dependencies">exists_functionHasSize_2</a> {F K : <b>Type</b>} [Field F] [NumberField F] [Field K] [Algebra F K] (t y : K) :</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>    ∃ H, FunctionHasSize F t y 1 H t := <b>by</b></span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>  <b>have</b> hZero : ∀ v : F, (v = 0 ∨ v = 1) → ht v ≤ |ht (0 : F)| + |ht (1 : F)| := <b>by</b></span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>    <i>rintro</i> v (<i>rfl</i> | <i>rfl</i>)</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>    · <i>exact</i> (le_abs_self _).trans (le_add_of_nonneg_right (abs_nonneg _))</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>    · <i>exact</i> (le_abs_self _).trans (le_add_of_nonneg_left (abs_nonneg _))</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>  <i>refine</i> ⟨|ht (0 : F)| + |ht (1 : F)|, Polynomial.C Polynomial.X, 1, one_ne_zero,</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>      ⟨?_, <b>fun</b> i =&gt; ?_⟩, ?_,</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>    <b>fun</b> i j =&gt; hZero _ ?_, <b>fun</b> j =&gt; hZero _ ?_, ?_⟩</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>  · <i>simp</i></span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>  · <i>rw</i> [Polynomial.coeff_C]</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>    split_ifs</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>    · <i>exact</i> (natDegree_X_le).trans le_rfl</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>    · <i>simp</i></span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>  · <i>simp</i></span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>  · <i>rw</i> [Polynomial.coeff_C]</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>    split_ifs</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>    · <i>rw</i> [Polynomial.coeff_X]</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>      split_ifs &lt;;&gt; <i>simp</i></span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>    · <i>simp</i></span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>  · <i>rw</i> [Polynomial.coeff_one]</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>    split_ifs &lt;;&gt; <i>simp</i></span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>  · <i>simp</i></span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a></span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a></span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a><b>section</b> Mono</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a><b>variable</b> {F K : <b>Type</b>} [Field F] [NumberField F] [Field K] [Algebra F K]</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a><b>theorem</b> <a href="../../graph/index.html#12512" title="Show dependencies">functionHasSize_holds</a> {t y f : K} {g g' : ℕ} {H H' : ℝ} (h : FunctionHasSize F t y g H f) (hg : g ≤ g')</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>    (hH : H ≤ H') :</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>    FunctionHasSize F t y g' H' f := <b>by</b></span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>  <i>obtain</i> ⟨A, B, hB, ⟨h1, h2⟩, h3, h4, h5, hLe_1842⟩ := h</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>  <i>exact</i> ⟨A, B, hB, ⟨h1.trans hg, <b>fun</b> i =&gt; (h2 i).trans hg⟩, h3.trans hg, <b>fun</b> i j =&gt; (h4 i j).trans</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>      hH,</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>    <b>fun</b> j =&gt; (h5 j).trans hH, hLe_1842⟩</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a></span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a><b>end</b> Mono</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a></span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a><b>end</b> Corollaries.Curves.CoeffLemmas_3</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M03675 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>127 lines</span></div>
+<h1>P.M03675</h1>
+<div class="lean-file"><details class="lean-outline"><summary>12 declarations</summary><ul><li><a href="#L15"><span>15</span>update_lemma_13</a></li><li><a href="#L26"><span>26</span>update_lemma_3</a></li><li><a href="#L30"><span>30</span>update_eq_22</a></li><li><a href="#L38"><span>38</span>LogFilterLaws_2</a></li><li><a href="#L50"><span>50</span>filterLog_le</a></li><li><a href="#L53"><span>53</span>filterBound_lemma_3</a></li><li><a href="#L61"><span>61</span>LogFilterLaws_2.log_lemma_23</a></li><li><a href="#L67"><span>67</span>LogFilterLaws_2.eventually_add_log_le</a></li><li><a href="#L72"><span>72</span>LogFilterLaws_2.baseChangeLog_lemma_6</a></li><li><a href="#L87"><span>87</span>LogFilterLaws_2.baseChangeUpdate_lemma</a></li><li><a href="#L94"><span>94</span>baseChangeUpdate_eq_2</a></li><li><a href="#L111"><span>111</span>update_eq_5</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M87171.html" title="Open imported module">P.M87171</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> Filter Topology Asymptotics MeasureTheory</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> <b>scoped</b> NNReal BigOperators</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>namespace</b> EntropyGeometry.AsymptoticFiltrations.UpdateLemmas</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> Function (update update_self update_of_ne update_idem update_comm)</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>variable</b> {R : AsymptoticScale} {ρ : <b>Type</b>} [Fintype ρ] [DecidableEq ρ] {V : ρ → IntegerRandomSequence} {z : ρ → ℕ → ℝ}</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>theorem</b> <a href="../../graph/index.html#3072" title="Show dependencies">update_lemma_13</a> (h : R.TotalVariationCondition V z) (α : ρ) (f : ℕ → (ρ → ℤ) → ℤ) (hf : ∀ i, DependsOn (f i) {α}ᶜ)</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    {s : ℕ → ℝ} (hs : R.UnitCondition (<b>fun</b> i ω =&gt; f i <b>fun</b> β =&gt; V β i ω) s)</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    (hle : ∀ᶠ i <b>in</b> (R.U : Filter ℕ), s i + Real.log (R.J i) ≤ z α i) :</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    R.TotalVariationCondition (update V α <b>fun</b> i ω =&gt; V α i ω + f i <b>fun</b> β =&gt; V β i ω) z := <b>by</b></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>refine</i> (AsymptoticScale.update_lemma h α f hf ⟨1, AsymptoticScale.FilterCondition.mono' hs.withinTowerExp_lemma (Eventually.of_forall <b>fun</b> _ =&gt; measureReal_nonneg) ?_⟩).1</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>filter_upwards</i> [hle, AsymptoticScale.tendstoFilter_lemma.eventually_gt_atTop 0] <b>with</b> i hi hThreshold</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <b>have</b> small : Real.exp (s i) ≤ 1 * Real.exp (z α i) / R.J i := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    <i>rw</i> [one_mul, le_div_iff₀ hThreshold, ← Real.exp_log hThreshold, ← Real.exp_add]</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <i>exact</i> Real.exp_le_exp.2 hi</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>exact</i> measureReal_mono <b>fun</b> ω hω =&gt; small.trans_lt hω</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a><b>theorem</b> <a href="../../graph/index.html#3073" title="Show dependencies">update_lemma_3</a> (h : R.TotalVariationCondition V z) {α γ : ρ} (hContradiction : α ≠ γ)</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    (hle : ∀ᶠ i <b>in</b> (R.U : Filter ℕ), z γ i + Real.log (R.J i) ≤ z α i) : R.TotalVariationCondition (update V α (V α + V γ)) z :=</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  update_lemma_13 h α (<b>fun</b> _ x =&gt; x γ) (<b>fun</b> _ _ _ e =&gt; e γ hContradiction.symm) (h.baseChange_lemma γ) hle</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>theorem</b> <a href="../../graph/index.html#3074" title="Show dependencies">update_eq_22</a> (W : RenamingSequenceConeData R) (h : RenamingSequenceConeData.UnitConditionCondition R V) {α γ : ρ} (hContradiction : α ≠ γ)</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    (hs : ∃ s, R.UnitCondition (V α + V γ) s) {b : ρ × Fin R.n → ℝ≥0}</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    (hb : ∀ l, centeredStepValue (<b>fun</b> j =&gt; b (α, j)) l ≤ centeredStepValue (<b>fun</b> j =&gt; b (γ, j)) l) :</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    W.K (update V α (V α + V γ)) b = W.K V b := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <b>have</b> := W.update_eq V α γ 1 1 b hContradiction h.1 h.2 (AsymptoticScale.filterExpBound_lemma 1) (AsymptoticScale.filterExpBound_lemma 1)</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    (Eventually.of_forall <b>fun</b> _ =&gt; one_ne_zero) (<b>by</b> <i>simpa</i> only [one_smul] using hs) hb</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>simpa</i> only [one_smul] using this</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a><b>structure</b> <a href="../../graph/index.html#3075" title="Show dependencies">LogFilterLaws_2</a> (R : AsymptoticScale) (u : ℕ → ℕ) (z : ρ → ℕ → ℝ) (α p q γ : ρ) : <b>Prop</b> <b>where</b></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  auxField_512 : α ≠ p</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  auxField_305 : α ≠ q</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  auxField_758 : α ≠ γ</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  quotientValue_3 : p ≠ q</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  auxField_17 : q ≠ γ</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  pair : ∀ᶠ i <b>in</b> (R.U : Filter ℕ), z p i = z q i + 2 * Real.log (R.J i) ∧ Real.log (u i) + Real.log (R.J i) ≤ z q i</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  top : ∀ᶠ i <b>in</b> (R.U : Filter ℕ), z p i + Real.log (u i) + Real.log (R.J i) ≤ z α i</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  low : ∀ᶠ i <b>in</b> (R.U : Filter ℕ), z γ i + Real.log (R.J i) ≤ z q i</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a><b>variable</b> {u : ℕ → ℕ} {α p q γ : ρ}</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a><b>theorem</b> <a href="../../graph/index.html#3076" title="Show dependencies">filterLog_le</a> : ∀ᶠ i <b>in</b> (R.U : Filter ℕ), 0 ≤ Real.log (R.J i) :=</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  (AsymptoticScale.tendstoFilter_lemma.eventually_ge_atTop 1).mono <b>fun</b> _ hThreshold =&gt; Real.log_nonneg hThreshold</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a><b>theorem</b> <a href="../../graph/index.html#3077" title="Show dependencies">filterBound_lemma_3</a> {x y w : ℕ → ℝ} (hy : R.FilterBound y) (hw : R.FilterBound w)</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    (h : ∀ᶠ i <b>in</b> (R.U : Filter ℕ), y i ≤ x i ∧ x i ≤ w i) : R.FilterBound x := <b>by</b></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>obtain</i> ⟨c, hc, hw⟩ := hw.2</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <i>refine</i> ⟨?_, c, hc, ?_⟩</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  · <i>filter_upwards</i> [hy.1, h] <b>with</b> i h₁ h₂ using h₁.trans h₂.1</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  · <i>filter_upwards</i> [hw, h] <b>with</b> i h₁ h₂ using h₂.2.trans h₁</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>omit [DecidableEq ρ] <b>in</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a><b>theorem</b> <a href="../../graph/index.html#3078" title="Show dependencies">LogFilterLaws_2.log_lemma_23</a> (s : LogFilterLaws_2 R u z α p q γ) (h : R.TotalVariationCondition V z) : R.FilterBound <b>fun</b> i =&gt; z p i + Real.log (u i) := <b>by</b></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>refine</i> filterBound_lemma_3 (h.2.1 p) (h.2.1 α) ?_</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>filter_upwards</i> [s.top, filterLog_le] <b>with</b> i h₁ h₂</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>exact</i> ⟨le_add_of_nonneg_right (Real.log_natCast_nonneg _), <b>by</b> <i>linarith</i>⟩</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>omit [Fintype ρ] [DecidableEq ρ] <b>in</b></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a><b>theorem</b> <a href="../../graph/index.html#3079" title="Show dependencies">LogFilterLaws_2.eventually_add_log_le</a> (s : LogFilterLaws_2 R u z α p q γ) : ∀ᶠ i <b>in</b> (R.U : Filter ℕ), z γ i + Real.log (R.J i) ≤ z α i := <b>by</b></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <i>filter_upwards</i> [s.pair, s.top, s.low, filterLog_le] <b>with</b> i h₁ h₂ h₃ h₄</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>linarith</i> [h₁.1, Real.log_natCast_nonneg (u i)]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>omit [DecidableEq ρ] <b>in</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a><b>theorem</b> <a href="../../graph/index.html#3080" title="Show dependencies">LogFilterLaws_2.baseChangeLog_lemma_6</a> (s : LogFilterLaws_2 R u z α p q γ) (hu : (FinData.inf u).Admissible R) (h : R.TotalVariationCondition V z) :</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    R.UnitCondition (baseChangeAux u • V p + V q) <b>fun</b> i =&gt; z p i + Real.log (u i) := <b>by</b></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>let</b> e : Unit ⊕ Unit ⊕ Empty ↪ ρ := ⟨Sum.elim (<b>fun</b> _ =&gt; p) (Sum.elim (<b>fun</b> _ =&gt; q) Empty.elim), <b>by</b></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    <i>rintro</i> (_ | _ | ⟨⟨⟩⟩) (_ | _ | ⟨⟨⟩⟩) e</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>exacts</i> [<i>rfl</i>, absurd e s.quotientValue_3, absurd e.symm s.quotientValue_3, <i>rfl</i>]⟩</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> applySignMapsValue : R.LogFilterLaws (<b>fun</b> _ : Unit =&gt; V p) (<b>fun</b> _ =&gt; V q) (Empty.elim : Empty → IntegerRandomSequence) (z p) (z q) Empty.elim u :=</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    { auxField_23 := <b>by</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>        convert h.comp e using 1 &lt;;&gt; <i>funext</i> k &lt;;&gt; <i>rcases</i> k <b>with</b> _ | _ | ⟨⟨⟩⟩ &lt;;&gt; <i>rfl</i></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>      filterField := s.pair.mono <b>fun</b> _ h =&gt; h.1</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      logField_7 := hu.1.and (s.pair.mono <b>fun</b> _ h =&gt; h.2)</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>      depth := hu.2.2 u <i>rfl</i></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>      auxField_376 := h.2.1 q</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>      size := s.log_lemma_23 h }</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <i>exact</i> applySignMapsValue.baseChangeLog_lemma ()</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a><b>theorem</b> <a href="../../graph/index.html#3081" title="Show dependencies">LogFilterLaws_2.baseChangeUpdate_lemma</a> (s : LogFilterLaws_2 R u z α p q γ) (hu : (FinData.inf u).Admissible R) (h : R.TotalVariationCondition V z) :</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    R.TotalVariationCondition (update V α (V α + (baseChangeAux u • V p + V q))) z :=</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  update_lemma_13 h α (<b>fun</b> i x =&gt; u i * x p + x q) (<b>fun</b> _ _ _ e =&gt; <b>by</b> <i>simp</i> only [e p s.auxField_512.symm, e q s.auxField_305.symm])</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    (s.baseChangeLog_lemma_6 hu h) s.top</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a><b>variable</b> {a b c : ℕ → ℕ} (W : IntegerRandomSequenceData R a b c) {w : ρ × Fin R.n → ℝ≥0}</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a><b>theorem</b> <a href="../../graph/index.html#3082" title="Show dependencies">baseChangeUpdate_eq_2</a> (hn : 0 &lt; R.n) (hu : (FinData.inf u).Admissible R) (s : LogFilterLaws_2 R u z α p q γ) (h : R.TotalVariationCondition V z)</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    (hpq : CenteredStepValueBound (<b>fun</b> j =&gt; w (p, j)) <b>fun</b> j =&gt; w (q, j)) (hEq : ∀ j, w (α, j) = w (p, j)) :</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    W.ν (.inf u) (W.K (update V α (V α + (baseChangeAux u • V p + V q))) w) = W.ν (.inf u) (W.K V w) := <b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <b>have</b> h' := s.baseChangeUpdate_lemma hu h</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <b>have</b> hStep := W.update_eq_12 hn hu (hu.2.2 u <i>rfl</i>) h s.quotientValue_3 s.pair (s.log_lemma_23 h) w hpq</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>have</b> back := W.update_eq_12 hn hu (hu.2.2 u <i>rfl</i>) h' s.quotientValue_3 s.pair (s.log_lemma_23 h) w hpq</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <b>have</b> unitValue : RenamingSequenceConeData.UnitConditionCondition R (update V p (baseChangeAux u • V p + V q)) := <b>by</b></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <b>have</b> := (RenamingSequenceConeData.UnitConditionCondition.unitConditionCondition_holds h).updateValue s.quotientValue_3 (β := baseChangeAux u) (χ := 1) hu.2.1</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      (hu.1.mono <b>fun</b> i hi =&gt; Int.natCast_ne_zero.2 (two_pos.trans_le hi).ne')</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>      ⟨_, <b>by</b> <i>simpa</i> only [one_smul] using s.baseChangeLog_lemma_6 hu h⟩</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>simpa</i> only [one_smul] using this</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>have</b> flat := update_eq_22 W.toRenamingSequenceConeData unitValue s.auxField_512 (b := w)</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    ⟨_, <b>by</b> <i>simpa</i> only [update_self, update_of_ne s.auxField_512] using h'.baseChange_lemma α⟩ <b>fun</b> l =&gt; <b>by</b> <i>simp</i> only [hEq, le_refl]</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <i>simp</i> only [FinData.integerRandomSequenceValue_2, update_of_ne s.auxField_512.symm, update_of_ne s.auxField_305.symm] at hStep back</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>rw</i> [update_self, update_of_ne s.auxField_512, update_comm s.auxField_512.symm] at flat</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <i>rw</i> [← back, flat, hStep]</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a><b>theorem</b> <a href="../../graph/index.html#3083" title="Show dependencies">update_eq_5</a> (hn : 0 &lt; R.n) (hu : (FinData.inf u).Admissible R) (s : LogFilterLaws_2 R u z α p q γ) (h : R.TotalVariationCondition V z)</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    (hpq : CenteredStepValueBound (<b>fun</b> j =&gt; w (p, j)) <b>fun</b> j =&gt; w (q, j)) (hEq : ∀ j, w (α, j) = w (p, j))</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    (hEq2 : ∀ j, w (q, j) = w (γ, j)) :</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    W.ν (.inf u) (W.K (update V α (V α + V γ)) w) = W.ν (.inf u) (W.K V w) := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <b>have</b> low : ∀ {V' : ρ → IntegerRandomSequence}, R.TotalVariationCondition V' z → W.K (update V' q (V' q + V' γ)) w = W.K V' w := <b>fun</b> h' =&gt;</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    update_eq_22 W.toRenamingSequenceConeData (.unitConditionCondition_holds h') s.auxField_17</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>      ⟨_, <b>by</b> <i>simpa</i> only [update_self] using (update_lemma_3 h' s.auxField_17 s.low).baseChange_lemma q⟩ <b>fun</b> l =&gt; <b>by</b> <i>simp</i> only [hEq2, le_refl]</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <b>have</b> h' := update_lemma_3 h s.auxField_758 s.eventually_add_log_le</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <i>rw</i> [← baseChangeUpdate_eq_2 W hn hu s h' hpq hEq, ← low (s.baseChangeUpdate_lemma hu h'), ← low h,</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    ← baseChangeUpdate_eq_2 W hn hu s (update_lemma_3 h s.auxField_17 s.low) hpq hEq]</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <i>congr</i> 2</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <i>simp</i> only [update_self, update_idem, update_of_ne s.auxField_512.symm, update_of_ne s.auxField_305.symm, update_of_ne s.auxField_758.symm,</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    update_of_ne s.auxField_305, update_of_ne s.quotientValue_3, update_comm s.auxField_305]</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <i>congr</i> 1</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  abel</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a><b>end</b> EntropyGeometry.AsymptoticFiltrations.UpdateLemmas</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

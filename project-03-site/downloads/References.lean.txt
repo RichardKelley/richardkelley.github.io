@@ -1,0 +1,100 @@
+import Lean.Environment
+import Lean.Util.FoldConsts
+import Lean.Data.Json
+
+/-!
+Read direct kernel references without importing or elaborating any project code.
+Run with the Lean toolchain that produced the object files.
+
+    lean --run tools/References.lean P/M00017.olean P/M00263.olean > refs.json
+    lean --run tools/References.lean --out refs .lake/build/lib/lean
+
+Each JSON object maps a full kernel name to [kind, type references, value references],
+as in extract.py. Keep generated and private declarations for later contraction.
+The second form mirrors the input tree, preserving separate modules even if their
+independent proofs give the same declaration name different dependencies.
+-/
+
+open Lean System
+
+private def kind : ConstantInfo → String
+  | .thmInfo _    => "thm"
+  | .defnInfo _   => "def"
+  | .opaqueInfo _ => "opaque"
+  | .axiomInfo _  => "axiom"
+  | .quotInfo _   => "quot"
+  | .inductInfo _ | .ctorInfo _ | .recInfo _ => "inductive"
+
+private def valueRefs (c : ConstantInfo) : Array Name :=
+  match c with
+  | .recInfo r =>
+    let names := r.rules.foldl (init := ({} : NameHashSet)) fun acc rule =>
+      rule.rhs.foldConsts acc fun n s => s.insert n
+    names.toArray
+  | _ => ((c.value? (allowOpaque := true)).map Expr.getUsedConstants).getD #[]
+
+-- The archive uses raw dot-separated names, including the numeric component
+-- of a private name. Expr.getUsedConstants also visits projection type names.
+private def namesJson (ns : Array Name) : Json :=
+  toJson ((ns.map (·.toString false)).qsort (· < ·))
+
+private def references (c : ConstantInfo) : Json :=
+  .arr #[.str (kind c), namesJson c.type.getUsedConstants, namesJson (valueRefs c)]
+
+private def readConstants (path : FilePath) : IO (Array ConstantInfo) := do
+  let server := path.addExtension "server"
+  let priv := path.addExtension "private"
+  -- A module's private snapshot contains *all* kernel constants, including
+  -- the proof bodies hidden in its public snapshot. The parts share objects
+  -- so they must be loaded together and in this order.
+  let paths := if ← priv.pathExists then #[path, server, priv] else #[path]
+  match ← readModuleDataParts paths with
+  | #[(data, _)] =>
+    if data.isModule then throw <| IO.userError s!"Missing {priv} for {path}"
+    return data.constants
+  | #[_, _, (data, _)] => return data.constants
+  | _ => throw <| IO.userError s!"Unexpected number of module parts for {path}"
+
+private def inputs (root : FilePath) : IO (Array FilePath) := do
+  if ← root.isDir then
+    let files := (← root.walkDir).filter (·.extension == some "olean")
+    return files.qsort fun x y => x.toString < y.toString
+  unless root.extension == some "olean" do
+    throw <| IO.userError s!"Expected an .olean file or directory, got {root}"
+  return #[root]
+
+private def writeModules (dest root : FilePath) : IO Unit := do
+  let depth := if ← root.isDir then root.components.length else root.components.length - 1
+  for path in ← inputs root do
+    let relative := mkFilePath (path.components.drop depth)
+    let output := dest / relative.withExtension "json"
+    if let some parent := output.parent then IO.FS.createDirAll parent
+    let cs ← readConstants path
+    let obj := Json.mkObj (cs.toList.map fun c => (c.name.toString false, references c))
+    IO.FS.writeFile output obj.compress
+
+private def writeCombined (roots : List String) : IO Unit := do
+  let mut seen : Std.HashSet String := {}
+  let mut duplicates := 0
+  let stdout ← IO.getStdout
+  stdout.putStr "{"
+  for root in roots do
+    for path in ← inputs root do
+      for c in ← readConstants path do
+        let name := c.name.toString false
+        if seen.contains name then
+          duplicates := duplicates + 1
+          continue
+        unless seen.isEmpty do stdout.putStr ",\n"
+        seen := seen.insert name
+        stdout.putStr (Json.renderString name ++ ":" ++ (references c).compress)
+  stdout.putStrLn "}"
+  if duplicates != 0 then
+    IO.eprintln s!"Kept the first occurrence of {duplicates} repeated names. Use --out to preserve each module."
+
+def main (args : List String) : IO Unit := do
+  match args with
+  | ["--out", dest, root] => writeModules dest root
+  | [] | "--out" :: _ =>
+    throw <| IO.userError "Usage: lean --run tools/References.lean FILE_OR_DIR... | --out DEST ROOT"
+  | _ => writeCombined args

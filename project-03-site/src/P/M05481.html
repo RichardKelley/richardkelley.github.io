@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M05481 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>64 lines</span></div>
+<h1>P.M05481</h1>
+<div class="lean-file"><details class="lean-outline"><summary>3 declarations</summary><ul><li><a href="#L7"><span>7</span>thetaDiscriminantError</a></li><li><a href="#L10"><span>10</span>thetaDiscriminantError_le</a></li><li><a href="#L40"><span>40</span>rootDiscriminant_le</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M35075.html" title="Open imported module">P.M35075</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>namespace</b> ThetaField</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> NumberField Module Real TorsionReduction Finset IsDedekindDomain</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>def</b> <a href="../../graph/index.html#4663" title="Show dependencies">thetaDiscriminantError</a> (n : ℕ) : ℕ := (n ^ n * n) ^ (2 * (n ^ n) ^ 2) * (n * n.factorial)</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> AsIdealLemmas_2 <b>in</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>theorem</b> <a href="../../graph/index.html#4664" title="Show dependencies">thetaDiscriminantError_le</a> (F E : <b>Type</b>) [Field F] [NumberField F] [Field E] [NumberField E] [Algebra F E] (n : ℕ)</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    (S : Finset (HeightOneSpectrum (𝓞 F))) (hn : finrank ℚ E ≤ n)</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    (h : ∀ w : HeightOneSpectrum (𝓞 E), w.under (𝓞 F) ∉ S → w.asIdeal.ramificationIdx (𝓞 F) = 1) :</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    logDiscrValue_3 E ≤ finrank F E * logDiscrValue_3 F + (finrank F E - 1) * ∑ v ∈ S, logIdealValue v + thetaDiscriminantError n := <b>by</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <b>have</b> N (w : HeightOneSpectrum (𝓞 E)) : Ideal.absNorm w.asIdeal ≠ 0 := Ideal.absNorm_eq_zero_iff.not.2 w.ne_bot</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <b>have</b> h1 := map_dvd Ideal.absNorm (differentIdealAsIdeal_mem hn h)</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>simp</i> only [map_mul, map_prod, map_pow, Ideal.absNorm_span_natCast, RingOfIntegers.rank] at h1</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <b>have</b> p := Finset.prod_ne_zero_iff.2 <b>fun</b> w (_ : w ∈ (primeIdealUnder_mem (E := E) S).toFinset) =&gt;</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    pow_ne_zero (w.asIdeal.ramificationIdx (𝓞 F) - 1) (N w)</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <b>have</b> f := n.factorial_pos</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <b>have</b> h2 := log_le_log (Nat.cast_pos.2 (Nat.pos_of_ne_zero (Ideal.absNorm_eq_zero_iff.not.2 differentIdeal_ne_bot)))</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    (Nat.cast_le.2 (Nat.le_of_dvd (<b>by</b> <i>positivity</i>) h1))</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>rw</i> [Nat.cast_mul, log_mul (Nat.cast_ne_zero.2 p) (<b>by</b> <i>positivity</i>), Nat.cast_prod,</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    log_prod <b>fun</b> w _ =&gt; Nat.cast_ne_zero.2 (pow_ne_zero _ (N w)), Nat.cast_pow, log_pow, Nat.cast_pow n.factorial,</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    log_pow] at h2</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>obtain</i> ⟨s₁, -, s₂, -⟩ := finrankAsIdeal_eq S (primeIdealUnder_mem (E := E) S).toFinset <b>fun</b> w =&gt; (primeIdealUnder_mem S).mem_toFinset</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> h3 : ∑ w ∈ (primeIdealUnder_mem (E := E) S).toFinset,</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>      log ((Ideal.absNorm w.asIdeal ^ (w.asIdeal.ramificationIdx (𝓞 F) - 1) : ℕ) : ℝ) =</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>        ∑ w ∈ (primeIdealUnder_mem (E := E) S).toFinset, w.asIdeal.ramificationIdx (𝓞 F) * logIdealValue w -</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>          ∑ w ∈ (primeIdealUnder_mem (E := E) S).toFinset, logIdealValue w := <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <i>rw</i> [← Finset.sum_sub_distrib]</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> w _ =&gt; ?_</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <i>rw</i> [Nat.cast_pow, log_pow, Nat.cast_pred (Ideal.ramificationIdx_pos _ _), sub_one_mul, logIdealValue]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> h4 : (((n ^ n * n) ^ (2 * (n ^ n) ^ 2) : ℕ) : ℝ) * (finrank ℚ E * log n.factorial) ≤ thetaDiscriminantError n := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>rw</i> [thetaDiscriminantError, Nat.cast_mul _ (n * _), Nat.cast_mul n]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <i>gcongr</i></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>exact</i> log_le_self (Nat.cast_nonneg _)</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>rw</i> [logIdeal_eq (F := F)]</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>linarith</i></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a><b>theorem</b> <a href="../../graph/index.html#4665" title="Show dependencies">rootDiscriminant_le</a> (K L : NumberSubfield) [NumberField K] [NumberField L] (n : ℕ) (S : Finset (DivisibilityCondition K)) (le : K ≤ L)</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    (hn : finrank ℚ L ≤ n) (h : ∀ w ∉ S, ¬ AsIdealMembership w n.factorial → ∀ g, AlgebraicNumbersPrimeDataCondition w g → ∀ z ∈ L, g.1 z = z) :</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    log |(discr L : ℝ)| / finrank ℚ L ≤ (∑ w ∈ S, log (Ideal.absNorm w.asIdeal) + log |(discr K : ℝ)|) / finrank ℚ K +</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>      (n.factorial + thetaDiscriminantError n : ℕ) := <b>by</b></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  classical</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <b>let</b> _ := (IntermediateField.inclusion le).toRingHom.toAlgebra</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <b>have</b> fin : {w : DivisibilityCondition K | AsIdealMembership w n.factorial}.Finite :=</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    (Ideal.finite_factors (I := Ideal.span {((n.factorial : ℤ) : 𝓞 K)}) (<b>by</b> <i>simpa</i> using n.factorial_ne_zero)).subset</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>      <b>fun</b> v =&gt; Ideal.dvd_span_singleton.2</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <b>have</b> h₁ := thetaDiscriminantError_le K L n (S ∪ fin.toFinset) hn <b>fun</b> v hGiven =&gt; asIdealRamificationIdx_eq_one (<b>fun</b> _ =&gt; <i>rfl</i>) v</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    (h _ (mt (mem_union_left _) hGiven) <b>fun</b> c =&gt; hGiven (mem_union_right _ (fin.mem_toFinset.2 c)))</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <b>have</b> h₂ := (logIdeal_le n.factorial_ne_zero _ <b>fun</b> w =&gt; fin.mem_toFinset.1).trans</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (mul_le_mul_of_nonneg_left (log_le_self (Nat.cast_nonneg _)) (Nat.cast_nonneg _))</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> h₃ := sum_union_inter (s₁ := S) (s₂ := fin.toFinset) (f := <b>fun</b> w =&gt; log (Ideal.absNorm w.asIdeal))</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>have</b> h₄ (T : Finset (DivisibilityCondition K)) : 0 ≤ ∑ w ∈ T, log (Ideal.absNorm w.asIdeal) := <b>by</b> <i>positivity</i></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> hK : (1 : ℝ) ≤ finrank ℚ K := Nat.one_le_cast.2 finrank_pos</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> hL : (1 : ℝ) ≤ finrank K L := Nat.one_le_cast.2 finrank_pos</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>simp</i> only [AsIdealLemmas_2.logDiscrValue_3, AsIdealLemmas_2.logIdealValue] at h₁</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>rw</i> [← finrank_mul_finrank ℚ K L, Nat.cast_mul, div_le_iff₀ (<b>by</b> <i>positivity</i>), add_mul, ← mul_assoc,</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    div_mul_cancel₀ _ (<b>by</b> <i>positivity</i>), Nat.cast_add]</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>nlinarith</i> [h₄ (S ∪ fin.toFinset), mul_le_mul_of_nonneg_left ((le_add_of_nonneg_right (h₄ _)).trans</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    (h₃.trans_le (add_le_add_right h₂ _))) (zero_le_one.trans hL),</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    mul_le_mul_of_nonneg_left (one_le_mul_of_one_le_of_one_le hK hL) (thetaDiscriminantError n).cast_nonneg]</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a><b>end</b> ThetaField</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

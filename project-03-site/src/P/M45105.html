@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M45105 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>128 lines</span></div>
+<h1>P.M45105</h1>
+<div class="lean-file"><details class="lean-outline"><summary>8 declarations</summary><ul><li><a href="#L16"><span>16</span>measurable_lemma_13</a></li><li><a href="#L23"><span>23</span>integrable_le</a></li><li><a href="#L44"><span>44</span>integratedDegree_eq_2</a></li><li><a href="#L52"><span>52</span>HasBoundedSupport.step_le_10</a></li><li><a href="#L67"><span>67</span>tendstoStep_lemma_3</a></li><li><a href="#L82"><span>82</span>conePairing_lemma_9</a></li><li><a href="#L92"><span>92</span>mapFiltration_lemma_3</a></li><li><a href="#L101"><span>101</span>mapFiltration_lemma_2</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M95519.html" title="Open imported module">P.M95519</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> Filter Topology MeasureTheory Set</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> <b>scoped</b> NNReal ENNReal BigOperators</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>namespace</b> EntropyGeometry</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>section</b> Chain</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>variable</b> {α : <b>Type</b>*} [PartialOrder α] {s : ℝ → α} (anti : Antitone s) (fin : (range s).Finite)</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>include anti fin</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>theorem</b> <a href="../../graph/index.html#38871" title="Show dependencies">measurable_lemma_13</a> {β : <b>Type</b>*} [MeasurableSpace β] (χ : α → β) : Measurable <b>fun</b> a =&gt; χ (s a) :=</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <b>fun</b> t _ =&gt; <b>by</b></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <b>have</b> : (<b>fun</b> a =&gt; χ (s a)) ⁻¹' t = ⋃ S ∈ range s ∩ χ ⁻¹' t, s ⁻¹' {S} := <b>by</b> <i>ext</i>; <i>simp</i></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    <i>rw</i> [this]</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    <i>exact</i> (fin.subset inter_subset_left).measurableSet_biUnion <b>fun</b> S _ =&gt;</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>      (ordConnected_singleton.preimage_anti anti).measurableSet</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>theorem</b> <a href="../../graph/index.html#38872" title="Show dependencies">integrable_le</a> {T B : α} {lo hi : ℝ} (low : ∀ a ≤ lo, s a = T) (high : ∀ a ≥ hi, s a = B)</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    (χ : α → ℝ) (h₀ : χ B = 0) : Integrable <b>fun</b> a =&gt; χ (s a) - <b>if</b> a ≤ 0 <b>then</b> χ T <b>else</b> 0 := <b>by</b></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>obtain</i> ⟨C, hC⟩ := (fin.image <b>fun</b> S =&gt; |χ S|).bddAbove</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> measurable_lemma : Measurable <b>fun</b> a =&gt; χ (s a) - <b>if</b> a ≤ 0 <b>then</b> χ T <b>else</b> 0 :=</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    (measurable_lemma_13 anti fin χ).sub (Measurable.ite measurableSet_Iic measurable_const measurable_const)</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <b>have</b> bounded : IntegrableOn (<b>fun</b> a =&gt; χ (s a) - <b>if</b> a ≤ 0 <b>then</b> χ T <b>else</b> 0) (Icc (min lo 0) (max hi 1)) :=</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    Measure.integrableOn_of_bounded (M := C + |χ T|) measure_Icc_lt_top.ne measurable_lemma.aestronglyMeasurable</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>      (.of_forall <b>fun</b> a =&gt; (abs_sub _ _).trans</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>        (add_le_add (hC ⟨_, mem_range_self a, <i>rfl</i>⟩) (<b>by</b> split_ifs &lt;;&gt; <i>simp</i>)))</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>refine</i> bounded.integrable_of_forall_notMem_eq_zero <b>fun</b> a ha =&gt; ?_</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>rcases</i> not_and_or.1 ha <b>with</b> h | h</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  · <i>rw</i> [not_le, lt_min_iff] at h</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <i>rw</i> [low a h.1.le, ite_eq_left h.2.le, sub_self]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  · <i>rw</i> [not_le, max_lt_iff] at h</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <i>rw</i> [high a h.1.le, ite_eq_right (<b>by</b> <i>linarith</i> [h.2]), h₀, sub_self]</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a><b>end</b> Chain</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a><b>namespace</b> L2Filtration</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a><b>open</b> MetricCone LatticeValuation</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>variable</b> {L : <b>Type</b>*} [CompleteValuedLattice L]</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>theorem</b> <a href="../../graph/index.html#38873" title="Show dependencies">integratedDegree_eq_2</a> {deg : L → ℝ} {x : L2Filtration L}</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    (int : Integrable <b>fun</b> a =&gt; deg (x.step a) - <b>if</b> a ≤ 0 <b>then</b> deg ⊤ <b>else</b> 0) :</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    integratedDegree deg x = ∫ a, (deg (x.step a) - <b>if</b> a ≤ 0 <b>then</b> deg ⊤ <b>else</b> 0) := <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <i>rw</i> [← integral_add_compl measurableSet_Ioi int, compl_Ioi, integratedDegree]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <i>congr</i> 1</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  · <i>exact</i> setIntegral_congr_fun measurableSet_Ioi <b>fun</b> a ha =&gt; <b>by</b> <i>simp</i> [(mem_Ioi.1 ha).not_ge]</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  · <i>exact</i> setIntegral_congr_fun measurableSet_Iic <b>fun</b> a ha =&gt; <b>by</b> <i>simp</i> [mem_Iic.1 ha]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a><b>theorem</b> <a href="../../graph/index.html#38874" title="Show dependencies">HasBoundedSupport.step_le_10</a> {x : L2Filtration L} {R : ℝ} (hR : HasBoundedSupport x R) (hNonneg : 0 ≤ R) (hx : (range x.step).Finite)</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    (χ : L → ℝ) (h₀ : χ ⊥ = 0) (h₁ : χ ⊤ = 0) {c : ℝ} (h : ∀ a, χ (x.step a) ≤ c) :</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    ∫ a, χ (x.step a) ≤ 2 * R * c := <b>by</b></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> int : Integrable ((Ioc (-R) R).indicator <b>fun</b> _ : ℝ =&gt; c) :=</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    (integrableOn_const measure_Ioc_lt_top.ne).integrable_indicator measurableSet_Ioc</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>refine</i> (integral_mono (integrableStep_lemma hx χ h₀ h₁) int <b>fun</b> a =&gt; ?_).trans_eq ?_</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  · by_cases ha : a ∈ Ioc (-R) R</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    · <i>rw</i> [indicator_of_mem ha]; <i>exact</i> h a</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    · <i>rw</i> [indicator_of_notMem ha]</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      <i>rcases</i> not_and_or.1 ha <b>with</b> h' | h'</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      · <i>rw</i> [hR.low a (not_lt.1 h'), h₁]</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      · <i>rw</i> [hR.high a (not_le.1 h'), h₀]</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  · <i>rw</i> [integral_indicator_const _ measurableSet_Ioc, Real.volume_real_Ioc_of_le (<b>by</b> <i>linarith</i>), smul_eq_mul]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <i>ring</i></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a><b>theorem</b> <a href="../../graph/index.html#38875" title="Show dependencies">tendstoStep_lemma_3</a> {ι : <b>Type</b>*} {l : Filter ι} {x : L2Filtration L} (hx : (range x.step).Finite) (χ : ι → L → ℝ)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    (h₀ : ∀ i, χ i ⊥ = 0) (h₁ : ∀ i, χ i ⊤ = 0) (lim : ∀ S, Tendsto (χ · S) l (𝓝 0)) :</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    Tendsto (<b>fun</b> i =&gt; ∫ a, χ i (x.step a)) l (𝓝 0) := <b>by</b></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>obtain</i> ⟨R, hR⟩ := exists_hasBoundedSupport hx</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> bound : Tendsto (<b>fun</b> i =&gt; 2 * (R : ℝ) * ∑ S ∈ hx.toFinset, |χ i S|) l (𝓝 0) := <b>by</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    <i>simpa</i> using (tendsto_finsetSum hx.toFinset <b>fun</b> S _ =&gt; (lim S).abs).const_mul (2 * (R : ℝ))</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>refine</i> squeeze_zero_norm (<b>fun</b> i =&gt; norm_integral_le_integral_norm _ |&gt;.trans ?_) bound</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>exact</i> hR.step_le_10 R.coe_nonneg hx (<b>fun</b> S =&gt; |χ i S|) (<b>by</b> <i>simp</i> [h₀]) (<b>by</b> <i>simp</i> [h₁]) <b>fun</b> a =&gt;</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    Finset.single_le_sum (f := <b>fun</b> S =&gt; |χ i S|) (<b>fun</b> _ _ =&gt; abs_nonneg _) (hx.mem_toFinset.2 (mem_range_self a))</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a><b>section</b> LocalProofs</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a><b>variable</b> {L' : <b>Type</b>*} [CompleteValuedLattice L'] {ι : <b>Type</b>*} {l : Filter ι} (f : ι → L →o L') (hGiven : ∀ i a, val (f i a) = val a)</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  (ht : ∀ i, f i ⊤ = ⊤) (lim : ∀ S T, Tendsto (<b>fun</b> i =&gt; val (f i S ⊓ f i T)) l (𝓝 (val (S ⊓ T))))</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>include lim</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#38876" title="Show dependencies">conePairing_lemma_9</a> (S : L) {y : L2Filtration L} (hy : (range y.step).Finite) :</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    Tendsto (<b>fun</b> i =&gt; conePairing (indicatorFiltration (f i S)) (mapFiltration (f i) (hGiven i) (ht i) y) - conePairing (indicatorFiltration S) y) l (𝓝 0) := <b>by</b></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <i>refine</i> (tendstoStep_lemma_3 hy (<b>fun</b> i T =&gt; val (f i S ⊓ f i T) - val (S ⊓ T)) (<b>fun</b> i =&gt; ?_) (<b>fun</b> i =&gt; ?_)</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <b>fun</b> T =&gt; <b>by</b> <i>simpa</i> using (lim S T).sub_const (val (S ⊓ T))).congr <b>fun</b> i =&gt; ?_</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  · <i>simp</i> [completeValuedLattice_eq (f i) (hGiven i), CompleteValuedLattice.val_bot]</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  · <i>simp</i> [ht, hGiven]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  · <i>rw</i> [conePairing_eq_11, conePairing_eq_11, ← integral_sub (integrableStep_le _ _)</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      (integrableStep_le _ _)]</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>simp</i> only [mapFiltrationStep_eq, hGiven, sub_sub_sub_cancel_right]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#38877" title="Show dependencies">mapFiltration_lemma_3</a> {x y : L2Filtration L} (hx : (range x.step).Finite) (hy : (range y.step).Finite) :</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    Tendsto (<b>fun</b> i =&gt; conePairing (mapFiltration (f i) (hGiven i) (ht i) x) (mapFiltration (f i) (hGiven i) (ht i) y) - conePairing x y) l (𝓝 0) := <b>by</b></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <i>refine</i> (tendstoStep_lemma_3 hx (<b>fun</b> i S =&gt; conePairing (indicatorFiltration (f i S)) (mapFiltration (f i) (hGiven i) (ht i) y) - conePairing (indicatorFiltration S) y)</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    (<b>fun</b> i =&gt; ?_) (<b>fun</b> i =&gt; ?_) <b>fun</b> S =&gt; conePairing_lemma_9 f hGiven ht lim S hy).congr <b>fun</b> i =&gt; ?_</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  · <i>simp</i> [completeValuedLattice_eq (f i) (hGiven i), indicatorFiltration_eq_zero]</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  · <i>simp</i> [ht, conePairing_eq_8, degreeMapFiltration_eq]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  · <i>rw</i> [conePairing_eq_7, conePairing_eq_7, ← integral_sub (conePairing_le_4 _ _) (conePairing_le_4 _ _)]</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <i>simp</i> only [mapFiltrationStep_eq, degreeMapFiltration_eq, sub_sub_sub_cancel_right]</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a><b>theorem</b> <a href="../../graph/index.html#38878" title="Show dependencies">mapFiltration_lemma_2</a> (x y : L2Filtration L) :</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    Tendsto (<b>fun</b> i =&gt; conePairing (mapFiltration (f i) (hGiven i) (ht i) x) (mapFiltration (f i) (hGiven i) (ht i) y)) l (𝓝 (conePairing x y)) := <b>by</b></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <b>have</b> coneNorm_eq_12 : ∀ i z, coneNorm (mapFiltration (f i) (hGiven i) (ht i) z) = coneNorm z := <b>fun</b> i z =&gt; (mapFiltration_eq _ _ _ z z).2</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>have</b> short : ∀ i z z', dist (mapFiltration (f i) (hGiven i) (ht i) z) (mapFiltration (f i) (hGiven i) (ht i) z') ≤ dist z z' :=</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <b>fun</b> i z z' =&gt; <b>by</b> <i>simpa</i> using (mapFiltration_lemma (f i) (hGiven i) (ht i)).dist_le_mul z z'</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <i>refine</i> Metric.tendsto_nhds.2 <b>fun</b> ε hε =&gt; ?_</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <i>obtain</i> ⟨x', -, hx', -, natDegreeField_2⟩ := exists_l2Filtration x (ε := ε / 5 / (coneNorm y + 1)) (<b>by</b> <b>have</b> := coneNorm_nonneg y; <i>positivity</i>)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>obtain</i> ⟨y', -, hy', -, natDegreeField_5⟩ := exists_l2Filtration y (ε := ε / 5 / (coneNorm x' + 1)) (<b>by</b> <b>have</b> := coneNorm_nonneg x'; <i>positivity</i>)</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <i>rw</i> [lt_div_iff₀ (<b>by</b> <b>have</b> := coneNorm_nonneg y; <i>positivity</i>)] at natDegreeField_2</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <i>rw</i> [lt_div_iff₀ (<b>by</b> <b>have</b> := coneNorm_nonneg x'; <i>positivity</i>)] at natDegreeField_5</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <i>filter_upwards</i> [Metric.tendsto_nhds.1 (mapFiltration_lemma_3 f hGiven ht lim hx' hy') (ε / 5) (<b>by</b> <i>positivity</i>)]</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <b>with</b> i hi</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <b>have</b> h₁ := abs_conePairing_sub_le y x x'</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <b>have</b> h₂ := abs_conePairing_sub_le x' y y'</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <b>have</b> h₃ := (abs_conePairing_sub_le (mapFiltration (f i) (hGiven i) (ht i) y) _ _).trans</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    (mul_le_mul_of_nonneg_left (short i x x') (coneNorm_nonneg _))</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>have</b> h₄ := (abs_conePairing_sub_le (mapFiltration (f i) (hGiven i) (ht i) x') _ _).trans</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    (mul_le_mul_of_nonneg_left (short i y y') (coneNorm_nonneg _))</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <i>rw</i> [coneNorm_eq_12] at h₃ h₄</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <i>rw</i> [conePairing_comm y, conePairing_comm y] at h₁</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <i>rw</i> [conePairing_comm (mapFiltration (f i) (hGiven i) (ht i) y), conePairing_comm (mapFiltration (f i) (hGiven i) (ht i) y)] at h₃</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <i>rw</i> [Real.dist_eq, abs_lt] at hi ⊢</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>rw</i> [abs_le] at h₁ h₂ h₃ h₄</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <i>constructor</i> &lt;;&gt; <i>linarith</i> [dist_nonneg (x := x) (y := x'), dist_nonneg (x := y) (y := y')]</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a><b>end</b> LocalProofs</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a><b>end</b> L2Filtration</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a><b>end</b> EntropyGeometry</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

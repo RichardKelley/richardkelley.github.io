@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M00695 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>130 lines</span></div>
+<h1>P.M00695</h1>
+<div class="lean-file"><details class="lean-outline"><summary>6 declarations</summary><ul><li><a href="#L10"><span>10</span>natAbs_le_6</a></li><li><a href="#L14"><span>14</span>supportCoeff_mem</a></li><li><a href="#L27"><span>27</span>supportCoeff_mem_3</a></li><li><a href="#L38"><span>38</span>monomialSupport_eq</a></li><li><a href="#L45"><span>45</span>coeff_le_29</a></li><li><a href="#L57"><span>57</span>polynomialSizeLeIdentity_6_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M19380.html" title="Open imported module">P.M19380</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Arithmetic.AbelianHeights.ThetaHeight.ThetaLiftFromDeterminants</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> MvPolynomial Arithmetic.V.QuantitativeBounds NumberField Height Module</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#585" title="Show dependencies">natAbs_le_6</a> {K : <b>Type</b>*} [Field K] (v : AbsoluteValue K ℝ) (n : ℤ) :</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    v (n : K) ≤ n.natAbs := <b>by</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  <i>obtain</i> ⟨a, <i>rfl</i> | <i>rfl</i>⟩ := Int.eq_nat_or_neg n &lt;;&gt; <i>simpa</i> using v.apply_nat_le_self a</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#586" title="Show dependencies">supportCoeff_mem</a> {σ K : <b>Type</b>*} [Field K] (v : AbsoluteValue K ℝ) (P Q : MvPolynomial σ K) :</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    ∑ t ∈ (P + Q).support, v ((P + Q).coeff t) ≤</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>      ∑ t ∈ P.support, v (P.coeff t) + ∑ t ∈ Q.support, v (Q.coeff t) := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  classical</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <b>have</b> h1 : ∑ t ∈ (P + Q).support, v ((P + Q).coeff t) = ∑ t ∈ P.support ∪ Q.support, v ((P + Q).coeff t) :=</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    Finset.sum_subset support_add <b>fun</b> t _ ht =&gt; <b>by</b> <i>rw</i> [notMem_support_iff.mp ht, v.map_zero]</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <b>have</b> h2 : ∑ t ∈ P.support, v (P.coeff t) = ∑ t ∈ P.support ∪ Q.support, v (P.coeff t) :=</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    Finset.sum_subset Finset.subset_union_left <b>fun</b> t _ ht =&gt; <b>by</b> <i>rw</i> [notMem_support_iff.mp ht, v.map_zero]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <b>have</b> h3 : ∑ t ∈ Q.support, v (Q.coeff t) = ∑ t ∈ P.support ∪ Q.support, v (Q.coeff t) :=</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    Finset.sum_subset Finset.subset_union_right <b>fun</b> t _ ht =&gt; <b>by</b> <i>rw</i> [notMem_support_iff.mp ht, v.map_zero]</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>rw</i> [h1, h2, h3, ← Finset.sum_add_distrib]</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>exact</i> Finset.sum_le_sum <b>fun</b> t _ =&gt; <b>by</b> <i>rw</i> [MvPolynomial.coeff_add]; <i>exact</i> v.add_le _ _</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#587" title="Show dependencies">supportCoeff_mem_3</a> {α σ K : <b>Type</b>*} [Field K] (v : AbsoluteValue K ℝ) (s : Finset α)</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    (f : α → MvPolynomial σ K) : ∑ t ∈ (∑ a ∈ s, f a).support, v ((∑ a ∈ s, f a).coeff t) ≤</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>      ∑ a ∈ s, ∑ t ∈ (f a).support, v ((f a).coeff t) := <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  classical</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  | empty =&gt; <i>simp</i></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  | insert a s ha ih =&gt;</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>rw</i> [Finset.sum_insert ha, Finset.sum_insert ha]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <b>have</b> := supportCoeff_mem v (f a) (∑ b ∈ s, f b)</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>linarith</i></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#588" title="Show dependencies">monomialSupport_eq</a> {σ K : <b>Type</b>*} [Field K] (v : AbsoluteValue K ℝ) (d : σ →₀ ℕ) (a : K) :</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    ∑ t ∈ (monomial d a).support, v ((monomial d a).coeff t) = v a := <b>by</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  classical</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  by_cases ha : a = 0</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  · <i>simp</i> [ha]</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  · <i>rw</i> [support_monomial, if_neg ha, Finset.sum_singleton, coeff_monomial, if_pos <i>rfl</i>]</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#589" title="Show dependencies">coeff_le_29</a> {α σ K : <b>Type</b>*} [Field K] {v : AbsoluteValue K ℝ} (hGiven : IsNonarchimedean v)</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    (s : Finset α) (f : α → MvPolynomial σ K) (t : σ →₀ ℕ) (h : ∀ a ∈ s, v ((f a).coeff t) ≤ 1) :</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    v ((∑ a ∈ s, f a).coeff t) ≤ 1 := <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  classical</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>rw</i> [coeff_sum]</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  | empty =&gt; <i>simp</i></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  | insert a s ha ih =&gt;</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>rw</i> [Finset.sum_insert ha]</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    <i>exact</i> (hGiven _ _).trans (max_le (h a (Finset.mem_insert_self _ _))</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>      (ih <b>fun</b> b hb =&gt; h b (Finset.mem_insert_of_mem hb)))</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a><b>public</b> <b>theorem</b> <a href="../../graph/index.html#590" title="Show dependencies">polynomialSizeLeIdentity_6_holds</a> : PolynomialSizeLeIdentity_6 := <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>intro</i> K _ _ ι κ _ _ s m ζ x R hm hζ hR</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>have</b> hx0 := logHeight_nonneg x</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>rcases</i> isEmpty_or_nonempty κ <b>with</b> hκ | hκ</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  · <b>have</b> : (<b>fun</b> q =&gt; aeval (<b>fun</b> o : Option ι =&gt; o.elim ζ x) (R q)) = 0 := <i>funext</i> <b>fun</b> q =&gt; isEmptyElim q</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>rw</i> [this, logHeight_zero]</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    <i>positivity</i></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  set p : κ → MvPolynomial ι K := <b>fun</b> q =&gt; ∑ d ∈ (R q).support,</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    monomial (Finsupp.some d) (((R q).coeff d : K) * ζ ^ d none) <b>with</b> hp</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <b>have</b> hEq : ∀ q, (p q).eval x = aeval (<b>fun</b> o : Option ι =&gt; o.elim ζ x) (R q) := <b>by</b></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>intro</i> q</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    conv_rhs =&gt; <i>rw</i> [(R q).as_sum]</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <i>rw</i> [hp, map_sum, map_sum]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> d _ =&gt; ?_</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <i>rw</i> [eval_monomial, aeval_monomial, Finsupp.prod_option_index _ _ (<b>fun</b> _ =&gt; pow_zero _)</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      (<b>fun</b> _ _ _ =&gt; pow_add _ _ _)]</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    <i>simp</i> only [Option.elim, algebraMap_int_eq, eq_intCast]</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    <i>ring</i></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>have</b> hhom : ∀ q, (p q).IsHomogeneous 3 := <b>by</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>intro</i> q</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    <i>refine</i> IsHomogeneous.sum _ _ _ <b>fun</b> d hd =&gt; isHomogeneous_monomial _ ?_</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <b>have</b> hw := (hR q).2 (mem_support_iff.mp hd)</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>rw</i> [Finsupp.weight_apply, Finsupp.sum_option_index d</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>      (<b>fun</b> (o : Option ι) (c : ℕ) =&gt; c • (o.elim 0 <b>fun</b> _ =&gt; 1 : ℕ)) (<b>fun</b> _ =&gt; zero_smul _ _)</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      (<b>fun</b> _ _ _ =&gt; add_smul _ _ _)] at hw</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>change</i> ∑ i ∈ d.some.support, d.some i = 3</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>simpa</i> [Finsupp.sum, Finsupp.some_apply] using hw</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <b>have</b> hOne : ∀ v : AbsoluteValue K ℝ, v ζ = 1 := <b>fun</b> v =&gt;</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    (pow_eq_one_iff_of_nonneg (v.nonneg ζ) hm.ne').mp (<b>by</b> <i>rw</i> [← v.map_pow, hζ, v.map_one])</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <b>have</b> hB : mulHeightBound p ≤ (2 ^ s : ℝ) ^ totalWeight K := <b>by</b></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    classical</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <b>have</b> hnon (v : AdmissibleAbsValues.nonarchAbsVal (K := K)) :</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>        ⨆ j, max (⨆ t : (p j).support, v.val ((p j).coeff t)) 1 = 1 := <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      <i>refine</i> (iSup_congr <b>fun</b> j ↦ max_eq_right &lt;| Real.iSup_le (<b>fun</b> t ↦ ?_) zero_le_one).trans ciSup_const</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>      <b>have</b> hGiven := AdmissibleAbsValues.isNonarchimedean _ v.prop</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      <i>refine</i> coeff_le_29 hGiven _ _ _ <b>fun</b> d _ =&gt; ?_</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>      <i>rw</i> [coeff_monomial]</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>      split_ifs</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>      · <i>rw</i> [v.val.map_mul, v.val.map_pow, hOne, one_pow, mul_one]</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>        <i>simpa</i> using hGiven.apply_intCast_le_one (<b>by</b> <i>simp</i>) v.val.map_one v.val.map_neg (n := (R j).coeff d)</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>      · <i>rw</i> [v.val.map_zero]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>        <i>exact</i> zero_le_one</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <i>rw</i> [mulHeightBound_eq, finprod_congr hnon, finprod_one, mul_one]</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <i>calc</i> _ ≤ (AdmissibleAbsValues.archAbsVal.map <b>fun</b> _ ↦ (2 ^ s : ℝ)).prod := <b>by</b></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>          <i>refine</i> Multiset.prod_map_le_prod_map₀ _ _</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>            (<b>fun</b> v _ ↦ Real.iSup_nonneg <b>fun</b> _ ↦ Finsupp.sum_nonneg <b>fun</b> _ _ ↦ <b>by</b> <i>positivity</i>)</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>            <b>fun</b> v _ ↦ Real.iSup_le (<b>fun</b> j ↦ ?_) (<b>by</b> <i>positivity</i>)</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>          <i>change</i> ∑ t ∈ (p j).support, v ((p j).coeff t) ≤ _</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>          <i>refine</i> (supportCoeff_mem_3 v _ _).trans ?_</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>          <i>simp</i> only [monomialSupport_eq]</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>          <i>calc</i> ∑ d ∈ (R j).support, v (((R j).coeff d : K) * ζ ^ d none) ≤</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>                ∑ d ∈ (R j).support, (((R j).coeff d).natAbs : ℝ) :=</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>                Finset.sum_le_sum <b>fun</b> d _ =&gt; <b>by</b></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>                  <i>rw</i> [v.map_mul, v.map_pow, hOne, one_pow, mul_one]</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>                  <i>exact</i> natAbs_le_6 v _</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>            _ ≤ 2 ^ s := <b>by</b> exact_mod_cast (hR j).1.2</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>      _ = _ := <b>by</b> <i>simp</i> [totalWeight]</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <b>have</b> he := logHeight_eval_le hhom x</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <b>have</b> hEq2 : (<b>fun</b> j =&gt; (p j).eval x) = <b>fun</b> q =&gt; aeval (<b>fun</b> o : Option ι =&gt; o.elim ζ x) (R q) := <i>funext</i> hEq</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <i>rw</i> [hEq2] at he</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>have</b> hBound : Real.log 2 ≤ 1 := <b>by</b> <i>linarith</i> [Real.log_le_sub_one_of_pos (zero_lt_two' ℝ)]</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <b>have</b> hw : (totalWeight K : ℝ) = finrank ℚ K := <b>by</b> exact_mod_cast totalWeight_eq_finrank K</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>have</b> hBound2 : Real.log (max (mulHeightBound p) 1) ≤ s * finrank ℚ K := <b>by</b></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <b>have</b> h2 : Real.log ((2 ^ s : ℝ) ^ totalWeight K) = totalWeight K * (s * Real.log 2) := <b>by</b></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>      <i>rw</i> [Real.log_pow, Real.log_pow]</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <i>calc</i> _ ≤ Real.log ((2 ^ s : ℝ) ^ totalWeight K) :=</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>          Real.log_le_log (<b>by</b> <i>positivity</i>) (max_le hB (one_le_pow₀ (one_le_pow₀ one_le_two)))</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      _ = totalWeight K * (s * Real.log 2) := h2</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>      _ ≤ totalWeight K * (s * 1) := <b>by</b> <i>gcongr</i></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      _ = s * finrank ℚ K := <b>by</b> <i>rw</i> [hw]; <i>ring</i></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  push_cast at he</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <i>linarith</i></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a><b>end</b> Arithmetic.AbelianHeights.ThetaHeight.ThetaLiftFromDeterminants</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M04690 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>231 lines</span></div>
+<h1>P.M04690</h1>
+<div class="lean-file"><details class="lean-outline"><summary>11 declarations</summary><ul><li><a href="#L7"><span>7</span>lsumSmulRightValue</a></li><li><a href="#L10"><span>10</span>MulCondition_6</a></li><li><a href="#L14"><span>14</span>eval_eq_37</a></li><li><a href="#L24"><span>24</span>eval_lemma_11</a></li><li><a href="#L44"><span>44</span>exists_evalAnalyticOnNhd</a></li><li><a href="#L84"><span>84</span>evalBall_eq</a></li><li><a href="#L171"><span>171</span>lsumSmulRightValue_eq</a></li><li><a href="#L176"><span>176</span>coeff_eq_22</a></li><li><a href="#L179"><span>179</span>exists_det_6</a></li><li><a href="#L192"><span>192</span>eqZeroOfMulVecEqZero_eq_zero_2</a></li><li><a href="#L200"><span>200</span>mulCondition_6_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M63862.html" title="Open imported module">P.M63862</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>namespace</b> AddMonoidLemmas.T</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> Filter Topology Metric Complex Polynomial</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>def</b> <a href="../../graph/index.html#4033" title="Show dependencies">lsumSmulRightValue</a> (φ : ℂ → ℂ) (r : ℝ) : ℂ[X] →ₗ[ℂ] ℂ :=</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a>  lsum <b>fun</b> k =&gt; LinearMap.id.smulRight (∮ ζ <b>in</b> C(0, r), ζ ^ k * φ ζ)</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>def</b> <a href="../../graph/index.html#4034" title="Show dependencies">MulCondition_6</a> (φ : ℂ → ℂ) (r : ℝ) (S : ℂ[X]) : <b>Prop</b> := ∀ T, lsumSmulRightValue φ r (S * T) = 0</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>variable</b> {φ P B : ℂ → ℂ} {r : ℝ} {S : ℂ[X]} {w : ℂ}</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>theorem</b> <a href="../../graph/index.html#4035" title="Show dependencies">eval_eq_37</a> (hr : 0 &lt; r) (h : ContinuousOn φ (sphere 0 r)) (S : ℂ[X]) :</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    lsumSmulRightValue φ r S = ∮ ζ <b>in</b> C(0, r), S.eval ζ * φ ζ := <b>by</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>induction</i> S using Polynomial.induction_on' <b>with</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  | add S T a b =&gt;</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <i>simp</i> only [map_add, a, b, eval_add, add_mul]</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    <i>exact</i> (circleIntegral.integral_add</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>      ((S.continuous.continuousOn.mul h).circleIntegrable hr.le)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>      ((T.continuous.continuousOn.mul h).circleIntegrable hr.le)).symm</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  | monomial k a =&gt; <i>simp</i> [lsumSmulRightValue, mul_assoc, circleIntegral.integral_const_mul]</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>theorem</b> <a href="../../graph/index.html#4036" title="Show dependencies">eval_lemma_11</a> (h : ContinuousOn φ (sphere 0 r)) (hS : MulCondition_6 φ r S) (hw : w ∈ ball 0 r) (T : ℂ[X]) :</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    ∮ ζ <b>in</b> C(0, r), (ζ - w)⁻¹ * (T.eval ζ * (S.eval ζ * φ ζ)) =</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>      T.eval w * ∮ ζ <b>in</b> C(0, r), (ζ - w)⁻¹ * (S.eval ζ * φ ζ) := <b>by</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <b>have</b> hr := pos_of_mem_ball hw</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <b>have</b> ne : ∀ ζ ∈ sphere (0 : ℂ) r, ζ - w ≠ 0 := <b>fun</b> ζ k =&gt; sub_ne_zero.2 <b>fun</b> e =&gt;</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    (mem_ball.1 hw).ne (e ▸ k)</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>obtain</i> ⟨T', e⟩ := X_sub_C_dvd_sub_C_eval (a := w) (p := T)</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <b>have</b> a := circleIntegral.integral_add (f := <b>fun</b> ζ =&gt; (S * T').eval ζ * φ ζ)</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    (g := <b>fun</b> ζ =&gt; T.eval w * ((ζ - w)⁻¹ * (S.eval ζ * φ ζ)))</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    ((((S * T').continuous.continuousOn).mul h).circleIntegrable hr.le)</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>      ((continuousOn_const.mul ((ContinuousOn.inv₀ (<b>by</b> fun_prop) ne).mul</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>        (S.continuous.continuousOn.mul h))).circleIntegrable hr.le)</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>rw</i> [← eval_eq_37 hr h, hS, zero_add, circleIntegral.integral_const_mul] at a</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>rw</i> [← a]</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>refine</i> circleIntegral.integral_congr hr.le <b>fun</b> ζ k =&gt; ?_</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <b>have</b> := congrArg (eval ζ) e</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>simp</i> only [eval_sub, eval_mul, eval_C, eval_X] at this ⊢</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>rw</i> [eq_add_of_sub_eq this]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <i>field_simp</i> [ne ζ k]</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>theorem</b> <a href="../../graph/index.html#4037" title="Show dependencies">exists_evalAnalyticOnNhd</a> {K : Set ℂ} (hK : IsCompact K) (hK' : IsConnected K) (hB : AnalyticOnNhd ℂ B K)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    (hw : w ∈ K) (h : B w ≠ 0) : ∃ (Q : ℂ[X]) (u : ℂ → ℂ), Q ≠ 0 ∧ (∀ z, Q.eval z = 0 → z ∈ K) ∧</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>      AnalyticOnNhd ℂ u K ∧ ∀ z ∈ K, u z ≠ 0 ∧ B z = Q.eval z * u z := <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  classical</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <i>obtain</i> ⟨s, hs⟩ : ∃ s : Finset ℂ, ∀ z ∈ K, B z = 0 → z ∈ s :=</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    ⟨(hK.finite_sdiff_of_mem_codiscreteWithin (hB.preimage_zero_mem_codiscreteWithin h hw hK')</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      ).toFinset, <b>fun</b> z a b =&gt; <b>by</b> <i>simp</i> [a, b]⟩</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>induction</i> s using Finset.induction_on generalizing B <b>with</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  | empty =&gt; <i>exact</i> ⟨1, B, one_ne_zero, <b>by</b> <i>simp</i>, hB, <b>fun</b> z a =&gt; ⟨<b>fun</b> b =&gt; <b>by</b> <i>simpa</i> using hs z a b,</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>      <b>by</b> <i>simp</i>⟩⟩</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  | insert a s _ ih =&gt;</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    by_cases c : a ∈ K ∧ B a = 0</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    swap</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    · <i>exact</i> ih hB h <b>fun</b> z k k' =&gt; (Finset.mem_insert.1 (hs z k k')).resolve_left</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>        <b>fun</b> e =&gt; c (e ▸ ⟨k, k'⟩)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <i>obtain</i> ⟨n, g, g1, g2, hPart⟩ := (hB a c.1).exists_eventuallyEq_pow_smul_nonzero_iff.2</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>      <b>fun</b> e =&gt; h (hB.eqOn_zero_of_preconnected_of_eventuallyEq_zero hK'.2 c.1 e hw)</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <b>have</b> e : ∀ z, B z = (z - a) ^ n * Function.update (<b>fun</b> z =&gt; B z / (z - a) ^ n) a (g a) z :=</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      <b>fun</b> z =&gt; <b>by</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>        <i>rcases</i> eq_or_ne z a <b>with</b> <i>rfl</i> | k</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>        · <i>simpa</i> using hPart.self_of_nhds</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>        · <i>rw</i> [Function.update_of_ne k, mul_div_cancel₀ _ (pow_ne_zero _ (sub_ne_zero.2 k))]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <i>obtain</i> ⟨Q, u, hPart2, hPart3, hPart4, hPart5⟩ := ih (B := Function.update (<b>fun</b> z =&gt; B z / (z - a) ^ n) a (g a))</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      (<b>fun</b> z k =&gt; <b>by</b></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>        <i>rcases</i> eq_or_ne z a <b>with</b> <i>rfl</i> | k'</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>        · <i>refine</i> g1.congr (hPart.mono <b>fun</b> y hy =&gt; ?_)</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>          <i>rcases</i> eq_or_ne y z <b>with</b> <i>rfl</i> | k'</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>          · <i>simp</i></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>          · <i>rw</i> [Function.update_of_ne k', hy, smul_eq_mul,</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>              mul_div_cancel_left₀ _ (pow_ne_zero _ (sub_ne_zero.2 k'))]</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>        · <i>exact</i> ((hB z k).fun_div (g := <b>fun</b> z =&gt; (z - a) ^ n) (<b>by</b> fun_prop) (pow_ne_zero n (sub_ne_zero.2 k'))).congr</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>            ((eventually_ne_nhds k').mono <b>fun</b> y hy =&gt; <b>by</b> <i>rw</i> [Function.update_of_ne hy]))</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>      (right_ne_zero_of_mul (e w ▸ h)) <b>fun</b> z k k' =&gt;</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>        (Finset.mem_insert.1 (hs z k (<b>by</b> <i>rw</i> [e, k', mul_zero]))).resolve_left</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>          <b>fun</b> t =&gt; g2 (<b>by</b> <i>simpa</i> [t] using k')</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>refine</i> ⟨(X - C a) ^ n * Q, u, mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero a)) hPart2, <b>fun</b> z k =&gt; ?_,</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>      hPart4, <b>fun</b> z k =&gt; ⟨(hPart5 z k).1, <b>by</b> <i>simp</i> [e z, (hPart5 z k).2, mul_assoc]⟩⟩</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <i>simp</i> only [eval_mul, eval_pow, eval_sub, eval_X, eval_C, mul_eq_zero] at k</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>exact</i> k.elim (<b>fun</b> t =&gt; sub_eq_zero.1 (pow_eq_zero_iff'.1 t).1 ▸ c.1) (hPart3 z)</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a><b>theorem</b> <a href="../../graph/index.html#4038" title="Show dependencies">evalBall_eq</a> (hr : 0 &lt; r) (hP : AnalyticOnNhd ℂ P (closedBall 0 r))</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    (hB : AnalyticOnNhd ℂ B (closedBall 0 r)) (h : ∀ ζ ∈ sphere (0 : ℂ) r, B ζ ≠ 0) :</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    (∃ Q ≠ 0, MulCondition_6 (P / B) r Q) ∧ ∀ S, MulCondition_6 (P / B) r S → P 0 * S.eval 0 =</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>      (2 * Real.pi * I)⁻¹ * (∮ ζ <b>in</b> C(0, r), (ζ - 0)⁻¹ * (S.eval ζ * P ζ / B ζ)) * B 0 ∧</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>      (S.Monic → (∀ S' : ℂ[X], S'.degree &lt; S.degree → MulCondition_6 (P / B) r S' → S' = 0) →</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>        (∀ ζ, S.eval ζ = 0 → ‖ζ‖ ≤ r ∧ B ζ = 0) ∧ ∀ s ≤ r, ∀ a a' : ℂ → ℂ,</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>          DifferentiableOn ℂ a (ball 0 s) → DifferentiableOn ℂ a' (ball 0 s) →</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>          (∀ ζ ∈ ball (0 : ℂ) s, P ζ * a ζ = a' ζ * B ζ) →</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>          ∃ c, DifferentiableOn ℂ c (ball 0 s) ∧ ∀ ζ ∈ ball (0 : ℂ) s, a ζ = c ζ * S.eval ζ) := <b>by</b></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> sp := sphere_subset_closedBall (x := (0 : ℂ)) (ε := r)</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <b>have</b> m : (r : ℂ) ∈ sphere (0 : ℂ) r := <b>by</b> <i>simp</i> [hr.le]</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>obtain</i> ⟨Q, u, hPart2, hPart3, hPart4, hPart5⟩ := exists_evalAnalyticOnNhd (isCompact_closedBall 0 r)</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    ((convex_closedBall 0 r).isConnected ⟨_, sp m⟩) hB (sp m) (h _ m)</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <b>have</b> c := (hP.continuousOn.mono sp).div (hB.continuousOn.mono sp) h</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <b>have</b> d : ∀ T : ℂ[X], DifferentiableOn ℂ (<b>fun</b> ζ =&gt; T.eval ζ * P ζ / u ζ) (closedBall 0 r) :=</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <b>fun</b> T =&gt; (T.differentiableOn.mul hP.differentiableOn).div hPart4.differentiableOn <b>fun</b> z k =&gt; (hPart5 z k).1</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <b>have</b> e : ∀ T : ℂ[X], ∀ ζ ∈ sphere (0 : ℂ) r, Q.eval ζ * (T.eval ζ * (P / B) ζ) =</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      T.eval ζ * P ζ / u ζ := <b>fun</b> T ζ k =&gt; <b>by</b></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <b>have</b> := h ζ k</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <i>rw</i> [Pi.div_apply, (hPart5 ζ (sp k)).2] at *</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>field_simp</i> [left_ne_zero_of_mul this, right_ne_zero_of_mul this]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>have</b> hQ : MulCondition_6 (P / B) r Q := <b>fun</b> T =&gt; <b>by</b></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <i>rw</i> [eval_eq_37 hr c, circleIntegral.integral_congr hr.le (g := <b>fun</b> ζ =&gt; T.eval ζ * P ζ / u ζ)</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      <b>fun</b> ζ k =&gt; <b>by</b> <i>simp</i> only [← e T ζ k, eval_mul, mul_assoc]]</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>exact</i> (DifferentiableOn.diffContOnCl (<b>by</b> <i>rw</i> [closure_ball _ hr.ne']; <i>exact</i> d T)</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>      ).circleIntegral_eq_zero hr.le</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <i>refine</i> ⟨⟨Q, hPart2, hQ⟩, <b>fun</b> S hS =&gt; ?_⟩</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <b>let</b> H := <b>fun</b> w =&gt; (2 * Real.pi * I)⁻¹ * ∮ ζ <b>in</b> C(0, r), (ζ - w)⁻¹ * (S.eval ζ * (P / B) ζ)</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <b>have</b> k : ∀ w ∈ ball (0 : ℂ) r, S.eval w * P w = H w * B w := <b>fun</b> w hw =&gt; <b>by</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <b>have</b> := eval_lemma_11 c hS hw Q</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>rw</i> [circleIntegral.integral_congr hr.le (g := <b>fun</b> ζ =&gt; (ζ - w)⁻¹ • (S.eval ζ * P ζ / u ζ))</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      <b>fun</b> ζ k =&gt; <b>by</b> <i>simp</i> only [← e S ζ k, smul_eq_mul], (d S).circleIntegral_sub_inv_smul hw, smul_eq_mul,</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>      ← eq_inv_mul_iff_mul_eq₀ two_pi_I_ne_zero, div_eq_iff (hPart5 w (ball_subset_closedBall hw)).1] at this</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <i>rw</i> [this, (hPart5 w (ball_subset_closedBall hw)).2]</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <i>ring</i></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <i>refine</i> ⟨<b>by</b> <i>simpa</i> only [mul_comm (P 0), mul_div_assoc, H, Pi.div_apply] using k 0 (mem_ball_self hr), <b>fun</b> S1 min =&gt; ?_⟩</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <b>have</b> hDvd : S ∣ Q := (modByMonic_eq_zero_iff_dvd S1).1 (min _ (degree_modByMonic_lt _ S1) <b>fun</b> T =&gt; <b>by</b></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>rw</i> [modByMonic_eq_sub_mul_div, sub_mul, map_sub, hQ, mul_assoc, hS, sub_zero])</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> hZero : ∀ ζ, S.eval ζ = 0 → Q.eval ζ = 0 := <b>fun</b> ζ t =&gt; eval_eq_zero_of_dvd_of_eval_eq_zero hDvd t</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>refine</i> ⟨<b>fun</b> ζ t =&gt; ⟨mem_closedBall_zero_iff.1 (hPart3 _ (hZero ζ t)),</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <b>by</b> <i>rw</i> [(hPart5 _ (hPart3 _ (hZero ζ t))).2, hZero ζ t, zero_mul]⟩, <b>fun</b> s sr a a' ha ha' auxField_900 =&gt; ?_⟩</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <b>have</b> fr : ∀ T : ℂ[X], T ≠ 0 → ∀ w, ∀ᶠ z <b>in</b> 𝓝[≠] w, T.eval z ≠ 0 := <b>fun</b> T t w =&gt;</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    mem_of_superset (nhdsNE_le_cofinite w (finite_setOfPred_isRoot t).compl_mem_cofinite) <b>fun</b> _ k =&gt; k</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>refine</i> exists_differentiableOn isOpen_ball (<b>fun</b> w _ =&gt; (fr S S1.ne_zero w).frequently.filter_mono</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    nhdsWithin_le_nhds) <b>fun</b> w hw =&gt; ?_</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>have</b> o := isOpen_ball.mem_nhds hw</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <b>have</b> hw' := ball_subset_ball sr hw</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  by_cases t : S.eval w = 0</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  swap</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  · <i>refine</i> ⟨<b>fun</b> z =&gt; a z / S.eval z, ?_⟩</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    <i>filter_upwards</i> [ha.eventually_differentiableAt o, S.continuous.continuousAt.eventually_ne t]</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      <b>with</b> z hLocal mulValue_5</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    <i>exact</i> ⟨hLocal.div S.differentiableAt mulValue_5, (div_mul_cancel₀ _ mulValue_5).symm⟩</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <b>have</b> H0 : H w ≠ 0 := <b>fun</b> z =&gt; <b>by</b></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <b>have</b> e := mul_divByMonic_eq_iff_isRoot.2 t</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <i>refine</i> S1.ne_zero (e.symm.trans (mul_eq_zero_of_right _</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>      (min _ (degree_divByMonic_lt S (X - C w) S1.ne_zero (<b>by</b> <i>simp</i>)) <b>fun</b> T =&gt; ?_)))</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <b>have</b> := eval_lemma_11 c hS hw' T</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <i>rw</i> [(mul_eq_zero.1 z).resolve_left (inv_ne_zero two_pi_I_ne_zero), mul_zero] at this</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>rw</i> [eval_eq_37 hr c]</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <i>refine</i> (circleIntegral.integral_congr hr.le <b>fun</b> ζ k =&gt; ?_).trans this</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <b>have</b> ne : ζ - w ≠ 0 := sub_ne_zero.2 <b>fun</b> e =&gt; (mem_ball.1 hw').ne (e ▸ k)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    <b>have</b> := congrArg (eval ζ) e</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <i>simp</i> only [eval_sub, eval_mul, eval_C, eval_X] at this ⊢</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>rw</i> [← this]</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    <i>field_simp</i></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> hLocal2 : DifferentiableOn ℂ H (ball 0 r) := <b>by</b></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    lift r to NNReal using hr.le</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <i>simpa</i> only [eball_coe, smul_eq_mul, Pi.mul_apply] using (hasFPowerSeriesOn_cauchy_integral</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>      ((S.continuous.continuousOn.mul c).circleIntegrable hr.le) hr).differentiableOn</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>have</b> o' := isOpen_ball.mem_nhds hw'</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <b>have</b> h1 := (hLocal2.continuousOn.continuousAt o').eventually_ne H0</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>have</b> h2 : ∀ᶠ z <b>in</b> 𝓝[≠] w, a z = a' z / H z * S.eval z := <b>by</b></span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <i>filter_upwards</i> [fr Q hPart2 w, nhdsWithin_le_nhds (h1.and o)] <b>with</b> z hLocal mulValue_5</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    <b>have</b> hBall_subset_ball := ball_subset_ball sr mulValue_5.2</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <b>have</b> hStep := hPart5 z (ball_subset_closedBall hBall_subset_ball)</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <i>rw</i> [div_mul_eq_mul_div, eq_div_iff mulValue_5.1]</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>refine</i> mul_right_cancel₀ (hStep.2 ▸ mul_ne_zero hLocal hStep.1 : B z ≠ 0) ?_</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    linear_combination S.eval z * auxField_900 z mulValue_5.2 - a z * k z hBall_subset_ball</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <b>have</b> h3 : ∀ᶠ z <b>in</b> 𝓝 w, DifferentiableAt ℂ (<b>fun</b> z =&gt; a' z / H z) z := <b>by</b></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <i>filter_upwards</i> [ha'.eventually_differentiableAt o, hLocal2.eventually_differentiableAt o', h1]</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>      <b>with</b> z hLocal mulValue_5 hBall_subset_ball using hLocal.div mulValue_5 hBall_subset_ball</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <i>refine</i> ⟨_, h3.and ?_⟩</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  <i>rw</i> [← nhdsNE_sup_pure, eventually_sup]</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>  <i>exact</i> ⟨h2, continuousAt_eq (ha.continuousOn.continuousAt o) (h3.self_of_nhds.continuousAt.mul</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    S.continuous.continuousAt) (h2.frequently.filter_mono nhdsWithin_le_nhds)⟩</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a></span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a><b>theorem</b> <a href="../../graph/index.html#4039" title="Show dependencies">lsumSmulRightValue_eq</a> {d : ℕ} (c : Fin d → ℂ) (T : ℂ[X]) :</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    lsumSmulRightValue φ r ((∑ i, C (c i) * X ^ i.1) * T) = ∑ i, lsumSmulRightValue φ r (X ^ i.1 * T) * c i := <b>by</b></span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <i>simp</i> only [Finset.sum_mul, map_sum, mul_assoc, ← smul_eq_C_mul, smul_mul_assoc, map_smul,</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    smul_eq_mul, mul_comm (c _)]</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a></span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a><b>theorem</b> <a href="../../graph/index.html#4040" title="Show dependencies">coeff_eq_22</a> {d : ℕ} (h : S.degree &lt; d) : S = ∑ i : Fin d, C (S.coeff i) * X ^ i.1 :=</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  S.sum_C_mul_X_pow_eq.symm.trans (sum_fin (<b>fun</b> i a =&gt; C a * X ^ i) (<b>by</b> <i>simp</i>) h).symm</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a><b>theorem</b> <a href="../../graph/index.html#4041" title="Show dependencies">exists_det_6</a> {d : ℕ} (h : ∀ S : ℂ[X], S.degree &lt; d → MulCondition_6 φ r S → S = 0) : ∃ T : Fin d → ℂ[X],</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    (Matrix.of <b>fun</b> a (i : Fin d) =&gt; lsumSmulRightValue φ r (X ^ i.1 * T a)).det ≠ 0 := <b>by</b></span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>  <b>let</b> L : ℂ[X] →ₗ[ℂ] Fin d → ℂ := .pi <b>fun</b> i =&gt; lsumSmulRightValue φ r ∘ₗ LinearMap.mulLeft ℂ (X ^ i.1)</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <b>have</b> : Function.Surjective L := LinearMap.range_eq_top.1 (by_contra <b>fun</b> k =&gt; <b>by</b></span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    <i>obtain</i> ⟨f, hHyp_446, f1⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 k)</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <b>have</b> := h _ (degree_sum_fin_lt <b>fun</b> i =&gt; f <b>fun</b> j =&gt; <b>if</b> i = j <b>then</b> 1 <b>else</b> 0) <b>fun</b> T =&gt;</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>      (lsumSmulRightValue_eq _ T).trans ((f.pi_apply_eq_sum_univ (L T)).symm.trans (f1 ⟨T, <i>rfl</i>⟩))</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    <i>refine</i> hHyp_446 (LinearMap.ext <b>fun</b> v =&gt; (f.pi_apply_eq_sum_univ v).trans</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>      (Finset.sum_eq_zero <b>fun</b> i _ =&gt; smul_eq_zero_of_right _ ?_))</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    <i>simpa</i> [coeff_X_pow, Fin.val_inj] using congrArg (coeff · i) this)</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>  choose T hT using <b>fun</b> a =&gt; this ((1 : Matrix (Fin d) (Fin d) ℂ) a)</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>  <i>exact</i> ⟨T, (congrArg Matrix.det (<i>funext</i> hT)).trans_ne (<b>by</b> <i>simp</i>)⟩</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a><b>theorem</b> <a href="../../graph/index.html#4042" title="Show dependencies">eqZeroOfMulVecEqZero_eq_zero_2</a> {d : ℕ} {T : Fin d → ℂ[X]}</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    (h : (Matrix.of <b>fun</b> a (i : Fin d) =&gt; lsumSmulRightValue φ r (X ^ i.1 * T a)).det ≠ 0) (S : ℂ[X])</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    (h₁ : S.degree &lt; d) (h₂ : MulCondition_6 φ r S) : S = 0 := <b>by</b></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  <b>have</b> := Matrix.eq_zero_of_mulVec_eq_zero h (v := <b>fun</b> i =&gt; S.coeff i)</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    (<i>funext</i> <b>fun</b> a =&gt; (lsumSmulRightValue_eq _ _).symm.trans (coeff_eq_22 h₁ ▸ h₂ _))</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <i>rw</i> [coeff_eq_22 h₁]</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <i>exact</i> Finset.sum_eq_zero <b>fun</b> i _ =&gt; <b>by</b> <i>rw</i> [congrFun this i]; <i>simp</i></span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a></span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a><b>theorem</b> <a href="../../graph/index.html#4043" title="Show dependencies">mulCondition_6_holds</a> {d : ℕ} {T : Fin d → ℂ[X]}</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    (h : (Matrix.of <b>fun</b> a (i : Fin d) =&gt; lsumSmulRightValue φ r (X ^ i.1 * T a)).det ≠ 0) (h₀ : S ≠ 0)</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    (h₁ : S.degree &lt; (d + 1 : ℕ)) (h₂ : MulCondition_6 φ r S) {c : Fin d → ℂ}</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    (hc : ∀ i, (Matrix.of <b>fun</b> a (i : Fin d) =&gt; lsumSmulRightValue φ r (X ^ i.1 * T a)).cramer</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>      (<b>fun</b> a =&gt; -lsumSmulRightValue φ r (X ^ d * T a)) i =</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>        c i * (Matrix.of <b>fun</b> a (i : Fin d) =&gt; lsumSmulRightValue φ r (X ^ i.1 * T a)).det) :</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    MulCondition_6 φ r (X ^ d + ∑ i, C (c i) * X ^ i.1) := <b>by</b></span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>  <b>have</b> e := coeff_eq_22 h₁</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>  <i>rw</i> [Fin.sum_univ_castSucc] at e</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>  <i>simp</i> only [Fin.val_castSucc, Fin.val_last] at e</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  <b>have</b> l : S.coeff d ≠ 0 := <b>fun</b> z =&gt; h₀ (eqZeroOfMulVecEqZero_eq_zero_2 h S</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    (<b>by</b> <i>rw</i> [e, z, C_0, zero_mul, add_zero]; <i>exact</i> degree_sum_fin_lt _) h₂)</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  <b>have</b> m := Matrix.mulVec_cramer (Matrix.of <b>fun</b> a (i : Fin d) =&gt; lsumSmulRightValue φ r (X ^ i.1 * T a))</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    <b>fun</b> a =&gt; -lsumSmulRightValue φ r (X ^ d * T a)</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <b>have</b> := Matrix.eq_zero_of_mulVec_eq_zero h (v := <b>fun</b> i =&gt; S.coeff i - S.coeff d * c i)</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    (<i>funext</i> <b>fun</b> a =&gt; mul_left_cancel₀ h (<b>by</b></span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>      <b>have</b> k := h₂ (T a)</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>      <b>have</b> m := congrFun m a</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>      <i>rw</i> [e, add_mul, map_add, lsumSmulRightValue_eq, mul_assoc, ← smul_eq_C_mul, map_smul, smul_eq_mul] at k</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>      <i>simp</i> only [Matrix.mulVec, dotProduct, hc, Matrix.of_apply, Pi.smul_apply, smul_eq_mul,</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>        ← mul_assoc, ← Finset.sum_mul, Pi.zero_apply, mul_sub, Finset.sum_sub_distrib,</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>        mul_right_comm _ (S.coeff d)] at m ⊢</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>      linear_combination (Matrix.of <b>fun</b> a (i : Fin d) =&gt; lsumSmulRightValue φ r (X ^ i.1 * T a)).det * k -</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>        S.coeff d * m))</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  <i>intro</i> U</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <i>refine</i> mul_left_cancel₀ l ?_</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>  <i>rw</i> [mul_zero, ← h₂ U, ← smul_eq_mul, ← map_smul, ← smul_mul_assoc, smul_eq_C_mul, mul_add,</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    add_comm, Finset.mul_sum]</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>  conv_rhs =&gt; <i>rw</i> [e]</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>  <i>simp</i> only [← mul_assoc, ← C_mul, <b>fun</b> i =&gt; sub_eq_zero.1 (congrFun this i)]</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a></span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a><b>end</b> AddMonoidLemmas.T</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

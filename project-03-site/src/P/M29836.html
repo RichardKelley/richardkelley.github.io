@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M29836 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>128 lines</span></div>
+<h1>P.M29836</h1>
+<div class="lean-file"><details class="lean-outline"><summary>7 declarations</summary><ul><li><a href="#L12"><span>12</span>houseBound_mono</a></li><li><a href="#L15"><span>15</span>houseBound_mul</a></li><li><a href="#L20"><span>20</span>houseBound_pow</a></li><li><a href="#L25"><span>25</span>houseBound_natCast</a></li><li><a href="#L30"><span>30</span>houseBound_det</a></li><li><a href="#L39"><span>39</span>interpolationKernel_trivial</a></li><li><a href="#L65"><span>65</span>interpolationOfUniqueness</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M75280.html" title="Open imported module">P.M75280</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.Roth.Subspace</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> NumberField Polynomial</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>section</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>variable</b> {K : <b>Type</b>} [Field K]</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#25189" title="Show dependencies">houseBound_mono</a> {R S : ℝ} {x : K} (h : IsIntegralOfHouseLE R x) (hRS : R ≤ S) :</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    IsIntegralOfHouseLE S x := ⟨h.1, <b>fun</b> σ =&gt; (h.2 σ).trans hRS⟩</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#25190" title="Show dependencies">houseBound_mul</a> {R S : ℝ} {x y : K} (hR : 0 ≤ R) (h : IsIntegralOfHouseLE R x)</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    (h' : IsIntegralOfHouseLE S y) : IsIntegralOfHouseLE (R * S) (x * y) :=</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  ⟨h.1.mul h'.1, <b>fun</b> σ =&gt; <b>by</b></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <i>rw</i> [map_mul, norm_mul]; <i>exact</i> mul_le_mul (h.2 σ) (h'.2 σ) (norm_nonneg _) hR⟩</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#25191" title="Show dependencies">houseBound_pow</a> {R : ℝ} {x : K} (h : IsIntegralOfHouseLE R x) (n : ℕ) :</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    IsIntegralOfHouseLE (R ^ n) (x ^ n) :=</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  ⟨h.1.pow n, <b>fun</b> σ =&gt; <b>by</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <i>rw</i> [map_pow, norm_pow]; <i>exact</i> pow_le_pow_left₀ (norm_nonneg _) (h.2 σ) n⟩</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#25192" title="Show dependencies">houseBound_natCast</a> (n : ℕ) : IsIntegralOfHouseLE (n : ℝ) (n : K) :=</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  ⟨<b>by</b> exact_mod_cast (isIntegral_algebraMap (R := ℤ) (A := K) (x := (n : ℤ))), <b>fun</b> σ =&gt; <b>by</b> <i>simp</i>⟩</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a><b>end</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#25193" title="Show dependencies">houseBound_det</a> {K : <b>Type</b>} [Field K] {ι : <b>Type</b>} [Fintype ι] [DecidableEq ι] {c : ℝ} {A : Matrix ι ι K}</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    (h : ∀ i j, IsIntegralOfHouseLE c (A i j)) :</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    IsIntegralOfHouseLE ((Fintype.card ι).factorial * c ^ Fintype.card ι) A.det := <b>by</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>refine</i> ⟨IsIntegral.det <b>fun</b> i j =&gt; (h i j).1, <b>fun</b> σ =&gt; ?_⟩</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>rw</i> [RingHom.map_det]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <b>have</b> := Matrix.det_le (A := σ.mapMatrix A) (abv := NormedField.toAbsoluteValue ℂ) (x := c)</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    (<b>fun</b> i j =&gt; (h i j).2 σ)</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>simpa</i> [nsmul_eq_mul] using this</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#25194" title="Show dependencies">interpolationKernel_trivial</a> (hV : ExpPolyUniqueness) {F : <b>Type</b>} [Field F] [CharZero F] (N n : ℕ) (α : Fin n → F)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    (m : Fin n → ℕ) (P : Fin n → F[X]) (hinj : Function.Injective α) (hContradiction : ∀ i, α i ≠ 0)</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    (hm : ∑ i, m i = N) (hP : ∀ i, (P i).degree &lt; m i) (h0 : ∀ k &lt; N, expPolySum α P k = 0) :</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    ∀ i, P i = 0 := <b>by</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  classical</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>let</b> S : Finset (Fin n) := Finset.univ.filter <b>fun</b> i =&gt; P i ≠ 0</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <b>let</b> e := S.equivFin.symm</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <b>have</b> key := hV F N S.card (<b>fun</b> s =&gt; α (e s)) (<b>fun</b> s =&gt; P (e s))</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    (hinj.comp (Subtype.val_injective.comp e.injective)) (<b>fun</b> s =&gt; hContradiction _) ?_ ?_</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  · <i>intro</i> i</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    by_contra hi</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    <b>have</b> := key (e.symm ⟨i, <b>by</b> <i>simp</i> [S, hi]⟩)</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <i>simp</i> at this</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>exact</i> hi this</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  · <i>rw</i> [Equiv.sum_comp e (<b>fun</b> b : S =&gt; (P b).natDegree + 1),</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>      Finset.sum_coe_sort S (<b>fun</b> b =&gt; (P b).natDegree + 1), ← hm]</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <i>refine</i> (Finset.sum_le_sum <b>fun</b> i hi =&gt; ?_).trans</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>      (Finset.sum_le_sum_of_subset (Finset.subset_univ S))</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    <i>exact</i> (natDegree_lt_iff_degree_lt (Finset.mem_filter.1 hi).2).2 (hP i)</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  · <i>intro</i> k hk</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <i>rw</i> [← h0 k hk]</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    <i>unfold</i> expPolySum</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <i>rw</i> [Equiv.sum_comp e (<b>fun</b> b : S =&gt; (P b).eval (k : F) * α b ^ k),</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      Finset.sum_coe_sort S (<b>fun</b> b =&gt; (P b).eval (k : F) * α b ^ k),</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      Finset.sum_filter_of_ne (p := <b>fun</b> b =&gt; P b ≠ 0) (<b>fun</b> b _ h h0 =&gt; h (<b>by</b> <i>rw</i> [h0]; <i>simp</i>))]</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a><b>theorem</b> <a href="../../graph/index.html#25195" title="Show dependencies">interpolationOfUniqueness</a> : InterpolationOfUniqueness := <b>by</b></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  classical</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <i>intro</i> hV K _ _ N M n α m b hinj hContradiction hα hm hb</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <b>let</b> ι := (i : Fin n) × Fin (m i)</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>have</b> hcard : Fintype.card ι = N := <b>by</b> <i>simp</i> [ι, hm]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>let</b> e : ι ≃ Fin N := Fintype.equivFinOfCardEq hcard</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>let</b> V : Matrix ι ι K := <b>fun</b> k p =&gt; ((e k : ℕ) : K) ^ (p.2 : ℕ) * α p.1 ^ (e k : ℕ)</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>let</b> poly : (ι → K) → Fin n → K[X] := <b>fun</b> v i =&gt; ∑ j : Fin (m i), C (v ⟨i, j⟩) * X ^ (j : ℕ)</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <b>have</b> hBound : ∀ v i, (poly v i).degree &lt; m i := <b>fun</b> v i =&gt; degree_sum_fin_lt _</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>have</b> hEq : ∀ v k, expPolySum α (poly v) (e k) = V.mulVec v k := <b>by</b></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    <i>intro</i> v k</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>simp</i> only [expPolySum, poly, Matrix.mulVec, dotProduct, V, eval_finsetSum, Finset.sum_mul]</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    <i>rw</i> [Fintype.sum_sigma]</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; Finset.sum_congr <i>rfl</i> <b>fun</b> j _ =&gt; ?_</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>simp</i>; <i>ring</i></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> hEq2 : ∀ v i (j : Fin (m i)), (poly v i).coeff j = v ⟨i, j⟩ := <b>by</b></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <i>intro</i> v i j</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>simp</i> only [poly, finsetSum_coeff, coeff_C_mul_X_pow]</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>rw</i> [Finset.sum_eq_single j (<b>fun</b> l _ hl =&gt; if_neg <b>fun</b> h =&gt; hl (Fin.ext h.symm)) (<b>by</b> <i>simp</i>)]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>simp</i></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> hD : V.det ≠ 0 := <b>by</b></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>intro</i> h</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>obtain</i> ⟨v, hGiven, hPart⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <b>have</b> := interpolationKernel_trivial hV N n α m (poly v) hinj hContradiction hm (hBound v) (<b>fun</b> k hk =&gt; <b>by</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      <b>have</b> := hEq v (e.symm ⟨k, hk⟩)</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      <i>rw</i> [hPart] at this</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>      <i>simpa</i> using this)</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>exact</i> hGiven (<i>funext</i> <b>fun</b> p =&gt; <b>by</b> <i>rw</i> [← hEq2 v p.1 p.2, this]; <i>simp</i>)</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> hM : (1 : ℝ) ≤ M + 1 := le_add_of_nonneg_left (Nat.cast_nonneg M)</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <b>have</b> hAll : ∀ k p, IsIntegralOfHouseLE ((N : ℝ) ^ N * (M + 1) ^ N) (V k p) := <b>by</b></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>intro</i> k p</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    <b>have</b> hk := (e k).2</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <b>have</b> hj : (p.2 : ℕ) ≤ N := p.2.2.le.trans (hm ▸ Finset.single_le_sum (<b>fun</b> _ _ =&gt; Nat.zero_le _) (Finset.mem_univ _))</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>refine</i> houseBound_mul (<b>by</b> <i>positivity</i>) (houseBound_mono (houseBound_pow (houseBound_natCast _) _) ?_)</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>      (houseBound_mono (houseBound_pow (hα _) _) (pow_le_pow_right₀ hM hk.le))</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    exact_mod_cast (Nat.pow_le_pow_left hk.le _).trans (Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) hj)</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <b>have</b> hAll2 : ∀ k, IsIntegralOfHouseLE ((N : ℝ) ^ N * (M + 1) ^ N) ((b k : ℤ) : K) := <b>by</b></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <i>intro</i> k</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <b>have</b> hk := k.2</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>refine</i> ⟨isIntegral_algebraMap (R := ℤ), <b>fun</b> σ =&gt; ?_⟩</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <b>have</b> h1 : ‖σ (b k : K)‖ ≤ M := <b>by</b></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      <i>rw</i> [map_intCast, Complex.norm_intCast]; exact_mod_cast hb k</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <b>have</b> h2 : (1 : ℝ) ≤ (N : ℝ) ^ N := one_le_pow₀ (<b>by</b> exact_mod_cast (<b>by</b> <i>omega</i> : 1 ≤ N))</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <b>have</b> h3 : (M + 1 : ℝ) ≤ (M + 1) ^ N := le_self_pow₀ hM (<b>by</b> <i>omega</i>)</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <i>nlinarith</i></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <b>have</b> hcast : (interpolationHouseBound N M : ℝ) =</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      (Fintype.card ι).factorial * ((N : ℝ) ^ N * (M + 1) ^ N) ^ Fintype.card ι := <b>by</b></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <i>rw</i> [hcard]; <i>unfold</i> interpolationHouseBound; push_cast; <i>ring</i></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <i>refine</i> ⟨V.det, poly (V.cramer <b>fun</b> k =&gt; (b (e k) : K)), hD, hcast ▸ houseBound_det hAll, hBound _, ?_, ?_⟩</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  · <i>intro</i> i j</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    by_cases hj : j &lt; m i</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    · <i>rw</i> [hEq2 _ i ⟨j, hj⟩, Matrix.cramer_apply, hcast]</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>      <i>refine</i> houseBound_det <b>fun</b> k p =&gt; ?_</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>      <i>rw</i> [Matrix.updateCol_apply]</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>      split_ifs</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      <i>exacts</i> [hAll2 _, hAll _ _]</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    · <i>rw</i> [coeff_eq_zero_of_degree_lt ((hBound _ i).trans_le (<b>by</b> exact_mod_cast not_lt.1 hj))]</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      <i>exact</i> ⟨isIntegral_zero, <b>fun</b> σ =&gt; <b>by</b> <i>simp</i>⟩</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  · <i>intro</i> k</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <b>have</b> := hEq (V.cramer <b>fun</b> k =&gt; (b (e k) : K)) (e.symm k)</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <i>rw</i> [Matrix.mulVec_cramer] at this</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    <i>simpa</i> using this.symm</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a><b>end</b> Arithmetic.Roth.Subspace</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

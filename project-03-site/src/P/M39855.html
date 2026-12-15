@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M39855 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>225 lines</span></div>
+<h1>P.M39855</h1>
+<div class="lean-file"><details class="lean-outline"><summary>26 declarations</summary><ul><li><a href="#L22"><span>22</span>firstComponentValue_4</a></li><li><a href="#L24"><span>24</span>aevalAevalValue</a></li><li><a href="#L27"><span>27</span>CoreWittLiftModelLaws</a></li><li><a href="#L33"><span>33</span>firstComponentValue_eq</a></li><li><a href="#L37"><span>37</span>firstComponentValue_eq_2</a></li><li><a href="#L41"><span>41</span>redCoord_lemma</a></li><li><a href="#L47"><span>47</span>chartDerivativeRed_lemma</a></li><li><a href="#L56"><span>56</span>mul_eq_83</a></li><li><a href="#L62"><span>62</span>Core.exists_wittVectorTwo_3</a></li><li><a href="#L79"><span>79</span>isSeparatingElement_holds</a></li><li><a href="#L83"><span>83</span>redCoord_ne_zero</a></li><li><a href="#L90"><span>90</span>isUnitCoord_lemma</a></li><li><a href="#L94"><span>94</span>chartDerivativeIsUnit_lemma</a></li><li><a href="#L103"><span>103</span>coordAevalAeval_eq</a></li><li><a href="#L111"><span>111</span>redCoord_lemma_2</a></li><li><a href="#L120"><span>120</span>affineChartLift</a></li><li><a href="#L152"><span>152</span>coordInverseValue_eq</a></li><li><a href="#L155"><span>155</span>red_lemma</a></li><li><a href="#L160"><span>160</span>red_lemma_2</a></li><li><a href="#L165"><span>165</span>baseChartCoord_eq</a></li><li><a href="#L183"><span>183</span>isGrowthBoundRed_iff</a></li><li><a href="#L188"><span>188</span>exists_aevalAevalIsUnit</a></li><li><a href="#L195"><span>195</span>aevalAeval_lemma_2</a></li><li><a href="#L207"><span>207</span>exists_isGrowthBound</a></li><li><a href="#L212"><span>212</span>coord_lemma</a></li><li><a href="#L216"><span>216</span>functionFieldPlace_lemma_5</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M20197.html" title="Open imported module">P.M20197</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M90689.html" title="Open imported module">P.M90689</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>public</b> <b>import</b> <a href="M08724.html" title="Open imported module">P.M08724</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>public</b> <b>import</b> <a href="M09498.html" title="Open imported module">P.M09498</a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> FunctionFields.V CartierOperator Polynomial Arithmetic.PlaneEquationHeights.WittVectorTwo</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>open</b> <b>scoped</b> WithZero Polynomial.Bivariate</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>namespace</b> Arithmetic.PlaneEquationHeights</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>variable</b> {p : ℕ} [Fact p.Prime] {k K A : <b>Type</b>} [Field k] [IsAlgClosed k] [Field K] [Algebra k K] [IsFunctionFieldOfOneVariable k K]</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  [CharP K p] [CommRing A] [Algebra (WittVectorTwo p k) A] {σ : FourthCanonicalCharts} {x : σ.BoundedMonomialData → WittVectorTwo p k}</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  {M : WittLiftModel p k K A} {z : A}</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>namespace</b> FourthCanonicalCharts</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>abbrev</b> <a href="../../graph/index.html#34055" title="Show dependencies">firstComponentValue_4</a> {ι : <b>Type</b>} (x : ι → WittVectorTwo p k) : ι → k := <b>fun</b> l =&gt; firstComponent (x l)</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>def</b> <a href="../../graph/index.html#34056" title="Show dependencies">aevalAevalValue</a> (x : σ.BoundedMonomialData → WittVectorTwo p k) (u z : A) (a : σ.Γ × Fin 3) : A :=</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  aevalAeval u z (baseChartValue x (σ.s a.1 a.2))</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>structure</b> <a href="../../graph/index.html#34057" title="Show dependencies">CoreWittLiftModelLaws</a> (x : σ.BoundedMonomialData → WittVectorTwo p k) (M : WittLiftModel p k K A) (z : A) : <b>Prop</b> <b>where</b></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  core : Core x</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  aeval_eq_zero : aevalAeval M.coord z (baseChartValue_3 x) = 0</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  fourthCanonicalChartsField_2 : ExtendsValueLaws (firstComponentValue_4 x) M.redCoordValue (M.red z)</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>omit [IsAlgClosed k] <b>in</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>theorem</b> <a href="../../graph/index.html#34058" title="Show dependencies">firstComponentValue_eq</a> (x : σ.BoundedMonomialData → WittVectorTwo p k) (c : σ.Γ) :</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    firstComponentValue (eqnValue x c) = eqnValue (firstComponentValue_4 x) c := (mapRingHom_eq_2 firstComponent x c).symm</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>omit [IsAlgClosed k] <b>in</b></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a><b>theorem</b> <a href="../../graph/index.html#34059" title="Show dependencies">firstComponentValue_eq_2</a> (x : σ.BoundedMonomialData → WittVectorTwo p k) (c : σ.Γ) (s : σ.auxField_336) :</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    firstComponentValue (differentialCoordinateSum_2 x c s) = differentialCoordinateSum_2 (firstComponentValue_4 x) c s := (mapRingHom_eq_4 firstComponent x c s).symm</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>omit [IsAlgClosed k] [CharP K p] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#34060" title="Show dependencies">redCoord_lemma</a> (c : σ.Γ) (j : Fin 3) :</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    M.red (aevalAevalValue x M.coord z (c, j)) =</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>      aevalAeval M.redCoordValue (M.red z) (baseChartValue (firstComponentValue_4 x) (σ.s c j)) := <b>by</b></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>rw</i> [aevalAevalValue, M.redAevalAeval_eq, firstComponentValue_eq_2]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>omit [IsAlgClosed k] [CharP K p] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#34061" title="Show dependencies">chartDerivativeRed_lemma</a> (c : σ.Γ) :</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    M.red (aevalAeval M.coord z (σ.chartDerivative (eqnValue x) (baseChartValue x) c)) =</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      aevalAeval M.redCoordValue (M.red z) (σ.chartDerivative (eqnValue (firstComponentValue_4 x)) (baseChartValue (firstComponentValue_4 x)) c) := <b>by</b></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <b>have</b> e1 : (<b>fun</b> c =&gt; (eqnValue x c).map (mapRingHom firstComponent)) = eqnValue (firstComponentValue_4 x) :=</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <i>funext</i> <b>fun</b> c =&gt; (mapRingHom_eq_2 firstComponent x c).symm</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>have</b> e2 : (<b>fun</b> s =&gt; (baseChartValue x s).map (mapRingHom firstComponent)) = baseChartValue (firstComponentValue_4 x) :=</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>funext</i> <b>fun</b> s =&gt; (mapRingHom_eq_4 firstComponent x σ.baseChart s).symm</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>rw</i> [M.redAevalAeval_eq, firstComponentValue, ← chartDerivative_lemma, e1, e2]</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#34062" title="Show dependencies">mul_eq_83</a> {R : <b>Type</b>} [CommRing R] {e s n n₀ u g t : R} (he : e = n * t)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    (hs : s = n₀ * t) (hu : n₀ * u = g) : e * g = n * u * s := <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>rw</i> [he, hs, ← hu]</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>ring</i></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>omit [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a><b>theorem</b> <a href="../../graph/index.html#34063" title="Show dependencies">Core.exists_wittVectorTwo_3</a> (h : Core x) {ξ υ : K} (hA : ExtendsValueLaws (firstComponentValue_4 x) ξ υ) :</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    ∃ (A : <b>Type</b>) (_ : CommRing A) (_ : Algebra (WittVectorTwo p k) A) (M : WittLiftModel p k K A) (z : A),</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>      M.redCoordValue = ξ ∧ M.red z = υ ∧ CoreWittLiftModelLaws x M z := <b>by</b></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>obtain</i> ⟨hPart, -, hy⟩ := hA.toGenusBaseChartLaws.monicPlaneDegreeLaws_lemma.baseChart_ne_zero</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <b>have</b> e := firstComponentValue_eq x σ.baseChart</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <i>obtain</i> ⟨A, _, _, M, z, hb, hz, h0⟩ := exists_wittVectorTwo_2 (G := baseChartValue_3 x) (x := ξ) (y := υ)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    (<b>by</b> <i>rw</i> [e]; <i>exact</i> hPart.aeval_eq_zero) (<b>by</b> <i>rw</i> [e]; <i>exact</i> hy)</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>refine</i> ⟨A, inferInstance, inferInstance, M, z, hb, hz, h, h0, ?_⟩</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>rw</i> [hb, hz]</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>exact</i> hA</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a><b>namespace</b> CoreWittLiftModelLaws</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a><b>variable</b> (h : CoreWittLiftModelLaws x M z)</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>include h</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>omit [CharP K p] [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a><b>theorem</b> <a href="../../graph/index.html#34064" title="Show dependencies">isSeparatingElement_holds</a> : IsSeparatingElement k M.redCoordValue :=</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  h.fourthCanonicalChartsField_2.toGenusBaseChartLaws.monicPlaneDegreeLaws_lemma.baseChart_ne_zero.2.1</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>omit [CharP K p] [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a><b>theorem</b> <a href="../../graph/index.html#34065" title="Show dependencies">redCoord_ne_zero</a> (c : σ.Γ) : M.red (aevalAevalValue x M.coord z (c, 0)) ≠ 0 := <b>by</b></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <i>rw</i> [redCoord_lemma]</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <i>intro</i> e</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>apply</i> h.fourthCanonicalChartsField_2.toGenusBaseChartLaws.monicPlaneDegreeLaws_lemma.ne_zero c</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>simp</i> only [planeDegreeValue_3, baseChartPlaneDegreeValue, aevalAevalDerivativeValue_2, e, zero_div]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>omit [CharP K p] [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a><b>theorem</b> <a href="../../graph/index.html#34066" title="Show dependencies">isUnitCoord_lemma</a> (c : σ.Γ) : IsUnit (aevalAevalValue x M.coord z (c, 0)) :=</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  M.redField_11 _ (h.redCoord_ne_zero c)</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>omit [CharP K p] [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a><b>theorem</b> <a href="../../graph/index.html#34067" title="Show dependencies">chartDerivativeIsUnit_lemma</a> (c : σ.Γ) :</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    IsUnit (aevalAeval M.coord z (σ.chartDerivative (eqnValue x) (baseChartValue x) c)) := <b>by</b></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <i>refine</i> M.redField_11 _ ?_</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <i>rw</i> [chartDerivativeRed_lemma]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <i>intro</i> e</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>apply</i> (h.fourthCanonicalChartsField_2.toGenusBaseChartLaws.affineChartLift c).affineXAffineYValue_ne_zero</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>rw</i> [← h.fourthCanonicalChartsField_2.toGenusBaseChartLaws.monicPlaneDegreeLaws_lemma.planeDegree_lemma_3 c, baseChartPlaneDegreeValue, aevalAevalDerivativeValue_2, map_mul, e, mul_zero, zero_div]</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>omit [CharP K p] [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a><b>theorem</b> <a href="../../graph/index.html#34068" title="Show dependencies">coordAevalAeval_eq</a> (c : σ.Γ) (j : Fin 3) :</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    aevalAevalValue x M.coord z (c, j) * Ring.inverse (aevalAevalValue x M.coord z (c, 0)) *</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>      aevalAeval M.coord z (baseChartValue x (σ.s c 0)) = aevalAeval M.coord z (baseChartValue x (σ.s c j)) := <b>by</b></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <i>rw</i> [mul_assoc, <b>show</b> aevalAeval M.coord z (baseChartValue x (σ.s c 0)) = aevalAevalValue x M.coord z (c, 0) <b>from</b> <i>rfl</i>,</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    Ring.inverse_mul_cancel _ (h.isUnitCoord_lemma c), mul_one]</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>rfl</i></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>omit [CharP K p] [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a><b>theorem</b> <a href="../../graph/index.html#34069" title="Show dependencies">redCoord_lemma_2</a> (c : σ.Γ) (j : Fin 3) :</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    M.red (aevalAevalValue x M.coord z (c, j) * Ring.inverse (aevalAevalValue x M.coord z (c, 0))) =</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>      σ.planeDegreeValue_3 M.redCoordValue (M.red z) (eqnValue (firstComponentValue_4 x)) (baseChartValue (firstComponentValue_4 x)) c j /</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>        σ.planeDegreeValue_3 M.redCoordValue (M.red z) (eqnValue (firstComponentValue_4 x)) (baseChartValue (firstComponentValue_4 x)) c 0 := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <b>have</b> hy := h.fourthCanonicalChartsField_2.toGenusBaseChartLaws.monicPlaneDegreeLaws_lemma.baseChart_ne_zero.2.2</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <i>rw</i> [map_mul, M.redInverse_eq, redCoord_lemma, redCoord_lemma, ← div_eq_mul_inv]</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <i>simp</i> only [planeDegreeValue_3, baseChartPlaneDegreeValue, aevalAevalDerivativeValue_2]</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <i>rw</i> [div_div_div_cancel_right₀ (pow_ne_zero _ hy)]</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a><b>def</b> <a href="../../graph/index.html#34070" title="Show dependencies">affineChartLift</a> (h : CoreWittLiftModelLaws x M z) (c : σ.Γ) : WittVectorTwoMonicData M (aevalAevalValue x M.coord z) <b>where</b></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  x := aevalAevalValue x M.coord z (c, 1) * Ring.inverse (aevalAevalValue x M.coord z (c, 0))</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  y := aevalAevalValue x M.coord z (c, 2) * Ring.inverse (aevalAevalValue x M.coord z (c, 0))</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  s := aevalAevalValue x M.coord z (c, 0)</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  G := eqnValue x c</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  Q a := differentialCoordinateSum_2 x c (σ.s a.1 a.2) * polynomialOfCoefficientsValue_2 x c</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  N := 4 * σ.planeDegree + 1</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  monic := monic_lemma x c</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  aeval_eq_zero := (h.core.aevalAevalIsUnit_eq h.aeval_eq_zero (h.coordAevalAeval_eq c 1) (h.coordAevalAeval_eq c 2)</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    (h.isUnitCoord_lemma c) (h.chartDerivativeIsUnit_lemma c)).1</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  subsetSpanField := Submodule.subset_span ⟨(c, 0), <i>rfl</i>⟩</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  wittVectorTwoField_2 := <b>by</b></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    <i>rw</i> [mul_assoc, Ring.inverse_mul_cancel _ (h.isUnitCoord_lemma c), mul_one]</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    <i>exact</i> Submodule.subset_span ⟨(c, 1), <i>rfl</i>⟩</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  redField_10 := h.redCoord_ne_zero c</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  auxField_813 := <b>by</b></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    <i>obtain</i> ⟨-, -, hU, κ, -, hκ⟩ := h.core.aevalAevalIsUnit_eq h.aeval_eq_zero (h.coordAevalAeval_eq c 1)</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>      (h.coordAevalAeval_eq c 2) (h.isUnitCoord_lemma c) (h.chartDerivativeIsUnit_lemma c)</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <i>intro</i> a</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <b>have</b> ha := hκ (σ.s a.1 a.2)</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <b>have</b> hs := hκ (σ.s c 0)</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <i>rw</i> [σ.auxField_703] at ha hs</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <i>rw</i> [map_mul]</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>exact</i> mul_eq_83 ha hs hU</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  auxField_430 := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>rw</i> [h.redCoord_lemma_2 c 1, h.redCoord_lemma_2 c 2]</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    <i>exact</i> (h.fourthCanonicalChartsField_2.toGenusBaseChartLaws.monicPlaneDegreeLaws_lemma.weightedBivariateFiltration c).auxField_430</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  isSeparatingElement_holds := <b>by</b></span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>rw</i> [h.redCoord_lemma_2 c 1]</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    <i>exact</i> h.fourthCanonicalChartsField_2.toGenusBaseChartLaws.monicPlaneDegreeLaws_lemma.isSeparatingElement_holds c</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>omit [CharP K p] [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a><b>theorem</b> <a href="../../graph/index.html#34071" title="Show dependencies">coordInverseValue_eq</a> (c : σ.Γ) : (h.affineChartLift c).G = eqnValue x c := <i>rfl</i></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a></span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>omit [CharP K p] [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a><b>theorem</b> <a href="../../graph/index.html#34072" title="Show dependencies">red_lemma</a> (c : σ.Γ) : M.red (h.affineChartLift c).x =</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    σ.affineXValue M.redCoordValue (M.red z) (eqnValue (firstComponentValue_4 x)) (baseChartValue (firstComponentValue_4 x)) c :=</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  h.redCoord_lemma_2 c 1</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>omit [CharP K p] [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a><b>theorem</b> <a href="../../graph/index.html#34073" title="Show dependencies">red_lemma_2</a> (c : σ.Γ) : M.red (h.affineChartLift c).y =</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    σ.affineYValue M.redCoordValue (M.red z) (eqnValue (firstComponentValue_4 x)) (baseChartValue (firstComponentValue_4 x)) c :=</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  h.redCoord_lemma_2 c 2</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>omit [CharP K p] [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a><b>theorem</b> <a href="../../graph/index.html#34074" title="Show dependencies">baseChartCoord_eq</a> : (h.affineChartLift σ.baseChart).x = M.coord ∧ (h.affineChartLift σ.baseChart).y = z := <b>by</b></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <b>have</b> ev : ∀ {B B' : (WittVectorTwo p k)[X][Y]}, baseChartValue_3 x ∣ B - B' →</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      aevalAeval M.coord z B = aevalAeval M.coord z B' := <b>fun</b> ⟨r, hr⟩ =&gt; <b>by</b></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    <i>rw</i> [← sub_eq_zero, ← map_sub, hr, map_mul, h.aeval_eq_zero, zero_mul]</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  <b>have</b> hu := h.isUnitCoord_lemma σ.baseChart</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  <b>have</b> e1 := ev h.core.baseChartField_2</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  <b>have</b> e2 := ev h.core.baseChartField_3</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <i>rw</i> [map_mul, aevalAeval_C, aeval_X] at e1</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <i>rw</i> [map_mul, aevalAeval_Y] at e2</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <i>constructor</i></span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  · <b>show</b> aevalAeval M.coord z (baseChartValue x (σ.s σ.baseChart 1)) *</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>      Ring.inverse (aevalAeval M.coord z (baseChartValue x (σ.s σ.baseChart 0))) = M.coord</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>rw</i> [e1, mul_assoc, Ring.mul_inverse_cancel (aevalAeval M.coord z (baseChartValue x (σ.s σ.baseChart 0))) hu, mul_one]</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  · <b>show</b> aevalAeval M.coord z (baseChartValue x (σ.s σ.baseChart 2)) *</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>      Ring.inverse (aevalAeval M.coord z (baseChartValue x (σ.s σ.baseChart 0))) = z</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <i>rw</i> [e2, mul_assoc, Ring.mul_inverse_cancel (aevalAeval M.coord z (baseChartValue x (σ.s σ.baseChart 0))) hu, mul_one]</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a></span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>omit [CharP K p] [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a><b>theorem</b> <a href="../../graph/index.html#34075" title="Show dependencies">isGrowthBoundRed_iff</a> (c : σ.Γ) (P : FunctionFieldPlace k K) : (h.affineChartLift c).IsGrowthBound P ↔</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    σ.IsEtaleAtPlaceCondition_2 M.redCoordValue (M.red z) (eqnValue (firstComponentValue_4 x)) (baseChartValue (firstComponentValue_4 x)) c P := <b>by</b></span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>  <i>rw</i> [WittVectorTwoMonicData.IsGrowthBound, h.red_lemma, h.red_lemma_2, h.coordInverseValue_eq, firstComponentValue_eq]</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>omit [CharP K p] [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a><b>theorem</b> <a href="../../graph/index.html#34076" title="Show dependencies">exists_aevalAevalIsUnit</a> (c : σ.Γ) : ∃ κ : A, IsUnit κ ∧ ∀ s, aevalAeval M.coord z (baseChartValue x s) =</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    aevalAeval (h.affineChartLift c).x (h.affineChartLift c).y (differentialCoordinateSum_2 x c s) * κ ^ σ.wt s := <b>by</b></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>  <i>obtain</i> ⟨-, -, -, κ, hκ, hGiven⟩ := h.core.aevalAevalIsUnit_eq h.aeval_eq_zero (h.coordAevalAeval_eq c 1)</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    (h.coordAevalAeval_eq c 2) (h.isUnitCoord_lemma c) (h.chartDerivativeIsUnit_lemma c)</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>  <i>exact</i> ⟨κ, hκ, hGiven⟩</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a></span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>omit [CharP K p] [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a><b>theorem</b> <a href="../../graph/index.html#34077" title="Show dependencies">aevalAeval_lemma_2</a> (c c' : σ.Γ) :</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    (h.affineChartLift c').x * aevalAeval (h.affineChartLift c).x (h.affineChartLift c).y (differentialCoordinateSum_2 x c (σ.s c' 0)) =</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>      aevalAeval (h.affineChartLift c).x (h.affineChartLift c).y (differentialCoordinateSum_2 x c (σ.s c' 1)) := <b>by</b></span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <i>obtain</i> ⟨κ, hκ, hGiven⟩ := h.exists_aevalAevalIsUnit c</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <b>have</b> h0 := hGiven (σ.s c' 0)</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <b>have</b> h1 := hGiven (σ.s c' 1)</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>  <i>rw</i> [σ.auxField_703] at h0 h1</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>  <i>refine</i> (hκ.pow 4).mul_right_cancel ?_</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>  <i>rw</i> [mul_assoc, ← h0, ← h1]</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>  <i>exact</i> h.coordAevalAeval_eq c' 1</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a></span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>omit [CharP K p] [IsAlgClosed k] [IsFunctionFieldOfOneVariable k K] <b>in</b></span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a><b>theorem</b> <a href="../../graph/index.html#34078" title="Show dependencies">exists_isGrowthBound</a> (P : FunctionFieldPlace k K) : ∃ c, (h.affineChartLift c).IsGrowthBound P := <b>by</b></span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>  <i>rcases</i> h.fourthCanonicalChartsField_2.toGenusBaseChartLaws.cover P <b>with</b> hP | hP</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>  · <i>exact</i> ⟨_, (h.isGrowthBoundRed_iff _ P).2 hP⟩</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  · <i>exact</i> ⟨_, (h.isGrowthBoundRed_iff _ P).2 hP⟩</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a></span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a><b>theorem</b> <a href="../../graph/index.html#34079" title="Show dependencies">coord_lemma</a> (P : FunctionFieldPlace k K) : M.DerivWithRespectToIdentity (aevalAevalValue x M.coord z) P := <b>by</b></span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  <i>obtain</i> ⟨c, hc⟩ := h.exists_isGrowthBound P</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <i>exact</i> hc.isSeparatingElement_lemma h.isSeparatingElement_holds</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a></span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a><b>theorem</b> <a href="../../graph/index.html#34080" title="Show dependencies">functionFieldPlace_lemma_5</a> : Nonempty (FunctionFieldPlaceLiftData M (aevalAevalValue x M.coord z)) :=</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  Arithmetic.PlaneEquationHeights.functionFieldPlace_lemma_5 <b>fun</b> P =&gt; <b>by</b></span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    <i>obtain</i> ⟨c, hc⟩ := h.exists_isGrowthBound P</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    <i>exact</i> hc.exists_lift_2</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a></span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a><b>end</b> CoreWittLiftModelLaws</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a></span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a><b>end</b> FourthCanonicalCharts</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a></span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a><b>end</b> Arithmetic.PlaneEquationHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

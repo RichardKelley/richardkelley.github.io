@@ -1,0 +1,91 @@
+"""Replay the project-03 identifier substitutions on the original Lean files."""
+import argparse
+from collections import Counter
+import csv
+from pathlib import Path
+
+from index import TOKEN
+
+MAP = Path(__file__).with_name('names.tsv')
+
+
+def substitutions(path):
+    table = {}
+    with path.open() as f:
+        for row in csv.DictReader(f, delimiter='\t'):
+            key = row['original'], row['module'], row['occurrence']
+            assert key not in table, key
+            table[key] = row['readable']
+    return table
+
+
+def rename(text, module, table):
+    # Gensyms can also occur inside generated projection names, e.g. to<parent>.
+    # Occurrences are 1-based for a given component within a file.
+    counts = Counter()
+
+    def replacement(match):
+        tok = match[0]
+        counts[tok] += 1
+        return (table.get((tok, module, str(counts[tok])))
+                or table.get((tok, module, '*'))
+                or table[tok, '*', '*'])
+
+    result = TOKEN.sub(replacement, text)
+    assert not TOKEN.search(result), module
+    # The new name AbcStatement.radical is also in scope here. The tactic
+    # unfolds Mathlib's radical of a polynomial.
+    if module == 'P.M49430':
+        result = result.replace('  unfold radical\n', '  unfold UniqueFactorizationMonoid.radical\n')
+    # In these three inline tactic blocks Lean uses the column of the
+    # preceding tactic to determine where the next tactic ends.
+    layout = {'P.M07896': (132, 'simpa', 2),
+              'P.M37771': (231, 'have :', 0),
+              'P.M89372': (229, 'have :', 0)}
+    if module in layout:
+        i, keyword, offset = layout[module]
+        lines = result.splitlines(keepends=True)
+        indent = lines[i - 1].index(keyword) + offset
+        lines[i] = ' ' * indent + lines[i].lstrip()
+        result = ''.join(lines)
+    # Avoid inheriting trailing spaces in newly edited lines.
+    if ' \n' in result or '\t\n' in result:
+        result = ''.join(new.rstrip(' \t\n') + '\n'
+                         if new != old and new.endswith('\n') else new
+                         for new, old in zip(result.splitlines(keepends=True),
+                                             text.splitlines(keepends=True), strict=True))
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('original', type=Path, help='original src directory')
+    parser.add_argument('output', type=Path, help='renamed src directory')
+    parser.add_argument('--map', type=Path, default=MAP)
+    parser.add_argument('--check', action='store_true',
+                        help='compare with existing files without writing')
+    args = parser.parse_args()
+    table = substitutions(args.map)
+    files = sorted(args.original.rglob('*.lean'))
+    if not files or args.original.resolve() == args.output.resolve():
+        parser.error('choose an original source tree and a different output tree')
+    for path in files:
+        rel = path.relative_to(args.original)
+        module = '.'.join(rel.with_suffix('').parts)
+        result = rename(path.read_text(), module, table)
+        dest = args.output / rel
+        if args.check:
+            if dest.read_text() != result:
+                raise ValueError(f'Unexpected differences in {dest}')
+        else:
+            dest.parent.mkdir(exist_ok=True, parents=True)
+            dest.write_text(result)
+    if args.check:
+        if {p.relative_to(args.original) for p in files} != {
+                p.relative_to(args.output) for p in args.output.rglob('*.lean')}:
+            raise ValueError('Different sets of source modules')
+    print('Checked' if args.check else 'Wrote', len(files), 'modules')
+
+
+if __name__ == '__main__':
+    main()

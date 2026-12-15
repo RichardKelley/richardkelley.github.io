@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M62272 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>63 lines</span></div>
+<h1>P.M62272</h1>
+<div class="lean-file"><details class="lean-outline"><summary>10 declarations</summary><ul><li><a href="#L14"><span>14</span>truncateWittVector</a></li><li><a href="#L18"><span>18</span>wittVectorTeichmullerSum</a></li><li><a href="#L23"><span>23</span>TruncateWittVectorIdentity</a></li><li><a href="#L27"><span>27</span>TruncateWittVectorBound</a></li><li><a href="#L32"><span>32</span>WittVectorCoeffIdentity</a></li><li><a href="#L39"><span>39</span>wittPolynomialRingValue_6</a></li><li><a href="#L43"><span>43</span>formalMaximalMinor</a></li><li><a href="#L47"><span>47</span>powerBound_61</a></li><li><a href="#L48"><span>48</span>powerBound61Value</a></li><li><a href="#L50"><span>50</span>WittPolynomialRingPrimeBound</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M89109.html" title="Open imported module">P.M89109</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M58801.html" title="Open imported module">P.M58801</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> Arithmetic.Roth.Subspace</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> EntropyGeometry EntropyGeometry.WittVanishing.TruncatedWittPolynomials MvPolynomial</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>section</b> Witt</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>variable</b> (p : ℕ) [Fact p.Prime] {S : <b>Type</b>} [CommRing S]</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>def</b> <a href="../../graph/index.html#53858" title="Show dependencies">truncateWittVector</a> (n : ℕ) (y : WittVector p S) : WittVector p S :=</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  ∑ i ∈ Finset.range n, WittVector.teichmuller p (y.coeff 0) ^ (n - 1 - i) *</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    (-(y - WittVector.teichmuller p (y.coeff 0))) ^ i</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>def</b> <a href="../../graph/index.html#53859" title="Show dependencies">wittVectorTeichmullerSum</a> (r m : ℕ) (u : WittVector p S) : WittVector p S :=</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  ∑ i ∈ Finset.range (m + 1), (r.choose i : WittVector p S) * WittVector.teichmuller p (u.coeff 0) ^ (m - i) *</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    (u - WittVector.teichmuller p (u.coeff 0)) ^ i</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a><b>end</b> Witt</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>def</b> <a href="../../graph/index.html#53860" title="Show dependencies">TruncateWittVectorIdentity</a> : <b>Prop</b> :=</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  ∀ (p : ℕ) [Fact p.Prime] (S : <b>Type</b>) [CommRing S] [CharP S p] (n : ℕ) (y : WittVector p S), ∀ j &lt; n,</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    (y * truncateWittVector p n y).coeff j = (WittVector.teichmuller p (y.coeff 0) ^ n).coeff j</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>def</b> <a href="../../graph/index.html#53861" title="Show dependencies">TruncateWittVectorBound</a> : <b>Prop</b> :=</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  ∀ (p : ℕ) [Fact p.Prime] (K : <b>Type</b>) [Field K] [CharP K p] (ι : <b>Type</b>) (m n : ℕ) (l : ι), ∀ j ≤ m,</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    (truncateWittVector p n (universalWittTuple p (<b>fun</b> _ : ι =&gt; m + 1) K l)).coeff j ∈</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>      weightEq p (<b>fun</b> _ : ι =&gt; m + 1) K 1 ((n - 1 : ℝ) * (p : ℝ) ^ (j + 1) / (p : ℝ) ^ (m + 1))</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a><b>def</b> <a href="../../graph/index.html#53862" title="Show dependencies">WittVectorCoeffIdentity</a> : <b>Prop</b> :=</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  ∀ (p : ℕ) [Fact p.Prime] (S : <b>Type</b>) [CommRing S] [CharP S p] (r m : ℕ), m ≤ r → ∀ (u : WittVector p S),</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    ∀ j ≤ m, (u ^ r).coeff j = (WittVector.teichmuller p (u.coeff 0) ^ (r - m) * wittVectorTeichmullerSum p r m u).coeff j</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a><b>section</b> Bin</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a><b>variable</b> (p : ℕ) [Fact p.Prime] (K : <b>Type</b>) [Field K] {ι : <b>Type</b>}</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>def</b> <a href="../../graph/index.html#53863" title="Show dependencies">wittPolynomialRingValue_6</a> (m N : ℕ) (y : Fin (N - 1) → Fin N → ι) (a : Fin (N - 1) → WittVector p K) :</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    WittTuple p (Fin N) (WittPolynomialRing K <b>fun</b> _ : ι =&gt; m + 1) :=</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <b>fun</b> i =&gt; ∑ b, WittVector.map (C : K →+* WittPolynomialRing K <b>fun</b> _ : ι =&gt; m + 1) (a b) * universalWittTuple p (<b>fun</b> _ : ι =&gt; m + 1) K (y b i)</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a><b>def</b> <a href="../../graph/index.html#53864" title="Show dependencies">formalMaximalMinor</a> {N : ℕ} (y : Fin (N - 1) → Fin N → ι) (j : Fin N) : MvPolynomial ι K :=</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  (-1) ^ (j : ℕ) * Matrix.det (Matrix.of <b>fun</b> b i : Fin (N - 1) =&gt; (X (y b (skipIndex j i)) : MvPolynomial ι K))</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a><b>end</b> Bin</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>def</b> <a href="../../graph/index.html#53865" title="Show dependencies">powerBound_61</a> (m CardLemmas_31 : ℕ) : ℕ := (2 * CardLemmas_31 + 2) ^ 4 ^ m + (m + 1) * CardLemmas_31</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a><b>def</b> <a href="../../graph/index.html#53866" title="Show dependencies">powerBound61Value</a> (N m CardLemmas_31 : ℕ) : ℕ := 4 * N * (m + 1) * (powerBound_61 m CardLemmas_31 + CardLemmas_31 + 1)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a><b>def</b> <a href="../../graph/index.html#53867" title="Show dependencies">WittPolynomialRingPrimeBound</a> : <b>Prop</b> :=</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  ∀ (p : ℕ) [Fact p.Prime] (K : <b>Type</b>) [Field K] [CharP K p] [Infinite K] (ι : <b>Type</b>) [Fintype ι] [DecidableEq ι]</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (N m CardLemmas_31 : ℕ) (y : Fin (N - 1) → Fin N → ι), 2 ≤ N →</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    Function.Injective (<b>fun</b> x : Fin (N - 1) × Fin N =&gt; y x.1 x.2) → powerBound_61 m CardLemmas_31 &lt; p →</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  ∀ (P₀ : WittPolynomialRing K <b>fun</b> _ : Fin N =&gt; m + 1) (γ : ℝ), P₀ ≠ 0 → P₀ ∈ weightEq p (<b>fun</b> _ : Fin N =&gt; m + 1) K 1 γ → γ ≤ CardLemmas_31 →</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  ∀ (hLocal : Submodule K (WittPolynomialRing K <b>fun</b> _ : ι =&gt; m + 1)),</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    (∀ (a : Fin (N - 1) → WittVector p K) (I : TruncatedExponents <b>fun</b> _ : Fin N =&gt; m + 1), wittWeight p 1 I ≤ 4 * m →</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      ev K (<b>fun</b> _ : Fin N =&gt; m + 1) (wittPolynomialRingValue_6 p K m N y a) (D p K I P₀) ∈ hLocal) →</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  ∀ j₁ j₂ : Fin N, j₁ ≠ j₂ →</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    ∃ (h : MvPolynomial (Fin 2) K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ powerBound_61 m CardLemmas_31 ∧</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>      frobeniusLiftVariables p (<b>fun</b> _ : ι =&gt; m + 1) K (aeval ![formalMaximalMinor K y j₁, formalMaximalMinor K y j₂] h) ∈</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>        hLocal * weightLE p (<b>fun</b> _ : ι =&gt; m + 1) K 1 (powerBound61Value N m CardLemmas_31)</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>end</b> Arithmetic.Roth.Subspace</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

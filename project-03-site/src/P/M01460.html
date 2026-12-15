@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M01460 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>100 lines</span></div>
+<h1>P.M01460</h1>
+<div class="lean-file"><details class="lean-outline"><summary>8 declarations</summary><ul><li><a href="#L16"><span>16</span>ExpFilterBound_2</a></li><li><a href="#L19"><span>19</span>ExpFilterBound_2.power_le_23</a></li><li><a href="#L27"><span>27</span>ExpFilterBound_2.filterLog_le_4</a></li><li><a href="#L37"><span>37</span>ExpFilterBound_2.baseChange_lemma</a></li><li><a href="#L44"><span>44</span>distValue_7</a></li><li><a href="#L46"><span>46</span>tendstoAtTop_lemma_35</a></li><li><a href="#L52"><span>52</span>totalMassConeNorm_lemma</a></li><li><a href="#L84"><span>84</span>baseChangeFin_lemma</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M94539.html" title="Open imported module">P.M94539</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> Filter Topology</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> <b>scoped</b> NNReal BigOperators</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>namespace</b> EntropyGeometry.AsymptoticFiltrations</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>namespace</b> FilterLemmas</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>variable</b> {R : AsymptoticScale} {S : ArithmeticLiftData R} {σ : <b>Type</b>} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerRandomSequence} {z : σ → ℕ → ℝ} {α γ : σ}</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  {w : σ × Fin R.n → ℝ≥0} {P : ℕ → ℕ}</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>def</b> <a href="../../graph/index.html#1245" title="Show dependencies">ExpFilterBound_2</a> (R : AsymptoticScale) (w w' : ℕ → ℝ) : <b>Prop</b> :=</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  ∀ᶠ i <b>in</b> (R.U : Filter ℕ), 2 * R.J i ^ 2 * R.P₀ i * Real.exp (w' i) ≤ Real.exp (w i)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>theorem</b> <a href="../../graph/index.html#1246" title="Show dependencies">ExpFilterBound_2.power_le_23</a> {w w' : ℕ → ℝ} (h : ExpFilterBound_2 R w w') {u : ℕ → ℝ} (hu : ∀ᶠ i <b>in</b> (R.U : Filter ℕ), u i ≤ 2 * R.P₀ i) :</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    ∀ᶠ i <b>in</b> (R.U : Filter ℕ), R.J i * u i * Real.exp (w' i) ≤ Real.exp (w i) := <b>by</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>filter_upwards</i> [h, hu, AsymptoticScale.tendstoFilter_lemma.eventually_ge_atTop 1] <b>with</b> i hi hu hThreshold</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>refine</i> le_trans (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le) hi</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>calc</i> R.J i * u i ≤ R.J i * (2 * R.P₀ i) := <b>by</b> <i>gcongr</i></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    _ ≤ R.J i ^ 2 * (2 * R.P₀ i) := <b>by</b> <i>gcongr</i>; <i>exact</i> le_self_pow₀ hThreshold two_ne_zero</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    _ = 2 * R.J i ^ 2 * R.P₀ i := <b>by</b> <i>ring</i></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>theorem</b> <a href="../../graph/index.html#1247" title="Show dependencies">ExpFilterBound_2.filterLog_le_4</a> {w w' : ℕ → ℝ} (h : ExpFilterBound_2 R w w') :</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    ∀ᶠ i <b>in</b> (R.U : Filter ℕ), w' i + Real.log (R.J i) ≤ w i := <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> hThreshold := AsymptoticScale.tendstoFilter_lemma (R := R).eventually_ge_atTop 1</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <b>have</b> one : ∀ᶠ i <b>in</b> (R.U : Filter ℕ), (1 : ℝ) ≤ 2 * R.P₀ i := hThreshold.mono <b>fun</b> i hi =&gt; <b>by</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <b>have</b> ceil : R.J i ^ 10 ≤ R.P₀ i := Nat.le_ceil _</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <i>linarith</i> [one_le_pow₀ (n := 10) hi]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>filter_upwards</i> [h.power_le_23 one, hThreshold] <b>with</b> i hi hThreshold</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>rwa</i> [← Real.exp_le_exp, Real.exp_add, Real.exp_log (<b>by</b> <i>linarith</i>), mul_comm, ← mul_one (R.J i)]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>omit [DecidableEq σ] <b>in</b></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a><b>theorem</b> <a href="../../graph/index.html#1248" title="Show dependencies">ExpFilterBound_2.baseChange_lemma</a> (h : ExpFilterBound_2 R (z α) (z γ)) (integerInterpolation : R.TotalVariationCondition Z z) (hContradiction : α ≠ γ)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    (hP : ∀ᶠ i <b>in</b> (R.U : Filter ℕ), P i ∈ R.scaleWindow i) : R.UnitCondition (Z α + baseChangeAux P • Z γ) (z α) := <b>by</b></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>refine</i> integerInterpolation.unitCondition_lemma_5 hContradiction (h.power_le_23 ?_)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>filter_upwards</i> [hP, AsymptoticScale.tendstoFilter_lemma.eventually_ge_atTop 1] <b>with</b> i hi hThreshold</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>rw</i> [Int.cast_natCast, Nat.abs_cast]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  exact_mod_cast (R.prime_le hi hThreshold).2.2.2</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>def</b> <a href="../../graph/index.html#1249" title="Show dependencies">distValue_7</a> (S : ArithmeticLiftData R) (z₀ : S.X) (m : ℝ) (k : ℕ) (a : ℝ≥0) : ℝ := dist z₀ (S.centerL2FiltrationValue a z₀) + √(2 * m / k)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a><b>theorem</b> <a href="../../graph/index.html#1250" title="Show dependencies">tendstoAtTop_lemma_35</a> (z₀ : S.X) (m : ℝ) : Tendsto (<b>fun</b> j : ℕ =&gt; distValue_7 S z₀ m (j + 2) j) atTop (𝓝 0) := <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <b>have</b> tail := (tendsto_const_nhds (x := z₀)).dist ((S.tendstoAtTop_lemma_5 z₀).comp tendsto_natCast_atTop_atTop)</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>have</b> root := (tendsto_const_nhds (x := 2 * m).div_atTop</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 2))).sqrt</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>simpa</i> only [distValue_7, Function.comp, dist_self, Real.sqrt_zero, add_zero] using tail.add root</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a><b>theorem</b> <a href="../../graph/index.html#1251" title="Show dependencies">totalMassConeNorm_lemma</a> (hn : 0 &lt; R.n) (integerInterpolation : R.TotalVariationCondition Z z) (hContradiction : α ≠ γ) (filteredMatrixValue : ExpFilterBound_2 R (z α) (z γ))</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    (hw : CenteredStepValueBound (<b>fun</b> j =&gt; w (α, j)) <b>fun</b> j =&gt; w (γ, j)) {k : ℕ} (hk : 2 ≤ k) (a : ℝ≥0) : R.FilterMembership <b>fun</b> P =&gt;</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    coneNorm (S.K Z w) ^ 2 - 6 * distValue_7 S (S.K Z w) (totalMass R.n S.κ (<b>fun</b> j =&gt; w (α, j)) - totalMass R.n S.κ <b>fun</b> j =&gt; w (γ, j)) k a *</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>      coneNorm (S.K Z w) ≤</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    S.bddClipValue.busemannPairing (.fin P) (S.K (Function.update Z α (Z α + baseChangeAux P • Z γ)) w) (S.bddClipValue.ν (.fin P) (S.K Z w)) := <b>by</b></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>let</b> N : Fin k → ℤ := <b>fun</b> v =&gt; -((v : ℕ) + 1)</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> neg : ∀ v, N v &lt; 0 := <b>fun</b> v =&gt; <b>by</b> <i>simp</i> only [N]; <i>omega</i></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>have</b> inj : Function.Injective N := <b>fun</b> v v' e =&gt; Fin.ext (<b>by</b> <i>simp</i> only [N] at e; <i>omega</i>)</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> pos : 0 &lt; k := <b>by</b> <i>omega</i></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <i>obtain</i> ⟨F⟩ := S.renamingSequenceData2_lemma integerInterpolation hContradiction filteredMatrixValue.filterLog_le_4 w inj a</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>obtain</i> ⟨x₀, y₀, hy₀, e₀, -, upper, hPart⟩ := S.totalMass_lemma hn F integerInterpolation hContradiction pos inj hw 0 1 (AsymptoticScale.filterExpBound_lemma 0)</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    (AsymptoticScale.filterExpBound_lemma 1) (.of_forall <b>fun</b> _ =&gt; ⟨one_ne_zero, isCoprime_one_right, <b>fun</b> v =&gt; <b>by</b> <i>simpa</i> using (neg v).ne'⟩)</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    ⟨_, <b>by</b> <i>simpa</i> using integerInterpolation.baseChange_lemma α⟩</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>rw</i> [one_smul, zero_smul, add_zero, Function.update_eq_self] at hPart</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <i>refine</i> ((coneNormFilter_eq F hk neg hy₀ (e₀.mono <b>fun</b> _ =&gt; And.left)).filterMembership_and AsymptoticScale.scaleWindowFilter_mem).mono</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <b>fun</b> P ⟨stepBound_2_holds, scaleWindow⟩ =&gt; ?_</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <b>have</b> hP := AsymptoticScale.admissibleFin_lemma scaleWindow</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>have</b> size := filteredMatrixValue.baseChange_lemma integerInterpolation hContradiction scaleWindow</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>obtain</i> ⟨x, y, hy, e, -, -, eqvIsUniformLaws_2_holds⟩ := S.totalMass_lemma hn F integerInterpolation hContradiction pos inj hw (baseChangeAux P) 1 hP.2.1 (AsymptoticScale.filterExpBound_lemma 1)</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    (.of_forall <b>fun</b> i =&gt; ⟨one_ne_zero, isCoprime_one_right, <b>fun</b> v =&gt;</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      ((mul_one (N v)).trans_lt ((neg v).trans_le (Int.natCast_nonneg (P i)))).ne'⟩) ⟨_, <b>by</b> <i>rwa</i> [one_smul]⟩</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>rw</i> [one_smul] at eqvIsUniformLaws_2_holds</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>have</b> unitValue := RenamingSequenceConeData.UnitConditionCondition.unitConditionCondition_holds integerInterpolation</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>have</b> hk' : (0 : ℝ) &lt; k := <b>by</b> exact_mod_cast pos</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <i>refine</i> S.bddClipValue.coneNorm_le_20 hP (S.bddClipValue.coneNorm_eq_59 unitValue (unitValue.unitConditionCondition_holds_3 hContradiction ⟨_, size⟩) w) ?_ hPart eqvIsUniformLaws_2_holds</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    (le_add_of_nonneg_right (Real.sqrt_nonneg _)) (S.coneNorm_le_5 a _) ?_</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  · <i>rw</i> [ConePairingData.coneNorm_smul, NNReal.coe_inv, NNReal.coe_natCast, inv_mul_le_iff₀ hk']</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>exact</i> upper</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  · <i>rw</i> [S.bddClipValue.auxField_93 _ _ _ _ hP, ConePairingData.coneNorm_smul, NNReal.coe_inv, NNReal.coe_natCast]</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <i>refine</i> le_of_eq_of_le ?_ (mul_le_mul_of_nonneg_left (stepBound_2_holds x y hy (e.mono <b>fun</b> _ =&gt; And.left)) (inv_pos.2 hk').le)</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>ring</i></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a><b>theorem</b> <a href="../../graph/index.html#1252" title="Show dependencies">baseChangeFin_lemma</a> (hn : 0 &lt; R.n) (integerInterpolation : R.TotalVariationCondition Z z) (hContradiction : α ≠ γ) (filteredMatrixValue : ExpFilterBound_2 R (z α) (z γ)) :</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    R.FilterMembership <b>fun</b> P =&gt; S.bddClipValue.UpdateIdentity (.fin P) (baseChangeAux P) Z α γ := <b>by</b></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>obtain</i> ⟨T, count, sub, dense⟩ := TopologicalSpace.exists_countable_dense_subset</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    {w : σ × Fin R.n → ℝ≥0 | CenteredStepValueBound (<b>fun</b> j =&gt; w (α, j)) <b>fun</b> j =&gt; w (γ, j)}</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <b>have</b> hStep := AsymptoticScale.FilterMembership.filterMembership_mem count <b>fun</b> w hw =&gt; AsymptoticScale.FilterMembership.all <b>fun</b> j : ℕ =&gt;</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    totalMassConeNorm_lemma (S := S) hn integerInterpolation hContradiction filteredMatrixValue (sub hw) (Nat.le_add_left 2 j) j</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  <i>refine</i> (hStep.filterMembership_and AsymptoticScale.scaleWindowFilter_mem).mono <b>fun</b> P ⟨h, scaleWindow⟩ =&gt; ?_</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <b>have</b> hP := AsymptoticScale.admissibleFin_lemma scaleWindow</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <b>have</b> size := filteredMatrixValue.baseChange_lemma integerInterpolation hContradiction scaleWindow</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> unitValue := RenamingSequenceConeData.UnitConditionCondition.unitConditionCondition_holds integerInterpolation</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <i>refine</i> S.bddClipValue.updateIdentity_lemma_3 hP unitValue hContradiction ⟨_, size⟩ dense <b>fun</b> w hw =&gt; ?_</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>refine</i> S.bddClipValue.coneNorm_eq_21 hP (S.bddClipValue.coneNorm_eq_59 unitValue (unitValue.unitConditionCondition_holds_3 hContradiction ⟨_, size⟩) w)</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    (le_of_tendsto' (x := atTop) ?_ (h w hw))</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <i>simpa</i> using (((tendstoAtTop_lemma_35 (S.K Z w) _).const_mul 6).mul_const (coneNorm (S.K Z w))).const_sub (coneNorm (S.K Z w) ^ 2)</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a><b>end</b> FilterLemmas</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a><b>end</b> EntropyGeometry.AsymptoticFiltrations</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M15157 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>245 lines</span></div>
+<h1>P.M15157</h1>
+<div class="lean-file"><details class="lean-outline"><summary>14 declarations</summary><ul><li><a href="#L11"><span>11</span>OpensDifferentiableAtLaws</a></li><li><a href="#L16"><span>16</span>opensDifferentiableAtLaws_holds</a></li><li><a href="#L21"><span>21</span>OpensDifferentiableAtLaws.comp</a></li><li><a href="#L33"><span>33</span>t</a></li><li><a href="#L35"><span>35</span>s</a></li><li><a href="#L37"><span>37</span>specCommRingCatValue2_eq_2</a></li><li><a href="#L41"><span>41</span>ofIdComp_eq</a></li><li><a href="#L45"><span>45</span>compToRingHom_eq</a></li><li><a href="#L49"><span>49</span>toRingHom_iff</a></li><li><a href="#L56"><span>56</span>exists_compToRingHom</a></li><li><a href="#L78"><span>78</span>exists_hasFDerivAt</a></li><li><a href="#L94"><span>94</span>exists_discreteTopologyKer</a></li><li><a href="#L190"><span>190</span>isUnitDet_eq</a></li><li><a href="#L201"><span>201</span>discreteTopologyKer_eq</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M72959.html" title="Open imported module">P.M72959</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M39144.html" title="Open imported module">P.M39144</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>namespace</b> GroupVarietyPoints.AffinePointCoordinates</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>open</b> AbelianUniformization Filter Topology CategoryTheory AlgebraicGeometry AlgebraicNumbersLemmas_3 ContinuousLemmas MonObj Matrix TensorProduct</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> Algebra.TensorProduct (productMap includeLeft includeRight)</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>variable</b> {F : NumberSubfield} {E : <b>Type</b>} [NormedAddCommGroup E] [NormedSpace ℂ E] {n : ℕ} {A : GroupVariety F} {σ : F →+* ℂ}</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a>  {V : A.X.left.Opens}</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>structure</b> <a href="../../graph/index.html#12777" title="Show dependencies">OpensDifferentiableAtLaws</a> (u : E → SpecSpace A σ) : <b>Prop</b> <b>where</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  zero : u 0 = 0</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  exists_differentiable : ∀ (V : A.X.left.Opens) (s : Γ(A.X.left, V)), ⊤ ≤ (u 0).chooseValue ⁻¹ᵁ V →</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    (∀ᶠ z <b>in</b> 𝓝 0, ⊤ ≤ (u z).chooseValue ⁻¹ᵁ V) ∧ DifferentiableAt ℂ (<b>fun</b> z =&gt; ev (u z).chooseValue V s) 0</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>theorem</b> <a href="../../graph/index.html#12778" title="Show dependencies">opensDifferentiableAtLaws_holds</a> {I : <b>Type</b>} [Fintype I] {t : I → Γ(A.X.left, V)} {u : (I → ℂ) →+ SpecSpace A σ}</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    (h : SurjOpensLaws t u) : OpensDifferentiableAtLaws u :=</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  ⟨u.map_zero, <b>fun</b> W s hs =&gt; <b>have</b> := (h.exists_differentiable W s).1.mem_nhds hs</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    ⟨this, (h.exists_differentiable W s).2.differentiableAt this⟩⟩</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a><b>theorem</b> <a href="../../graph/index.html#12779" title="Show dependencies">OpensDifferentiableAtLaws.comp</a> {E' : <b>Type</b>} [NormedAddCommGroup E'] [NormedSpace ℂ E'] {u : E → SpecSpace A σ}</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    (h : OpensDifferentiableAtLaws u) (L : E' →L[ℂ] E) : OpensDifferentiableAtLaws <b>fun</b> z =&gt; u (L z) :=</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  ⟨<b>by</b> <i>rw</i> [map_zero, h.zero], <b>fun</b> W s hs =&gt; <b>by</b></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    <i>rw</i> [map_zero] at hs</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    <i>exact</i> ⟨(L.continuous.tendsto' 0 0 L.map_zero).eventually (h.exists_differentiable W s hs).1,</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>      DifferentiableAt.comp (g := <b>fun</b> z =&gt; ev (u z).chooseValue W s) 0 (L.map_zero ▸ (h.exists_differentiable W s hs).2)</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>        L.differentiableAt⟩⟩</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>namespace</b> TowerAlgData</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>variable</b> (C : TowerAlgData A n)</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>noncomputable</b> <b>def</b> <a href="../../graph/index.html#12780" title="Show dependencies">t</a> (l : Fin n) : C.S := algebraMap (MvPolynomial (Fin n) F) C.S (.X l)</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a><b>noncomputable</b> <b>def</b> <a href="../../graph/index.html#12781" title="Show dependencies">s</a> (l : Fin n) : Γ(A.X.left, C.U) := (C.sec (C.t l)).choose</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a><b>theorem</b> <a href="../../graph/index.html#12782" title="Show dependencies">specCommRingCatValue2_eq_2</a> {R : <b>Type</b>} [CommRing R] (w : C.S →+* R) (l : Fin n) :</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    ev (specCommRingCatValue_2 w ≫ specValue C.θ) C.U (C.s l) = w (C.t l) :=</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  ((specCommRingCatValue2_eq C.le w).2 _).trans (congrArg w (C.sec (C.t l)).choose_spec)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a><b>theorem</b> <a href="../../graph/index.html#12783" title="Show dependencies">ofIdComp_eq</a> {R : <b>Type</b>} [CommRing R] [Algebra F R] :</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    (1 : overAlgebraMapValue F R ⟶ A.X) = overToRingHomValue ((Algebra.ofId F R).comp C.o) ≫ C.θ := <b>by</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>rw</i> [comp_eq_5, Category.assoc, ← C.one, MonObj.comp_one]</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a><b>theorem</b> <a href="../../graph/index.html#12784" title="Show dependencies">compToRingHom_eq</a> (σ : F →+* ℂ) : (0 : SpecSpace A σ).chooseValue = specCommRingCatValue_2 (σ.comp C.o.toRingHom) ≫ specValue C.θ :=</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  letI := σ.toAlgebra</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  congrArg specValue C.ofIdComp_eq</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a><b>theorem</b> <a href="../../graph/index.html#12785" title="Show dependencies">toRingHom_iff</a> : ⊤ ≤ (0 : SpecSpace A σ).chooseValue ⁻¹ᵁ V ↔ ⊤ ≤ (specCommRingCatValue_2 C.o.toRingHom ≫ specValue C.θ) ⁻¹ᵁ V := <b>by</b></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>rw</i> [C.compToRingHom_eq]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>refine</i> ⟨<b>fun</b> h =&gt; ?_, <b>fun</b> h =&gt; ?_⟩</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  · <i>obtain</i> ⟨f, g, h1, h2⟩ := exists_specCommRingCatValue2_5 _ h 0</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>exact</i> (h2 F _ ((map_ne_zero σ).1 h1)).1</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  · <i>simpa</i> only [comp_eq_2, Category.assoc] using (specCommRingCatValue2_eq h σ).1</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a><b>theorem</b> <a href="../../graph/index.html#12786" title="Show dependencies">exists_compToRingHom</a> {u : E → SpecSpace A σ} (h : OpensDifferentiableAtLaws u) : ∃ Z : E → C.S →+* ℂ,</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    Z 0 = σ.comp C.o.toRingHom ∧ (∀ x q, Z x (algebraMap F _ q) = σ q) ∧</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    (∀ a, DifferentiableAt ℂ (<b>fun</b> x =&gt; Z x a) 0) ∧ ∀ᶠ x <b>in</b> 𝓝 0, (u x).chooseValue = specCommRingCatValue_2 (Z x) ≫ specValue C.θ := <b>by</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>let</b> _ := σ.toAlgebra</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> ex : ∀ x, ∃ w : C.S →+* ℂ, (∀ q, w (algebraMap F _ q) = σ q) ∧</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      (⊤ ≤ (u x).chooseValue ⁻¹ᵁ C.U → (u x).chooseValue = specCommRingCatValue_2 w ≫ specValue C.θ) := <b>fun</b> x =&gt; <b>by</b></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    by_cases hx : ⊤ ≤ (u x).chooseValue ⁻¹ᵁ C.U</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    · <i>obtain</i> ⟨w, hw⟩ := exists_specCommRingCatValue2 (specValue C.θ) (u x).chooseValue (<b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>        <i>rintro</i> _ ⟨y, <i>rfl</i>⟩</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>        <i>exact</i> C.mem _ (hx (Set.mem_univ y)))</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      <i>obtain</i> ⟨w', -, h2⟩ := exists_overToRingHomValue_2 C.θ (P := (u x).hom) hw</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      <i>exact</i> ⟨w, <b>fun</b> q =&gt; (h2 _).symm.trans (w'.commutes q), <b>fun</b> _ =&gt; hw⟩</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    · <i>exact</i> ⟨σ.comp C.o.toRingHom, <b>fun</b> q =&gt; congrArg σ (C.o.commutes q), <b>fun</b> h =&gt; (hx h).elim⟩</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  choose Z h1 h2 using ex</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>have</b> h0 : ⊤ ≤ (u 0).chooseValue ⁻¹ᵁ C.U := h.zero ▸ C.compToRingHom_eq σ ▸ (specCommRingCatValue2_eq C.le _).1</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> h3 := (h.exists_differentiable _ 0 h0).1.mono h2</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>refine</i> ⟨Z, cancelMono_eq (specValue C.θ) ((h2 0 h0).symm.trans (h.zero ▸ C.compToRingHom_eq σ)), h1,</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    <b>fun</b> a =&gt; ?_, h3⟩</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>obtain</i> ⟨s, <i>rfl</i>⟩ := C.sec a</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>exact</i> (h.exists_differentiable _ s h0).2.congr_of_eventuallyEq (h3.mono <b>fun</b> x hx =&gt; <b>by</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>simp</i> only [hx, (specCommRingCatValue2_eq C.le _).2])</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a><b>theorem</b> <a href="../../graph/index.html#12787" title="Show dependencies">exists_hasFDerivAt</a> {I : <b>Type</b>} [Fintype I] (h0 : ⊤ ≤ (specCommRingCatValue_2 C.o.toRingHom ≫ specValue C.θ) ⁻¹ᵁ V)</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    (t : I → Γ(A.X.left, V)) : ∃ c : Matrix I (Fin n) F, ∀ (σ : F →+* ℂ) (E : <b>Type</b>)</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>      [NormedAddCommGroup E] [NormedSpace ℂ E] (u : E → SpecSpace A σ), OpensDifferentiableAtLaws u →</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      ∃ (L : E →L[ℂ] Fin n → ℂ) (M : E →L[ℂ] I → ℂ),</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>        HasFDerivAt (<b>fun</b> z l =&gt; ev (u z).chooseValue C.U (C.s l)) L 0 ∧</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>        HasFDerivAt (<b>fun</b> z i =&gt; ev (u z).chooseValue V (t i)) M 0 ∧ ∀ v, M v = c.map σ *ᵥ L v := <b>by</b></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  choose c hc using <b>fun</b> i =&gt; exists_normedAddCommGroup (<b>fun</b> a =&gt; compIdentity_holds (n := n) C.o.toRingHom a 0) _ h0 (t i)</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <i>refine</i> ⟨of c, <b>fun</b> σ E _ _ u h =&gt; ?_⟩</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>obtain</i> ⟨Z, z0, hPart, hPart2, hPart3⟩ := C.exists_compToRingHom h</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>refine</i> ⟨_, _, hasFDerivAt_pi.2 <b>fun</b> l =&gt; ((hPart2 (C.t l)).hasFDerivAt).congr_of_eventuallyEq</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    (hPart3.mono <b>fun</b> x hx =&gt; <b>by</b> <i>simp</i> only [hx, specCommRingCatValue2_eq_2]), hasFDerivAt_pi.2 <b>fun</b> i =&gt;</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    ((differentiableAt_le _ hPart2 (<b>by</b> <i>simpa</i> only [z0, comp_eq_2, Category.assoc] using (specCommRingCatValue2_eq h0 σ).1)</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      (t i)).2.hasFDerivAt).congr_of_eventuallyEq (hPart3.mono <b>fun</b> x hx =&gt; <b>by</b> <i>simp</i> only [hx]),</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <b>fun</b> v =&gt; <i>funext</i> <b>fun</b> i =&gt; ?_⟩</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>simp</i> [hc i σ E Z z0 hPart hPart2, mulVec, dotProduct, TowerAlgData.t]</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a><b>theorem</b> <a href="../../graph/index.html#12788" title="Show dependencies">exists_discreteTopologyKer</a> (σ : F →+* ℂ) : ∃ u : (Fin n → ℂ) →+ SpecSpace A σ, SurjOpensLaws C.s u ∧ DiscreteTopology u.ker ∧</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    Submodule.span ℝ (u.ker : Set (Fin n → ℂ)) = ⊤ ∧</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    ∀ (E : <b>Type</b>) [NormedAddCommGroup E] [NormedSpace ℂ E] (w : E →+ SpecSpace A σ)</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>      (L : E →L[ℂ] Fin n → ℂ), OpensDifferentiableAtLaws w → HasFDerivAt (<b>fun</b> z l =&gt; ev (w z).chooseValue C.U (C.s l)) L 0 →</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      ∀ v, w v = u (L v) := <b>by</b></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>let</b> _ := σ.toAlgebra</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>obtain</i> ⟨o, hPart4⟩ : ∃ o : C.S →ₐ[F] ℂ, o = (Algebra.ofId F ℂ).comp C.o := ⟨_, <i>rfl</i>⟩</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <b>have</b> ho : 1 = overToRingHomValue o ≫ C.θ := hPart4 ▸ C.ofIdComp_eq</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <i>obtain</i> ⟨e₀, a1, a2, a3⟩ := exists_openPartialHomeomorph (n := n) o</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <b>have</b> hZero : e₀ o = 0 := <i>funext</i> <b>fun</b> l =&gt; (a2 o l).trans (sub_self _)</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>have</b> power_le_2 : e₀.symm 0 = o := <b>by</b> <i>rw</i> [← hZero, e₀.left_inv a1]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>obtain</i> ⟨e, e1, e2, hPart5⟩ : ∃ e : OpenPartialHomeomorph (overAlgebraMapValue F ℂ ⟶ A.X) (Fin n → ℂ), 1 ∈ e.source ∧</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      (∀ w, e (overToRingHomValue w ≫ C.θ) = e₀ w) ∧ ∀ x, e.symm x = overToRingHomValue (e₀.symm x) ≫ C.θ :=</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    ⟨e₀.lift_openEmbedding (isOpenEmbedding_lemma C.θ), ⟨o, a1, ho.symm⟩,</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>      <b>fun</b> _ =&gt; e₀.lift_openEmbedding_apply (isOpenEmbedding_lemma C.θ), <b>fun</b> _ =&gt; <i>rfl</i>⟩</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <b>have</b> analyticAtEval_lemma : ∀ {V T : <b>Type</b>} [NormedAddCommGroup V] [NormedSpace ℂ V] [CommRing T] [Algebra F T]</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      (h : overAlgebraMapValue F T ⟶ A.X) (Z : V → T →ₐ[F] ℂ), (∀ s, AnalyticAt ℂ (<b>fun</b> x =&gt; Z x s) 0) →</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      overToRingHomValue (Z 0) ≫ h = 1 → AnalyticAt ℂ (<b>fun</b> x =&gt; e (overToRingHomValue (Z x) ≫ h)) 0 := <b>by</b></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <i>intro</i> V T _ _ _ _ h Z integerInterpolation h1</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <i>obtain</i> ⟨f, g, k, h0, -, h2⟩ := exists_overToRingHomValue C.θ h (congrArg specValue (h1.trans ho))</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>refine</i> analyticAt_pi_iff.2 <b>fun</b> l =&gt; ((((integerInterpolation (g (C.t l))).div ((integerInterpolation f).pow (k (C.t l)))</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      (pow_ne_zero _ h0))).sub (analyticAt_const (v := o (C.t l)))).congr ?_</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <i>filter_upwards</i> [(integerInterpolation f).continuousAt.eventually_ne h0] <b>with</b> x hx</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <i>obtain</i> ⟨w, h3, h4⟩ := h2 _ hx</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <i>rw</i> [h3, e2, a2, h4]; <i>rfl</i></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>have</b> hc : SourceMemLaws e := ⟨e1, <b>by</b> <i>rw</i> [ho, e2, hZero], <b>by</b></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>simp</i> only [hPart5, productMapIncludeLeft_lemma]</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>refine</i> analyticAtEval_lemma _ (<b>fun</b> x : (Fin n → ℂ) × (Fin n → ℂ) =&gt; productMap (e₀.symm x.1) (e₀.symm x.2))</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      (<b>fun</b> s =&gt; ?_) (<b>by</b> <i>rw</i> [← productMapIncludeLeft_lemma, Prod.fst_zero, Prod.snd_zero, power_le_2, ← ho, _root_.mul_one])</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>induction</i> s using TensorProduct.induction_on <b>with</b></span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    | zero =&gt; <i>simpa</i> using analyticAt_const</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    | tmul a b =&gt;</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      <i>exact</i> ((a3 a).comp_of_eq analyticAt_fst <i>rfl</i>).mul ((a3 b).comp_of_eq analyticAt_snd <i>rfl</i>)</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    | add a b h k =&gt; <i>exact</i> (h.add k).congr (.of_forall <b>fun</b> x =&gt; (map_add _ _ _).symm)⟩</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>have</b> := compactSpace_lemma (X := A.X)</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <i>obtain</i> ⟨-, -, -, hd, -⟩ := ContinuousLemmas.discreteTopologyKer_eq A</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <i>obtain</i> ⟨u, u1, hPart6, hPart7, ⟨k, hPart8, hPart9, hPart10⟩, u4⟩ := exists_surjective hc hd</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <b>have</b> hAll : ∀ a, DifferentiableAt ℂ (<b>fun</b> x =&gt; e₀.symm (k x) a) 0 := <b>fun</b> a =&gt;</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    DifferentiableAt.comp (g := <b>fun</b> x =&gt; e₀.symm x a) 0 (<b>by</b> <i>rw</i> [hPart9]; <i>exact</i> (a3 a).differentiableAt)</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>      hPart10.differentiableAt</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <b>have</b> key : ∀ (z : Fin n → ℂ) (W : A.X.left.Opens) (s : Γ(A.X.left, W)),</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      ⊤ ≤ specValue (u z).toMul ⁻¹ᵁ W → (∀ᶠ x <b>in</b> 𝓝 z, ⊤ ≤ specValue (u x).toMul ⁻¹ᵁ W) ∧</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>        DifferentiableAt ℂ (<b>fun</b> x =&gt; ev (specValue (u x).toMul) W s) z := <b>fun</b> z W s hz =&gt; <b>by</b></span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <i>obtain</i> ⟨R, _, _, κ, _, w, hw⟩ := exists_isOpenImmersion (u z).toMul</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <b>have</b> hEq : ∀ᶠ x <b>in</b> 𝓝 0, specValue (u (z + x)).toMul = specCommRingCatValue_2 (productMap w (e₀.symm (k x))).toRingHom ≫</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>        specValue ((overToRingHomValue includeLeft ≫ κ) * (overToRingHomValue includeRight ≫ C.θ)) := hPart8.mono <b>fun</b> x hx =&gt; <b>by</b></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>      <i>rw</i> [map_add, toMul_add, hx, hw, hPart5, productMapIncludeLeft_lemma]; <i>rfl</i></span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <i>obtain</i> ⟨hPart11, hPart12⟩ := differentiableAt_le (V := W) (Z := <b>fun</b> x =&gt; (productMap w (e₀.symm (k x))).toRingHom) _</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>      (<b>fun</b> a =&gt; <b>by</b></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>        <i>induction</i> a using TensorProduct.induction_on <b>with</b></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>        | zero =&gt; <i>simp</i></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>        | tmul a b =&gt; <i>exact</i> (hAll b).const_mul _</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>        | add a b h k =&gt; <i>simpa</i> only [map_add] using h.fun_add k)</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>      (<b>by</b> <i>rw</i> [← hEq.self_of_nhds, add_zero]; <i>exact</i> hz) s</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <b>have</b> hLocal : Tendsto (<b>fun</b> x =&gt; x - z) (𝓝 z) (𝓝 0) :=</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>      (continuous_sub_right z).tendsto' z 0 (sub_self z)</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <i>refine</i> ⟨(hLocal.eventually (hEq.and hPart11)).mono <b>fun</b> x hx =&gt; <b>by</b></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>      <b>have</b> := hx.1 ▸ hx.2</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>      <i>rwa</i> [add_sub_cancel] at this, ?_⟩</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    <i>refine</i> (DifferentiableAt.comp z ((sub_self z).symm ▸ hPart12)</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>      (differentiableAt_id.sub_const z)).congr_of_eventuallyEq</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>      ((hLocal.eventually hEq).mono <b>fun</b> x hx =&gt; ?_)</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <i>rw</i> [add_sub_cancel] at hx</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <i>exact</i> congrArg (ev · W s) hx</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <i>refine</i> ⟨u, ⟨u1, <b>fun</b> W s =&gt; ⟨isOpen_iff_mem_nhds.2 <b>fun</b> z hz =&gt; (key z W s hz).1,</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <b>fun</b> z hz =&gt; (key z W s hz).2.differentiableWithinAt⟩, ?_, ?_⟩, hPart6, hPart7,</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <b>fun</b> E _ _ w L hw hL =&gt; ?_⟩</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  · <i>exact</i> (congrArg (<b>fun</b> P : SpecSpace A σ =&gt; ⊤ ≤ P.chooseValue ⁻¹ᵁ C.U) u.map_zero).mpr</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>      (C.compToRingHom_eq σ ▸ (specCommRingCatValue2_eq C.le _).1)</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  · <i>refine</i> (hPart10.add_const <b>fun</b> l =&gt; o (C.t l)).congr_of_eventuallyEq ?_</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <i>filter_upwards</i> [hPart8, (hPart9 ▸ hPart10.continuousAt.tendsto :).eventually</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>      (hZero ▸ e₀.eventually_right_inverse' a1)] <b>with</b> x h1 h2</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    <i>funext</i> l</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <i>rw</i> [hPart5] at h1</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    <i>refine</i> (congrArg (<b>fun</b> P =&gt; ev (specValue P) C.U (C.s l)) h1).trans ((C.specCommRingCatValue2_eq_2 _ l).trans ?_)</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <i>rw</i> [Pi.add_apply, ← congrFun h2 l, a2]</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <i>exact</i> (sub_add_cancel _ _).symm</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  · <i>obtain</i> ⟨Z, z0, hPart, hPart2, hPart3⟩ := C.exists_compToRingHom hw</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    <b>let</b> Z' : E → C.S →ₐ[F] ℂ := <b>fun</b> x =&gt; ⟨Z x, hPart x⟩</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    <b>have</b> hEq2 : ∀ᶠ x <b>in</b> 𝓝 0, (w x).hom = overToRingHomValue (Z' x) ≫ C.θ :=</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>      hPart3.mono <b>fun</b> x hx =&gt; Over.OverMorphism.ext hx</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    <b>have</b> hEq3 : Z' 0 = o := hPart4 ▸ AlgHom.coe_ringHom_injective z0</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    <b>let</b> _ := NormedSpace.complexToReal (E := E)</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>refine</i> u4 E w (L.restrictScalars ℝ) ?_ ?_</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    · <i>refine</i> Tendsto.congr' (hEq2.mono <b>fun</b> x hx =&gt; hx.symm) ?_</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>      <i>rw</i> [ho, ← hEq3]</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>      <i>exact</i> ((continuous_lemma_4 C.θ).tendsto _).comp (filterNhds_iff.2 <b>fun</b> a =&gt; (hPart2 a).continuousAt)</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    · <i>refine</i> ((hL.sub_const <b>fun</b> l =&gt; o (C.t l)).restrictScalars ℝ).congr_of_eventuallyEq ?_</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>      <i>filter_upwards</i> [hPart3, hEq2] <b>with</b> x h1 h2</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>      <i>funext</i> l</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>      <i>refine</i> (congrFun ((congrArg e h2).trans (e2 _)) l).trans ((a2 _ l).trans ?_)</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>      <i>rw</i> [Pi.sub_apply, h1, specCommRingCatValue2_eq_2]</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>      <i>rfl</i></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a></span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a><b>end</b> TowerAlgData</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a><b>theorem</b> <a href="../../graph/index.html#12789" title="Show dependencies">isUnitDet_eq</a> {c : Matrix (Fin n) (Fin n) F} {L : (Fin n → ℂ) →L[ℂ] Fin n → ℂ}</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    (h : ∀ v, v = c.map σ *ᵥ L v) : IsUnit c.det ∧ ∀ v, L v = c⁻¹.map σ *ᵥ v := <b>by</b></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>  <b>have</b> h1 : IsUnit (c.map σ) := mulVec_surjective_iff_isUnit.1 <b>fun</b> v =&gt; ⟨_, (h v).symm⟩</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  <b>have</b> h2 : IsUnit c.det := <b>by</b></span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    <i>rw</i> [isUnit_iff_isUnit_det, ← RingHom.mapMatrix_apply, ← RingHom.map_det, isUnit_iff_ne_zero,</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>      _root_.map_ne_zero] at h1</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <i>exact</i> h1.isUnit</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <i>refine</i> ⟨h2, <b>fun</b> v =&gt; ?_⟩</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  conv_rhs =&gt; <i>rw</i> [h v, mulVec_mulVec, ← Matrix.map_mul, nonsing_inv_mul _ h2]</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <i>simp</i></span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a></span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a><b>theorem</b> <a href="../../graph/index.html#12790" title="Show dependencies">discreteTopologyKer_eq</a> {t : Fin (dim A) → Γ(A.X.left, V)} {u : (Fin (dim A) → ℂ) →+ SpecSpace A σ}</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    (h : SurjOpensLaws t u) : (DiscreteTopology u.ker ∧</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>      Submodule.span ℝ (u.ker : Set (Fin (dim A) → ℂ)) = ⊤) ∧</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    (∀ τ : F →+* ℂ, ∃ v : (Fin (dim A) → ℂ) →+ SpecSpace A τ, SurjOpensLaws t v) ∧</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>    ∀ (E : <b>Type</b>) [NormedAddCommGroup E] [NormedSpace ℂ E] (w : E →+ SpecSpace A σ)</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>      (M : E →L[ℂ] Fin (dim A) → ℂ), OpensDifferentiableAtLaws w → HasFDerivAt (<b>fun</b> z i =&gt; ev (w z).chooseValue V (t i)) M 0 →</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>      ∀ z, w z = u (M z) := <b>by</b></span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>  <i>obtain</i> ⟨C⟩ := dim_lemma A</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>  <b>have</b> h0 := C.toRingHom_iff.1 (u.map_zero ▸ h.mem)</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  <i>obtain</i> ⟨c, hc⟩ := C.exists_hasFDerivAt h0 t</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  <i>obtain</i> ⟨L, M, l1, auxField_70, power_le_15⟩ := hc σ _ u (opensDifferentiableAtLaws_holds h)</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  <i>obtain</i> <i>rfl</i> := h.deriv.unique auxField_70</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  <i>obtain</i> ⟨c1, c2⟩ := isUnitDet_eq power_le_15</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <i>obtain</i> ⟨u₀, -, hPart9, hPart10, hPart13⟩ := C.exists_discreteTopologyKer σ</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <b>have</b> e := hPart13 _ u L (opensDifferentiableAtLaws_holds h) l1</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>  <b>have</b> inv : ∀ (τ : F →+* ℂ) v, c⁻¹.map τ *ᵥ c.map τ *ᵥ v = v ∧ c.map τ *ᵥ c⁻¹.map τ *ᵥ v = v :=</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>    <b>fun</b> τ v =&gt; <b>by</b></span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>      <i>simp</i> [mulVec_mulVec, ← Matrix.map_mul, nonsing_inv_mul _ c1, mul_nonsing_inv _ c1]</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>  <i>refine</i> ⟨⟨?_, ?_⟩, <b>fun</b> τ =&gt; ?_, <b>fun</b> E _ _ w M hw hM z =&gt; ?_⟩</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>  · <i>exact</i> DiscreteTopology.of_continuous_injective (β := u₀.ker)</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>      (f := <b>fun</b> x =&gt; ⟨L x.1, (e x.1).symm.trans x.2⟩) (<b>by</b> fun_prop)</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>      <b>fun</b> x y h =&gt; Subtype.ext ((power_le_15 _).trans ((congrArg (c.map σ *ᵥ ·)</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>        (congrArg Subtype.val h)).trans (power_le_15 _).symm))</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  · <i>refine</i> eq_top_iff.2 <b>fun</b> v _ =&gt; ?_</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>    <b>have</b> := Submodule.mem_map_of_mem (f := ((c.map σ).mulVecLin).restrictScalars ℝ)</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>      (hPart10.ge (Submodule.mem_top (x := L v)))</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    <i>rw</i> [Submodule.map_span] at this</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>    <i>refine</i> Submodule.span_mono ?_ ((congrArg (· ∈ _) (power_le_15 v)).mpr this)</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>    <i>rintro</i> _ ⟨x, hx, <i>rfl</i>⟩</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>    <i>exact</i> (e _).trans ((congrArg u₀ ((c2 _).trans (inv σ x).1)).trans hx)</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>  · <i>obtain</i> ⟨v, v1, -⟩ := C.exists_discreteTopologyKer τ</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    <b>let</b> N := LinearMap.toContinuousLinearMap (c⁻¹.map τ).mulVecLin</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    <i>obtain</i> ⟨L', M', m1, hPart14, hPart15⟩ := hc τ _ _ ((opensDifferentiableAtLaws_holds v1).comp N)</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>    <b>have</b> := m1.unique (HasFDerivAt.comp (g := <b>fun</b> z l =&gt; ev (v z).chooseValue C.U (C.s l)) 0</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>      (N.map_zero ▸ v1.deriv) N.hasFDerivAt)</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>    <i>refine</i> ⟨v.comp N.toLinearMap.toAddMonoidHom,</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>      v1.surj.comp <b>fun</b> x =&gt; ⟨_, (inv τ x).1⟩, <b>fun</b> W s =&gt; ⟨(v1.exists_differentiable W s).1.preimage N.continuous,</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>        (v1.exists_differentiable W s).2.comp N.differentiable.differentiableOn <b>fun</b> _ hx =&gt; hx⟩,</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>      <b>by</b> <i>rw</i> [map_zero]; <i>exact</i> C.toRingHom_iff.2 h0, hPart14.congr_fderiv (ContinuousLinearMap.ext <b>fun</b> x =&gt; ?_)⟩</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    <i>rw</i> [hPart15, this]</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>    <i>exact</i> (inv τ x).2</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  · <i>obtain</i> ⟨L', M', m1, hPart14, hPart15⟩ := hc σ _ w hw</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    <i>rw</i> [hPart13 E w L' hw m1, e, hM.unique hPart14, c2, hPart15, (inv σ _).1]</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a></span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a><b>end</b> GroupVarietyPoints.AffinePointCoordinates</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

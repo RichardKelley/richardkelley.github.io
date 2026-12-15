@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M00142 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>93 lines</span></div>
+<h1>P.M00142</h1>
+<div class="lean-file"><details class="lean-outline"><summary>9 declarations</summary><ul><li><a href="#L14"><span>14</span>antitone_lt</a></li><li><a href="#L20"><span>20</span>integral_le_9</a></li><li><a href="#L37"><span>37</span>integral_le_8</a></li><li><a href="#L55"><span>55</span>degreeKroneckerPowerValue</a></li><li><a href="#L57"><span>57</span>kroneckerPower_mem_5</a></li><li><a href="#L60"><span>60</span>degreeKroneckerPowerValue_lemma</a></li><li><a href="#L63"><span>63</span>integratedRelativeDimension_le_17</a></li><li><a href="#L72"><span>72</span>tendstoAtTop_lemma_58</a></li><li><a href="#L84"><span>84</span>integratedRelativeDimension_lt</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M91773.html" title="Open imported module">P.M91773</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>import</b> <a href="M68443.html" title="Open imported module">P.M68443</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> MeasureTheory Filter Topology</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> <b>scoped</b> ENNReal</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>namespace</b> EntropyGeometry.KroneckerPowerLemmas_7</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>open</b> LatticeClosureSystem KroneckerPowerLemmas</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>theorem</b> <a href="../../graph/index.html#92" title="Show dependencies">antitone_lt</a> {m : ℝ} (hm : 0 ≤ m) : Antitone <b>fun</b> b : ℝ =&gt; <b>if</b> b &lt; 0 <b>then</b> m <b>else</b> 0 := <b>fun</b> x y h =&gt; <b>by</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  by_cases hy : y &lt; 0</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  · <i>simp</i> [hy, h.trans_lt hy]</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  · <i>simp</i> only [hy, ite_false]</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <i>positivity</i></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>theorem</b> <a href="../../graph/index.html#93" title="Show dependencies">integral_le_9</a> {V l : ℝ → ℝ} {B φ : ℝ} (mono : Monotone V) (le : ∀ t, V t ≤ B) (hφ : 0 ≤ φ)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    (anti : Antitone l) (inc : ∀ t, l t ≤ V t - V (t - φ)) {a c : ℝ} (h : a ≤ c) :</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    ∫ t <b>in</b> a..c, l t ≤ φ * (B - V (a - φ)) := <b>by</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <b>have</b> int : ∀ x y, IntervalIntegrable V volume x y := <b>fun</b> _ _ =&gt; mono.intervalIntegrable</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <b>have</b> isBoundedIntegral_holds : IntervalIntegrable (<b>fun</b> t =&gt; V (t - φ)) volume a c :=</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    Monotone.intervalIntegrable <b>fun</b> _ _ h =&gt; mono (sub_le_sub_right h φ)</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> sum := intervalIntegral.integral_mono_on h anti.intervalIntegrable ((int a c).sub isBoundedIntegral_holds) <b>fun</b> t _ =&gt; inc t</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>rw</i> [intervalIntegral.integral_sub (int a c) isBoundedIntegral_holds, intervalIntegral.integral_comp_sub_right,</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    intervalIntegral.integral_interval_sub_interval_comm (int _ _) (int _ _) (int _ _),</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    intervalIntegral.integral_symm (a - φ) a, intervalIntegral.integral_symm (c - φ) c] at sum</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <b>have</b> top := intervalIntegral.integral_mono_on (μ := volume) (sub_le_self c hφ) (int _ _) intervalIntegrable_const</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <b>fun</b> t _ =&gt; le t</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <b>have</b> hIntegral_mono_on := intervalIntegral.integral_mono_on (μ := volume) (sub_le_self a hφ) intervalIntegrable_const</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    (int _ _) <b>fun</b> t ht =&gt; mono ht.1</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>rw</i> [intervalIntegral.integral_const, sub_sub_cancel, smul_eq_mul] at top hIntegral_mono_on</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>linarith</i></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a><b>theorem</b> <a href="../../graph/index.html#94" title="Show dependencies">integral_le_8</a> {V l : ℝ → ℝ} {B φ m : ℝ} (mono : Monotone V) (le : ∀ t, V t ≤ B)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    (hφ : 0 &lt; φ) (hm : 0 ≤ m) (tail : Tendsto (<b>fun</b> t =&gt; V (-t) + t * m) atTop (𝓝 0)) (anti : Antitone l)</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    (inc : ∀ t, l t ≤ V t - V (t - φ)) (int : Integrable <b>fun</b> t =&gt; l t / φ - <b>if</b> t &lt; 0 <b>then</b> m <b>else</b> 0) :</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    (∫ t, (l t / φ - <b>if</b> t &lt; 0 <b>then</b> m <b>else</b> 0)) - m * φ ≤ B := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <b>have</b> lim := intervalIntegral_tendsto_integral int tendsto_neg_atTop_atBot tendsto_id</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>have</b> lim' := (tail.comp (tendsto_atTop_add_const_right _ φ tendsto_id)).const_sub (B + m * φ)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>rw</i> [sub_zero] at lim'</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>refine</i> sub_le_iff_le_add.2 (le_of_tendsto_of_tendsto lim lim' ((eventually_ge_atTop 0).mono <b>fun</b> c hc =&gt; ?_))</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <b>have</b> hc' : -c ≤ 0 := neg_nonpos.2 hc</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <b>have</b> main := integral_le_9 mono le hφ.le anti inc (hc'.trans hc)</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <i>rw</i> [← div_le_iff₀' hφ, ← neg_add'] at main</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <i>simp</i> only [id, Function.comp_apply]</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>rw</i> [intervalIntegral.integral_sub (anti.intervalIntegrable.div_const φ) (antitone_lt hm).intervalIntegrable,</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    integral_eq_4 hc' hc (antitone_lt hm), intervalIntegral.integral_div]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>linarith</i></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a><b>variable</b> {T : LatticeClosureSystem} {ι : <b>Type</b>} [Fintype ι] {n S : T.Sub ι}</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#95" title="Show dependencies">degreeKroneckerPowerValue</a> (n : T.Sub ι) (t : ℝ) : ℝ := T.toShiftedDimensionSystem.degree_2 (n ⊓ T.kroneckerPower (-t) (T.o.pow ι))</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#96" title="Show dependencies">kroneckerPower_mem_5</a> (hn : n ∈ T.L ι) (t : ℝ) : n ⊓ T.kroneckerPower t (T.o.pow ι) ∈ T.L ι :=</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  (T.L ι).inf_mem hn (kroneckerPower_mem t (T.auxField_196 ι))</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#97" title="Show dependencies">degreeKroneckerPowerValue_lemma</a> (hn : n ∈ T.L ι) : Monotone (degreeKroneckerPowerValue n) := <b>fun</b> _ _ h =&gt;</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  degreeToShiftedDimensionSystem_le (kroneckerPower_mem_5 hn _) (kroneckerPower_mem_5 hn _) (inf_le_inf_left n (kroneckerPower_le_2 (neg_le_neg h) unit_mem))</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#98" title="Show dependencies">integratedRelativeDimension_le_17</a> (hn : n ∈ T.L ι) (hS : S ∈ T.C ι) (ho : S ≤ T.o.pow ι) {t φ : ℝ}</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    (le : T.kroneckerPower (-t) S ≤ n) (hφ : 0 ≤ φ) : T.integratedRelativeDimension S φ ≤ degreeKroneckerPowerValue n t - degreeKroneckerPowerValue n (t - φ) := <b>by</b></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> low : T.kroneckerPower (-(t - φ)) (T.o.pow ι) ≤ T.kroneckerPower (-t) (T.o.pow ι) := kroneckerPower_le_2 (<b>by</b> <i>linarith</i>) unit_mem</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <i>refine</i> ENNReal.toReal_le_of_le_ofReal (sub_nonneg.2 (degreeKroneckerPowerValue_lemma hn (sub_le_self t hφ))) ?_</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <i>rw</i> [degreeKroneckerPowerValue, degreeKroneckerPowerValue, ← degreeToShiftedDimensionSystem_eq_6 (kroneckerPower_mem_5 hn _) (kroneckerPower_mem_5 hn _) (inf_le_inf_left n low),</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    ← kroneckerPowerRel_eq (-t) hS (kroneckerPower_mem_3 φ), kroneckerPower_eq_12, <b>show</b> -t + φ = -(t - φ) <b>by</b> <i>ring</i>]</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>refine</i> (T.rel_le_2 (le_inf le ((kroneckerPower_iff _ hS unit_mem).2 ho)) _).trans_eq (T.rel_eq_5 ?_)</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>rw</i> [← inf_assoc, inf_right_comm n _ n, inf_idem]</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#99" title="Show dependencies">tendstoAtTop_lemma_58</a> (hn : n ∈ T.L ι) :</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    Tendsto (<b>fun</b> t =&gt; degreeKroneckerPowerValue n (-t) + t * Fintype.card ι) atTop (𝓝 0) := <b>by</b></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>have</b> lim := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (T.tails n hn) (<b>fun</b> _ =&gt; zero_le)</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>      <b>fun</b> _ =&gt; le_add_self)</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <i>simpa</i> only [ENNReal.toReal_zero, neg_zero] using lim.neg.congr <b>fun</b> t =&gt; <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <b>have</b> ht := kroneckerPower_mem t (T.auxField_196 ι)</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>rw</i> [Function.comp_apply, ← T.relField_5, inf_comm, degreeToShiftedDimensionSystem_eq_6 ht (kroneckerPower_mem_5 hn t) inf_le_right,</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>      ENNReal.toReal_ofReal (sub_nonneg.2 (degreeToShiftedDimensionSystem_le ht (kroneckerPower_mem_5 hn t) inf_le_right)), degreeToShiftedDimensionSystem_eq_2 t (T.auxField_196 ι),</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      ShiftedDimensionSystem.degree_eq_zero, degreeKroneckerPowerValue, neg_neg]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>ring</i></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a><b>theorem</b> <a href="../../graph/index.html#100" title="Show dependencies">integratedRelativeDimension_lt</a> (hn : n ∈ T.L ι) {A : ℝ → T.Sub ι} (hA : ∀ b, A b ∈ T.C ι)</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    (ho : ∀ b, A b ≤ T.o.pow ι) (anti : Antitone A) (le : ∀ b, T.kroneckerPower (-b) (A b) ≤ n) {φ : ℝ} (hφ : 0 &lt; φ)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    (int : Integrable <b>fun</b> b =&gt; T.integratedRelativeDimension (A b) φ / φ - <b>if</b> b &lt; 0 <b>then</b> (Fintype.card ι : ℝ) <b>else</b> 0) :</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    (∫ b, (T.integratedRelativeDimension (A b) φ / φ - <b>if</b> b &lt; 0 <b>then</b> (Fintype.card ι : ℝ) <b>else</b> 0)) - Fintype.card ι * φ ≤</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>      T.toShiftedDimensionSystem.degree_2 n :=</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  integral_le_8 (degreeKroneckerPowerValue_lemma hn) (<b>fun</b> _ =&gt; degreeToShiftedDimensionSystem_le hn (kroneckerPower_mem_5 hn _) inf_le_left) hφ</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    (Nat.cast_nonneg _) (tendstoAtTop_lemma_58 hn) (<b>fun</b> x _ h =&gt; integratedRelativeDimension_le_2 (ho x) (anti h) hφ.le)</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    (<b>fun</b> b =&gt; integratedRelativeDimension_le_17 hn (hA b) (ho b) (le b) hφ.le) int</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a><b>end</b> EntropyGeometry.KroneckerPowerLemmas_7</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

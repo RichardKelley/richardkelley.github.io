@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M26877 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>93 lines</span></div>
+<h1>P.M26877</h1>
+<div class="lean-file"><details class="lean-outline"><summary>4 declarations</summary><ul><li><a href="#L12"><span>12</span>exists_key</a></li><li><a href="#L36"><span>36</span>CurveWithGoodReductionOutside.FourthCanonicalGeneratorCountLaws.mono</a></li><li><a href="#L40"><span>40</span>exists_curveWithGoodReductionOutside_4</a></li><li><a href="#L73"><span>73</span>PluricanonicalFrameBound.exists_curveWithGoodReductionOutside</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M74425.html" title="Open imported module">P.M74425</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> Arithmetic.PlaneEquationHeights</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> NumberField IsDedekindDomain AbcStatement Module</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>theorem</b> <a href="../../graph/index.html#22758" title="Show dependencies">exists_key</a> {P : ℝ → <b>Prop</b>} {B : ℝ} (hB : 0 &lt; B) (h₀ : ∃ J, P J)</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    (h : ∀ J, P J → B ≤ J → P (J / 2)) : ∃ J ≤ B, P J := <b>by</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <i>obtain</i> ⟨J₀, hJ₀⟩ := h₀</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <b>have</b> key : ∀ k : ℕ, (∃ J ≤ B, P J) ∨ P (J₀ / 2 ^ k) := <b>by</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    <i>intro</i> k</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>induction</i> k <b>with</b></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    | zero =&gt; <i>exact</i> Or.inr (<b>by</b> <i>simpa</i> using hJ₀)</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    | succ k ih =&gt;</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>      <i>rcases</i> ih <b>with</b> hex | hk</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>      · <i>exact</i> Or.inl hex</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>      <i>rcases</i> le_or_gt (J₀ / 2 ^ k) B <b>with</b> hle | hlt</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>      · <i>exact</i> Or.inl ⟨_, hle, hk⟩</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>      · right</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>        <b>have</b> := h _ hk hlt.le</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>        <i>rwa</i> [div_div, ← pow_succ] at this</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>obtain</i> ⟨k, hk⟩ := exists_nat_gt (J₀ / B)</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>rcases</i> key k <b>with</b> hex | hP</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  · <i>exact</i> hex</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>refine</i> ⟨_, ?_, hP⟩</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <b>have</b> hBound : (k : ℝ) ≤ 2 ^ k := <b>by</b> exact_mod_cast (Nat.lt_two_pow_self).le</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>rw</i> [div_le_iff₀ (<b>by</b> <i>positivity</i>)]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>rw</i> [div_lt_iff₀ hB] at hk</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>nlinarith</i></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a><b>theorem</b> <a href="../../graph/index.html#22759" title="Show dependencies">CurveWithGoodReductionOutside.FourthCanonicalGeneratorCountLaws.mono</a> {g d : ℕ} {X : CurveWithGoodReductionOutside g d} {J J' : ℝ} {e : Fin (fourthCanonicalGeneratorCount g d) → X.K}</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    (h : X.FourthCanonicalGeneratorCountLaws J e) (hThreshold : J ≤ J') : X.FourthCanonicalGeneratorCountLaws J' e :=</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  ⟨⟨h.span_eq, h.mulField_25.mono hThreshold⟩, h.auxField_793⟩</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a><b>theorem</b> <a href="../../graph/index.html#22760" title="Show dependencies">exists_curveWithGoodReductionOutside_4</a> (g d : ℕ) : ∃ C : ℝ, 0 &lt; C ∧ ∀ (X : CurveWithGoodReductionOutside g d) (B : ℝ), 0 ≤ B →</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    X.LamSubmoduleBound B → ∃ e, X.FourthCanonicalGeneratorCountLaws (C * (B + X.size)) e := <b>by</b></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <i>obtain</i> ⟨hPart, hPart2, hgen⟩ := exists_submoduleFinrank d</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>obtain</i> ⟨hPart3, hPart4, hcomp⟩ := exists_linearIndependentIdentity_2 (8 * g - 8) (7 * (g - 1))</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  set m : ℝ := ((8 * g - 8 : ℕ) : ℝ)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <b>have</b> hm : 0 ≤ m := Nat.cast_nonneg _</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <i>refine</i> ⟨hPart3 * (2 * m + 8 + hPart + 1) + 1, <b>by</b> <i>positivity</i>, ?_⟩</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <i>intro</i> X B hB ⟨Λ, Λ', N, N', n', f, lam, f', hPart5, hf, hf', hloc, hΛ, hN, hmul, auxField_536, hLocal⟩</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>have</b> hStep := linearIndependentIdentity_holds hB hf hf' hΛ hN hmul auxField_536 hLocal</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>obtain</i> ⟨N₀, hN₀, hPart6, hidx⟩ := hf.index</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>obtain</i> ⟨P, hP, hSubmodule_14, hPart7⟩ :=</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    hgen X.F X.K X.finrank_eq _ f Λ N₀ hf.linearIndependent hf.mem hN₀ hidx</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>have</b> hsize : 1 ≤ X.size := discriminantAndBadPrimeWeight_le_2 _</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> hD : 1 + Real.log |(discr X.F : ℝ)| ≤ X.size := discriminantAndBadPrimeWeight_le _</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>have</b> hBound2 : Real.log N₀ ≤ B := <b>by</b></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <i>rw</i> [Real.log_le_iff_le_exp (<b>by</b> exact_mod_cast hN₀)]</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>exact</i> hPart6</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  set B₁ := (2 * m + 8) * B + hPart * (B + X.size)</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> hBound3 : (2 * m + 8) * B ≤ B₁ := le_add_of_nonneg_right (<b>by</b> <i>nlinarith</i>)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>have</b> hBound4 : ∀ i a, ht (P i a) ≤ B₁ := <b>fun</b> i a =&gt;</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    (hP i a).trans (<b>by</b> <i>nlinarith</i> [mul_le_mul_of_nonneg_left (<b>by</b> <i>linarith</i> : 1 + Real.log N₀ + Real.log</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      |(discr X.F : ℝ)| ≤ B + X.size) hPart2])</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <b>have</b> he := hcomp X.F X.K (Fin ((d + 1) * (7 * (g - 1)))) f P B₁ (<b>by</b> <i>positivity</i>)</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    (hStep.mono hBound3) hBound4</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>refine</i> ⟨<b>fun</b> i =&gt; ∑ a, P i a • f a, ⟨⟨hPart7.trans hf.span_eq, he.mono ?_⟩, <b>fun</b> l hl =&gt; ?_⟩⟩</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  · <b>have</b> h1 : B₁ + 1 ≤ (2 * m + 8 + hPart + 1) * (B + X.size) := <b>by</b></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      <i>simp</i> only [B₁]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      <i>nlinarith</i> [mul_nonneg (<b>by</b> <i>positivity</i> : (0 : ℝ) ≤ 2 * m + 8) (<b>by</b> <i>linarith</i> : (0 : ℝ) ≤ X.size)]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <i>calc</i> hPart3 * (B₁ + 1) ≤ hPart3 * ((2 * m + 8 + hPart + 1) * (B + X.size)) := mul_le_mul_of_nonneg_left h1 hPart4</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>      _ ≤ _ := <b>by</b> <i>nlinarith</i></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  · <i>obtain</i> ⟨hle, hPart8⟩ := hloc l hl</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <i>exact</i> valuationZeroMemValue_eq hSubmodule_14 hle (<b>fun</b> c hc h hh =&gt; (X.place l hl).placeValue_mem hc hh) hPart8</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a><b>theorem</b> <a href="../../graph/index.html#22761" title="Show dependencies">PluricanonicalFrameBound.exists_curveWithGoodReductionOutside</a> (h : PluricanonicalFrameBound) {g d : ℕ} (hg : 2 ≤ g) : ∃ (c : ℕ) (C : ℝ), 0 &lt; C ∧</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    ∀ X : CurveWithGoodReductionOutside g d, X.AsIdealBound c → (∃ J e, X.FourthCanonicalGeneratorCountLaws J e) → ∃ e, X.FourthCanonicalGeneratorCountLaws (C * X.size) e := <b>by</b></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>obtain</i> ⟨C₀, hC₀, hPart9⟩ := exists_curveWithGoodReductionOutside_4 g d</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <i>obtain</i> ⟨c, ρ, hρ, hc⟩ := h g d hg (1 / (4 * C₀)) (<b>by</b> <i>positivity</i>)</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <i>refine</i> ⟨c, max (1 / ρ) (4 * C₀), <b>by</b> <i>positivity</i>, <b>fun</b> X hX ⟨J, e, he⟩ =&gt; ?_⟩</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> hsize : 1 ≤ X.size := discriminantAndBadPrimeWeight_le_2 _</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <i>obtain</i> ⟨J', hJ', e', hHyp_3660⟩ := exists_key (P := <b>fun</b> J =&gt; ∃ e, X.FourthCanonicalGeneratorCountLaws J e)</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    (B := max (1 / ρ) (4 * C₀) * X.size) (<b>by</b> <i>positivity</i>) ⟨J, e, he⟩ <b>fun</b> J ⟨e, he⟩ hThreshold =&gt; <b>by</b></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      <b>have</b> h1 : 1 / ρ * X.size ≤ J := (mul_le_mul_of_nonneg_right (le_max_left _ _) (<b>by</b> <i>linarith</i>)).trans hThreshold</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>      <b>have</b> h2 : 4 * C₀ * X.size ≤ J := (mul_le_mul_of_nonneg_right (le_max_right _ _) (<b>by</b> <i>linarith</i>)).trans hThreshold</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>      <b>have</b> hHyp_3383 : 0 ≤ J := le_trans (<b>by</b> <i>positivity</i>) h2</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>      <b>have</b> hBound5 : X.size ≤ ρ * J := <b>by</b></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>        <i>rw</i> [one_div, ← div_eq_inv_mul, div_le_iff₀ hρ] at h1</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>        <i>linarith</i></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>      <i>obtain</i> ⟨e', hHyp_3660⟩ := hPart9 X _ (<b>by</b> <i>positivity</i>) (hc X hX J e he hBound5)</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>      <i>refine</i> ⟨e', hHyp_3660.mono ?_⟩</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      <b>have</b> : C₀ * (1 / (4 * C₀) * J) = J / 4 := <b>by</b> <i>field_simp</i></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      <i>nlinarith</i></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <i>exact</i> ⟨e', hHyp_3660.mono hJ'⟩</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a><b>end</b> Arithmetic.PlaneEquationHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

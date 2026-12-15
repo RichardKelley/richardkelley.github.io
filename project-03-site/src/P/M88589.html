@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M88589 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>210 lines</span></div>
+<h1>P.M88589</h1>
+<div class="lean-file"><details class="lean-outline"><summary>8 declarations</summary><ul><li><a href="#L15"><span>15</span>natAbs_le_4</a></li><li><a href="#L28"><span>28</span>supportMax_le</a></li><li><a href="#L50"><span>50</span>aevalMax_le_3</a></li><li><a href="#L70"><span>70</span>aevalMax_le_2</a></li><li><a href="#L87"><span>87</span>nonarchAbsVal_lemma_4</a></li><li><a href="#L97"><span>97</span>nonarchAbsVal_lemma_5</a></li><li><a href="#L116"><span>116</span>mulHeightTotalWeight_le_9</a></li><li><a href="#L159"><span>159</span>polynomialSizeLeBound_6_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M12419.html" title="Open imported module">P.M12419</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> Mathlib.NumberTheory.Height.NumberField</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>namespace</b> Corollaries.Curves</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> NumberField Height Real Module MvPolynomial Arithmetic.V.QuantitativeBounds AdmissibleAbsValues AbcStatement</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>variable</b> {K : <b>Type</b>} [Field K]</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#76737" title="Show dependencies">natAbs_le_4</a> (v : AbsoluteValue K ℝ) (k : ℤ) : v (k : K) ≤ k.natAbs := <b>by</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <b>have</b> hBound2 : ∀ m : ℕ, v (m : K) ≤ m := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>intro</i> m</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <i>induction</i> m <b>with</b></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    | zero =&gt; <i>simp</i></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    | succ m ih =&gt;</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>      push_cast</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>      <i>calc</i> v ((m : K) + 1) ≤ v (m : K) + v 1 := v.add_le _ _</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>        _ ≤ m + 1 := <b>by</b> <i>rw</i> [map_one]; <i>linarith</i></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>obtain</i> ⟨m, <i>rfl</i> | <i>rfl</i>⟩ := Int.eq_nat_or_neg k</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  · <i>simpa</i> using hBound2 m</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  · <i>simpa</i> [map_neg_eq_map] using hBound2 m</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#76738" title="Show dependencies">supportMax_le</a> {κ : <b>Type</b>} [Fintype κ] (v : AbsoluteValue K ℝ) {b : ℕ}</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    {Q : MvPolynomial κ ℤ} (hQ : Q.totalDegree ≤ b) {s : κ →₀ ℕ} (hs : s ∈ Q.support)</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    (z : κ → K) : v (∏ i ∈ s.support, z i ^ s i) ≤ ∏ c, max (v (z c)) 1 ^ b := <b>by</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  classical</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <b>have</b> hBound : ∀ i, s i ≤ b := <b>by</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    <i>intro</i> i</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>refine</i> le_trans ?_ ((le_totalDegree hs).trans hQ)</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    by_cases hi : i ∈ s.support</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    · <i>exact</i> Finset.single_le_sum (f := <b>fun</b> j =&gt; s j) (<b>fun</b> _ _ =&gt; Nat.zero_le _) hi</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    · <i>simp</i> [Finsupp.notMem_support_iff.mp hi]</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>rw</i> [map_prod]</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>calc</i> ∏ i ∈ s.support, v (z i ^ s i) ≤ ∏ i ∈ s.support, max (v (z i)) 1 ^ b := <b>by</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>        <i>refine</i> Finset.prod_le_prod₀ (<b>fun</b> i _ =&gt; v.nonneg _) <b>fun</b> i _ =&gt; ?_</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>        <i>rw</i> [map_pow]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>        <i>calc</i> v (z i) ^ s i ≤ max (v (z i)) 1 ^ s i :=</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>              pow_le_pow_left₀ (v.nonneg _) (le_max_left _ _) _</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>          _ ≤ max (v (z i)) 1 ^ b := pow_le_pow_right₀ (le_max_right _ _) (hBound i)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    _ ≤ ∏ c, max (v (z c)) 1 ^ b := <b>by</b></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>        <i>rw</i> [← Finset.prod_sdiff (Finset.subset_univ s.support)]</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>        <i>exact</i> le_mul_of_one_le_left (Finset.prod_nonneg <b>fun</b> _ _ =&gt; <b>by</b> <i>positivity</i>)</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>          (Finset.one_le_prod₀ <b>fun</b> _ _ =&gt; one_le_pow₀ (le_max_right _ _))</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#76739" title="Show dependencies">aevalMax_le_3</a> {κ : <b>Type</b>} [Fintype κ] (v : AbsoluteValue K ℝ) {b : ℕ}</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    {Q : MvPolynomial κ ℤ} (hQ : PolynomialSizeLe b Q) (z : κ → K) :</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    v (aeval z Q) ≤ 2 ^ b * ∏ c, max (v (z c)) 1 ^ b := <b>by</b></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>rw</i> [aeval_def, eval₂_eq]</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>calc</i> v (∑ s ∈ Q.support, algebraMap ℤ K (Q.coeff s) * ∏ i ∈ s.support, z i ^ s i)</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>      ≤ ∑ s ∈ Q.support, v (algebraMap ℤ K (Q.coeff s) * ∏ i ∈ s.support, z i ^ s i) :=</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>        v.sum_le _ _</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    _ ≤ ∑ s ∈ Q.support, ((Q.coeff s).natAbs : ℝ) * ∏ c, max (v (z c)) 1 ^ b := <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>        <i>refine</i> Finset.sum_le_sum <b>fun</b> s hs =&gt; ?_</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>        <i>rw</i> [map_mul, eq_intCast]</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>        <i>exact</i> mul_le_mul (natAbs_le_4 v _) (supportMax_le v hQ.1 hs z) (v.nonneg _)</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>          (<b>by</b> <i>positivity</i>)</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    _ = ((∑ s ∈ Q.support, (Q.coeff s).natAbs : ℕ) : ℝ) * ∏ c, max (v (z c)) 1 ^ b := <b>by</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>        <i>rw</i> [← Finset.sum_mul]</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>        push_cast</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>        <i>rfl</i></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    _ ≤ 2 ^ b * ∏ c, max (v (z c)) 1 ^ b := <b>by</b></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>        <i>gcongr</i></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>        exact_mod_cast hQ.2</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#76740" title="Show dependencies">aevalMax_le_2</a> {κ : <b>Type</b>} [Fintype κ] {v : AbsoluteValue K ℝ}</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    (hGiven : IsNonarchimedean v) {b : ℕ} {Q : MvPolynomial κ ℤ} (hQ : Q.totalDegree ≤ b)</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    (z : κ → K) : v (aeval z Q) ≤ ∏ c, max (v (z c)) 1 ^ b := <b>by</b></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>rw</i> [aeval_def, eval₂_eq]</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>rcases</i> Q.support.eq_empty_or_nonempty <b>with</b> h | h</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  · <i>rw</i> [h, Finset.sum_empty, map_zero]</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>positivity</i></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <i>refine</i> (hGiven.apply_sum_le_sup h).trans (Finset.sup'_le h _ <b>fun</b> s hs =&gt; ?_)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <i>rw</i> [map_mul, eq_intCast]</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <i>calc</i> v (Q.coeff s : K) * v (∏ i ∈ s.support, z i ^ s i)</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>      ≤ 1 * ∏ c, max (v (z c)) 1 ^ b :=</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>        mul_le_mul (IsNonarchimedean.apply_intCast_le_one (f := ⇑v) (<b>by</b> <i>simp</i>) (map_one v)</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>          (<b>fun</b> a =&gt; map_neg_eq_map v a) hGiven) (supportMax_le v hQ hs z) (v.nonneg _) zero_le_one</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    _ = ∏ c, max (v (z c)) 1 ^ b := one_mul _</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a><b>variable</b> [AdmissibleAbsValues K]</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#76741" title="Show dependencies">nonarchAbsVal_lemma_4</a> (x : K) (D : ℕ) :</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    (<b>fun</b> v : nonarchAbsVal (K := K) =&gt; max (v.val x) 1 ^ D).HasFiniteMulSupport := <b>by</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <i>rcases</i> eq_or_ne x 0 <b>with</b> <i>rfl</i> | hx</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  · <i>simp</i> [Function.HasFiniteMulSupport]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <i>refine</i> Set.Finite.subset (AdmissibleAbsValues.hasFiniteMulSupport hx) <b>fun</b> v hGiven =&gt; ?_</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>rw</i> [Function.mem_mulSupport] at hGiven ⊢</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <i>intro</i> h</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <i>apply</i> hGiven</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>simp</i> [h]</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#76742" title="Show dependencies">nonarchAbsVal_lemma_5</a> {ι : <b>Type</b>} [Finite ι] {y : ι → K} (hy : y ≠ 0) :</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    (<b>fun</b> v : nonarchAbsVal (K := K) =&gt; ⨆ j, v.val (y j)).HasFiniteMulSupport := <b>by</b></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>obtain</i> ⟨j₀, hPart⟩ := Function.ne_iff.mp hy</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <b>have</b> hfin : (⋃ j : {j // y j ≠ 0},</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      Function.mulSupport <b>fun</b> v : nonarchAbsVal (K := K) =&gt; v.val (y j)).Finite :=</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    Set.finite_iUnion <b>fun</b> j =&gt; AdmissibleAbsValues.hasFiniteMulSupport j.prop</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <i>refine</i> hfin.subset <b>fun</b> v hGiven =&gt; ?_</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  by_contra hnot</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>have</b> h1 : ∀ j, y j ≠ 0 → v.val (y j) = 1 := <b>fun</b> j hj =&gt; <b>by</b></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    by_contra h</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <i>exact</i> hnot (Set.mem_iUnion.mpr ⟨⟨j, hj⟩, Function.mem_mulSupport.mpr h⟩)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>apply</i> Function.mem_mulSupport.mp hGiven</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <b>have</b> : Nonempty ι := ⟨j₀⟩</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <i>refine</i> le_antisymm (ciSup_le <b>fun</b> j =&gt; ?_) ?_</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  · <i>rcases</i> eq_or_ne (y j) 0 <b>with</b> h | h</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    · <i>simp</i> [h]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    · <i>exact</i> (h1 j h).le</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  · <i>exact</i> le_ciSup_of_le (Finite.bddAbove_range _) j₀ (h1 j₀ hPart).ge</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#76743" title="Show dependencies">mulHeightTotalWeight_le_9</a> {ι κ : <b>Type</b>} [Finite ι] [Fintype κ] (y : ι → K)</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    (z : κ → K) {C : ℝ} (hC : 1 ≤ C) (D : ℕ)</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    (hInfinitePlace_8 : ∀ v : AbsoluteValue K ℝ, ∀ j, v (y j) ≤ C * ∏ c, max (v (z c)) 1 ^ D)</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    (hnon : ∀ v : AbsoluteValue K ℝ, IsNonarchimedean v → ∀ j,</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      v (y j) ≤ ∏ c, max (v (z c)) 1 ^ D) :</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    mulHeight y ≤ C ^ totalWeight K * ∏ c, mulHeight₁ (z c) ^ D := <b>by</b></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> hR : 1 ≤ C ^ totalWeight K * ∏ c, mulHeight₁ (z c) ^ D :=</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    one_le_mul_of_one_le_of_one_le (one_le_pow₀ hC)</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      (Finset.one_le_prod₀ <b>fun</b> c _ =&gt; one_le_pow₀ (one_le_mulHeight₁ _))</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>rcases</i> eq_or_ne y 0 <b>with</b> <i>rfl</i> | hy</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  · <i>simpa</i> using hR</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> : Nonempty ι := (Function.ne_iff.mp hy).nonempty</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>have</b> hAll : ∀ c, (<b>fun</b> v : nonarchAbsVal (K := K) =&gt; max (v.val (z c)) 1).HasFiniteMulSupport :=</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <b>fun</b> c =&gt; <b>by</b> <i>simpa</i> using nonarchAbsVal_lemma_4 (z c) 1</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <b>have</b> hLocal : (<b>fun</b> v : nonarchAbsVal (K := K) =&gt;</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>      ∏ c, max (v.val (z c)) 1 ^ D).HasFiniteMulSupport :=</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    Function.HasFiniteMulSupport.prod (<b>fun</b> c =&gt; nonarchAbsVal_lemma_4 (z c) D) _</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <b>have</b> e1 : (archAbsVal.map <b>fun</b> v =&gt; C * ∏ c, max (v (z c)) 1 ^ D).prod =</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>      C ^ totalWeight K * ∏ c, (archAbsVal.map <b>fun</b> v =&gt; max (v (z c)) 1).prod ^ D := <b>by</b></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    <i>rw</i> [Multiset.prod_map_mul, Multiset.prod_map_prod]</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    <i>simp</i> [Multiset.prod_map_pow, totalWeight]</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <b>have</b> e2 : ∏ᶠ v : nonarchAbsVal (K := K), ∏ c, max (v.val (z c)) 1 ^ D =</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>      ∏ c, (∏ᶠ v : nonarchAbsVal (K := K), max (v.val (z c)) 1) ^ D := <b>by</b></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <i>rw</i> [finprod_prod_comm _ _ <b>fun</b> c _ =&gt; nonarchAbsVal_lemma_4 (z c) D]</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>exact</i> Finset.prod_congr <i>rfl</i> <b>fun</b> c _ =&gt; (finprod_pow (hAll c) D).symm</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <i>rw</i> [mulHeight_eq hy]</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <i>calc</i> (archAbsVal.map <b>fun</b> v =&gt; ⨆ j, v (y j)).prod * ∏ᶠ v : nonarchAbsVal, ⨆ j, v.val (y j)</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>      ≤ (archAbsVal.map <b>fun</b> v =&gt; C * ∏ c, max (v (z c)) 1 ^ D).prod *</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>          ∏ᶠ v : nonarchAbsVal (K := K), ∏ c, max (v.val (z c)) 1 ^ D := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>        <i>refine</i> mul_le_mul ?_ ?_ ?_ ?_</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>        · <i>exact</i> Multiset.prod_map_le_prod_map₀ _ _</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>            (<b>fun</b> v _ =&gt; Real.iSup_nonneg_of_nonnegHomClass v _)</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>            <b>fun</b> v _ =&gt; ciSup_le (hInfinitePlace_8 v)</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>        · <i>exact</i> finprod_le_finprod₀ (nonarchAbsVal_lemma_5 hy)</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>            (<b>fun</b> v =&gt; Real.iSup_nonneg_of_nonnegHomClass v.val _) hLocal</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>            <b>fun</b> v =&gt; ciSup_le (hnon v.val (isNonarchimedean _ v.prop))</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>        · <i>exact</i> finprod_nonneg <b>fun</b> v =&gt; Real.iSup_nonneg_of_nonnegHomClass v.val _</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>        · <i>exact</i> Multiset.prod_map_nonneg <b>fun</b> v _ =&gt; <b>by</b> <i>positivity</i></span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    _ = C ^ totalWeight K * ∏ c, mulHeight₁ (z c) ^ D := <b>by</b></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>        <i>rw</i> [e1, e2]</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>        <i>simp</i> only [Height.mulHeight₁_eq, mul_pow, Finset.prod_mul_distrib]</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>        <i>ring</i></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a><b>theorem</b> <a href="../../graph/index.html#76744" title="Show dependencies">polynomialSizeLeBound_6_holds</a> : PolynomialSizeLeBound_6 := <b>by</b></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>  <i>intro</i> F σ _ _ _ g a x ha</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  set y : F := aeval x a <b>with</b> hDef</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  <b>have</b> hMb : ∀ v : AbsoluteValue F ℝ, 1 ≤ ∏ c, max (v (x c)) 1 ^ g :=</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    <b>fun</b> v =&gt; Finset.one_le_prod₀ <b>fun</b> _ _ =&gt; one_le_pow₀ (le_max_right _ _)</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  <b>have</b> hC : (1 : ℝ) ≤ 2 ^ g := one_le_pow₀ one_le_two</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <b>have</b> hInfinitePlace_8 : ∀ v : AbsoluteValue F ℝ, ∀ j,</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>      v (![y, 1] j) ≤ 2 ^ g * ∏ c, max (v (x c)) 1 ^ g := <b>by</b></span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <i>intro</i> v j</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    fin_cases j</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    · <i>exact</i> aevalMax_le_3 v ha x</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    · <i>simpa</i> using one_le_mul_of_one_le_of_one_le hC (hMb v)</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  <b>have</b> hnon : ∀ v : AbsoluteValue F ℝ, IsNonarchimedean v → ∀ j,</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>      v (![y, 1] j) ≤ ∏ c, max (v (x c)) 1 ^ g := <b>by</b></span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    <i>intro</i> v hGiven j</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    fin_cases j</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    · <i>exact</i> aevalMax_le_2 hGiven ha.1 x</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    · <i>simpa</i> using hMb v</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  <b>have</b> hStep := mulHeightTotalWeight_le_9 ![y, 1] x hC g hInfinitePlace_8 hnon</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  <i>rw</i> [← mulHeight₁_eq_mulHeight] at hStep</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  <b>have</b> hBound3 : logHeight₁ y ≤ totalWeight F * (g * log 2) + g * ∑ c, logHeight₁ (x c) := <b>by</b></span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <i>rw</i> [logHeight₁_eq_log_mulHeight₁]</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <i>calc</i> log (mulHeight₁ y)</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>        ≤ log (((2 : ℝ) ^ g) ^ totalWeight F * ∏ c, mulHeight₁ (x c) ^ g) :=</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>          log_le_log (mulHeight₁_pos y) hStep</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>      _ = totalWeight F * (g * log 2) + g * ∑ c, logHeight₁ (x c) := <b>by</b></span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>          <i>rw</i> [log_mul (<b>by</b> <i>positivity</i>) (<b>by</b> <i>positivity</i>), log_pow, log_pow,</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>            log_prod (<b>fun</b> c _ =&gt; <b>by</b> <i>positivity</i>)]</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>          <i>simp</i> [log_pow, logHeight₁_eq_log_mulHeight₁, Finset.mul_sum]</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>  <b>have</b> hw : (totalWeight F : ℝ) = finrank ℚ F := <b>by</b></span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    <i>rw</i> [NumberField.totalWeight_eq_finrank]</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>  <b>have</b> hd : (0 : ℝ) &lt; finrank ℚ F := <b>by</b> exact_mod_cast Module.finrank_pos</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>  <b>have</b> hBound4 : log 2 ≤ 1 := <b>by</b></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    <b>have</b> := Real.log_two_lt_d9</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    <i>linarith</i></span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  <b>have</b> hS0 : 0 ≤ (∑ c, logHeight₁ (x c)) / finrank ℚ F := <b>by</b></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    <b>have</b> : 0 ≤ ∑ c, logHeight₁ (x c) := Finset.sum_nonneg <b>fun</b> c _ =&gt; zero_le_logHeight₁ _</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <i>positivity</i></span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <b>have</b> hg : (0 : ℝ) ≤ g := Nat.cast_nonneg g</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <i>unfold</i> ht</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <i>rw</i> [← Finset.sum_div]</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <i>calc</i> logHeight₁ y / finrank ℚ F</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>      ≤ (finrank ℚ F * (g * log 2) + g * ∑ c, logHeight₁ (x c)) / finrank ℚ F := <b>by</b></span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>        <i>rw</i> [hw] at hBound3</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>        <i>exact</i> div_le_div_of_nonneg_right hBound3 hd.le</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    _ = g * log 2 + g * ((∑ c, logHeight₁ (x c)) / finrank ℚ F) := <b>by</b></span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>        <i>field_simp</i></span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    _ ≤ g * (1 + (∑ c, logHeight₁ (x c)) / finrank ℚ F) := <b>by</b></span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>        <i>rw</i> [mul_add]</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>        <i>nlinarith</i> [mul_le_mul_of_nonneg_left hBound4 hg]</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a></span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a><b>end</b> Corollaries.Curves</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

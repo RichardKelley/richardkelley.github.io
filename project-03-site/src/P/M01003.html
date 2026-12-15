@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M01003 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>60 lines</span></div>
+<h1>P.M01003</h1>
+<div class="lean-file"><details class="lean-outline"><summary>3 declarations</summary><ul><li><a href="#L13"><span>13</span>exists_compAlgebraMap</a></li><li><a href="#L33"><span>33</span>compAlgebraMap_eq_3</a></li><li><a href="#L44"><span>44</span>finrankComp_eq</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M40813.html" title="Open imported module">P.M40813</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> Mathlib.FieldTheory.PrimitiveElement</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.AbelianHeights.Neron</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> NumberField Module</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>namespace</b> DegreeDescent</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>variable</b> {K L : <b>Type</b>} [Field K] [Field L]</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>public</b> <b>theorem</b> <a href="../../graph/index.html#963" title="Show dependencies">exists_compAlgebraMap</a> [Algebra K L] [NumberField K] [NumberField L] {L₁ : <b>Type</b>} [Field L₁]</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    [NumberField L₁] (a : K →+* L₁) : ∃ (L₂ : <b>Type</b>) (_ : Field L₂) (_ : NumberField L₂) (i : L →+* L₂)</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>      (i₁ : L₁ →+* L₂), i.comp (algebraMap K L) = i₁.comp a := <b>by</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  letI : Algebra K (AlgebraicClosure L₁) := ((algebraMap L₁ (AlgebraicClosure L₁)).comp a).toAlgebra</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <b>let</b> σ : L →ₐ[K] AlgebraicClosure L₁ := IsAlgClosed.lift</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <b>let</b> auxValue := σ.toRingHom.toRatAlgHom</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <b>let</b> auxValue2 := (algebraMap L₁ (AlgebraicClosure L₁)).toRatAlgHom</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  haveI : FiniteDimensional ℚ auxValue.fieldRange :=</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    LinearEquiv.finiteDimensional (AlgEquiv.ofInjectiveField auxValue).toLinearEquiv</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  haveI : FiniteDimensional ℚ auxValue2.fieldRange :=</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    LinearEquiv.finiteDimensional (AlgEquiv.ofInjectiveField auxValue2).toLinearEquiv</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <b>let</b> F := auxValue.fieldRange ⊔ auxValue2.fieldRange</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  haveI : NumberField F := { to_charZero := charZero_of_injective_algebraMap (algebraMap ℚ F).injective }</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>refine</i> ⟨F, inferInstance, inferInstance,</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    σ.toRingHom.codRestrict F.toSubfield <b>fun</b> x =&gt; (le_sup_left : auxValue.fieldRange ≤ F) ⟨x, <i>rfl</i>⟩,</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    (algebraMap L₁ (AlgebraicClosure L₁)).codRestrict F.toSubfield</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>      <b>fun</b> x =&gt; (le_sup_right : auxValue2.fieldRange ≤ F) ⟨x, <i>rfl</i>⟩, ?_⟩</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>ext</i> x</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>exact</i> σ.commutes x</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>theorem</b> <a href="../../graph/index.html#964" title="Show dependencies">compAlgebraMap_eq_3</a> [Algebra K L] [NumberField K] [NumberField L] [FiniteDimensional K L]</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    (t : K →+* ℂ) :</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    Nat.card {s : L →+* ℂ // s.comp (algebraMap K L) = t} = finrank K L := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  letI : Algebra K ℂ := t.toAlgebra</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>rw</i> [← AlgHom.card K L ℂ, ← Nat.card_eq_fintype_card]</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>exact</i> Nat.card_congr</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    { toFun := <b>fun</b> s =&gt; { s.1 <b>with</b> commutes' := <b>fun</b> x =&gt; congrArg (· x) s.2 }</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      invFun := <b>fun</b> σ =&gt; ⟨σ.toRingHom, RingHom.ext σ.commutes⟩</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>      left_inv := <b>fun</b> _ =&gt; <i>rfl</i></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>      right_inv := <b>fun</b> _ =&gt; <i>rfl</i> }</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>public</b> <b>theorem</b> <a href="../../graph/index.html#965" title="Show dependencies">finrankComp_eq</a> [Algebra K L] [NumberField K] [NumberField L] [IsScalarTower ℚ K L]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    [FiniteDimensional K L] (F : (K →+* ℂ) → ℝ) :</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    (∑ s : L →+* ℂ, F (s.comp (algebraMap K L))) / finrank ℚ L = (∑ t, F t) / finrank ℚ K := <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  classical</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>have</b> hsum : ∑ s : L →+* ℂ, F (s.comp (algebraMap K L)) = finrank K L * ∑ t, F t := <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <i>rw</i> [← Finset.sum_fiberwise Finset.univ (<b>fun</b> s : L →+* ℂ =&gt; s.comp (algebraMap K L)), Finset.mul_sum]</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> t _ =&gt; ?_</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <i>rw</i> [Finset.sum_congr <i>rfl</i> (g := <b>fun</b> _ =&gt; F t) <b>fun</b> s hs =&gt; <b>by</b> <i>rw</i> [(Finset.mem_filter.1 hs).2],</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>      Finset.sum_const, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card, compAlgebraMap_eq_3,</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>      nsmul_eq_mul]</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>have</b> hContradiction : (finrank K L : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Module.finrank_pos.ne'</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>rw</i> [hsum, ← Module.finrank_mul_finrank ℚ K L, Nat.cast_mul, mul_comm (finrank ℚ K : ℝ),</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    mul_div_mul_left _ _ hContradiction]</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a><b>end</b> DegreeDescent</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>end</b> Arithmetic.AbelianHeights.Neron</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

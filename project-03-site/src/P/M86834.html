@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M86834 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>248 lines</span></div>
+<h1>P.M86834</h1>
+<div class="lean-file"><details class="lean-outline"><summary>9 declarations</summary><ul><li><a href="#L14"><span>14</span>posDefValue_mem</a></li><li><a href="#L23"><span>23</span>rangeNatDegree_le_2</a></li><li><a href="#L52"><span>52</span>evalCoeff_eq_9</a></li><li><a href="#L60"><span>60</span>multiset_le_5</a></li><li><a href="#L69"><span>69</span>exists_natDegreePolynomial</a></li><li><a href="#L109"><span>109</span>exists_dist_9</a></li><li><a href="#L129"><span>129</span>exists_continuousOn</a></li><li><a href="#L208"><span>208</span>exists_convexIsOpen</a></li><li><a href="#L219"><span>219</span>convexConditionImplication_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M94780.html" title="Open imported module">P.M94780</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> Arithmetic.AbelianHeights</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> Matrix Complex MvPolynomial Filter Topology</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>variable</b> {g : ℕ}</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#75153" title="Show dependencies">posDefValue_mem</a> {τ : Matrix (Fin g) (Fin g) ℂ} (h : InSiegelUpperHalfSpace τ) :</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    τ ∈ posDefValue g := <b>by</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>obtain</i> ⟨hs, hpd⟩ := h</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <b>have</b> heq : (τ + τᵀ).map Complex.im = τ.map Complex.im + τ.map Complex.im := <b>by</b></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <i>rw</i> [hs.eq]; <i>ext</i> i j; <i>simp</i></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <b>show</b> ((τ + τᵀ).map Complex.im).PosDef</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>rw</i> [heq]</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>exact</i> hpd.add hpd</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#75154" title="Show dependencies">rangeNatDegree_le_2</a> {c : Polynomial ℂ} (hc : c.Monic) {z : ℂ} (hz : c.IsRoot z) :</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    ‖z‖ ≤ max 1 (∑ i ∈ Finset.range c.natDegree, ‖c.coeff i‖) := <b>by</b></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <b>have</b> hsum : z ^ c.natDegree = -∑ i ∈ Finset.range c.natDegree, c.coeff i * z ^ i := <b>by</b></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    <b>have</b> h : c.eval z = 0 := hz</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <i>rw</i> [Polynomial.eval_eq_sum_range, Finset.sum_range_succ, hc.coeff_natDegree, one_mul] at h</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    linear_combination h</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>rcases</i> le_or_gt ‖z‖ 1 <b>with</b> h1 | h1</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  · <i>exact</i> le_max_of_le_left h1</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>refine</i> le_max_of_le_right ?_</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>obtain</i> ⟨m, hm⟩ : ∃ m, c.natDegree = m + 1 := <b>by</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    <i>refine</i> Nat.exists_eq_succ_of_ne_zero <b>fun</b> h0 =&gt; ?_</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>rw</i> [h0] at hsum</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <i>simp</i> at hsum</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>rw</i> [hm] at hsum ⊢</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <b>have</b> hle : ‖z‖ ^ m * ‖z‖ ≤ (∑ i ∈ Finset.range (m + 1), ‖c.coeff i‖) * ‖z‖ ^ m := <b>by</b></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <i>calc</i> ‖z‖ ^ m * ‖z‖ = ‖z ^ (m + 1)‖ := <b>by</b> <i>rw</i> [norm_pow, pow_succ]</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>      _ = ‖∑ i ∈ Finset.range (m + 1), c.coeff i * z ^ i‖ := <b>by</b> <i>rw</i> [hsum, norm_neg]</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      _ ≤ ∑ i ∈ Finset.range (m + 1), ‖c.coeff i‖ * ‖z‖ ^ i := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>          <i>refine</i> (norm_sum_le _ _).trans (le_of_eq ?_)</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>          <i>simp</i> [norm_pow]</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>      _ ≤ ∑ i ∈ Finset.range (m + 1), ‖c.coeff i‖ * ‖z‖ ^ m := <b>by</b></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>          <i>refine</i> Finset.sum_le_sum <b>fun</b> i hi =&gt; ?_</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>          <i>exact</i> mul_le_mul_of_nonneg_left</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>            (pow_le_pow_right₀ h1.le (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))) (norm_nonneg _)</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>      _ = _ := <b>by</b> <i>rw</i> [Finset.sum_mul]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>have</b> hpos : 0 &lt; ‖z‖ ^ m := pow_pos (zero_lt_one.trans h1) m</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>rw</i> [mul_comm _ (‖z‖ ^ m)] at hle</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>exact</i> le_of_mul_le_mul_left hle hpos</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#75155" title="Show dependencies">evalCoeff_eq_9</a> {b c : Polynomial ℂ} (hb : b.Monic) (hc : c.Monic)</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    (hBound : c.natDegree = b.natDegree) (z : ℂ) :</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    b.eval z - c.eval z = ∑ i ∈ Finset.range b.natDegree, (b.coeff i - c.coeff i) * z ^ i := <b>by</b></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> hOne : c.coeff b.natDegree = 1 := hBound ▸ hc.coeff_natDegree</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <i>rw</i> [Polynomial.eval_eq_sum_range, Polynomial.eval_eq_sum_range, hBound, ← Finset.sum_sub_distrib,</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    Finset.sum_range_succ, hb.coeff_natDegree, hOne]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>simp</i> [sub_mul]</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#75156" title="Show dependencies">multiset_le_5</a> {z : ℂ} {ε : ℝ} (hε : 0 ≤ ε) (s : Multiset ℂ)</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    (hs : ∀ ρ ∈ s, ε ≤ ‖z - ρ‖) : ε ^ Multiset.card s ≤ ‖(s.map <b>fun</b> ρ =&gt; z - ρ).prod‖ := <b>by</b></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>induction</i> s using Multiset.induction_on <b>with</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  | empty =&gt; <i>simp</i></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  | cons a s ih =&gt;</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <i>rw</i> [Multiset.map_cons, Multiset.prod_cons, norm_mul, Multiset.card_cons, pow_succ, mul_comm]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <i>exact</i> mul_le_mul (hs a (Multiset.mem_cons_self a s))</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      (ih <b>fun</b> ρ hρ =&gt; hs ρ (Multiset.mem_cons_of_mem hρ)) (pow_nonneg hε _) (norm_nonneg _)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#75157" title="Show dependencies">exists_natDegreePolynomial</a> {b : Polynomial ℂ} (hb : b.Monic) {ε : ℝ} (hε : 0 &lt; ε) :</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    ∃ δ &gt; 0, ∀ c : Polynomial ℂ, c.Monic → c.natDegree = b.natDegree →</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>      (∀ i &lt; b.natDegree, ‖c.coeff i - b.coeff i‖ &lt; δ) →</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      ∀ z, c.IsRoot z → ∃ ρ ∈ b.roots, ‖z - ρ‖ &lt; ε := <b>by</b></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  set n := b.natDegree</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  set K : ℝ := max 1 (∑ i ∈ Finset.range n, (‖b.coeff i‖ + 1)) </span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  set M : ℝ := ∑ i ∈ Finset.range n, K ^ i <b>with</b> hM</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> hK1 : 1 ≤ K := le_max_left _ _</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> hNonneg_160 : 0 ≤ M := Finset.sum_nonneg <b>fun</b> i _ =&gt; pow_nonneg (zero_le_one.trans hK1) _</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> hPositive : 0 &lt; ε ^ n := pow_pos hε n</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <i>refine</i> ⟨min 1 (ε ^ n / (M + 1)), lt_min one_pos (div_pos hPositive (<b>by</b> <i>linarith</i>)), ?_⟩</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>intro</i> c hc hBound hArg z hz</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  by_contra hcon</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  push Not at hcon</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <b>have</b> hBound2 : ‖z‖ ≤ K := <b>by</b></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>refine</i> (rangeNatDegree_le_2 hc hz).trans ?_</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>rw</i> [hBound]</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>refine</i> max_le_max le_rfl (Finset.sum_le_sum <b>fun</b> i hi =&gt; ?_)</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <b>have</b> h1 := hArg i (Finset.mem_range.mp hi)</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <b>have</b> h2 := norm_sub_norm_le (c.coeff i) (b.coeff i)</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <b>have</b> h3 : min 1 (ε ^ n / (M + 1)) ≤ 1 := min_le_left _ _</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>linarith</i></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <b>have</b> hBound3 : ε ^ n ≤ ‖b.eval z‖ := <b>by</b></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>rw</i> [(IsAlgClosed.splits b).eval_eq_prod_roots_of_monic hb z]</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <b>have</b> := multiset_le_5 hε.le b.roots hcon</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>rwa</i> [IsAlgClosed.card_roots_eq_natDegree] at this</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <b>have</b> unfold_eq_zero : c.eval z = 0 := hz</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>have</b> hBound4 : ‖b.eval z‖ ≤ min 1 (ε ^ n / (M + 1)) * M := <b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <i>rw</i> [← sub_zero (b.eval z), ← unfold_eq_zero, evalCoeff_eq_9 hb hc hBound, hM, Finset.mul_sum]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>refine</i> (norm_sum_le _ _).trans (Finset.sum_le_sum <b>fun</b> i hi =&gt; ?_)</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <i>rw</i> [norm_mul, norm_pow, norm_sub_rev]</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <i>exact</i> mul_le_mul (hArg i (Finset.mem_range.mp hi)).le (pow_le_pow_left₀ (norm_nonneg _) hBound2 i)</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      (<b>by</b> <i>positivity</i>) (le_min zero_le_one (<b>by</b> <i>positivity</i>))</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <b>have</b> hlt : ε ^ n / (M + 1) * M &lt; ε ^ n := <b>by</b></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <i>rw</i> [div_mul_eq_mul_div, div_lt_iff₀ (<b>by</b> <i>linarith</i>)]</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>nlinarith</i></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>have</b> hBound5 : min 1 (ε ^ n / (M + 1)) * M ≤ ε ^ n / (M + 1) * M :=</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    mul_le_mul_of_nonneg_right (min_le_right _ _) hNonneg_160</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <i>linarith</i></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#75158" title="Show dependencies">exists_dist_9</a> (s : Finset ℂ) :</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    ∃ ε &gt; 0, ∀ x ∈ s, ∀ y ∈ s, x ≠ y → 2 * ε ≤ dist x y := <b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  classical</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  set D := ((s ×ˢ s).filter <b>fun</b> p : ℂ × ℂ =&gt; p.1 ≠ p.2).image <b>fun</b> p =&gt; dist p.1 p.2</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <b>have</b> hmem : ∀ x ∈ s, ∀ y ∈ s, x ≠ y → dist x y ∈ D := <b>fun</b> x hx y hy hxy =&gt;</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    Finset.mem_image.mpr ⟨(x, y), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hx, hy⟩, hxy⟩, <i>rfl</i>⟩</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <i>rcases</i> D.eq_empty_or_nonempty <b>with</b> hLocal | hHyp_2939</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  · <i>refine</i> ⟨1, one_pos, <b>fun</b> x hx y hy hxy =&gt; ?_⟩</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <b>have</b> := hmem x hx y hy hxy</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <i>rw</i> [hLocal] at this</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <i>simp</i> at this</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  · <i>refine</i> ⟨D.min' hHyp_2939 / 2, ?_, <b>fun</b> x hx y hy hxy =&gt; ?_⟩</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    · <b>have</b> hpos : 0 &lt; D.min' hHyp_2939 := <b>by</b></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>        <i>obtain</i> ⟨p, hp, hpd⟩ := Finset.mem_image.mp (D.min'_mem hHyp_2939)</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>        <i>rw</i> [← hpd]</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>        <i>exact</i> dist_pos.mpr (Finset.mem_filter.mp hp).2</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>      <i>linarith</i></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    · <b>have</b> := D.min'_le _ (hmem x hx y hy hxy)</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>      <i>linarith</i></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#75159" title="Show dependencies">exists_continuousOn</a> {E : <b>Type</b>} [TopologicalSpace E] {X : Set E}</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    {p q : E → ℂ} (hp : ContinuousOn p X) (hq : ContinuousOn q X) (c : E → Polynomial ℂ) (n : ℕ)</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    (hEq : ∀ τ, (c τ).Monic) (hcd : ∀ τ, (c τ).natDegree = n)</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    (hcc : ∀ i, ContinuousOn (<b>fun</b> τ =&gt; (c τ).coeff i) X)</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    (hsizeAux : ∀ τ ∈ X, q τ ≠ 0 → (c τ).IsRoot (p τ / q τ))</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    (hNonzero : X ⊆ closure {τ | τ ∈ X ∧ q τ ≠ 0})</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    (hconn : ∀ τ ∈ X, ∀ U ∈ 𝓝 τ, ∃ V ∈ 𝓝 τ, V ⊆ U ∧ IsPreconnected (V ∩ {τ | τ ∈ X ∧ q τ ≠ 0})) :</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    ∃ v : E → ℂ, ContinuousOn v X ∧ ∀ τ ∈ X, q τ * v τ = p τ := <b>by</b></span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  set A := {τ | τ ∈ X ∧ q τ ≠ 0}</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <b>have</b> hSubset : A ⊆ X := <b>fun</b> τ hτ =&gt; hτ.1</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  set f : E → ℂ := <b>fun</b> τ =&gt; p τ / q τ <b>with</b> hf</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>have</b> hfc : ContinuousOn f A := (hp.mono hSubset).div (hq.mono hSubset) <b>fun</b> τ hτ =&gt; hτ.2</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <b>have</b> hlim : ∀ x ∈ X, ∃ y, Tendsto f (𝓝[A] x) (𝓝 y) := <b>by</b></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <i>intro</i> x hx</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    set b := c x</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <b>have</b> hLocal2 : b.Monic := hEq x</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <b>have</b> hMem : ∀ ε &gt; 0, ∀ᶠ τ <b>in</b> 𝓝[A] x, ∃ ρ ∈ b.roots, dist (f τ) ρ &lt; ε := <b>by</b></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>      <i>intro</i> ε hε</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>      <i>obtain</i> ⟨δ, hδ, hroots⟩ := exists_natDegreePolynomial hLocal2 hε</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>      <b>have</b> hMem2 : ∀ᶠ τ <b>in</b> 𝓝[A] x, ∀ i ∈ Finset.range n, dist ((c τ).coeff i) (b.coeff i) &lt; δ := <b>by</b></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>        <i>rw</i> [Filter.eventually_all_finset]</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>        <i>intro</i> i _</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>        <i>exact</i> Metric.tendsto_nhds.mp (((hcc i) x hx).mono hSubset) δ hδ</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>      <i>filter_upwards</i> [hMem2, self_mem_nhdsWithin] <b>with</b> τ hτ hLocal3</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>      <i>obtain</i> ⟨ρ, hρ, hd⟩ := hroots (c τ) (hEq τ) ((hcd τ).trans (hcd x).symm)</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>        (<b>fun</b> i hi =&gt; <b>by</b></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>          <i>rw</i> [← dist_eq_norm]</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>          <i>exact</i> hτ i (Finset.mem_range.mpr (<b>by</b> <i>rw</i> [← hcd x]; <i>exact</i> hi)))</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>        (f τ) (hsizeAux τ hLocal3.1 hLocal3.2)</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>      <i>exact</i> ⟨ρ, hρ, <b>by</b> <i>rw</i> [dist_eq_norm]; <i>exact</i> hd⟩</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <i>obtain</i> ⟨ε₀, hε₀, hsep⟩ := exists_dist_9 b.roots.toFinset</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <b>have</b> hMem3 : ∀ ρ ∈ b.roots, ∀ ρ' ∈ b.roots, ρ ≠ ρ' → 2 * ε₀ ≤ dist ρ ρ' :=</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>      <b>fun</b> ρ hρ ρ' hLocal4 =&gt; hsep ρ (Multiset.mem_toFinset.mpr hρ) ρ' (Multiset.mem_toFinset.mpr hLocal4)</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <i>obtain</i> ⟨U, hU, hPart⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.mp (hMem ε₀ hε₀)</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    <i>obtain</i> ⟨V, hV, hVU, hPart2⟩ := hconn x hx U hU</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <i>obtain</i> ⟨τ₀, hPart3⟩ : (V ∩ A).Nonempty := mem_closure_iff_nhds.mp (hNonzero hx) V hV</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <i>obtain</i> ⟨ρ₀, hPart4, hd₀⟩ := hPart ⟨hVU hPart3.1, hPart3.2⟩</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    <b>have</b> hMem4 : ∀ τ ∈ V ∩ A, dist (f τ) ρ₀ &lt; ε₀ := <b>by</b></span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      set W := ⋃ ρ ∈ {ρ | ρ ∈ b.roots ∧ ρ ≠ ρ₀}, Metric.ball ρ ε₀</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>      <b>have</b> hLocal5 : IsOpen W := isOpen_biUnion <b>fun</b> _ _ =&gt; Metric.isOpen_ball</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>      <b>have</b> hsub : f '' (V ∩ A) ⊆ Metric.ball ρ₀ ε₀ := <b>by</b></span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>        <i>refine</i> (hPart2.image f (hfc.mono Set.inter_subset_right)).subset_left_of_subset_union</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>          (v := W) Metric.isOpen_ball hLocal5 ?_ ?_</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>          ⟨f τ₀, Set.mem_image_of_mem f hPart3, hd₀⟩</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>        · <i>refine</i> Set.disjoint_left.mpr <b>fun</b> z hz₀ hLocal6 =&gt; ?_</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>          <i>obtain</i> ⟨ρ, ⟨hρ, hContradiction⟩, hz⟩ := Set.mem_iUnion₂.mp hLocal6</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>          <b>have</b> h2 := hMem3 ρ₀ hPart4 ρ hρ (Ne.symm hContradiction)</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>          <b>have</b> h3 := dist_triangle_left ρ₀ ρ z</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>          <i>rw</i> [Metric.mem_ball] at hz₀ hz</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>          <i>linarith</i></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>        · <i>rintro</i> _ ⟨τ, hτ, <i>rfl</i>⟩</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>          <i>obtain</i> ⟨ρ, hρ, hd⟩ := hPart ⟨hVU hτ.1, hτ.2⟩</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>          by_cases hCase : ρ = ρ₀</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>          · <i>exact</i> Or.inl (<b>by</b> <i>rw</i> [← hCase]; <i>exact</i> hd)</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>          · <i>exact</i> Or.inr (Set.mem_iUnion₂.mpr ⟨ρ, ⟨hρ, hCase⟩, hd⟩)</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>      <i>exact</i> <b>fun</b> τ hτ =&gt; hsub (Set.mem_image_of_mem f hτ)</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    <i>refine</i> ⟨ρ₀, Metric.tendsto_nhds.mpr <b>fun</b> ε hε =&gt; ?_⟩</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    <i>filter_upwards</i> [hMem (min ε ε₀) (lt_min hε hε₀), mem_nhdsWithin_of_mem_nhds hV,</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>      self_mem_nhdsWithin] <b>with</b> τ ⟨ρ, hρ, hd⟩ hPart5 hLocal3</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    <b>have</b> hStep := hMem4 τ ⟨hPart5, hLocal3⟩</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    by_cases hCase : ρ = ρ₀</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    · <i>rw</i> [← hCase]; <i>exact</i> hd.trans_le (min_le_left _ _)</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    · <b>have</b> h2 := hMem3 ρ hρ ρ₀ hPart4 hCase</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>      <b>have</b> h3 := dist_triangle_left ρ ρ₀ (f τ)</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>      <b>have</b> h4 : dist (f τ) ρ &lt; ε₀ := hd.trans_le (min_le_right _ _)</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>      <i>linarith</i></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  <i>refine</i> ⟨extendFrom A f, continuousOn_extendFrom hNonzero hlim, <b>fun</b> τ hτ =&gt; ?_⟩</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  <i>obtain</i> ⟨y, hy⟩ := hlim τ hτ</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <i>rw</i> [extendFrom_eq (hNonzero hτ) hy]</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <b>have</b> : (𝓝[A] τ).NeBot := mem_closure_iff_nhdsWithin_neBot.mp (hNonzero hτ)</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <b>have</b> h1 : Tendsto (<b>fun</b> σ =&gt; q σ * f σ) (𝓝[A] τ) (𝓝 (q τ * y)) :=</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    (((hq τ hτ).mono hSubset).tendsto).mul hy</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>  <b>have</b> h2 : Tendsto (<b>fun</b> σ =&gt; q σ * f σ) (𝓝[A] τ) (𝓝 (p τ)) := <b>by</b></span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <i>refine</i> ((hp τ hτ).mono hSubset).tendsto.congr' ?_</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    <i>filter_upwards</i> [self_mem_nhdsWithin] <b>with</b> σ hσ</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    <i>simp</i> only [hf]</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>    <i>rw</i> [mul_div_cancel₀ _ hσ.2]</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <i>exact</i> tendsto_nhds_unique h1 h2</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a></span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#75160" title="Show dependencies">exists_convexIsOpen</a> {τ : Matrix (Fin g) (Fin g) ℂ}</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    {U : Set (Matrix (Fin g) (Fin g) ℂ)} (hU : U ∈ 𝓝 τ) :</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    ∃ V : Set (Matrix (Fin g) (Fin g) ℂ), Convex ℝ V ∧ IsOpen V ∧ τ ∈ V ∧ V ⊆ U := <b>by</b></span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  <b>let</b> τ' : Fin g → Fin g → ℂ := τ</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  <b>let</b> U' : Set (Fin g → Fin g → ℂ) := U</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  <b>have</b> hU' : U' ∈ 𝓝 τ' := hU</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <i>obtain</i> ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp hU'</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <b>have</b> key : ∃ V : Set (Fin g → Fin g → ℂ), Convex ℝ V ∧ IsOpen V ∧ τ' ∈ V ∧ V ⊆ U' :=</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    ⟨Metric.ball τ' r, convex_ball τ' r, Metric.isOpen_ball, Metric.mem_ball_self hr, hball⟩</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  <i>exact</i> key</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a></span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a><b>theorem</b> <a href="../../graph/index.html#75161" title="Show dependencies">convexConditionImplication_holds</a> : ConvexConditionImplication := <b>by</b></span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>  <i>intro</i> hArg2 weightedPlanarTensorValue hconn g σ _ F hF P Q a ha hQ hsizeAux</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>  <b>have</b> hdom : {τ : Matrix (Fin g) (Fin g) ℂ | InSiegelUpperHalfSpace τ} ⊆ posDefValue g :=</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>    <b>fun</b> τ hτ =&gt; posDefValue_mem hτ</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>  <b>have</b> hStep2 := (hArg2 g σ F hF Q).1</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  <i>refine</i> exists_continuousOn ((hArg2 g σ F hF P).2.mono hdom)</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>    ((hArg2 g σ F hF Q).2.mono hdom)</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>    (<b>fun</b> τ =&gt; a.map (aeval <b>fun</b> s =&gt; F s τ).toRingHom) a.natDegree (<b>fun</b> τ =&gt; ha.map _)</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    (<b>fun</b> τ =&gt; ha.natDegree_map _) (<b>fun</b> i =&gt; ?_) (<b>fun</b> τ hτ hq =&gt; hsizeAux τ hτ hq) ?_ ?_</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>  · <b>have</b> heq : (<b>fun</b> τ =&gt; (a.map (aeval <b>fun</b> s =&gt; F s τ).toRingHom).coeff i) =</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>        <b>fun</b> τ =&gt; aeval (<b>fun</b> s =&gt; F s τ) (a.coeff i) := <b>by</b></span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>      <i>funext</i> τ</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>      <i>simp</i> [Polynomial.coeff_map]</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    <i>rw</i> [heq]</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    <i>exact</i> (hArg2 g σ F hF (a.coeff i)).2.mono hdom</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  · <i>intro</i> τ hτ</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    <i>rw</i> [mem_closure_iff_nhds]</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>    <i>intro</i> t ht</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    by_contra hContradiction</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    <b>have</b> unfold_eq_zero : ∀ᶠ σ' <b>in</b> 𝓝[{τ | InSiegelUpperHalfSpace τ}] τ, aeval (<b>fun</b> s =&gt; F s σ') Q = 0 := <b>by</b></span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>      <i>filter_upwards</i> [mem_nhdsWithin_of_mem_nhds ht, self_mem_nhdsWithin] <b>with</b> σ' h1 h2</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>      by_contra h3</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>      <i>exact</i> hContradiction ⟨σ', h1, h2, h3⟩</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>    <i>obtain</i> ⟨τ', h1, h2⟩ := hQ</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    <i>exact</i> h2 (weightedPlanarTensorValue g _ hStep2 τ hτ unfold_eq_zero τ' h1)</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  · <i>intro</i> τ _ U hU</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>    <i>obtain</i> ⟨V, hVc, hVo, hPart5, hVU⟩ := exists_convexIsOpen hU</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>    <i>exact</i> ⟨V, hVo.mem_nhds hPart5, hVU, hconn g _ hStep2 V hVc hVo⟩</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a></span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a><b>end</b> Arithmetic.AbelianHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

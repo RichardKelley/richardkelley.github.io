@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M47454 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>57 lines</span></div>
+<h1>P.M47454</h1>
+<div class="lean-file"><details class="lean-outline"><summary>4 declarations</summary><ul><li><a href="#L12"><span>12</span>continuousAt_lemma_2</a></li><li><a href="#L32"><span>32</span>gaussianRealValue_eq_2</a></li><li><a href="#L39"><span>39</span>power_eq_17</a></li><li><a href="#L48"><span>48</span>tendstoAtTop_lemma_14</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M89238.html" title="Open imported module">P.M89238</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>public</b> <b>import</b> <a href="M00392.html" title="Open imported module">P.M00392</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> MeasureTheory Filter Topology ProbabilityTheory Set</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>namespace</b> EntropyGeometry.TendstoLemmas</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>theorem</b> <a href="../../graph/index.html#40589" title="Show dependencies">continuousAt_lemma_2</a> {d : ℝ} (hd : d ≠ 0) (b : ℝ) :</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    ContinuousAt (<b>fun</b> p : ℝ × ℝ =&gt; probabilityTheoryValue p.1 p.2) (d, b) := <b>by</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <b>have</b> measurable_lemma : ∀ p : ℝ × ℝ, MeasurableSet {z : ℝ | p.2 ≤ p.1 * z} :=</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    <b>fun</b> p =&gt; measurableSet_le measurable_const (<b>by</b> fun_prop)</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>simp</i> only [probabilityTheoryValue, <b>fun</b> p =&gt; (integral_indicator_one (μ := gaussianReal 0 1) (measurable_lemma p)).symm]</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>refine</i> continuousAt_of_dominated (bound := <b>fun</b> _ =&gt; 1) (.of_forall <b>fun</b> p =&gt; ?_)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    (.of_forall <b>fun</b> p =&gt; .of_forall <b>fun</b> z =&gt; ?_) (integrable_const 1) ?_</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  · <i>exact</i> aestronglyMeasurable_const.indicator (measurable_lemma p)</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  · <i>exact</i> (norm_indicator_le_norm_self _ _).trans_eq norm_one</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  · <b>have</b> := nullSingletonClass_gaussianReal (μ := 0) (one_ne_zero (α := NNReal))</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    <i>filter_upwards</i> [compl_mem_ae_iff.2 (measure_singleton (b / d))] <b>with</b> z hz</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <b>have</b> ne : b ≠ d * z := <b>fun</b> e =&gt; hz (<b>by</b> <i>rw</i> [e, mul_div_cancel_left₀ _ hd]; <i>rfl</i>)</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    <b>have</b> cont : Continuous <b>fun</b> p : ℝ × ℝ =&gt; p.1 * z := <b>by</b> fun_prop</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    <i>refine</i> (continuousAt_const (y := {z : ℝ | b ≤ d * z}.indicator 1 z)).congr ?_</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    <i>rcases</i> ne.lt_or_gt <b>with</b> lt | gt</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    · <i>filter_upwards</i> [continuous_snd.continuousAt.eventually_lt cont.continuousAt lt] <b>with</b> p hp</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>      <i>simp</i> [lt.le, hp.le]</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    · <i>filter_upwards</i> [cont.continuousAt.eventually_lt continuous_snd.continuousAt gt] <b>with</b> p hp</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>      <i>simp</i> [gt.not_ge, hp.not_ge]</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a><b>theorem</b> <a href="../../graph/index.html#40590" title="Show dependencies">gaussianRealValue_eq_2</a> {p q r p' q' r' : ℝ} (h₁ : p ^ 2 = p' ^ 2) (h₂ : p * q = p' * q')</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    (h₃ : q ^ 2 + r ^ 2 = q' ^ 2 + r' ^ 2) : gaussianRealValue p q r = gaussianRealValue p' q' r' := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>refine</i> measure_eq_3 (integrableExpCondition_holds _ _ _) (integrableExpCondition_holds _ _ _) <b>fun</b> a _ b _ =&gt; ?_</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>rw</i> [exp_eq_6, exp_eq_6]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>congr</i> 2</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  linear_combination a ^ 2 * h₁ + 2 * a * b * h₂ + b ^ 2 * h₃</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>theorem</b> <a href="../../graph/index.html#40591" title="Show dependencies">power_eq_17</a> {A B C : ℝ} (hA : 0 ≤ A) (hC : 0 ≤ C) (h : B ^ 2 ≤ A * C) :</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    √A ^ 2 = A ∧ √A * (B / √A) = B ∧ (B / √A) ^ 2 + √(C - (B / √A) ^ 2) ^ 2 = C := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>rcases</i> hA.eq_or_lt <b>with</b> <i>rfl</i> | pos</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  · <b>have</b> : B = 0 := <b>by</b> <i>simpa</i> using h</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    <i>simp</i> [this, hC]</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  · <b>have</b> le : (B / √A) ^ 2 ≤ C := <b>by</b> <i>rwa</i> [div_pow, Real.sq_sqrt hA, div_le_iff₀' pos]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    <i>exact</i> ⟨Real.sq_sqrt hA, mul_div_cancel₀ _ (Real.sqrt_pos.2 pos).ne', <b>by</b></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>      <i>rw</i> [Real.sq_sqrt (sub_nonneg.2 le), add_sub_cancel]⟩</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a><b>theorem</b> <a href="../../graph/index.html#40592" title="Show dependencies">tendstoAtTop_lemma_14</a> {p q r : ℕ → ℝ} {p' q' r' : ℝ} (hp : Tendsto p atTop (𝓝 p'))</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    (hq : Tendsto q atTop (𝓝 q')) (hr : Tendsto r atTop (𝓝 r')) {f : ℝ × ℝ → ℝ} (hf : Continuous f)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    (bound : ∀ z, |f z| ≤ 1) :</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    Tendsto (<b>fun</b> k =&gt; ∫ z, f z ∂gaussianRealValue (p k) (q k) (r k)) atTop (𝓝 (∫ z, f z ∂gaussianRealValue p' q' r')) := <b>by</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>simp</i> only [gaussianReal_lemma _ _ _ hf]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>refine</i> tendsto_integral_of_dominated_convergence (<b>fun</b> _ =&gt; 1) (<b>fun</b> k =&gt; <b>by</b> fun_prop) (integrable_const 1)</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    (<b>fun</b> k =&gt; .of_forall <b>fun</b> z =&gt; bound _) (.of_forall <b>fun</b> z =&gt; (hf.tendsto _).comp ?_)</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>exact</i> (hp.mul_const _).prodMk_nhds ((hq.mul_const _).add (hr.mul_const _))</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a><b>end</b> EntropyGeometry.TendstoLemmas</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

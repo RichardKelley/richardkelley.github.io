@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M56765 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>149 lines</span></div>
+<h1>P.M56765</h1>
+<div class="lean-file"><details class="lean-outline"><summary>9 declarations</summary><ul><li><a href="#L13"><span>13</span>perturbAtomValue</a></li><li><a href="#L19"><span>19</span>perturbAtom_eq</a></li><li><a href="#L28"><span>28</span>mul_nonneg_3</a></li><li><a href="#L31"><span>31</span>perturbAtomAllAtoms_and</a></li><li><a href="#L46"><span>46</span>rulesValue</a></li><li><a href="#L50"><span>50</span>wellFormed_lemma</a></li><li><a href="#L63"><span>63</span>isScaledTuple_holds</a></li><li><a href="#L73"><span>73</span>lengthInequalities_holds</a></li><li><a href="#L104"><span>104</span>lengthEstimates_of_comparison</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M67108.html" title="Open imported module">P.M67108</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>open</b> <b>scoped</b> NNReal BigOperators</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>namespace</b> Arithmetic.QuantitativeVanishing</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>open</b> EntropyGeometry EntropyGeometry.AsymptoticFiltrations E</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> EntropyGeometry.WittVanishing (LatticeTerm FiltrationScales)</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> EntropyGeometry.WittVanishing.FiltrationLengthComparison (atomCount atomCount_map)</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>section</b> PowerSpace</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>variable</b> {ι V : <b>Type</b>} {e : ℝ}</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>def</b> <a href="../../graph/index.html#49007" title="Show dependencies">perturbAtomValue</a> (e : ℝ) (r : VanishingRule ι V) : VanishingRule ι V :=</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  { r <b>with</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    θ := (1 - e) * r.θ - e</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    γ := (1 - e) * r.γ + e</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    pl := r.pl.map <b>fun</b> f =&gt; ⟨f.ϖ, (1 - e) * f.g, f.P.map (perturbAtom e)⟩ }</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>theorem</b> <a href="../../graph/index.html#49008" title="Show dependencies">perturbAtom_eq</a> (o : V) (r : VanishingRule ι V) : (perturbAtomValue e r).K o = (r.K o).map (perturbAtom e) := <b>by</b></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>unfold</i> VanishingRule.K LatticeTerm.map</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>rw</i> [LatticeTerm.substituteJoinList_eq, List.map_map]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>refine</i> congrArg _ ((List.map_map ..).trans (List.map_congr_left <b>fun</b> f _ =&gt; ?_))</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <b>show</b> _ ⊓ LatticeTerm.atom (FiltrationAtom.t o {f.ϖ} ((1 - e) * f.g + ((1 - e) * r.θ - e))) =</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    _ ⊓ LatticeTerm.atom (FiltrationAtom.t o {f.ϖ} ((1 - e) * (f.g + r.θ) - e))</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>rw</i> [mul_add, add_sub_assoc]</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>rfl</i></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a><b>theorem</b> <a href="../../graph/index.html#49009" title="Show dependencies">mul_nonneg_3</a> {θ k : ℝ} (he : 0 ≤ e) (hHyp_3660 : e ≤ 1 / 4) (h : 2 * e ≤ θ) (h' : θ ≤ k) :</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    0 ≤ (1 - e) * θ - e ∧ (1 - e) * θ - e ≤ k := ⟨<b>by</b> <i>nlinarith</i>, <b>by</b> <i>nlinarith</i>⟩</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>theorem</b> <a href="../../graph/index.html#49010" title="Show dependencies">perturbAtomAllAtoms_and</a> {k : ℕ} {A : Set V} (he : 0 ≤ e) (hHyp_3660 : e ≤ 1 / 4) (hk : 1 ≤ k) {x : LatticeTerm (FiltrationAtom ι V)}</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    (h : x.AllAtoms <b>fun</b> a =&gt; a.Admissible k ∧ a.SupportedOn A) (h' : x.AllAtoms (OrderAtLeast (2 * e))) :</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    (x.map (perturbAtom e)).AllAtoms <b>fun</b> a =&gt; a.Admissible k ∧ a.SupportedOn A := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>induction</i> x <b>with</b></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  | atom a =&gt;</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>cases</i> a <b>with</b></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    | t z T θ =&gt; <i>exact</i> ⟨⟨h.1.1, mul_nonneg_3 he hHyp_3660 h' h.1.2.2⟩, h.2⟩</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    | c ω γ =&gt;</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>      <b>have</b> hBound : (1 : ℝ) ≤ k := <b>by</b> exact_mod_cast hk</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      <i>obtain</i> ⟨⟨h₁, h₂, h₃, h₄⟩, -⟩ := h</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>      <i>exact</i> ⟨⟨h₁, h₂, <b>by</b> <i>nlinarith</i>, <b>by</b> <i>nlinarith</i>⟩, <i>trivial</i>⟩</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  | sup x y ih ih' =&gt; <i>exact</i> ⟨ih h.1 h'.1, ih' h.2 h'.2⟩</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  | inf x y ih ih' =&gt; <i>exact</i> ⟨ih h.1 h'.1, ih' h.2 h'.2⟩</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>end</b> PowerSpace</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>@[reducible] <b>def</b> <a href="../../graph/index.html#49011" title="Show dependencies">rulesValue</a> (e : ℝ) (T : VanishingSystem) : VanishingSystem := { T <b>with</b> rules := T.rules.map (perturbAtomValue e) }</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a><b>variable</b> {T : VanishingSystem} {orderThreshold : T.V → ℝ} {e : ℝ}</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a><b>theorem</b> <a href="../../graph/index.html#49012" title="Show dependencies">wellFormed_lemma</a> (wf : T.WellFormed) (he : 0 ≤ e) (hHyp_3660 : e ≤ 1 / 4) (sp : HasOrderSlack T orderThreshold e) : (rulesValue e T).WellFormed := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>refine</i> ⟨wf.card, wf.ne, wf.dep, wf.tau, wf.zero, ?_, <b>fun</b> r' hr' =&gt; ?_⟩</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  · <i>refine</i> le_trans (le_of_eq (congrArg List.sum ((List.map_map ..).trans (List.map_congr_left <b>fun</b> r _ =&gt; ?_)))) wf.size</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>exact</i> (congrArg atomCount (perturbAtom_eq T.o r)).trans (atomCount_map _ _)</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  · <i>obtain</i> ⟨r, hr, <i>rfl</i>⟩ := List.mem_map.1 hr'</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <i>obtain</i> ⟨h₁, h₂, h₃⟩ := wf.rule r hr</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>obtain</i> ⟨-, -, s₁, s₂⟩ := sp r hr</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    <i>refine</i> ⟨⟨h₁.1, mul_nonneg_3 he hHyp_3660 s₁ h₁.2.2⟩, ?_, <b>fun</b> f' hf' =&gt; ?_⟩</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    · <i>rw</i> [perturbAtom_eq]</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      <i>exact</i> perturbAtomAllAtoms_and he hHyp_3660 wf.card.2.2 h₂ s₂</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    · <i>obtain</i> ⟨f, hf, <i>rfl</i>⟩ := List.mem_map.1 hf'</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      <i>exact</i> ⟨(h₃ f hf).1, mul_nonneg (<b>by</b> <i>linarith</i>) (h₃ f hf).2⟩</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>theorem</b> <a href="../../graph/index.html#49013" title="Show dependencies">isScaledTuple_holds</a> {Q q : ℕ} {J : ℝ} {y : T.V → T.ι → ℤ} {a : T.V → T.ι → ℕ} (h : IsScaledTuple T Q J q y a) :</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    IsScaledTuple (rulesValue e T) Q J q y a := <b>by</b></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>refine</i> ⟨h.zero, h.adm, h.small, <b>fun</b> r' hr' =&gt; ?_, <b>fun</b> r' hr' =&gt; ?_⟩</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  · <i>obtain</i> ⟨r, hr, <i>rfl</i>⟩ := List.mem_map.1 hr'</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>exact</i> h.wt r hr</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  · <i>obtain</i> ⟨r, hr, <i>rfl</i>⟩ := List.mem_map.1 hr'</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <i>refine</i> ⟨<b>fun</b> f' hf' =&gt; ?_, List.pairwise_map.2 (h.pairwiseCoprime r hr).2⟩</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    <i>obtain</i> ⟨f, hf, <i>rfl</i>⟩ := List.mem_map.1 hf'</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <i>exact</i> (h.pairwiseCoprime r hr).1 f hf</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a><b>theorem</b> <a href="../../graph/index.html#49014" title="Show dependencies">lengthInequalities_holds</a> {len : LatticeTerm (FiltrationAtom T.ι T.V) → LatticeTerm (FiltrationAtom T.ι T.V) → ℝ} {dp : T.V → T.ι → ℝ} {F η η' : ℝ}</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    (he : 0 ≤ e) (hHyp_3660 : e ≤ 1 / 4) (hF : 0 ≤ F) (hη : F * η ≤ (1 - e) * η')</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    (pos : ∀ x x', 0 ≤ F * len (LatticeTerm.map (perturbAtom e) x) (LatticeTerm.map (perturbAtom e) x'))</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    (h : LengthInequalities (rulesValue e T) (<b>fun</b> v =&gt; (1 - e) * orderThreshold v - e) len dp 0 η) :</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    LengthInequalities T orderThreshold (<b>fun</b> x x' =&gt; F * len (x.map (perturbAtom e)) (x'.map (perturbAtom e))) dp (2 * e) η' := <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <i>intro</i> r hr</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>have</b> h₀ := h _ (List.mem_map.2 ⟨r, hr, <i>rfl</i>⟩)</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>rw</i> [perturbAtom_eq] at h₀</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> h₁ : ((perturbAtomValue e r).pl.map <b>fun</b> f =&gt; dp r.z f.ϖ * f.g).sum =</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>      (1 - e) * (r.pl.map <b>fun</b> f =&gt; dp r.z f.ϖ * f.g).sum := <b>by</b></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>rw</i> [← List.sum_map_mul_left]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>exact</i> congrArg List.sum ((List.map_map ..).trans (List.map_congr_left <b>fun</b> f _ =&gt; mul_left_comm _ _ _))</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> h₂ : F * ((perturbAtomValue e r).pl.map <b>fun</b> f =&gt; dp r.z f.ϖ * f.g * (len ((orderAtom orderThreshold r).map (perturbAtom e)) f.P +</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>      len ((orderAtom orderThreshold r).map (perturbAtom e)) (.atom (.t r.z {f.ϖ} ((1 - e) * r.θ - e))))).sum =</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>      (1 - e) * (r.pl.map <b>fun</b> f =&gt; dp r.z f.ϖ * f.g * (F * len ((orderAtom orderThreshold r).map (perturbAtom e)) (f.P.map (perturbAtom e)) +</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>        F * len ((orderAtom orderThreshold r).map (perturbAtom e)) (.atom (.t r.z {f.ϖ} ((1 - e) * r.θ - e))))).sum := <b>by</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>rw</i> [← List.sum_map_mul_left, ← List.sum_map_mul_left]</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>refine</i> congrArg List.sum ((List.map_map ..).trans (List.map_congr_left <b>fun</b> f _ =&gt; ?_))</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>simp</i> only [Function.comp]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>ring</i></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> h₃ := mul_le_mul_of_nonneg_left h₀ hF</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <b>have</b> h₄ := pos (orderAtom orderThreshold r) (r.K T.o)</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>change</i> F * ((((perturbAtomValue e r).pl.map <b>fun</b> f =&gt; dp r.z f.ϖ * f.g).sum - ((1 - e) * r.γ + e) - 0) *</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    len ((orderAtom orderThreshold r).map (perturbAtom e)) ((r.K T.o).map (perturbAtom e))) ≤ _ at h₃</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <i>rw</i> [mul_add, h₁, mul_left_comm] at h₃</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <i>refine</i> le_of_mul_le_mul_left (a := 1 - e) ?_ (<b>by</b> <i>linarith</i>)</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>rw</i> [mul_add]</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>refine</i> le_trans ?_ (h₃.trans (add_le_add h₂.le hη))</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>rw</i> [← mul_assoc]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <i>exact</i> mul_le_mul_of_nonneg_right (<b>by</b> <i>nlinarith</i>) h₄</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a><b>theorem</b> <a href="../../graph/index.html#49015" title="Show dependencies">lengthEstimates_of_comparison</a> : LengthEstimatesOfComparison := <b>by</b></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>intro</i> hD L hL T orderThreshold c E wf hτ hc hE sp J hThreshold M hM hArg</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <i>obtain</i> ⟨s, hPart, hPart2, hPart3, sF, matrixFunctionalLaws_holds⟩ := hD T.dep T.n c E wf.ne wf.dep hc hE</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <b>have</b> hBound2 : 4 ≤ comparisonConstant c T.n E := <b>by</b></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <b>have</b> pos : 0 &lt; comparisonConstant c T.n E := Nat.pos_of_ne_zero <b>fun</b> h =&gt; <b>by</b></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>      <i>rw</i> [h, Nat.cast_zero, zero_mul] at sF</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      <i>exact</i> absurd sF (<b>by</b> <i>norm_num</i>)</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>exact</i> Nat.le_of_dvd pos ((Dvd.intro _ <i>rfl</i>).mul_right _)</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <i>unfold</i> scaledComparisonBound at hThreshold ⊢</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  generalize comparisonConstant c T.n E = F at *</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <b>have</b> hBound3 : (4 : ℝ) ≤ E := <b>by</b> exact_mod_cast hE</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <b>have</b> he : (0 : ℝ) ≤ 1 / E := <b>by</b> <i>positivity</i></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <b>have</b> hHyp_3660 : (1 : ℝ) / E ≤ 1 / 4 := one_div_le_one_div_of_le (<b>by</b> <i>norm_num</i>) hBound3</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  generalize (1 : ℝ) / E = e at *</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <b>have</b> hLt_65 : (0 : ℝ) &lt; T.k := Nat.cast_pos.2 wf.card.2.2</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>have</b> hBound4 : (4 : ℝ) ≤ F := <b>by</b> exact_mod_cast hBound2</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <b>have</b> hm : (((T.k + 1) * F ^ 2 : ℕ) : ℝ) = (T.k + 1) * F * F := <b>by</b> push_cast; <i>ring</i></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <b>have</b> hBound5 : 4 * ((T.k : ℝ) + 1) ≤ (T.k + 1) * F := <b>by</b> <i>nlinarith</i></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> hBound6 : (F : ℝ) ≤ ((T.k + 1) * F ^ 2 : ℕ) := <b>by</b> <i>rw</i> [hm]; <i>nlinarith</i></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <b>have</b> km : (T.k : ℝ) + 1 ≤ ((T.k + 1) * F ^ 2 : ℕ) := <b>by</b> <i>rw</i> [hm]; <i>nlinarith</i></span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <b>have</b> hNonneg : 0 ≤ J := (Nat.cast_nonneg _).trans hThreshold</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>obtain</i> ⟨q, hq, hPart4, hPart5, hy⟩ := hL (rulesValue e T) (<b>fun</b> v =&gt; (1 - e) * orderThreshold v - e) s ((T.k + 1) * F ^ 2) J</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    ⟨wellFormed_lemma wf he hHyp_3660 sp, hτ, Nat.cast_le.1 ((le_add_of_nonneg_right zero_le_one).trans km), hPart.trans hBound6, hPart2, hPart3,</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>      sF.trans (mul_le_mul_of_nonneg_right hBound6 s.divPos_pos.le)⟩</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    (<b>fun</b> r' hr' =&gt; <b>by</b></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>      <i>obtain</i> ⟨r, hr, <i>rfl</i>⟩ := List.mem_map.1 hr'</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>      <i>exact</i> mul_nonneg_3 he hHyp_3660 (sp r hr).1 (sp r hr).2.1)</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    hThreshold M hM (hArg.trans (mul_le_mul_of_nonneg_right (<b>by</b> <i>linarith</i>) hNonneg))</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <i>refine</i> ⟨q, hq, hPart4, hPart5, <b>fun</b> y a hV =&gt; ?_⟩</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <i>obtain</i> ⟨p, hp, hp0, W, ζ, σ, X, hPart6, ex, un, hPart7, hPart8, rules⟩ := hy y a (isScaledTuple_holds hV)</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <b>have</b> σ1 : 1 ≤ σ := <b>by</b> <i>linarith</i></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <b>have</b> hDivPos_pos := s.divPos_pos</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <b>have</b> low : ((T.k : ℝ) + 1) * F ≤ s.N * σ :=</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <i>calc</i> ((T.k : ℝ) + 1) * F ≤ (T.k + 1) * F * (F * s.N) := le_mul_of_one_le_right (<b>by</b> <i>positivity</i>) sF</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>      _ = s.N * ((T.k + 1) * F * F) := <b>by</b> <i>ring</i></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>      _ ≤ s.N * σ := mul_le_mul_of_nonneg_left (hm ▸ hPart7) hDivPos_pos.le</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>have</b> high : s.N * σ ≤ σ := mul_le_of_le_one_left (<b>by</b> <i>linarith</i>) hPart3</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <i>refine</i> ⟨p, hp, (1 - e) * (s.N * σ), hPart6, ?_, <b>by</b> <i>nlinarith</i>, ?_, <b>fun</b> y' hy' =&gt; ?_⟩</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  · exact_mod_cast (km.trans hPart7).trans ((le_self_pow₀ σ1 (<b>by</b> <i>norm_num</i>)).trans hPart8)</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  · <i>exact</i> (pow_le_pow_left₀ (mul_nonneg (<b>by</b> <i>linarith</i>) (<b>by</b> <i>positivity</i>)) (<b>by</b> <i>nlinarith</i>) 3).trans hPart8</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  · <b>have</b> law := matrixFunctionalLaws_holds p W ζ σ X y' T.k wf.card.2.2 ex un hPart7 hPart8</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>refine</i> ⟨_, law, lengthInequalities_holds he hHyp_3660 (<b>by</b> <i>linarith</i>) ?_ law.nonneg (rules y' hy')⟩</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    <i>rw</i> [hm, mul_one_div, mul_one_div, div_le_div_iff₀ (<b>by</b> <i>positivity</i>) hLt_65, ← mul_assoc, mul_comm (F : ℝ)]</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <i>exact</i> mul_le_mul_of_nonneg_right (<b>by</b> <i>nlinarith</i>) (<b>by</b> <i>linarith</i>)</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a><b>end</b> Arithmetic.QuantitativeVanishing</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

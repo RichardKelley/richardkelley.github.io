@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M54445 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>166 lines</span></div>
+<h1>P.M54445</h1>
+<div class="lean-file"><details class="lean-outline"><summary>11 declarations</summary><ul><li><a href="#L15"><span>15</span>exists_real_7</a></li><li><a href="#L21"><span>21</span>ConePairingZModDataBound</a></li><li><a href="#L24"><span>24</span>ConePairingZModDataBound.mono</a></li><li><a href="#L30"><span>30</span>ConePairingZModDataCondition</a></li><li><a href="#L36"><span>36</span>conePairingZModDataBound_holds</a></li><li><a href="#L57"><span>57</span>mul_le_219</a></li><li><a href="#L73"><span>73</span>conePairingZModValue_le_6</a></li><li><a href="#L101"><span>101</span>scalarMul_lemma_10</a></li><li><a href="#L125"><span>125</span>exists_scalarMul_43</a></li><li><a href="#L143"><span>143</span>scalarMul_lemma_9</a></li><li><a href="#L150"><span>150</span>vanishingBounds_lemma</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M54965.html" title="Open imported module">P.M54965</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> Filter Topology MeasureTheory</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> <b>scoped</b> NNReal NNRat BigOperators</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>namespace</b> EntropyGeometry.PrimePowerFiltrations.VanishingBounds</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> MetricCone HadamardSpace ProjectiveFiltrations PointHyperplaneFiltrations</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>variable</b> {K : <b>Type</b>} [Field K] {p : ℕ} [Fact p.Prime] [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>variable</b> {M : FiniteDimensionSystem.{0} K} {a : DimensionPreservingAction (FinitaryLinearGroup p) M} {G P Q R Y : PointHyperplaneFiltrations a}</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>theorem</b> <a href="../../graph/index.html#47208" title="Show dependencies">exists_real_7</a> {x y : ℝ≥0} (h : x &lt; y) : ∃ r : ℚ≥0, x &lt; r ∧ (r : ℝ≥0) &lt; y := <b>by</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>obtain</i> ⟨r, h₁, h₂⟩ := exists_rat_btwn (NNReal.coe_lt_coe.2 h)</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <b>have</b> h₀ : 0 ≤ r := <b>by</b> exact_mod_cast x.2.trans h₁.le</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  lift r to ℚ≥0 using h₀</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>exact</i> ⟨r, <b>by</b> exact_mod_cast h₁, <b>by</b> exact_mod_cast h₂⟩</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a><b>def</b> <a href="../../graph/index.html#47209" title="Show dependencies">ConePairingZModDataBound</a> (P R : PointHyperplaneFiltrations a) (θ σ : ℝ≥0) : <b>Prop</b> :=</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  ∀ (G : PointHyperplaneFiltrations a) (c : ℝ≥0), Le G (c • R) → IsCrossCompatible P G → θ * basisPairing P G ≤ σ * basisPairing R G</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>theorem</b> <a href="../../graph/index.html#47210" title="Show dependencies">ConePairingZModDataBound.mono</a> {θ σ θ' σ' : ℝ≥0} (h : ConePairingZModDataBound P R θ σ) (hθ : θ' ≤ θ) (hσ : σ ≤ σ') : ConePairingZModDataBound P R θ' σ' :=</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <b>fun</b> G c hG hP =&gt; <i>calc</i></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    (θ' : ℝ) * basisPairing P G ≤ θ * basisPairing P G := mul_le_mul_of_nonneg_right hθ hP.zeroNeOne_nonneg</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    _ ≤ σ * basisPairing R G := h G c hG hP</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    _ ≤ σ' * basisPairing R G := mul_le_mul_of_nonneg_right hσ (conePairingCondition_holds_6 hG).symm.zeroNeOne_nonneg</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>def</b> <a href="../../graph/index.html#47211" title="Show dependencies">ConePairingZModDataCondition</a> (P R : PointHyperplaneFiltrations a) : <b>Prop</b> :=</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  ∀ s t : ℚ≥0, ∃ Y Q : PointHyperplaneFiltrations a, ConePairingConditionIdentity ((s : ℝ≥0) • P) ((t : ℝ≥0) • R) Y ∧ CompatLaws Y Q ∧ IsCrossCompatible P Q ∧ IsCrossCompatible R Q</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>variable</b> [IsAlgClosed K] (hM : M.totalMass = 1)</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>include hM</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a><b>theorem</b> <a href="../../graph/index.html#47212" title="Show dependencies">conePairingZModDataBound_holds</a> (hR : R.ConeNormStarIdentity) (hP : P.ConeNormStarIdentity) (h : IsCrossCompatible P R) {θ σ : ℝ≥0}</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    (hle : Le (θ • P) R) (h₁ : θ ≤ σ) (h₂ : 2 ≤ σ + p * θ) : ConePairingZModDataBound P R θ σ := <b>fun</b> G c hG hPG =&gt; <b>by</b></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <b>have</b> hStep := (conePairingCondition_holds_6 hG).symm</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <b>have</b> hr := hStep.zeroNeOne_nonneg</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <b>have</b> hStep2 := conePairingZModValue_le_4 hM hR hP h hG</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <b>have</b> hStep3 := conePairingZModValue_le_3 (h.smul (θ * 2) 2) (R.conePairingCondition_holds.smul 2 (θ * ((p : ℝ≥0) + 1)))</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    (h.smul (θ * 2) (θ * ((p : ℝ≥0) + 1))) G</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>rw</i> [conePairingZModValue_eq_6 hStep, ← PointHyperplaneFiltrations.scalarMul_eq_9, ← PointHyperplaneFiltrations.scalarMul_eq_9, conePairingZModValue_eq_5, PointHyperplaneFiltrations.scalarMul_eq_9, mul_comm θ 2,</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    ← PointHyperplaneFiltrations.scalarMul_eq_9, conePairingZModValue_eq_5, conePairingZModValue_eq (θ • P), conePairingZModValue_eq_3 hle (conePairingCondition_holds_4 hPG _) hStep,</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    scalarMul_eq_23] at hStep3</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  push_cast at hStep3</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <b>have</b> habs : |(2 : ℝ) - θ * (p + 1)| ≤ 2 * σ - 2 + θ * (p - 1) := <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <b>have</b> h₁' : (θ : ℝ) ≤ σ := h₁</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <b>have</b> h₂' : (2 : ℝ) ≤ σ + p * θ := <b>by</b> exact_mod_cast h₂</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    <i>rw</i> [abs_le]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <i>constructor</i> &lt;;&gt; <i>linarith</i></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>have</b> h₃ := mul_le_mul_of_nonneg_right habs hr</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> h₄ := mul_le_mul_of_nonneg_left hStep2 θ.2</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>change</i> (θ : ℝ) * _ ≤ (θ : ℝ) * _ at h₄</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>linarith</i></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a><b>theorem</b> <a href="../../graph/index.html#47213" title="Show dependencies">mul_le_219</a> {ε θ σ t : ℝ≥0} (h : IsCrossCompatible P R) (hle : Le (θ • P) R) (hd : ConePairingZModDataBound P R θ σ)</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    (hY : ConePairingConditionIdentity ((ε * θ) • P) (t • R) Y) (hQ : CompatLaws Y Q) (hPQ : IsCrossCompatible P Q) (hLocal : IsCrossCompatible R Q) :</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    θ * (basisPairing Q P - basisPairing Y P) ≤ σ * (basisPairing Q R - basisPairing Y R) := <b>by</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> hLocal2 : IsCrossCompatible Y P := hY.conePairingCondition_holds_2 (conePairingCondition_holds_4 P.conePairingCondition_holds _) (conePairingCondition_holds_4 h.symm _)</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <b>have</b> hLocal3 : IsCrossCompatible Y R := hY.conePairingCondition_holds_2 (conePairingCondition_holds_4 h _) (conePairingCondition_holds_4 R.conePairingCondition_holds _)</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>obtain</i> ⟨⟨G, hG⟩, hPart⟩ := hQ.le hM</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>have</b> hLocal4 : IsCrossCompatible G P := hG.conePairingCondition_holds_3 hLocal2 hPQ.symm</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <b>have</b> hLocal5 : IsCrossCompatible G R := hG.conePairingCondition_holds_3 hLocal3 hLocal.symm</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> h₁ : Le Y ((ε + t) • R) := symm_lemma_4 hY (conePairingConditionIdentity_holds_3 R ε t) (<b>by</b> <i>simpa</i> only [PointHyperplaneFiltrations.scalarMul_eq_9] using hle.smul ε)</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <b>have</b> h₂ : Le G ((p : ℝ≥0) • Y) := (symm_lemma_6 hG.symm).trans hPart (conePairingCondition_holds_5 hG.1.symm _)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <b>have</b> h₃ : Le G (((p : ℝ≥0) * (ε + t)) • R) :=</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    h₂.trans (<b>by</b> <i>simpa</i> only [PointHyperplaneFiltrations.scalarMul_eq_9] using h₁.smul p) (conePairingCondition_holds_5 hLocal5 _)</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>have</b> h₄ := hd G _ h₃ hLocal4.symm</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>rw</i> [hG.basisPairing hLocal2 hLocal4, hG.basisPairing hLocal3 hLocal5, conePairingComm_eq G, conePairingComm_eq G]</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>simpa</i> only [add_sub_cancel_left] using h₄</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a><b>theorem</b> <a href="../../graph/index.html#47214" title="Show dependencies">conePairingZModValue_le_6</a> {ε θ σ t : ℝ≥0} (hR : R.ConeNormStarIdentity) (h : IsCrossCompatible P R) (hle : Le (θ • P) R) (hd : ConePairingZModDataBound P R θ σ)</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    (hε : 0 &lt; ε) (ht : ε * σ + t = 1) (hY : ConePairingConditionIdentity ((ε * θ) • P) (t • R) Y) (hQ : CompatLaws Y Q) (hPQ : IsCrossCompatible P Q)</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    (hLocal : IsCrossCompatible R Q) : 2 * (p - 1) * conePairingZModValue (θ • P) (σ • R) R ≤ (p - 1) * (σ * basisPairing R R - θ * basisPairing P R) +</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>      ε * ((2 + (p + 1) / 2) * (σ ^ 2 * basisPairing R R - 2 * σ * θ * basisPairing P R + θ ^ 2 * basisPairing P P)) := <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> hLocal2 : IsCrossCompatible Y P := hY.conePairingCondition_holds_2 (conePairingCondition_holds_4 P.conePairingCondition_holds _) (conePairingCondition_holds_4 h.symm _)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> hLocal3 : IsCrossCompatible Y R := hY.conePairingCondition_holds_2 (conePairingCondition_holds_4 h _) (conePairingCondition_holds_4 R.conePairingCondition_holds _)</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>have</b> ht' : (t : ℝ) = 1 - ε * σ := <b>by</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <b>have</b> : (ε : ℝ) * σ + t = 1 := <b>by</b> exact_mod_cast ht</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <i>linarith</i></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <b>have</b> e : ∀ Z, IsCrossCompatible P Z → IsCrossCompatible R Z → basisPairing Y Z = ε * θ * basisPairing P Z + (1 - ε * σ) * basisPairing R Z := <b>fun</b> Z hP hR =&gt; <b>by</b></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>rw</i> [hY.basisPairing (conePairingCondition_holds_4 hP _) (conePairingCondition_holds_4 hR _), scalarMul_eq_23, scalarMul_eq_23, ht', NNReal.coe_mul]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <b>have</b> hN : conePairingZModValue Y R R = ε * conePairingZModValue (θ • P) (σ • R) R := <b>by</b></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <b>have</b> hsum := conePairingConditionIdentity_holds_3 R (ε * σ) t</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>rw</i> [ht, PointHyperplaneFiltrations.scalarMul_eq_7] at hsum</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>rw</i> [conePairingZModValue_eq_2 hY hsum (h.smul _ _), ← PointHyperplaneFiltrations.scalarMul_eq_9, ← PointHyperplaneFiltrations.scalarMul_eq_9, conePairingZModValue_eq_5]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <b>have</b> h₁ := mul_le_219 hM h hle hd hY hQ hPQ hLocal</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <b>have</b> h₂ := onePointInfty_le hR hLocal3</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  <b>have</b> h₃ : R.S ^ 2 ≤ filteredMatrixValue R Q ^ 2 := pow_le_pow_left₀ (coneNorm_nonneg _) (filteredMatrixValue_le hM R hQ.auxField_322) 2</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <i>rw</i> [hQ.eq, filteredMatrixValue_holds hQ.compat, mul_pow, dist_eq_27 hLocal3, hN, ← coneNorm_eq_24] at h₂</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>rw</i> [filteredMatrixValue_holds hLocal, ← coneNorm_eq_24] at h₃</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <i>rw</i> [e Y hLocal2.symm hLocal3.symm, conePairingComm_eq P Y, conePairingComm_eq R Y, e Q hPQ hLocal] at h₂</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <i>rw</i> [conePairingComm_eq Q, conePairingComm_eq Q] at h₁</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>rw</i> [e P P.conePairingCondition_holds h.symm, e R h R.conePairingCondition_holds, conePairingComm_eq R P] at h₁ h₂</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>have</b> hk : (0 : ℝ) &lt; (p + 1) * ε := <b>by</b> <i>positivity</i></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <i>refine</i> le_of_mul_le_mul_left ?_ hk</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <b>have</b> h₄ := mul_le_mul_of_nonneg_left h₁ hk.le</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>linarith</i></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a><b>theorem</b> <a href="../../graph/index.html#47215" title="Show dependencies">scalarMul_lemma_10</a> {θ σ : ℚ≥0} (hR : R.ConeNormStarIdentity) (h : IsCrossCompatible P R) (sat : ConePairingZModDataCondition P R) (hle : Le ((θ : ℝ≥0) • P) R)</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    (hd : ConePairingZModDataBound P R θ σ) : Le ((θ : ℝ≥0) • P) ((σ : ℝ≥0) • R) := <b>by</b></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <i>refine</i> symm_lemma_5 hle (h.smul _ _) (conePairingCondition_holds_4 R.conePairingCondition_holds _) ?_</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>have</b> hp : (0 : ℝ) &lt; p - 1 := <b>by</b> <i>linarith</i> [real_le_9 (p := p)]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>rw</i> [conePairingZModValue_eq, scalarMul_eq_23, scalarMul_eq_23, le_div_iff₀ two_pos]</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <i>refine</i> le_of_mul_le_mul_left ?_ hp</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  set D : ℝ := (2 + (p + 1) / 2) * (((σ : ℝ≥0) : ℝ) ^ 2 * basisPairing R R - 2 * (σ : ℝ≥0) * (θ : ℝ≥0) * basisPairing P R +</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    ((θ : ℝ≥0) : ℝ) ^ 2 * basisPairing P P) <b>with</b> hD</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <b>have</b> hlim : Tendsto (<b>fun</b> n : ℕ =&gt; (p - 1) * ((σ : ℝ≥0) * basisPairing R R - (θ : ℝ≥0) * basisPairing P R) + 1 / ((n : ℝ) + 1) * D)</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      atTop (𝓝 ((p - 1) * ((σ : ℝ≥0) * basisPairing R R - (θ : ℝ≥0) * basisPairing P R))) := <b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>simpa</i> using (tendsto_one_div_add_atTop_nhds_zero_nat.mul_const D).const_add _</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <i>refine</i> ge_of_tendsto hlim ?_</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <i>filter_upwards</i> [eventually_ge_atTop ⌈σ⌉₊] <b>with</b> n hn</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <b>have</b> hε : 1 / ((n : ℚ≥0) + 1) * σ ≤ 1 := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <i>rw</i> [one_div, inv_mul_le_iff₀ (<b>by</b> <i>positivity</i>), mul_one]</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <i>exact</i> (Nat.ceil_le.1 hn).trans le_self_add</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <i>obtain</i> ⟨Y, Q, hY, hQ, hPQ, hLocal⟩ := sat (1 / ((n : ℚ≥0) + 1) * θ) (1 - 1 / ((n : ℚ≥0) + 1) * σ)</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <i>rw</i> [NNRat.cast_mul] at hY</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>have</b> h₁ := conePairingZModValue_le_6 hM hR h hle hd (<b>by</b> <i>positivity</i>) (<b>by</b> exact_mod_cast add_tsub_cancel_of_le hε) hY hQ hPQ hLocal</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <i>rw</i> [← hD] at h₁</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <b>have</b> h₂ : (((1 / ((n : ℚ≥0) + 1) : ℚ≥0) : ℝ≥0) : ℝ) = 1 / ((n : ℝ) + 1) := <b>by</b> <i>simp</i></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <i>rw</i> [h₂] at h₁</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>linarith</i></span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a><b>theorem</b> <a href="../../graph/index.html#47216" title="Show dependencies">exists_scalarMul_43</a> (hR : R.ConeNormStarIdentity) (hP : P.ConeNormStarIdentity) (h : IsCrossCompatible P R) (sat : ConePairingZModDataCondition P R) {θ : ℝ≥0}</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    (hθ : 1 &lt; p * θ) (hStrict : θ &lt; 1) (hle : Le (θ • P) R) : ∃ θ' &gt; θ, Le (θ' • P) R := <b>by</b></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> h0 : θ ≠ 0 := <b>by</b> <i>rintro</i> <i>rfl</i>; <i>simp</i> at hθ</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>have</b> h2 : 2 - p * θ &lt; 1 := <b>by</b></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <i>rw</i> [← NNReal.coe_lt_coe, NNReal.coe_sub_def, max_lt_iff]</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <b>have</b> : (1 : ℝ) &lt; p * θ := <b>by</b> exact_mod_cast hθ</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <i>exact</i> ⟨<b>by</b> push_cast; <i>linarith</i>, <b>by</b> <i>simp</i>⟩</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <i>obtain</i> ⟨σ, hσ, hσ'⟩ := exists_real_7 (max_lt hStrict h2)</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <i>rw</i> [max_lt_iff] at hσ</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <b>have</b> hNonzero : (σ : ℝ≥0) ≠ 0 := (pos_of_gt hσ.1).ne'</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <i>obtain</i> ⟨τ, hτ, hτ'⟩ := exists_real_7 (mul_lt_of_lt_one_left (pos_iff_ne_zero.2 h0) hσ')</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <b>have</b> hd : ConePairingZModDataBound P R τ σ :=</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    (conePairingZModDataBound_holds hM hR hP h hle hσ.1.le (tsub_le_iff_right.1 hσ.2.le)).mono hτ'.le le_rfl</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <b>have</b> h₁ := (scalarMul_lemma_10 hM hR h sat ((scalarMul_lemma P hτ'.le).trans hle (conePairingCondition_holds_4 h _)) hd).smul (σ : ℝ≥0)⁻¹</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <i>rw</i> [scalarMul_eq_31 hNonzero, PointHyperplaneFiltrations.scalarMul_eq_9] at h₁</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <i>exact</i> ⟨_, (lt_inv_mul_iff₀ (pos_iff_ne_zero.2 hNonzero)).2 hτ, h₁⟩</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>omit [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] [IsAlgClosed K] hM <b>in</b></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a><b>theorem</b> <a href="../../graph/index.html#47217" title="Show dependencies">scalarMul_lemma_9</a> (h : IsCrossCompatible P R) {u : ℕ → ℝ≥0} {θ : ℝ≥0} (hu : Tendsto u atTop (𝓝 θ))</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    (hle : ∀ n, Le (u n • P) R) : Le (θ • P) R := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <b>have</b> hc : ∀ z : M.F, Tendsto (<b>fun</b> n =&gt; u n • z) atTop (𝓝 (θ • z)) := <b>fun</b> z =&gt;</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    (MetricCone.continuous_dilation.tendsto (θ, z)).comp (hu.prodMk_nhds tendsto_const_nhds)</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <i>exact</i> Le.tendsto_lemma_10 (Y := <b>fun</b> _ =&gt; R) hle (<b>fun</b> _ _ =&gt; P.conePairingCondition_holds.smul _ _) (<b>fun</b> _ _ =&gt; conePairingCondition_holds_4 h _)</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    (<b>fun</b> _ _ =&gt; R.conePairingCondition_holds) ⟨hc _, hc _⟩ ⟨tendsto_const_nhds, tendsto_const_nhds⟩</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a><b>theorem</b> <a href="../../graph/index.html#47218" title="Show dependencies">vanishingBounds_lemma</a> (hR : R.ConeNormStarIdentity) (hP : P.ConeNormStarIdentity) (h : IsCrossCompatible P R) (sat : ConePairingZModDataCondition P R) {θ : ℝ≥0}</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    (hθ : 1 &lt; p * θ) (hle : Le (θ • P) R) : Le P R := <b>by</b></span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <b>have</b> down : ∀ {s t : ℝ≥0}, s ≤ t → Le (t • P) R → Le (s • P) R := <b>fun</b> hst ht =&gt;</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    (scalarMul_lemma P hst).trans ht (conePairingCondition_holds_4 h _)</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  set A : Set ℝ≥0 := {t | t ≤ 1 ∧ Le (t • P) R}</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <b>have</b> hLocal6 : BddAbove A := ⟨1, <b>fun</b> t ht =&gt; ht.1⟩</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>have</b> hmem : ∀ {t : ℝ≥0}, Le (t • P) R → min t 1 ∈ A := <b>fun</b> ht =&gt; ⟨min_le_right _ _, down (min_le_left _ _) ht⟩</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <i>obtain</i> ⟨u, -, hu, hPart2⟩ := exists_seq_tendsto_sSup ⟨_, hmem hle⟩ hLocal6</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <b>have</b> hsup : Le (sSup A • P) R := scalarMul_lemma_9 h hu <b>fun</b> n =&gt; (hPart2 n).2</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  by_cases h1 : 1 ≤ sSup A</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>  · <i>simpa</i> only [PointHyperplaneFiltrations.scalarMul_eq_7] using down h1 hsup</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  <i>rw</i> [not_le] at h1</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  <b>have</b> hBound : θ ≤ sSup A := (min_le_iff.1 (le_csSup hLocal6 (hmem hle))).resolve_right h1.not_ge</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <i>obtain</i> ⟨θ', hStrict, hle'⟩ := exists_scalarMul_43 hM hR hP h sat (hθ.trans_le (<b>by</b> <i>gcongr</i>)) h1 hsup</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  <i>exact</i> absurd (le_csSup hLocal6 (hmem hle')) (lt_min hStrict h1).not_ge</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a><b>end</b> EntropyGeometry.PrimePowerFiltrations.VanishingBounds</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

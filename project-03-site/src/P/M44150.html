@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M44150 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>525 lines</span></div>
+<h1>P.M44150</h1>
+<div class="lean-file"><details class="lean-outline"><summary>29 declarations</summary><ul><li><a href="#L15"><span>15</span>shannonEntropySupp_eq</a></li><li><a href="#L25"><span>25</span>shannonEntropy_eq_6</a></li><li><a href="#L34"><span>34</span>conditionalEntropy_eq_10</a></li><li><a href="#L63"><span>63</span>probability_eq_50</a></li><li><a href="#L68"><span>68</span>sum_eq_114</a></li><li><a href="#L72"><span>72</span>probability_eq_54</a></li><li><a href="#L81"><span>81</span>shannonEntropy_eq_14</a></li><li><a href="#L96"><span>96</span>shannonEntropy_eq_13</a></li><li><a href="#L105"><span>105</span>conditionalEntropy_eq_13</a></li><li><a href="#L109"><span>109</span>conditionalEntropy_eq_15</a></li><li><a href="#L113"><span>113</span>expectation_eq</a></li><li><a href="#L118"><span>118</span>expectation_nonneg</a></li><li><a href="#L121"><span>121</span>uniformOnIsProbability_lemma</a></li><li><a href="#L126"><span>126</span>independentProduct_lemma</a></li><li><a href="#L130"><span>130</span>uniformOnProbability_eq</a></li><li><a href="#L133"><span>133</span>supp_mem</a></li><li><a href="#L145"><span>145</span>exists_filter_7</a></li><li><a href="#L177"><span>177</span>chooseValue_72</a></li><li><a href="#L179"><span>179</span>filter_eq_5</a></li><li><a href="#L184"><span>184</span>finiteDistribution_eq_10</a></li><li><a href="#L217"><span>217</span>primeOrder_eq_2</a></li><li><a href="#L223"><span>223</span>quotientSetoid_iff</a></li><li><a href="#L232"><span>232</span>membership_mem_141</a></li><li><a href="#L235"><span>235</span>finiteDistribution_eq_7</a></li><li><a href="#L238"><span>238</span>tripleLawIsProbability_lemma_2</a></li><li><a href="#L241"><span>241</span>partitionState_eq</a></li><li><a href="#L246"><span>246</span>tripleLaw_eq</a></li><li><a href="#L314"><span>314</span>tripleLaw_eq_2</a></li><li><a href="#L401"><span>401</span>terminalSpread</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M64160.html" title="Open imported module">P.M64160</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M90936.html" title="Open imported module">P.M90936</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> Corollaries.SumProduct</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> Finset Real NumberField IsDedekindDomain</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> <b>scoped</b> Classical</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>namespace</b> FiniteDistribution</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>variable</b> {Ω Ω' α β β' γ : <b>Type</b>}</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37903" title="Show dependencies">shannonEntropySupp_eq</a> (μ : FiniteDistribution Ω) (X : Ω → α) :</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    μ.shannonEntropy X = ∑ ω ∈ μ.supp, -(μ.w ω * Real.log (μ.probability <b>fun</b> ω' =&gt; X ω' = X ω)) := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>unfold</i> shannonEntropy</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>rw</i> [← sum_fiberwise_of_maps_to (g := X) (t := μ.supp.image X) <b>fun</b> ω hω =&gt; mem_image_of_mem X hω]</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>refine</i> sum_congr <i>rfl</i> <b>fun</b> x _ =&gt; ?_</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>calc</i> negMulLog (μ.probability <b>fun</b> ω =&gt; X ω = x)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>      = ∑ ω ∈ μ.supp <b>with</b> X ω = x, -(μ.w ω * Real.log (μ.probability <b>fun</b> ω' =&gt; X ω' = x)) := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>        <i>simp</i> only [negMulLog, neg_mul, sum_neg_distrib, ← sum_mul]; <i>rfl</i></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    _ = _ := sum_congr <i>rfl</i> <b>fun</b> ω hω =&gt; <b>by</b> <i>rw</i> [(mem_filter.1 hω).2]</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37904" title="Show dependencies">shannonEntropy_eq_6</a> (μ : FiniteDistribution Ω) (X : Ω → α) (Y : Ω → β) (h₁ : μ.Determines X Y)</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    (h₂ : μ.Determines Y X) : μ.shannonEntropy X = μ.shannonEntropy Y := <b>by</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>rw</i> [shannonEntropySupp_eq, shannonEntropySupp_eq]</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>refine</i> sum_congr <i>rfl</i> <b>fun</b> ω hω =&gt; ?_</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> : (μ.probability <b>fun</b> ω' =&gt; X ω' = X ω) = μ.probability <b>fun</b> ω' =&gt; Y ω' = Y ω := <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <i>unfold</i> probability</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <i>rw</i> [filter_congr <b>fun</b> ω' hLocal =&gt; ⟨h₁ ω' hLocal ω hω, h₂ ω' hLocal ω hω⟩]</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>rw</i> [this]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37905" title="Show dependencies">conditionalEntropy_eq_10</a> (μ : FiniteDistribution Ω) (X : Ω → α) (W : Ω → β) (W' : Ω → β') (Z : Ω → γ)</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    (h₁ : μ.Determines (<b>fun</b> ω =&gt; (X ω, W ω)) Z) (h₂ : μ.Determines W' <b>fun</b> ω =&gt; (W ω, Z ω))</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    (h₃ : μ.Determines (<b>fun</b> ω =&gt; (W ω, Z ω)) W') : μ.conditionalEntropy X W - μ.conditionalEntropy X W' = μ.conditionalEntropy Z W := <b>by</b></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>unfold</i> conditionalEntropy</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <b>have</b> e₁ : μ.shannonEntropy (<b>fun</b> ω =&gt; (X ω, W ω)) = μ.shannonEntropy <b>fun</b> ω =&gt; (X ω, W ω, Z ω) :=</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    shannonEntropy_eq_6 _ _ _ (<b>fun</b> ω hω ω' hLocal h =&gt; <b>by</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>        <i>simp</i> only [Prod.mk.injEq] at h ⊢</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>        <i>exact</i> ⟨h.1, h.2, h₁ ω hω ω' hLocal (<b>by</b> <i>simp</i> only [Prod.mk.injEq]; <i>exact</i> ⟨h.1, h.2⟩)⟩)</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>      <b>fun</b> ω _ ω' _ h =&gt; <b>by</b> <i>simp</i> only [Prod.mk.injEq] at h ⊢; <i>exact</i> ⟨h.1, h.2.1⟩</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>have</b> e₂ : μ.shannonEntropy (<b>fun</b> ω =&gt; (X ω, W' ω)) = μ.shannonEntropy <b>fun</b> ω =&gt; (X ω, W ω, Z ω) :=</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    shannonEntropy_eq_6 _ _ _ (<b>fun</b> ω hω ω' hLocal h =&gt; <b>by</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>        <i>simp</i> only [Prod.mk.injEq] at h ⊢</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>        <b>have</b> h' := h₂ ω hω ω' hLocal h.2</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>        <i>simp</i> only [Prod.mk.injEq] at h'</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>        <i>exact</i> ⟨h.1, h'⟩)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      <b>fun</b> ω hω ω' hLocal h =&gt; <b>by</b></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>        <i>simp</i> only [Prod.mk.injEq] at h ⊢</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>        <i>exact</i> ⟨h.1, h₃ ω hω ω' hLocal (<b>by</b> <i>simp</i> only [Prod.mk.injEq]; <i>exact</i> ⟨h.2.1, h.2.2⟩)⟩</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>have</b> e₃ : μ.shannonEntropy W' = μ.shannonEntropy <b>fun</b> ω =&gt; (Z ω, W ω) :=</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    shannonEntropy_eq_6 _ _ _ (<b>fun</b> ω hω ω' hLocal h =&gt; <b>by</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>        <b>have</b> h' := h₂ ω hω ω' hLocal h</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>        <i>simp</i> only [Prod.mk.injEq] at h' ⊢</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>        <i>exact</i> ⟨h'.2, h'.1⟩)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      <b>fun</b> ω hω ω' hLocal h =&gt; <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>        <i>simp</i> only [Prod.mk.injEq] at h</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>        <i>exact</i> h₃ ω hω ω' hLocal (<b>by</b> <i>simp</i> only [Prod.mk.injEq]; <i>exact</i> ⟨h.2, h.1⟩)</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>rw</i> [e₁, e₂, e₃]</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <i>ring</i></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37906" title="Show dependencies">probability_eq_50</a> (μ : FiniteDistribution Ω) {E F : Ω → <b>Prop</b>} (h : ∀ ω ∈ μ.supp, E ω ↔ F ω) :</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    μ.probability E = μ.probability F := <b>by</b></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>unfold</i> probability</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <i>rw</i> [filter_congr h]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37907" title="Show dependencies">sum_eq_114</a> {s : Finset Ω} {v : Ω → ℝ} (hGiven : ∑ x ∈ s, v x = 1) (g : Ω → ℝ) (c : ℝ)</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    (h : ∀ x, g x = v x * c) : ∑ x ∈ s, g x = c := <b>by</b></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>simp</i> only [h, ← sum_mul, hGiven, one_mul]</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37908" title="Show dependencies">probability_eq_54</a> (μ : FiniteDistribution Ω) (ν : FiniteDistribution Ω') (hμ : ∑ ω ∈ μ.supp, μ.w ω = 1) (E : Ω' → <b>Prop</b>) :</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    (μ.independentProduct ν).probability (<b>fun</b> ω =&gt; E ω.2) = ν.probability E := <b>by</b></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>simp</i> only [probability, FiniteDistribution.independentProduct, sum_filter, sum_product_right]</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>refine</i> sum_congr <i>rfl</i> <b>fun</b> y _ =&gt; ?_</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  by_cases hy : E y</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  · <i>simp</i> only [hy, ite_true]</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>exact</i> sum_eq_114 hμ _ _ <b>fun</b> x =&gt; <b>by</b> <i>ring</i></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  · <i>simp</i> [hy]</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37909" title="Show dependencies">shannonEntropy_eq_14</a> (μ : FiniteDistribution Ω) (ν : FiniteDistribution Ω') (hν : ∑ ω ∈ ν.supp, ν.w ω = 1) (X : Ω → α) :</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    (μ.independentProduct ν).shannonEntropy (<b>fun</b> ω =&gt; X ω.1) = μ.shannonEntropy X := <b>by</b></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <i>rw</i> [shannonEntropySupp_eq, shannonEntropySupp_eq]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <b>have</b> hp : ∀ ω : Ω × Ω', ((μ.independentProduct ν).probability <b>fun</b> ω' =&gt; X ω'.1 = X ω.1) = μ.probability <b>fun</b> ω' =&gt; X ω' = X ω.1 := <b>by</b></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>intro</i> ω</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>simp</i> only [probability, FiniteDistribution.independentProduct, sum_filter, sum_product]</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>refine</i> sum_congr <i>rfl</i> <b>fun</b> x _ =&gt; ?_</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    by_cases hx : X x = X ω.1</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    · <i>simp</i> only [hx, ite_true]</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      <i>exact</i> sum_eq_114 hν _ _ <b>fun</b> y =&gt; <b>by</b> <i>ring</i></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    · <i>simp</i> [hx]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>simp</i> only [hp]</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <i>simp</i> only [FiniteDistribution.independentProduct, sum_product]</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <i>exact</i> sum_congr <i>rfl</i> <b>fun</b> x _ =&gt; sum_eq_114 hν _ _ <b>fun</b> y =&gt; <b>by</b> <i>ring</i></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37910" title="Show dependencies">shannonEntropy_eq_13</a> (μ : FiniteDistribution Ω) (ν : FiniteDistribution Ω') (hμ : ∑ ω ∈ μ.supp, μ.w ω = 1) (Y : Ω' → α) :</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    (μ.independentProduct ν).shannonEntropy (<b>fun</b> ω =&gt; Y ω.2) = ν.shannonEntropy Y := <b>by</b></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <i>rw</i> [shannonEntropySupp_eq, shannonEntropySupp_eq]</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>have</b> hp : ∀ ω : Ω × Ω', ((μ.independentProduct ν).probability <b>fun</b> ω' =&gt; Y ω'.2 = Y ω.2) = ν.probability <b>fun</b> ω' =&gt; Y ω' = Y ω.2 :=</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <b>fun</b> ω =&gt; probability_eq_54 μ ν hμ <b>fun</b> ω' =&gt; Y ω' = Y ω.2</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>simp</i> only [hp]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <i>simp</i> only [FiniteDistribution.independentProduct, sum_product_right]</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <i>exact</i> sum_congr <i>rfl</i> <b>fun</b> y _ =&gt; sum_eq_114 hμ _ _ <b>fun</b> x =&gt; <b>by</b> <i>ring</i></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37911" title="Show dependencies">conditionalEntropy_eq_13</a> (μ : FiniteDistribution Ω) (ν : FiniteDistribution Ω') (hν : ∑ ω ∈ ν.supp, ν.w ω = 1) (X : Ω → α) (Y : Ω → β) :</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    (μ.independentProduct ν).conditionalEntropy (<b>fun</b> ω =&gt; X ω.1) (<b>fun</b> ω =&gt; Y ω.1) = μ.conditionalEntropy X Y :=</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  congrArg₂ (· - ·) (shannonEntropy_eq_14 μ ν hν <b>fun</b> ω =&gt; (X ω, Y ω)) (shannonEntropy_eq_14 μ ν hν Y)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37912" title="Show dependencies">conditionalEntropy_eq_15</a> (μ : FiniteDistribution Ω) (ν : FiniteDistribution Ω') (hμ : ∑ ω ∈ μ.supp, μ.w ω = 1) (X : Ω' → α) (Y : Ω' → β) :</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    (μ.independentProduct ν).conditionalEntropy (<b>fun</b> ω =&gt; X ω.2) (<b>fun</b> ω =&gt; Y ω.2) = ν.conditionalEntropy X Y :=</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  congrArg₂ (· - ·) (shannonEntropy_eq_13 μ ν hμ <b>fun</b> ω =&gt; (X ω, Y ω)) (shannonEntropy_eq_13 μ ν hμ Y)</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37913" title="Show dependencies">expectation_eq</a> (μ : FiniteDistribution Ω) (ν : FiniteDistribution Ω') (hμ : ∑ ω ∈ μ.supp, μ.w ω = 1) (g : Ω' → ℝ) :</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    (μ.independentProduct ν).expectation (<b>fun</b> ω =&gt; g ω.2) = ν.expectation g := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <i>simp</i> only [expectation, FiniteDistribution.independentProduct, sum_product_right]</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <i>exact</i> sum_congr <i>rfl</i> <b>fun</b> y _ =&gt; sum_eq_114 hμ _ _ <b>fun</b> x =&gt; <b>by</b> <i>ring</i></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37914" title="Show dependencies">expectation_nonneg</a> {μ : FiniteDistribution Ω} (hμ : μ.IsProbability) {g : Ω → ℝ} (hg : ∀ ω, 0 ≤ g ω) : 0 ≤ μ.expectation g :=</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  sum_nonneg <b>fun</b> ω _ =&gt; mul_nonneg (hμ.1 ω) (hg ω)</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37915" title="Show dependencies">uniformOnIsProbability_lemma</a> {s : Finset Ω} (hs : s.Nonempty) : (uniformOnAux s).IsProbability := <b>by</b></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <i>refine</i> ⟨<b>fun</b> _ =&gt; <b>by</b> <i>simp</i> only [uniformOnAux]; <i>positivity</i>, ?_⟩</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>simp</i> only [uniformOnAux, sum_const, nsmul_eq_mul]</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <i>exact</i> mul_one_div_cancel (<b>by</b> exact_mod_cast hs.card_pos.ne')</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37916" title="Show dependencies">independentProduct_lemma</a> {μ : FiniteDistribution Ω} {ν : FiniteDistribution Ω'} (hμ : μ.IsProbability) (hν : ν.IsProbability) : (μ.independentProduct ν).IsProbability := <b>by</b></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>refine</i> ⟨<b>fun</b> p =&gt; mul_nonneg (hμ.1 _) (hν.1 _), ?_⟩</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <i>simp</i> only [FiniteDistribution.independentProduct, sum_product, ← mul_sum, hν.2, mul_one, hμ.2]</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37917" title="Show dependencies">uniformOnProbability_eq</a> (s : Finset Ω) (E : Ω → <b>Prop</b>) : (uniformOnAux s).probability E = #(s.filter E) / #s := <b>by</b></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <i>simp</i> only [probability, uniformOnAux, sum_const, nsmul_eq_mul, mul_one_div]</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37918" title="Show dependencies">supp_mem</a> {μ : FiniteDistribution Ω} (hμ : μ.IsProbability) (hpos : ∀ ω ∈ μ.supp, 0 &lt; μ.w ω)</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    {E : Ω → <b>Prop</b>} (h : μ.probability E = 1) : ∀ ω ∈ μ.supp, E ω := <b>by</b></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <i>intro</i> ω hω</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  by_contra hE</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <b>have</b> hsplit := sum_filter_add_sum_filter_not μ.supp E μ.w</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <b>have</b> hnot : 0 &lt; ∑ x ∈ μ.supp <b>with</b> ¬ E x, μ.w x :=</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    sum_pos' (<b>fun</b> x hx =&gt; (hpos x (mem_filter.1 hx).1).le) ⟨ω, mem_filter.2 ⟨hω, hE⟩, hpos ω hω⟩</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <i>unfold</i> probability at h</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <i>linarith</i> [hμ.2]</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a><b>end</b> FiniteDistribution</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37919" title="Show dependencies">exists_filter_7</a> {ι : <b>Type</b>} (s : Finset ι) (f : ι → ℤ) :</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    ∃ m : ℤ, 2 * #(s.filter (m &lt; f ·)) ≤ #s ∧ 2 * #(s.filter (f · &lt; m)) ≤ #s := <b>by</b></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <i>rcases</i> s.eq_empty_or_nonempty <b>with</b> <i>rfl</i> | hs</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  · <i>exact</i> ⟨0, <b>by</b> <i>simp</i>, <b>by</b> <i>simp</i>⟩</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <b>let</b> T := (s.image f).filter <b>fun</b> t =&gt; #s ≤ 2 * #(s.filter (f · ≤ t))</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> hT : T.Nonempty := <b>by</b></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>refine</i> ⟨(s.image f).max' (hs.image f), mem_filter.2 ⟨max'_mem _ _, ?_⟩⟩</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <i>rw</i> [filter_true_of_mem <b>fun</b> x hx =&gt; le_max' _ _ (mem_image_of_mem f hx)]</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    <i>omega</i></span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>have</b> hStep := mem_filter.1 (T.min'_mem hT)</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>refine</i> ⟨T.min' hT, ?_, ?_⟩</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  · <b>have</b> h := card_filter_add_card_filter_not (s := s) <b>fun</b> x =&gt; f x ≤ T.min' hT</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <i>simp</i> only [not_le] at h</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    <i>omega</i></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  · by_cases hex : ∃ x ∈ s, f x &lt; T.min' hT</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    · <b>let</b> U := (s.filter (f · &lt; T.min' hT)).image f</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>      <b>have</b> hU : U.Nonempty := <b>by</b></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>        <i>obtain</i> ⟨x, hx, hlt⟩ := hex</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>        <i>exact</i> ⟨f x, mem_image_of_mem f (mem_filter.2 ⟨hx, hlt⟩)⟩</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>      <i>obtain</i> ⟨x, hx, hxt⟩ := mem_image.1 (U.max'_mem hU)</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>      <b>have</b> htm : U.max' hU &lt; T.min' hT := hxt ▸ (mem_filter.1 hx).2</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>      <b>have</b> heq : s.filter (f · &lt; T.min' hT) = s.filter (f · ≤ U.max' hU) :=</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>        filter_congr <b>fun</b> y hy =&gt; ⟨<b>fun</b> h =&gt; le_max' _ _ (mem_image_of_mem f (mem_filter.2 ⟨hy, h⟩)),</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>          <b>fun</b> h =&gt; lt_of_le_of_lt h htm⟩</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>      <b>have</b> hnot : ¬ #s ≤ 2 * #(s.filter (f · ≤ U.max' hU)) := <b>fun</b> h =&gt;</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>        (not_le.2 htm) (T.min'_le _ (mem_filter.2 ⟨hxt ▸ mem_image_of_mem f (mem_filter.1 hx).1, h⟩))</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>      <i>rw</i> [heq]</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>      <i>omega</i></span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    · push Not at hex</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>      <i>rw</i> [filter_false_of_mem <b>fun</b> x hx =&gt; not_lt.2 (hex x hx)]</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>      <i>simp</i></span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a></span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#37920" title="Show dependencies">chooseValue_72</a> {ι : <b>Type</b>} (s : Finset ι) (f : ι → ℤ) : ℤ := (exists_filter_7 s f).choose</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37921" title="Show dependencies">filter_eq_5</a> {ι : <b>Type</b>} (s : Finset ι) (r : Setoid ι) (f : ι → ℤ) {x y : ι}</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    (h : r.r x y) : chooseValue_72 (s.filter (r.r x ·)) f = chooseValue_72 (s.filter (r.r y ·)) f := <b>by</b></span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>  <i>congr</i> 1</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <i>exact</i> filter_congr <b>fun</b> z _ =&gt; ⟨<b>fun</b> hz =&gt; r.iseqv.trans (r.iseqv.symm h) hz, <b>fun</b> hz =&gt; r.iseqv.trans h hz⟩</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a></span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37922" title="Show dependencies">finiteDistribution_eq_10</a> {ι : <b>Type</b>} (s : Finset ι) (r : Setoid ι) (f : ι → ℤ) (l : Quotient r) (t : ℤ)</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    (ht : t = 1 ∨ t = -1) :</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    2 * (FiniteDistribution.uniformOnAux s).probability (<b>fun</b> x =&gt; Quotient.mk r x = l ∧ 0 &lt; t * (f x - chooseValue_72 (s.filter (r.r x ·)) f)) ≤</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>      (FiniteDistribution.uniformOnAux s).probability <b>fun</b> x =&gt; Quotient.mk r x = l := <b>by</b></span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>  <i>obtain</i> ⟨a, <i>rfl</i>⟩ := Quotient.mk_surjective l</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>  <b>have</b> hEq : s.filter (<b>fun</b> x =&gt; Quotient.mk r x = Quotient.mk r a) = s.filter (r.r a ·) :=</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    filter_congr <b>fun</b> x _ =&gt; Quotient.eq.trans ⟨r.iseqv.symm, r.iseqv.symm⟩</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>  <b>have</b> hEq2 : s.filter (<b>fun</b> x =&gt; Quotient.mk r x = Quotient.mk r a ∧</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>      0 &lt; t * (f x - chooseValue_72 (s.filter (r.r x ·)) f)) =</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>      (s.filter (r.r a ·)).filter <b>fun</b> x =&gt; 0 &lt; t * (f x - chooseValue_72 (s.filter (r.r a ·)) f) := <b>by</b></span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    <i>ext</i> x</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    <i>simp</i> only [mem_filter]</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <i>constructor</i></span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    · <i>rintro</i> ⟨hx, he, hp⟩</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>      <b>have</b> hr : r.r x a := Quotient.eq.1 he</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>      <i>exact</i> ⟨⟨hx, r.iseqv.symm hr⟩, <b>by</b> <i>rwa</i> [filter_eq_5 s r f hr] at hp⟩</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    · <i>rintro</i> ⟨⟨hx, hr⟩, hp⟩</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>      <i>exact</i> ⟨hx, Quotient.sound (r.iseqv.symm hr), <b>by</b> <i>rwa</i> [filter_eq_5 s r f (r.iseqv.symm hr)]⟩</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>  <b>have</b> hm : 2 * #((s.filter (r.r a ·)).filter (chooseValue_72 (s.filter (r.r a ·)) f &lt; f ·)) ≤ #(s.filter (r.r a ·)) ∧</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>      2 * #((s.filter (r.r a ·)).filter (f · &lt; chooseValue_72 (s.filter (r.r a ·)) f)) ≤ #(s.filter (r.r a ·)) :=</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    (exists_filter_7 _ f).choose_spec</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  <b>have</b> : 2 * #((s.filter (r.r a ·)).filter <b>fun</b> x =&gt; 0 &lt; t * (f x - chooseValue_72 (s.filter (r.r a ·)) f)) ≤</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>      #(s.filter (r.r a ·)) := <b>by</b></span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    <i>rcases</i> ht <b>with</b> <i>rfl</i> | <i>rfl</i></span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    · <i>simpa</i> only [one_mul, sub_pos] using hm.1</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    · <i>simpa</i> only [neg_one_mul, neg_pos, sub_neg] using hm.2</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  <i>rw</i> [← hEq2, ← hEq] at this</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  <b>have</b> key := (Nat.cast_le (α := ℝ)).2 this</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  push_cast at key</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  <i>rw</i> [FiniteDistribution.uniformOnProbability_eq, FiniteDistribution.uniformOnProbability_eq, ← mul_div_assoc]</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <i>apply</i> div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  convert key</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a></span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37923" title="Show dependencies">primeOrder_eq_2</a> {K : <b>Type</b>} [Field K] [NumberField K] (q : HeightOneSpectrum (𝓞 K)) {a c : K} (ha : a ≠ 0)</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    (hc : c ≠ 0) : primeOrder q (a * c) = primeOrder q a + primeOrder q c := <b>by</b></span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>  <i>unfold</i> primeOrder</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>  <i>rw</i> [map_mul, WithZero.log_mul ((Valuation.ne_zero_iff _).2 ha) ((Valuation.ne_zero_iff _).2 hc)]</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>  <i>ring</i></span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a></span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37924" title="Show dependencies">quotientSetoid_iff</a> {ι δ : <b>Type</b>} (r : Setoid ι) (f : ι → δ) (x y : ι) :</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    Quotient.mk (r ⊓ Setoid.ker f) x = Quotient.mk (r ⊓ Setoid.ker f) y ↔</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>      Quotient.mk r x = Quotient.mk r y ∧ f x = f y :=</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>  Quotient.eq.trans (Setoid.inf_iff_and.trans (and_congr Quotient.eq.symm Setoid.ker_def))</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a></span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a><b>namespace</b> PartitionState</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a><b>variable</b> {K : <b>Type</b>} [Field K] [NumberField K] {P : Finset (HeightOneSpectrum (𝓞 K))} {A B C : Finset K}</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>  {σ : PartitionState K}</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a></span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37925" title="Show dependencies">membership_mem_141</a> {ω : K × K × K} (h : ω ∈ (σ.tripleLaw B C).supp) : ω.1 ∈ σ.A' ∧ ω.2.1 ∈ B ∧ ω.2.2 ∈ C := <b>by</b></span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  <i>simpa</i> [PartitionState.tripleLaw, FiniteDistribution.uniformOnAux, mem_product] using h</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a></span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37926" title="Show dependencies">finiteDistribution_eq_7</a> : σ.tripleLaw B C = (FiniteDistribution.uniformOnAux σ.A').independentProduct ((FiniteDistribution.uniformOnAux B).independentProduct (FiniteDistribution.uniformOnAux C)) := <b>by</b></span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>  <i>simp</i> only [PartitionState.tripleLaw, FiniteDistribution.uniformOnAux, FiniteDistribution.independentProduct, card_product, Nat.cast_mul, one_div, mul_inv]</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a></span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37927" title="Show dependencies">tripleLawIsProbability_lemma_2</a> (hA : σ.A'.Nonempty) (hB : B.Nonempty) (hC : C.Nonempty) : (σ.tripleLaw B C).IsProbability :=</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>  FiniteDistribution.uniformOnIsProbability_lemma (hA.product (hB.product hC))</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a></span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37928" title="Show dependencies">partitionState_eq</a> (τ : PartitionState K) (f : PartitionState K → ℝ) (h : τ.A' = σ.A') (hContradiction : σ.A'.Nonempty) :</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>    PartitionState.splitAverage σ τ {σ <b>with</b> A' := ∅} f = f τ := <b>by</b></span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>  <i>simp</i> only [PartitionState.splitAverage, h, card_empty, Nat.cast_zero, zero_div, zero_mul, add_zero]</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  <i>rw</i> [div_self (<b>by</b> exact_mod_cast hContradiction.card_pos.ne'), one_mul]</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a></span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37929" title="Show dependencies">tripleLaw_eq</a> (hL : ConditionalEntropyIdentity) {ε κ : ℝ} {R₀ : ℕ} (hst : σ.IsTerminal P A B C ε κ R₀)</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>    (hNotMem : (0 : K) ∉ C) (hB : B.Nonempty) (hC : C.Nonempty) (bit : K → <b>Prop</b>) :</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>    (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; bit ω.1) (<b>fun</b> ω =&gt; Quotient.mk σ.lam ω.1) = 0 ∨</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>      ε * (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; bit ω.1) (<b>fun</b> ω =&gt; Quotient.mk σ.lam ω.1) &lt;</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; bit ω.1) σ.quotientLamValue := <b>by</b></span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>  <i>obtain</i> ⟨hGiven, -, -, hnc⟩ := hst</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>  <b>have</b> hStep2 := tripleLawIsProbability_lemma_2 hGiven.2.1 hB hC</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>  <b>have</b> hG := (hL (σ.tripleLaw B C) (<b>fun</b> ω =&gt; bit ω.1) (<b>fun</b> ω =&gt; Quotient.mk σ.lam ω.1) (<b>fun</b> ω =&gt; bit ω.1) hStep2).1</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>  by_contra hcon</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>  push Not at hcon</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>  <i>obtain</i> ⟨hPart, hle⟩ := hcon</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>  <b>have</b> hLocal2 : σ.collisionEntropy P B C - PartitionState.collisionEntropy P B C {σ <b>with</b> lam := σ.lam ⊓ Setoid.ker bit} =</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>      (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; bit ω.1) σ.quotientLamValue := <b>by</b></span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>    <b>have</b> h := FiniteDistribution.conditionalEntropy_eq_10 (σ.tripleLaw B C) (<b>fun</b> ω =&gt; ω.2.2) σ.quotientLamValue</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>      (<b>fun</b> ω =&gt; (ω.1 * ω.2.2, Quotient.mk (σ.lam ⊓ Setoid.ker bit) ω.1, Quotient.mk σ.mu ω.2.2))</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>      (<b>fun</b> ω =&gt; bit ω.1)</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>      (<b>fun</b> ω hω ω' _ h =&gt; <b>by</b></span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>        <i>simp</i> only [PartitionState.quotientLamValue, Prod.mk.injEq] at h</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>        <i>obtain</i> ⟨hc, hz, -, -⟩ := h</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>        <b>have</b> hc0 : ω.2.2 ≠ 0 := <b>fun</b> h0 =&gt; hNotMem (<b>by</b> <i>rw</i> [← h0]; <i>exact</i> (membership_mem_141 hω).2.2)</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>        <i>rw</i> [← hc] at hz</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>        <i>exact</i> congrArg bit (mul_right_cancel₀ hc0 hz))</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>      (<b>fun</b> ω _ ω' _ h =&gt; <b>by</b></span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>        <i>simp</i> only [Prod.mk.injEq, quotientSetoid_iff] at h</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>        <i>obtain</i> ⟨hz, ⟨hl, hb⟩, hm⟩ := h</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>        <i>simp</i> only [PartitionState.quotientLamValue, Prod.mk.injEq]</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>        <i>exact</i> ⟨⟨hz, hl, hm⟩, hb⟩)</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>      (<b>fun</b> ω _ ω' _ h =&gt; <b>by</b></span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>        <i>simp</i> only [PartitionState.quotientLamValue, Prod.mk.injEq] at h</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>        <i>obtain</i> ⟨⟨hz, hl, hm⟩, hb⟩ := h</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>        <i>simp</i> only [Prod.mk.injEq, quotientSetoid_iff]</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>        <i>exact</i> ⟨hz, ⟨hl, hb⟩, hm⟩)</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>    <i>rw</i> [← h]</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>    <b>show</b> (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.1) (<b>fun</b> ω =&gt; (ω.1 + ω.2.1, residueProfile P σ.n ω.1)) +</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.2.2) σ.quotientLamValue -</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>      ((σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.1) (<b>fun</b> ω =&gt; (ω.1 + ω.2.1, residueProfile P σ.n ω.1)) +</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.2.2)</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>          (<b>fun</b> ω =&gt; (ω.1 * ω.2.2, Quotient.mk (σ.lam ⊓ Setoid.ker bit) ω.1, Quotient.mk σ.mu ω.2.2))) = _</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>    <i>ring</i></span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>  <b>have</b> hLocal3 : σ.entropyBudget P B C - PartitionState.entropyBudget P B C {σ <b>with</b> lam := σ.lam ⊓ Setoid.ker bit} =</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>      (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; bit ω.1) (<b>fun</b> ω =&gt; Quotient.mk σ.lam ω.1) := <b>by</b></span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>    <b>have</b> h := FiniteDistribution.conditionalEntropy_eq_10 (σ.tripleLaw B C) (<b>fun</b> ω =&gt; ω.1) (<b>fun</b> ω =&gt; Quotient.mk σ.lam ω.1)</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>      (<b>fun</b> ω =&gt; Quotient.mk (σ.lam ⊓ Setoid.ker bit) ω.1) (<b>fun</b> ω =&gt; bit ω.1)</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>      (<b>fun</b> ω _ ω' _ h =&gt; <b>by</b> <i>simp</i> only [Prod.mk.injEq] at h; <i>exact</i> congrArg bit h.1)</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>      (<b>fun</b> ω _ ω' _ h =&gt; <b>by</b> <i>simp</i> only [quotientSetoid_iff] at h; <i>simp</i> only [Prod.mk.injEq]; <i>exact</i> h)</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>      (<b>fun</b> ω _ ω' _ h =&gt; <b>by</b> <i>simp</i> only [Prod.mk.injEq] at h; <i>simp</i> only [quotientSetoid_iff]; <i>exact</i> h)</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>    <i>rw</i> [← h]</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>    <b>show</b> (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.1) (<b>fun</b> ω =&gt; residueProfile P σ.n ω.1) +</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.2.1) (<b>fun</b> ω =&gt; residueProfile P σ.n ω.2.1) +</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.1) (<b>fun</b> ω =&gt; Quotient.mk σ.lam ω.1) +</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.2.2) (<b>fun</b> ω =&gt; Quotient.mk σ.mu ω.2.2) +</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.1 * ω.2.2) (<b>fun</b> ω =&gt; Quotient.mk σ.F (ω.1, ω.2.2)) -</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>      ((σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.1) (<b>fun</b> ω =&gt; residueProfile P σ.n ω.1) +</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.2.1) (<b>fun</b> ω =&gt; residueProfile P σ.n ω.2.1) +</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.1) (<b>fun</b> ω =&gt; Quotient.mk (σ.lam ⊓ Setoid.ker bit) ω.1) +</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.2.2) (<b>fun</b> ω =&gt; Quotient.mk σ.mu ω.2.2) +</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.1 * ω.2.2) (<b>fun</b> ω =&gt; Quotient.mk σ.F (ω.1, ω.2.2))) = _</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>    <i>ring</i></span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>  <i>apply</i> hnc {σ <b>with</b> lam := σ.lam ⊓ Setoid.ker bit} {σ <b>with</b> A' := ∅}</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>  <i>refine</i> ⟨⟨hGiven, Or.inl <i>rfl</i>, disjoint_empty_right _, union_empty _, ?_⟩, ?_, Or.inl ?_⟩</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>  · <i>simp</i> only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]</span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>    <i>exact</i> ⟨⟨le_rfl, inf_le_left, le_rfl, le_rfl⟩, le_rfl, le_rfl, le_rfl, le_rfl⟩</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>  · <i>rw</i> [partitionState_eq (σ := σ) {σ <b>with</b> lam := σ.lam ⊓ Setoid.ker bit} _ <i>rfl</i> hGiven.2.1,</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>      partitionState_eq (σ := σ) {σ <b>with</b> lam := σ.lam ⊓ Setoid.ker bit} _ <i>rfl</i> hGiven.2.1, hLocal2, hLocal3]</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>    <i>exact</i> hle</span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>  · <i>rw</i> [partitionState_eq (σ := σ) {σ <b>with</b> lam := σ.lam ⊓ Setoid.ker bit} _ <i>rfl</i> hGiven.2.1]</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>    <i>linarith</i> [lt_of_le_of_ne hG (Ne.symm hPart)]</span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a></span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#37930" title="Show dependencies">tripleLaw_eq_2</a> (hL : ConditionalEntropyIdentity) {ε κ : ℝ} {R₀ : ℕ} (hε : 0 &lt; ε) (hst : σ.IsTerminal P A B C ε κ R₀)</span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>    (hB : B.Nonempty) (hC : C.Nonempty) (bit : K → <b>Prop</b>) :</span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>    (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; bit ω.2.2) (<b>fun</b> ω =&gt; Quotient.mk σ.mu ω.2.2) = 0 ∨</span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>      ε * (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; bit ω.2.2) (<b>fun</b> ω =&gt; Quotient.mk σ.mu ω.2.2) &lt;</span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; bit ω.2.2) σ.quotientLamValue := <b>by</b></span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a>  <i>obtain</i> ⟨hGiven, -, -, hnc⟩ := hst</span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a>  <b>have</b> hStep2 := tripleLawIsProbability_lemma_2 hGiven.2.1 hB hC</span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a>  <b>have</b> hG := (hL (σ.tripleLaw B C) (<b>fun</b> ω =&gt; bit ω.2.2) (<b>fun</b> ω =&gt; Quotient.mk σ.mu ω.2.2) (<b>fun</b> ω =&gt; bit ω.2.2)</span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a>    hStep2).1</span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>  by_contra hcon</span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>  push Not at hcon</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a>  <i>obtain</i> ⟨hPart, hle⟩ := hcon</span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a>  <b>have</b> hLocal4 : PartitionState.Compatible P A C</span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>      {σ <b>with</b> mu := σ.mu ⊓ Setoid.ker bit, F := σ.F ⊓ Setoid.comap Prod.snd (Setoid.ker bit)} := <b>by</b></span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a>    <i>refine</i> ⟨hGiven.1, hGiven.2.1, <b>fun</b> a ha a' ha' c hc c' hc' h =&gt; ?_, <b>fun</b> a ha a' ha' c hc c' hc' hz hm =&gt; ?_,</span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a>      <b>fun</b> a ha a' ha' c hc hres =&gt; ?_⟩</span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>    · <b>have</b> h' := Setoid.inf_iff_and.1 h</span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>      <i>exact</i> Setoid.inf_iff_and.2 ⟨hGiven.2.2.1 a ha a' ha' c hc c' hc' h'.1, h'.2⟩</span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a>    · <b>have</b> hm' := Setoid.inf_iff_and.1 hm</span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a>      <i>exact</i> Setoid.inf_iff_and.2 ⟨hGiven.2.2.2.1 a ha a' ha' c hc c' hc' hz hm'.1, hm'.2⟩</span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a>    · <i>exact</i> Setoid.inf_iff_and.2 ⟨hGiven.2.2.2.2 a ha a' ha' c hc hres, (Setoid.ker_def.2 <i>rfl</i> : (Setoid.ker bit).r c c)⟩</span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a>  <b>have</b> hLocal2 : σ.collisionEntropy P B C - PartitionState.collisionEntropy P B C</span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>      {σ <b>with</b> mu := σ.mu ⊓ Setoid.ker bit, F := σ.F ⊓ Setoid.comap Prod.snd (Setoid.ker bit)} =</span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>      (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; bit ω.2.2) σ.quotientLamValue := <b>by</b></span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a>    <b>have</b> h := FiniteDistribution.conditionalEntropy_eq_10 (σ.tripleLaw B C) (<b>fun</b> ω =&gt; ω.2.2) σ.quotientLamValue</span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a>      (<b>fun</b> ω =&gt; (ω.1 * ω.2.2, Quotient.mk σ.lam ω.1, Quotient.mk (σ.mu ⊓ Setoid.ker bit) ω.2.2))</span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>      (<b>fun</b> ω =&gt; bit ω.2.2)</span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a>      (<b>fun</b> ω _ ω' _ h =&gt; <b>by</b> <i>simp</i> only [Prod.mk.injEq] at h; <i>exact</i> congrArg bit h.1)</span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>      (<b>fun</b> ω _ ω' _ h =&gt; <b>by</b></span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>        <i>simp</i> only [Prod.mk.injEq, quotientSetoid_iff] at h</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a>        <i>obtain</i> ⟨hz, hl, hm, hb⟩ := h</span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a>        <i>simp</i> only [PartitionState.quotientLamValue, Prod.mk.injEq]</span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a>        <i>exact</i> ⟨⟨hz, hl, hm⟩, hb⟩)</span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a>      (<b>fun</b> ω _ ω' _ h =&gt; <b>by</b></span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a>        <i>simp</i> only [PartitionState.quotientLamValue, Prod.mk.injEq] at h</span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a>        <i>obtain</i> ⟨⟨hz, hl, hm⟩, hb⟩ := h</span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a>        <i>simp</i> only [Prod.mk.injEq, quotientSetoid_iff]</span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a>        <i>exact</i> ⟨hz, hl, hm, hb⟩)</span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>    <i>rw</i> [← h]</span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a>    <b>show</b> (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.1) (<b>fun</b> ω =&gt; (ω.1 + ω.2.1, residueProfile P σ.n ω.1)) +</span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.2.2) σ.quotientLamValue -</span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a>      ((σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.1) (<b>fun</b> ω =&gt; (ω.1 + ω.2.1, residueProfile P σ.n ω.1)) +</span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.2.2)</span>
+<span id="L357"><a href="#L357" aria-label="Line 357"></a>          (<b>fun</b> ω =&gt; (ω.1 * ω.2.2, Quotient.mk σ.lam ω.1, Quotient.mk (σ.mu ⊓ Setoid.ker bit) ω.2.2))) = _</span>
+<span id="L358"><a href="#L358" aria-label="Line 358"></a>    <i>ring</i></span>
+<span id="L359"><a href="#L359" aria-label="Line 359"></a>  <b>have</b> hLocal3 : (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; bit ω.2.2) (<b>fun</b> ω =&gt; Quotient.mk σ.mu ω.2.2) ≤</span>
+<span id="L360"><a href="#L360" aria-label="Line 360"></a>      σ.entropyBudget P B C - PartitionState.entropyBudget P B C</span>
+<span id="L361"><a href="#L361" aria-label="Line 361"></a>        {σ <b>with</b> mu := σ.mu ⊓ Setoid.ker bit, F := σ.F ⊓ Setoid.comap Prod.snd (Setoid.ker bit)} := <b>by</b></span>
+<span id="L362"><a href="#L362" aria-label="Line 362"></a>    <b>have</b> h := FiniteDistribution.conditionalEntropy_eq_10 (σ.tripleLaw B C) (<b>fun</b> ω =&gt; ω.2.2) (<b>fun</b> ω =&gt; Quotient.mk σ.mu ω.2.2)</span>
+<span id="L363"><a href="#L363" aria-label="Line 363"></a>      (<b>fun</b> ω =&gt; Quotient.mk (σ.mu ⊓ Setoid.ker bit) ω.2.2) (<b>fun</b> ω =&gt; bit ω.2.2)</span>
+<span id="L364"><a href="#L364" aria-label="Line 364"></a>      (<b>fun</b> ω _ ω' _ h =&gt; <b>by</b> <i>simp</i> only [Prod.mk.injEq] at h; <i>exact</i> congrArg bit h.1)</span>
+<span id="L365"><a href="#L365" aria-label="Line 365"></a>      (<b>fun</b> ω _ ω' _ h =&gt; <b>by</b> <i>simp</i> only [quotientSetoid_iff] at h; <i>simp</i> only [Prod.mk.injEq]; <i>exact</i> h)</span>
+<span id="L366"><a href="#L366" aria-label="Line 366"></a>      (<b>fun</b> ω _ ω' _ h =&gt; <b>by</b> <i>simp</i> only [Prod.mk.injEq] at h; <i>simp</i> only [quotientSetoid_iff]; <i>exact</i> h)</span>
+<span id="L367"><a href="#L367" aria-label="Line 367"></a>    <b>have</b> hF := (hL (σ.tripleLaw B C) (<b>fun</b> ω =&gt; ω.1 * ω.2.2) (<b>fun</b> ω =&gt; Quotient.mk σ.F (ω.1, ω.2.2))</span>
+<span id="L368"><a href="#L368" aria-label="Line 368"></a>      (<b>fun</b> ω =&gt; Quotient.mk (σ.F ⊓ Setoid.comap Prod.snd (Setoid.ker bit)) (ω.1, ω.2.2)) hStep2).2.2.2.1</span>
+<span id="L369"><a href="#L369" aria-label="Line 369"></a>      (<b>fun</b> ω _ ω' _ h =&gt; Quotient.sound (Setoid.inf_iff_and.1 (Quotient.exact h)).1)</span>
+<span id="L370"><a href="#L370" aria-label="Line 370"></a>    <b>show</b> _ ≤ (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.1) (<b>fun</b> ω =&gt; residueProfile P σ.n ω.1) +</span>
+<span id="L371"><a href="#L371" aria-label="Line 371"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.2.1) (<b>fun</b> ω =&gt; residueProfile P σ.n ω.2.1) +</span>
+<span id="L372"><a href="#L372" aria-label="Line 372"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.1) (<b>fun</b> ω =&gt; Quotient.mk σ.lam ω.1) +</span>
+<span id="L373"><a href="#L373" aria-label="Line 373"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.2.2) (<b>fun</b> ω =&gt; Quotient.mk σ.mu ω.2.2) +</span>
+<span id="L374"><a href="#L374" aria-label="Line 374"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.1 * ω.2.2) (<b>fun</b> ω =&gt; Quotient.mk σ.F (ω.1, ω.2.2)) -</span>
+<span id="L375"><a href="#L375" aria-label="Line 375"></a>      ((σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.1) (<b>fun</b> ω =&gt; residueProfile P σ.n ω.1) +</span>
+<span id="L376"><a href="#L376" aria-label="Line 376"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.2.1) (<b>fun</b> ω =&gt; residueProfile P σ.n ω.2.1) +</span>
+<span id="L377"><a href="#L377" aria-label="Line 377"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.1) (<b>fun</b> ω =&gt; Quotient.mk σ.lam ω.1) +</span>
+<span id="L378"><a href="#L378" aria-label="Line 378"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.2.2) (<b>fun</b> ω =&gt; Quotient.mk (σ.mu ⊓ Setoid.ker bit) ω.2.2) +</span>
+<span id="L379"><a href="#L379" aria-label="Line 379"></a>        (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ω.1 * ω.2.2)</span>
+<span id="L380"><a href="#L380" aria-label="Line 380"></a>          (<b>fun</b> ω =&gt; Quotient.mk (σ.F ⊓ Setoid.comap Prod.snd (Setoid.ker bit)) (ω.1, ω.2.2)))</span>
+<span id="L381"><a href="#L381" aria-label="Line 381"></a>    <i>linarith</i></span>
+<span id="L382"><a href="#L382" aria-label="Line 382"></a>  set τ : PartitionState K :=</span>
+<span id="L383"><a href="#L383" aria-label="Line 383"></a>    {σ <b>with</b> mu := σ.mu ⊓ Setoid.ker bit, F := σ.F ⊓ Setoid.comap Prod.snd (Setoid.ker bit)} <b>with</b> hτ</span>
+<span id="L384"><a href="#L384" aria-label="Line 384"></a>  <i>apply</i> hnc τ {σ <b>with</b> A' := ∅}</span>
+<span id="L385"><a href="#L385" aria-label="Line 385"></a>  <i>refine</i> ⟨⟨hLocal4, Or.inl <i>rfl</i>, disjoint_empty_right _, union_empty _, ?_⟩, ?_, Or.inl ?_⟩</span>
+<span id="L386"><a href="#L386" aria-label="Line 386"></a>  · <i>simp</i> only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]</span>
+<span id="L387"><a href="#L387" aria-label="Line 387"></a>    <i>exact</i> ⟨⟨le_rfl, le_rfl, inf_le_left, inf_le_left⟩, le_rfl, le_rfl, le_rfl, le_rfl⟩</span>
+<span id="L388"><a href="#L388" aria-label="Line 388"></a>  · <i>rw</i> [partitionState_eq (σ := σ) τ _ <i>rfl</i> hGiven.2.1, partitionState_eq (σ := σ) τ _ <i>rfl</i> hGiven.2.1, hLocal2]</span>
+<span id="L389"><a href="#L389" aria-label="Line 389"></a>    <i>exact</i> hle.trans (mul_le_mul_of_nonneg_left hLocal3 hε.le)</span>
+<span id="L390"><a href="#L390" aria-label="Line 390"></a>  · <i>rw</i> [partitionState_eq (σ := σ) τ _ <i>rfl</i> hGiven.2.1]</span>
+<span id="L391"><a href="#L391" aria-label="Line 391"></a>    <i>linarith</i> [lt_of_le_of_ne hG (Ne.symm hPart)]</span>
+<span id="L392"><a href="#L392" aria-label="Line 392"></a></span>
+<span id="L393"><a href="#L393" aria-label="Line 393"></a><b>end</b> PartitionState</span>
+<span id="L394"><a href="#L394" aria-label="Line 394"></a></span>
+<span id="L395"><a href="#L395" aria-label="Line 395"></a><b>end</b> Corollaries.SumProduct</span>
+<span id="L396"><a href="#L396" aria-label="Line 396"></a></span>
+<span id="L397"><a href="#L397" aria-label="Line 397"></a><b>namespace</b> Corollaries.SumProduct.ExplicitConstantsForm</span>
+<span id="L398"><a href="#L398" aria-label="Line 398"></a><b>open</b> Finset Real NumberField IsDedekindDomain</span>
+<span id="L399"><a href="#L399" aria-label="Line 399"></a><b>open</b> <b>scoped</b> Classical</span>
+<span id="L400"><a href="#L400" aria-label="Line 400"></a></span>
+<span id="L401"><a href="#L401" aria-label="Line 401"></a><b>theorem</b> <a href="../../graph/index.html#37931" title="Show dependencies">terminalSpread</a> : TerminalSpread := <b>by</b></span>
+<span id="L402"><a href="#L402" aria-label="Line 402"></a>  <i>intro</i> ε κ κ₁ K₁ hε hArg hκ₁ hK₁ hB R₀ K _ _ P A B C σ hArg2 hArg3 hLocal5 hNotMem hst q hq</span>
+<span id="L403"><a href="#L403" aria-label="Line 403"></a>  <b>have</b> hL : ConditionalEntropyIdentity := auxField_95</span>
+<span id="L404"><a href="#L404" aria-label="Line 404"></a>  <b>have</b> hA := hst.1.2.1</span>
+<span id="L405"><a href="#L405" aria-label="Line 405"></a>  <b>have</b> hsA : ∑ a ∈ σ.A', (FiniteDistribution.uniformOnAux σ.A').w a = 1 := (FiniteDistribution.uniformOnIsProbability_lemma hA).2</span>
+<span id="L406"><a href="#L406" aria-label="Line 406"></a>  <b>have</b> hsB : ∑ b ∈ B, (FiniteDistribution.uniformOnAux B).w b = 1 := (FiniteDistribution.uniformOnIsProbability_lemma hArg2).2</span>
+<span id="L407"><a href="#L407" aria-label="Line 407"></a>  <b>have</b> hStep3 := PartitionState.finiteDistribution_eq_7 (σ := σ) (B := B) (C := C)</span>
+<span id="L408"><a href="#L408" aria-label="Line 408"></a>  set μ₂ := (FiniteDistribution.uniformOnAux B).independentProduct (FiniteDistribution.uniformOnAux C) <b>with</b> hμ₂</span>
+<span id="L409"><a href="#L409" aria-label="Line 409"></a>  <b>have</b> hLocal6 : μ₂.IsProbability := FiniteDistribution.independentProduct_lemma (FiniteDistribution.uniformOnIsProbability_lemma hArg2) (FiniteDistribution.uniformOnIsProbability_lemma hArg3)</span>
+<span id="L410"><a href="#L410" aria-label="Line 410"></a>  set auxMap : K → ℤ := <b>fun</b> a =&gt; chooseValue_72 (σ.A'.filter (σ.lam.r a ·)) (primeOrder q) <b>with</b> hLocal7</span>
+<span id="L411"><a href="#L411" aria-label="Line 411"></a>  set auxMap2 : K → ℤ := <b>fun</b> c =&gt; chooseValue_72 (C.filter (σ.mu.r c ·)) (primeOrder q) <b>with</b> hLocal8</span>
+<span id="L412"><a href="#L412" aria-label="Line 412"></a>  <b>have</b> hOne : ∀ (l : Quotient σ.lam) (s : ℤ), s = 1 ∨ s = -1 →</span>
+<span id="L413"><a href="#L413" aria-label="Line 413"></a>      2 * (FiniteDistribution.uniformOnAux σ.A').probability (<b>fun</b> a =&gt; Quotient.mk σ.lam a = l ∧ 0 &lt; s * (primeOrder q a - auxMap a)) ≤</span>
+<span id="L414"><a href="#L414" aria-label="Line 414"></a>        (FiniteDistribution.uniformOnAux σ.A').probability <b>fun</b> a =&gt; Quotient.mk σ.lam a = l :=</span>
+<span id="L415"><a href="#L415" aria-label="Line 415"></a>    <b>fun</b> l s hs =&gt; finiteDistribution_eq_10 σ.A' σ.lam (primeOrder q) l s hs</span>
+<span id="L416"><a href="#L416" aria-label="Line 416"></a>  <b>have</b> hOne2 : ∀ (l : Quotient σ.mu) (s : ℤ), s = 1 ∨ s = -1 →</span>
+<span id="L417"><a href="#L417" aria-label="Line 417"></a>      2 * μ₂.probability (<b>fun</b> p =&gt; Quotient.mk σ.mu p.2 = l ∧ 0 &lt; s * (primeOrder q p.2 - auxMap2 p.2)) ≤</span>
+<span id="L418"><a href="#L418" aria-label="Line 418"></a>        μ₂.probability <b>fun</b> p =&gt; Quotient.mk σ.mu p.2 = l := <b>by</b></span>
+<span id="L419"><a href="#L419" aria-label="Line 419"></a>    <i>intro</i> l s hs</span>
+<span id="L420"><a href="#L420" aria-label="Line 420"></a>    <b>have</b> e₁ : μ₂.probability (<b>fun</b> p =&gt; Quotient.mk σ.mu p.2 = l ∧ 0 &lt; s * (primeOrder q p.2 - auxMap2 p.2)) =</span>
+<span id="L421"><a href="#L421" aria-label="Line 421"></a>        (FiniteDistribution.uniformOnAux C).probability <b>fun</b> c =&gt; Quotient.mk σ.mu c = l ∧ 0 &lt; s * (primeOrder q c - auxMap2 c) :=</span>
+<span id="L422"><a href="#L422" aria-label="Line 422"></a>      FiniteDistribution.probability_eq_54 _ _ hsB <b>fun</b> c =&gt; Quotient.mk σ.mu c = l ∧ 0 &lt; s * (primeOrder q c - auxMap2 c)</span>
+<span id="L423"><a href="#L423" aria-label="Line 423"></a>    <b>have</b> e₂ : μ₂.probability (<b>fun</b> p =&gt; Quotient.mk σ.mu p.2 = l) = (FiniteDistribution.uniformOnAux C).probability <b>fun</b> c =&gt; Quotient.mk σ.mu c = l :=</span>
+<span id="L424"><a href="#L424" aria-label="Line 424"></a>      FiniteDistribution.probability_eq_54 _ _ hsB <b>fun</b> c =&gt; Quotient.mk σ.mu c = l</span>
+<span id="L425"><a href="#L425" aria-label="Line 425"></a>    <i>rw</i> [e₁, e₂]</span>
+<span id="L426"><a href="#L426" aria-label="Line 426"></a>    <i>exact</i> finiteDistribution_eq_10 C σ.mu (primeOrder q) l s hs</span>
+<span id="L427"><a href="#L427" aria-label="Line 427"></a>  <b>have</b> hContradiction : ∀ x ∈ σ.A', x ≠ 0 := <b>fun</b> x hx h0 =&gt; hLocal5 (<b>by</b> <i>rw</i> [← h0]; <i>exact</i> hst.1.1 hx)</span>
+<span id="L428"><a href="#L428" aria-label="Line 428"></a>  <b>have</b> hNonzero2 : ∀ x ∈ C, x ≠ 0 := <b>fun</b> x hx h0 =&gt; hNotMem (<b>by</b> <i>rw</i> [← h0]; <i>exact</i> hx)</span>
+<span id="L429"><a href="#L429" aria-label="Line 429"></a>  <b>have</b> hLocal9 : ((FiniteDistribution.uniformOnAux σ.A').independentProduct μ₂).Determines σ.quotientLamValue</span>
+<span id="L430"><a href="#L430" aria-label="Line 430"></a>      (<b>fun</b> ω =&gt; (Quotient.mk σ.lam ω.1, Quotient.mk σ.mu ω.2.2, primeOrder q ω.1 - auxMap ω.1 +</span>
+<span id="L431"><a href="#L431" aria-label="Line 431"></a>          (primeOrder q ω.2.2 - auxMap2 ω.2.2))) := <b>by</b></span>
+<span id="L432"><a href="#L432" aria-label="Line 432"></a>    <i>rw</i> [← hStep3]</span>
+<span id="L433"><a href="#L433" aria-label="Line 433"></a>    <i>intro</i> ω hω ω' hLocal h</span>
+<span id="L434"><a href="#L434" aria-label="Line 434"></a>    <i>obtain</i> ⟨ha, -, hc⟩ := PartitionState.membership_mem_141 hω</span>
+<span id="L435"><a href="#L435" aria-label="Line 435"></a>    <i>obtain</i> ⟨ha', -, hc'⟩ := PartitionState.membership_mem_141 hLocal</span>
+<span id="L436"><a href="#L436" aria-label="Line 436"></a>    <i>simp</i> only [PartitionState.quotientLamValue, Prod.mk.injEq] at h</span>
+<span id="L437"><a href="#L437" aria-label="Line 437"></a>    <i>obtain</i> ⟨hz, hl, hm⟩ := h</span>
+<span id="L438"><a href="#L438" aria-label="Line 438"></a>    <b>have</b> hEq3 : primeOrder q ω.1 + primeOrder q ω.2.2 = primeOrder q ω'.1 + primeOrder q ω'.2.2 := <b>by</b></span>
+<span id="L439"><a href="#L439" aria-label="Line 439"></a>      <i>rw</i> [← primeOrder_eq_2 q (hContradiction _ ha) (hNonzero2 _ hc), ← primeOrder_eq_2 q (hContradiction _ ha') (hNonzero2 _ hc'), hz]</span>
+<span id="L440"><a href="#L440" aria-label="Line 440"></a>    <b>have</b> hEq4 : auxMap ω.1 = auxMap ω'.1 := filter_eq_5 σ.A' σ.lam (primeOrder q) (Quotient.exact hl)</span>
+<span id="L441"><a href="#L441" aria-label="Line 441"></a>    <b>have</b> hEq5 : auxMap2 ω.2.2 = auxMap2 ω'.2.2 := filter_eq_5 C σ.mu (primeOrder q) (Quotient.exact hm)</span>
+<span id="L442"><a href="#L442" aria-label="Line 442"></a>    <i>simp</i> only [Prod.mk.injEq]</span>
+<span id="L443"><a href="#L443" aria-label="Line 443"></a>    <i>refine</i> ⟨hl, hm, ?_⟩</span>
+<span id="L444"><a href="#L444" aria-label="Line 444"></a>    <i>rw</i> [hEq4, hEq5]</span>
+<span id="L445"><a href="#L445" aria-label="Line 445"></a>    <i>linarith</i></span>
+<span id="L446"><a href="#L446" aria-label="Line 446"></a>  <b>have</b> hOne3 : ∀ (s : ℤ) (ρ : ℝ), s = 1 ∨ s = -1 → 0 &lt; ρ →</span>
+<span id="L447"><a href="#L447" aria-label="Line 447"></a>      (FiniteDistribution.uniformOnAux σ.A').conditionalEntropy (<b>fun</b> a =&gt; ρ &lt; ((s * (primeOrder q a - auxMap a) : ℤ) : ℝ))</span>
+<span id="L448"><a href="#L448" aria-label="Line 448"></a>          (<b>fun</b> a =&gt; Quotient.mk σ.lam a) = 0 ∨</span>
+<span id="L449"><a href="#L449" aria-label="Line 449"></a>        ε * (FiniteDistribution.uniformOnAux σ.A').conditionalEntropy (<b>fun</b> a =&gt; ρ &lt; ((s * (primeOrder q a - auxMap a) : ℤ) : ℝ))</span>
+<span id="L450"><a href="#L450" aria-label="Line 450"></a>          (<b>fun</b> a =&gt; Quotient.mk σ.lam a) &lt;</span>
+<span id="L451"><a href="#L451" aria-label="Line 451"></a>          ((FiniteDistribution.uniformOnAux σ.A').independentProduct μ₂).conditionalEntropy (<b>fun</b> ω =&gt; ρ &lt; ((s * (primeOrder q ω.1 - auxMap ω.1) : ℤ) : ℝ)) σ.quotientLamValue := <b>by</b></span>
+<span id="L452"><a href="#L452" aria-label="Line 452"></a>    <i>intro</i> s ρ _ _</span>
+<span id="L453"><a href="#L453" aria-label="Line 453"></a>    <b>have</b> h := PartitionState.tripleLaw_eq hL hst hNotMem hArg2 hArg3 <b>fun</b> a =&gt; ρ &lt; ((s * (primeOrder q a - auxMap a) : ℤ) : ℝ)</span>
+<span id="L454"><a href="#L454" aria-label="Line 454"></a>    <b>have</b> e₁ : (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ρ &lt; ((s * (primeOrder q ω.1 - auxMap ω.1) : ℤ) : ℝ))</span>
+<span id="L455"><a href="#L455" aria-label="Line 455"></a>        (<b>fun</b> ω =&gt; Quotient.mk σ.lam ω.1) = (FiniteDistribution.uniformOnAux σ.A').conditionalEntropy</span>
+<span id="L456"><a href="#L456" aria-label="Line 456"></a>          (<b>fun</b> a =&gt; ρ &lt; ((s * (primeOrder q a - auxMap a) : ℤ) : ℝ)) (<b>fun</b> a =&gt; Quotient.mk σ.lam a) := <b>by</b></span>
+<span id="L457"><a href="#L457" aria-label="Line 457"></a>      <i>rw</i> [hStep3]</span>
+<span id="L458"><a href="#L458" aria-label="Line 458"></a>      <i>exact</i> FiniteDistribution.conditionalEntropy_eq_13 (FiniteDistribution.uniformOnAux σ.A') μ₂ hLocal6.2 (<b>fun</b> a =&gt; ρ &lt; ((s * (primeOrder q a - auxMap a) : ℤ) : ℝ))</span>
+<span id="L459"><a href="#L459" aria-label="Line 459"></a>        (<b>fun</b> a =&gt; Quotient.mk σ.lam a)</span>
+<span id="L460"><a href="#L460" aria-label="Line 460"></a>    <i>rw</i> [e₁, hStep3] at h</span>
+<span id="L461"><a href="#L461" aria-label="Line 461"></a>    <i>exact</i> h</span>
+<span id="L462"><a href="#L462" aria-label="Line 462"></a>  <b>have</b> hOne4 : ∀ (s : ℤ) (ρ : ℝ), s = 1 ∨ s = -1 → 0 &lt; ρ →</span>
+<span id="L463"><a href="#L463" aria-label="Line 463"></a>      μ₂.conditionalEntropy (<b>fun</b> p =&gt; ρ &lt; ((s * (primeOrder q p.2 - auxMap2 p.2) : ℤ) : ℝ)) (<b>fun</b> p =&gt; Quotient.mk σ.mu p.2) = 0 ∨</span>
+<span id="L464"><a href="#L464" aria-label="Line 464"></a>        ε * μ₂.conditionalEntropy (<b>fun</b> p =&gt; ρ &lt; ((s * (primeOrder q p.2 - auxMap2 p.2) : ℤ) : ℝ)) (<b>fun</b> p =&gt; Quotient.mk σ.mu p.2) &lt;</span>
+<span id="L465"><a href="#L465" aria-label="Line 465"></a>          ((FiniteDistribution.uniformOnAux σ.A').independentProduct μ₂).conditionalEntropy</span>
+<span id="L466"><a href="#L466" aria-label="Line 466"></a>            (<b>fun</b> ω =&gt; ρ &lt; ((s * (primeOrder q ω.2.2 - auxMap2 ω.2.2) : ℤ) : ℝ)) σ.quotientLamValue := <b>by</b></span>
+<span id="L467"><a href="#L467" aria-label="Line 467"></a>    <i>intro</i> s ρ _ _</span>
+<span id="L468"><a href="#L468" aria-label="Line 468"></a>    <b>have</b> h := PartitionState.tripleLaw_eq_2 hL hε hst hArg2 hArg3 <b>fun</b> c =&gt; ρ &lt; ((s * (primeOrder q c - auxMap2 c) : ℤ) : ℝ)</span>
+<span id="L469"><a href="#L469" aria-label="Line 469"></a>    <b>have</b> e₁ : (σ.tripleLaw B C).conditionalEntropy (<b>fun</b> ω =&gt; ρ &lt; ((s * (primeOrder q ω.2.2 - auxMap2 ω.2.2) : ℤ) : ℝ))</span>
+<span id="L470"><a href="#L470" aria-label="Line 470"></a>        (<b>fun</b> ω =&gt; Quotient.mk σ.mu ω.2.2) = μ₂.conditionalEntropy</span>
+<span id="L471"><a href="#L471" aria-label="Line 471"></a>          (<b>fun</b> p =&gt; ρ &lt; ((s * (primeOrder q p.2 - auxMap2 p.2) : ℤ) : ℝ)) (<b>fun</b> p =&gt; Quotient.mk σ.mu p.2) := <b>by</b></span>
+<span id="L472"><a href="#L472" aria-label="Line 472"></a>      <i>rw</i> [hStep3]</span>
+<span id="L473"><a href="#L473" aria-label="Line 473"></a>      <i>exact</i> FiniteDistribution.conditionalEntropy_eq_15 (FiniteDistribution.uniformOnAux σ.A') μ₂ hsA (<b>fun</b> p =&gt; ρ &lt; ((s * (primeOrder q p.2 - auxMap2 p.2) : ℤ) : ℝ))</span>
+<span id="L474"><a href="#L474" aria-label="Line 474"></a>        (<b>fun</b> p =&gt; Quotient.mk σ.mu p.2)</span>
+<span id="L475"><a href="#L475" aria-label="Line 475"></a>    <i>rw</i> [e₁, hStep3] at h</span>
+<span id="L476"><a href="#L476" aria-label="Line 476"></a>    <i>exact</i> h</span>
+<span id="L477"><a href="#L477" aria-label="Line 477"></a>  <i>rcases</i> hB (FiniteDistribution.uniformOnAux σ.A') μ₂ (<b>fun</b> a =&gt; primeOrder q a - auxMap a) (<b>fun</b> a =&gt; Quotient.mk σ.lam a)</span>
+<span id="L478"><a href="#L478" aria-label="Line 478"></a>      (<b>fun</b> p =&gt; primeOrder q p.2 - auxMap2 p.2) (<b>fun</b> p =&gt; Quotient.mk σ.mu p.2) σ.quotientLamValue (FiniteDistribution.uniformOnIsProbability_lemma hA) hLocal6</span>
+<span id="L479"><a href="#L479" aria-label="Line 479"></a>      hOne hOne2 hLocal9 hOne3 hOne4 <b>with</b> unfold_eq_zero | ⟨Δ, hΔ, hPart2, hPart3⟩</span>
+<span id="L480"><a href="#L480" aria-label="Line 480"></a>  · exfalso</span>
+<span id="L481"><a href="#L481" aria-label="Line 481"></a>    <b>have</b> hpos : ∀ ω ∈ ((FiniteDistribution.uniformOnAux σ.A').independentProduct μ₂).supp, 0 &lt; ((FiniteDistribution.uniformOnAux σ.A').independentProduct μ₂).w ω := <b>fun</b> ω _ =&gt;</span>
+<span id="L482"><a href="#L482" aria-label="Line 482"></a>      mul_pos (one_div_pos.2 (<b>by</b> exact_mod_cast hA.card_pos))</span>
+<span id="L483"><a href="#L483" aria-label="Line 483"></a>        (mul_pos (one_div_pos.2 (<b>by</b> exact_mod_cast hArg2.card_pos)) (one_div_pos.2 (<b>by</b> exact_mod_cast hArg3.card_pos)))</span>
+<span id="L484"><a href="#L484" aria-label="Line 484"></a>    <b>have</b> hContraHyp_3 := FiniteDistribution.supp_mem (FiniteDistribution.independentProduct_lemma (FiniteDistribution.uniformOnIsProbability_lemma hA) hLocal6) hpos unfold_eq_zero</span>
+<span id="L485"><a href="#L485" aria-label="Line 485"></a>    <i>obtain</i> ⟨b, hb⟩ := hArg2</span>
+<span id="L486"><a href="#L486" aria-label="Line 486"></a>    <i>obtain</i> ⟨c₀, hc₀⟩ := hArg3</span>
+<span id="L487"><a href="#L487" aria-label="Line 487"></a>    <i>obtain</i> ⟨a₀, ha₀⟩ := hA</span>
+<span id="L488"><a href="#L488" aria-label="Line 488"></a>    <b>have</b> hMem : ∀ a ∈ σ.A', primeOrder q a = auxMap a := <b>fun</b> a ha =&gt; <b>by</b></span>
+<span id="L489"><a href="#L489" aria-label="Line 489"></a>      <b>have</b> h : primeOrder q a - auxMap a = 0 :=</span>
+<span id="L490"><a href="#L490" aria-label="Line 490"></a>        (hContraHyp_3 (a, b, c₀) (<b>show</b> (a, b, c₀) ∈ σ.A' ×ˢ (B ×ˢ C) <b>from</b> mem_product.2 ⟨ha, mem_product.2 ⟨hb, hc₀⟩⟩)).1</span>
+<span id="L491"><a href="#L491" aria-label="Line 491"></a>      <i>omega</i></span>
+<span id="L492"><a href="#L492" aria-label="Line 492"></a>    <b>have</b> hMem2 : ∀ c ∈ C, primeOrder q c = auxMap2 c := <b>fun</b> c hc =&gt; <b>by</b></span>
+<span id="L493"><a href="#L493" aria-label="Line 493"></a>      <b>have</b> h : primeOrder q c - auxMap2 c = 0 :=</span>
+<span id="L494"><a href="#L494" aria-label="Line 494"></a>        (hContraHyp_3 (a₀, b, c) (<b>show</b> (a₀, b, c) ∈ σ.A' ×ˢ (B ×ˢ C) <b>from</b> mem_product.2 ⟨ha₀, mem_product.2 ⟨hb, hc⟩⟩)).2</span>
+<span id="L495"><a href="#L495" aria-label="Line 495"></a>      <i>omega</i></span>
+<span id="L496"><a href="#L496" aria-label="Line 496"></a>    <i>simp</i> only [PartitionState.primeOrderFilterValue, mem_filter] at hq</span>
+<span id="L497"><a href="#L497" aria-label="Line 497"></a>    <i>rcases</i> hq.2 <b>with</b> h | h</span>
+<span id="L498"><a href="#L498" aria-label="Line 498"></a>    · <i>exact</i> h <b>fun</b> a ha a' ha' hr =&gt; <b>by</b></span>
+<span id="L499"><a href="#L499" aria-label="Line 499"></a>        <i>rw</i> [hMem a ha, hMem a' ha']</span>
+<span id="L500"><a href="#L500" aria-label="Line 500"></a>        <i>exact</i> filter_eq_5 σ.A' σ.lam (primeOrder q) hr</span>
+<span id="L501"><a href="#L501" aria-label="Line 501"></a>    · <i>exact</i> h <b>fun</b> c hc c' hc' hr =&gt; <b>by</b></span>
+<span id="L502"><a href="#L502" aria-label="Line 502"></a>        <i>rw</i> [hMem2 c hc, hMem2 c' hc']</span>
+<span id="L503"><a href="#L503" aria-label="Line 503"></a>        <i>exact</i> filter_eq_5 C σ.mu (primeOrder q) hr</span>
+<span id="L504"><a href="#L504" aria-label="Line 504"></a>  · <i>refine</i> ⟨Δ, auxMap2, hΔ, <b>fun</b> c _ c' _ h =&gt; filter_eq_5 C σ.mu (primeOrder q) h, ?_, ?_⟩</span>
+<span id="L505"><a href="#L505" aria-label="Line 505"></a>    · <b>have</b> e : (σ.tripleLaw B C).expectation (<b>fun</b> ω =&gt; |(primeOrder q ω.2.2 : ℝ) - (auxMap2 ω.2.2 : ℝ)|) =</span>
+<span id="L506"><a href="#L506" aria-label="Line 506"></a>          μ₂.expectation <b>fun</b> p =&gt; |((primeOrder q p.2 - auxMap2 p.2 : ℤ) : ℝ)| := <b>by</b></span>
+<span id="L507"><a href="#L507" aria-label="Line 507"></a>        <i>rw</i> [hStep3]</span>
+<span id="L508"><a href="#L508" aria-label="Line 508"></a>        <i>refine</i> (FiniteDistribution.expectation_eq (FiniteDistribution.uniformOnAux σ.A') μ₂ hsA <b>fun</b> p =&gt; |(primeOrder q p.2 : ℝ) - (auxMap2 p.2 : ℝ)|).trans ?_</span>
+<span id="L509"><a href="#L509" aria-label="Line 509"></a>        push_cast</span>
+<span id="L510"><a href="#L510" aria-label="Line 510"></a>        <i>rfl</i></span>
+<span id="L511"><a href="#L511" aria-label="Line 511"></a>      <b>have</b> hNonneg : 0 ≤ (FiniteDistribution.uniformOnAux σ.A').expectation <b>fun</b> a =&gt; |((primeOrder q a - auxMap a : ℤ) : ℝ)| :=</span>
+<span id="L512"><a href="#L512" aria-label="Line 512"></a>        FiniteDistribution.expectation_nonneg (FiniteDistribution.uniformOnIsProbability_lemma hA) <b>fun</b> _ =&gt; abs_nonneg _</span>
+<span id="L513"><a href="#L513" aria-label="Line 513"></a>      <b>have</b> hLocal10 : (FiniteDistribution.uniformOnAux σ.A').expectation (<b>fun</b> a =&gt; |((primeOrder q a - auxMap a : ℤ) : ℝ)|) +</span>
+<span id="L514"><a href="#L514" aria-label="Line 514"></a>          μ₂.expectation (<b>fun</b> p =&gt; |((primeOrder q p.2 - auxMap2 p.2 : ℤ) : ℝ)|) ≤ K₁ * Δ := hPart3</span>
+<span id="L515"><a href="#L515" aria-label="Line 515"></a>      <i>rw</i> [e]</span>
+<span id="L516"><a href="#L516" aria-label="Line 516"></a>      <i>linarith</i></span>
+<span id="L517"><a href="#L517" aria-label="Line 517"></a>    · <i>rw</i> [hStep3]</span>
+<span id="L518"><a href="#L518" aria-label="Line 518"></a>      <i>refine</i> hPart2.trans (le_of_eq (FiniteDistribution.probability_eq_50 _ <b>fun</b> p hp =&gt; ?_))</span>
+<span id="L519"><a href="#L519" aria-label="Line 519"></a>      <b>have</b> hw : σ.quotientLamValue p.1 = σ.quotientLamValue p.2 := <b>by</b> <i>simp</i> only [FiniteDistribution.conditionalCopy, mem_filter] at hp; <i>exact</i> hp.2</span>
+<span id="L520"><a href="#L520" aria-label="Line 520"></a>      <b>have</b> hm : auxMap2 p.1.2.2 = auxMap2 p.2.2.2 :=</span>
+<span id="L521"><a href="#L521" aria-label="Line 521"></a>        filter_eq_5 C σ.mu (primeOrder q) (Quotient.exact (congrArg (<b>fun</b> w =&gt; w.2.2) hw))</span>
+<span id="L522"><a href="#L522" aria-label="Line 522"></a>      <b>show</b> (Δ : ℤ) ≤ |primeOrder q p.1.2.2 - auxMap2 p.1.2.2 - (primeOrder q p.2.2.2 - auxMap2 p.2.2.2)| ↔ _</span>
+<span id="L523"><a href="#L523" aria-label="Line 523"></a>      <i>rw</i> [hm, sub_sub_sub_cancel_right]</span>
+<span id="L524"><a href="#L524" aria-label="Line 524"></a></span>
+<span id="L525"><a href="#L525" aria-label="Line 525"></a><b>end</b> Corollaries.SumProduct.ExplicitConstantsForm</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M11166 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>258 lines</span></div>
+<h1>P.M11166</h1>
+<div class="lean-file"><details class="lean-outline"><summary>30 declarations</summary><ul><li><a href="#L19"><span>19</span>filteredMatrix_lemma_2</a></li><li><a href="#L22"><span>22</span>filteredMatrix_eq_8</a></li><li><a href="#L41"><span>41</span>filteredMatrixValue</a></li><li><a href="#L43"><span>43</span>filteredMatrixValue_eq_6</a></li><li><a href="#L45"><span>45</span>move_eq_11</a></li><li><a href="#L54"><span>54</span>filteredMatrixValue_eq_3</a></li><li><a href="#L65"><span>65</span>integratedRelativeDimensionField</a></li><li><a href="#L75"><span>75</span>shiftedLatticePoint_eq_19</a></li><li><a href="#L82"><span>82</span>shiftedLatticePoint_nonneg</a></li><li><a href="#L83"><span>83</span>shiftedLatticePoint_lemma_4</a></li><li><a href="#L84"><span>84</span>shiftedLatticePoint_eq_12</a></li><li><a href="#L92"><span>92</span>hCube</a></li><li><a href="#L95"><span>95</span>universalIndexBiUnionValue_2</a></li><li><a href="#L97"><span>97</span>universalIndexImage_lemma</a></li><li><a href="#L102"><span>102</span>universalIndexDisjoint_lemma_2</a></li><li><a href="#L106"><span>106</span>insert_eq_12</a></li><li><a href="#L109"><span>109</span>update_eq_16</a></li><li><a href="#L119"><span>119</span>isSupportedOn_lemma_12</a></li><li><a href="#L125"><span>125</span>filteredMatrixValue_eq_5</a></li><li><a href="#L131"><span>131</span>univUpdate_eq</a></li><li><a href="#L142"><span>142</span>filteredMatrix_eq_12</a></li><li><a href="#L150"><span>150</span>gaussianExcessDist_eq</a></li><li><a href="#L156"><span>156</span>dist_lemma_12</a></li><li><a href="#L166"><span>166</span>ioiIntegrableOn_eq_2</a></li><li><a href="#L169"><span>169</span>dist_lemma_8</a></li><li><a href="#L186"><span>186</span>log_le_71</a></li><li><a href="#L194"><span>194</span>filteredMatrixValue_le_2</a></li><li><a href="#L207"><span>207</span>exists_partitionFiltration_4</a></li><li><a href="#L217"><span>217</span>ioi_le_3</a></li><li><a href="#L244"><span>244</span>filteredMatrix_eq_6</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M02596.html" title="Open imported module">P.M02596</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>public</b> <b>import</b> <a href="M04161.html" title="Open imported module">P.M04161</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>import</b> <a href="M00392.html" title="Open imported module">P.M00392</a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> MeasureTheory Filter Topology Set</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> <b>scoped</b> BigOperators</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>namespace</b> EntropyGeometry.FilteredMatrixLemmas</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>open</b> MetricCone HadamardSpace</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>set_option</b> warn.classDefReducibility false</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>section</b> LogFilterLaws</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>variable</b> {N : <b>Type</b>} [Alphabet N] {Q : PartitionFiltration N → <b>Prop</b>} {f : MatrixFunctional N} {x x' : PartitionFiltration N}</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>theorem</b> <a href="../../graph/index.html#9307" title="Show dependencies">filteredMatrix_lemma_2</a> (hx : Q x) (hx' : Q x') (ϑ : ℝ) : (FilteredMatrix.pairMatrix x x' ϑ).IsAdmissible Q :=</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  ⟨<b>fun</b> b =&gt; <b>by</b> <i>cases</i> b; <i>exacts</i> [hx, hx'], <b>fun</b> _ =&gt; ⟨true, <b>fun</b> _ =&gt; <i>rfl</i>⟩⟩</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>theorem</b> <a href="../../graph/index.html#9308" title="Show dependencies">filteredMatrix_eq_8</a> (h : MatrixFunctionalLaws Q f) (hx : Q x) (hx' : Q x') (ϑ : ℝ) :</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    f (FilteredMatrix.pairMatrix x x' ϑ) = ϑ + f (FilteredMatrix.pairMatrix x' x (-ϑ)) := <b>by</b></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <b>have</b> le : ∀ {x x' : PartitionFiltration N}, Q x → Q x' → ∀ ϑ, f (FilteredMatrix.pairMatrix x x' ϑ) ≤ ϑ + f (FilteredMatrix.pairMatrix x' x (-ϑ)) :=</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    <b>fun</b> {x x'} hx hx' ϑ =&gt; <b>by</b></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>      <b>have</b> hGiven := filteredMatrix_lemma_2 hx' hx (-ϑ)</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>      <b>have</b> raise := h.raise _ ϑ hGiven</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>      <i>rw</i> [Fintype.card_unit, Nat.cast_one, one_mul, add_comm] at raise</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>      <i>rw</i> [← raise]</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>      <i>refine</i> h.mono _ _ 1 1 (Matrix.of <b>fun</b> b b' =&gt; <b>if</b> b = b' <b>then</b> 0 <b>else</b> 1) ⟨hGiven.1, hGiven.2⟩ (filteredMatrix_lemma_2 hx hx' ϑ)</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>        (Matrix.one_mul 1) (Matrix.one_mul 1) ?_ ?_</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>      · <i>ext</i> _ b</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>        <i>rw</i> [Matrix.one_mul, Matrix.mul_apply]</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>        <i>cases</i> b &lt;;&gt; <i>simp</i> [FilteredMatrix.pairMatrix, FilteredMatrix.replaceShifts]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>      · <i>rintro</i> (_ | _) (_ | _) &lt;;&gt; <i>simp</i> [FilteredMatrix.pairMatrix, FilteredMatrix.replaceShifts]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>have</b> back := le hx' hx (-ϑ)</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>rw</i> [neg_neg] at back</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>linarith</i> [le hx hx' ϑ]</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a><b>variable</b> (f x x') <b>in</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a><b>def</b> <a href="../../graph/index.html#9309" title="Show dependencies">filteredMatrixValue</a> (ϑ : ℝ) : ℝ := (f (FilteredMatrix.pairMatrix x x' ϑ) - ϑ) + (f (FilteredMatrix.pairMatrix x' x ϑ) - ϑ)</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a><b>theorem</b> <a href="../../graph/index.html#9310" title="Show dependencies">filteredMatrixValue_eq_6</a> : filteredMatrixValue f x x' = filteredMatrixValue f x' x := <i>funext</i> <b>fun</b> _ =&gt; add_comm _ _</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a><b>theorem</b> <a href="../../graph/index.html#9311" title="Show dependencies">move_eq_11</a> (h : MatrixFunctionalLaws Q f) (hx : Q x) (hx' : Q x') {g : Equiv.Perm (SampleSpace N)} (hg : IsFiniteRenaming g) :</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    filteredMatrixValue f (x.move g) (x'.move g) = filteredMatrixValue f x x' := <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <b>have</b> e : ∀ {x x' : PartitionFiltration N}, Q x → Q x' → ∀ ϑ, f (FilteredMatrix.pairMatrix (x.move g) (x'.move g) ϑ) = f (FilteredMatrix.pairMatrix x x' ϑ) :=</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <b>fun</b> hx hx' ϑ =&gt; <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      <i>rw</i> [← h.move _ g (filteredMatrix_lemma_2 hx hx' ϑ) hg]</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      <i>simp</i> only [FilteredMatrix.pairMatrix, FilteredMatrix.mapFiltrations, apply_ite (PartitionFiltration.move g)]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>funext</i> ϑ</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>rw</i> [filteredMatrixValue, e hx hx', e hx' hx, filteredMatrixValue]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a><b>theorem</b> <a href="../../graph/index.html#9312" title="Show dependencies">filteredMatrixValue_eq_3</a> (h : MatrixFunctionalLaws Q f) (hx : Q x) (hx' : Q x') {I I' : Finset N} (hI : x.IsSupportedOn I) (hI' : x'.IsSupportedOn I)</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    {w : PartitionFiltration N} (hw : Q w) (hw' : w.IsSupportedOn I') (hd : Disjoint I I') : filteredMatrixValue f (x.add w) (x'.add w) = filteredMatrixValue f x x' := <b>by</b></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> e : ∀ {x x' : PartitionFiltration N}, Q x → Q x' → x.IsSupportedOn I → x'.IsSupportedOn I → ∀ ϑ,</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      f (FilteredMatrix.pairMatrix (x.add w) (x'.add w) ϑ) = f (FilteredMatrix.pairMatrix x x' ϑ) := <b>fun</b> hx hx' hI hI' ϑ =&gt; <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    <i>rw</i> [← h.context _ I I' w (filteredMatrix_lemma_2 hx hx' ϑ) (<b>fun</b> b =&gt; <b>by</b> <i>cases</i> b; <i>exacts</i> [hI, hI']) hw hw' hd]</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <i>simp</i> only [FilteredMatrix.pairMatrix, FilteredMatrix.mapFiltrations, apply_ite <b>fun</b> y : PartitionFiltration N =&gt; y.add w]</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>funext</i> ϑ</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <i>rw</i> [filteredMatrixValue, e hx hx' hI hI', e hx' hx hI' hI, filteredMatrixValue]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>variable</b> [DecidableEq N]</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a><b>theorem</b> <a href="../../graph/index.html#9313" title="Show dependencies">integratedRelativeDimensionField</a> (R : PartitionFiltrationLaws_2 Q f) (h : MatrixFunctionalLaws Q f) (hx : Q x) (hx' : Q x') {n n' : R.T.X} (hn : n.pt.1 = R.U x)</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    (hn' : n'.pt.1 = R.U x') (ϑ : ℝ) : ShiftedLatticePoint.integratedRelativeDimension n n' ϑ = f (FilteredMatrix.pairMatrix x x' ϑ) - ϑ := <b>by</b></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <b>have</b> shift : (ShiftedValuedLattice.shift ϑ n'.pt).1 = R.T.kroneckerPower (-ϑ) n'.pt.1 := <b>by</b></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <i>rw</i> [R.T.contract_eq_shift_neg, neg_neg]</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <i>rfl</i></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>have</b> idx := LatticeClosureSystem.degreeToShiftedDimensionSystem_eq n.pt.2 (n.pt ⊓ ShiftedValuedLattice.shift ϑ n'.pt).2</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>rw</i> [LatticeClosureSystem.relToRealValue, Sublattice.coe_inf, R.T.relField_5, R.T.rel_eq_zero inf_le_left, ENNReal.toReal_zero, sub_zero] at idx</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>rw</i> [← R.kroneckerPower_eq_11 hx hx' h, ← hn, ← hn', ← shift, idx]</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>rfl</i></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a><b>theorem</b> <a href="../../graph/index.html#9314" title="Show dependencies">shiftedLatticePoint_eq_19</a> (R : PartitionFiltrationLaws_2 Q f) (h : MatrixFunctionalLaws Q f) (hx : Q x) (hx' : Q x') {n n' : R.T.X} (hn : n.pt.1 = R.U x)</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    (hn' : n'.pt.1 = R.U x') : filteredMatrixValue f x x' = <b>fun</b> ϑ =&gt; ShiftedLatticePoint.integratedRelativeDimension n n' ϑ + ShiftedLatticePoint.integratedRelativeDimension n' n ϑ :=</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <i>funext</i> <b>fun</b> ϑ =&gt; <b>by</b> <i>rw</i> [integratedRelativeDimensionField R h hx hx' hn hn', integratedRelativeDimensionField R h hx' hx hn' hn, filteredMatrixValue]</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a><b>end</b> LogFilterLaws</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a><b>section</b> OfRealRelLaws</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a><b>variable</b> {L : <b>Type</b>*} [Lattice L] [ShiftedValuedLattice L] (F G : ShiftedLatticePoint L)</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a><b>theorem</b> <a href="../../graph/index.html#9315" title="Show dependencies">shiftedLatticePoint_nonneg</a> (r : ℝ) : 0 ≤ ShiftedLatticePoint.integratedRelativeDimension F G r := LatticeValuation.rel_nonneg _ _</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a><b>theorem</b> <a href="../../graph/index.html#9316" title="Show dependencies">shiftedLatticePoint_lemma_4</a> : Antitone (ShiftedLatticePoint.integratedRelativeDimension F G) := <b>fun</b> _ _ h =&gt; LatticeValuation.rel_le _ (G.shiftedValuedLattice_lemma h)</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a><b>theorem</b> <a href="../../graph/index.html#9317" title="Show dependencies">shiftedLatticePoint_eq_12</a> : dist F G ^ 2 = 2 * ∫ r <b>in</b> Ioi (0 : ℝ), (ShiftedLatticePoint.integratedRelativeDimension F G r + ShiftedLatticePoint.integratedRelativeDimension G F r) :=</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  Real.sq_sqrt (mul_nonneg zero_le_two (integral_nonneg <b>fun</b> r =&gt; add_nonneg (shiftedLatticePoint_nonneg F G r) (shiftedLatticePoint_nonneg G F r)))</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a><b>end</b> OfRealRelLaws</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a><b>section</b> Cube</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a><b>variable</b> {q : ℕ} {I : Finset UniversalIndex} {x : Bool → PartitionFiltration UniversalIndex}</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a><b>variable</b> (x) <b>in</b></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a><b>def</b> <a href="../../graph/index.html#9318" title="Show dependencies">hCube</a> (A : Finset (Fin q)) (s : Fin q → Bool) : PartitionFiltration UniversalIndex := PartitionFiltration.partitionFiltrationValue_6 A <b>fun</b> i =&gt; (x (s i)).isSupportedOn_lemma_3 i</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a><b>variable</b> (I) <b>in</b></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a><b>def</b> <a href="../../graph/index.html#9319" title="Show dependencies">universalIndexBiUnionValue_2</a> (A : Finset (Fin q)) : Finset UniversalIndex := A.biUnion <b>fun</b> i =&gt; I.image (UniversalIndex.pairValue i)</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#9320" title="Show dependencies">universalIndexImage_lemma</a> {i j : Fin q} (h : i ≠ j) : Disjoint (I.image (UniversalIndex.pairValue i)) (I.image (UniversalIndex.pairValue j)) := <b>by</b></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <i>simp</i> only [Finset.disjoint_left, Finset.mem_image]</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>rintro</i> _ ⟨n, -, <i>rfl</i>⟩ ⟨n', -, e⟩</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>exact</i> h (Fin.ext (UniversalIndex.universalIndex_eq e).1).symm</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a><b>theorem</b> <a href="../../graph/index.html#9321" title="Show dependencies">universalIndexDisjoint_lemma_2</a> {A : Finset (Fin q)} {i : Fin q} (h : i ∉ A) :</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    Disjoint (I.image (UniversalIndex.pairValue i)) (universalIndexBiUnionValue_2 I A) :=</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  (Finset.disjoint_biUnion_right _ _ _).2 <b>fun</b> _ hj =&gt; universalIndexImage_lemma <b>fun</b> e =&gt; h (e ▸ hj)</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a><b>theorem</b> <a href="../../graph/index.html#9322" title="Show dependencies">insert_eq_12</a> (A : Finset (Fin q)) (i : Fin q) (s : Fin q → Bool) :</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    hCube x (insert i A) s = ((x (s i)).isSupportedOn_lemma_3 i).add (hCube x A s) := PartitionFiltration.insert_eq_2 A i _</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a><b>theorem</b> <a href="../../graph/index.html#9323" title="Show dependencies">update_eq_16</a> {A : Finset (Fin q)} {i : Fin q} (h : i ∉ A) (s : Fin q → Bool) (b : Bool) :</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    hCube x A (Function.update s i b) = hCube x A s := <b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <b>have</b> e : ∀ t, ∀ j ∈ A, (x (Function.update s i b j)).isSupportedOn_lemma_3 j t = (x (s j)).isSupportedOn_lemma_3 j t := <b>fun</b> t j hj =&gt; <b>by</b></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <i>rw</i> [Function.update_of_ne (ne_of_mem_of_not_mem hj h)]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <i>funext</i> t</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <i>simp</i> only [hCube, PartitionFiltration.partitionFiltrationValue_6, Finset.sup_congr <i>rfl</i> (e t), Finset.inf_congr <i>rfl</i> (e t)]</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a><b>variable</b> (hx : ∀ b, (x b).IsSupportedOn I)</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>include hx</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a><b>theorem</b> <a href="../../graph/index.html#9324" title="Show dependencies">isSupportedOn_lemma_12</a> (A : Finset (Fin q)) (s : Fin q → Bool) : (hCube x A s).IsSupportedOn (universalIndexBiUnionValue_2 I A) :=</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  PartitionFiltration.isSupportedOnBiUnion_lemma A _ _ (<b>fun</b> _ _ =&gt; (hx _).isSupportedOn_lemma_3 _) <b>fun</b> _ _ _ _ =&gt; universalIndexImage_lemma</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a><b>variable</b> {f : MatrixFunctional UniversalIndex} (h : MatrixFunctionalLaws PartitionFiltration.IsAdmissible_2 f)</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>include h</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a><b>theorem</b> <a href="../../graph/index.html#9325" title="Show dependencies">filteredMatrixValue_eq_5</a> (c : ℕ) (b : Bool) : filteredMatrixValue f ((x b).isSupportedOn_lemma_3 c) ((x !b).isSupportedOn_lemma_3 c) = filteredMatrixValue f (x true) (x false) := <b>by</b></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <i>obtain</i> ⟨g, -, -, hg⟩ := exists_universalIndex c I</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>rw</i> [hg _ (hx _), hg _ (hx _), move_eq_11 h ⟨I, hx _⟩ ⟨I, hx _⟩ g.2]</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <i>cases</i> b</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <i>exacts</i> [filteredMatrixValue_eq_6, <i>rfl</i>]</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a><b>theorem</b> <a href="../../graph/index.html#9326" title="Show dependencies">univUpdate_eq</a> (s : Fin q → Bool) (i : Fin q) :</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    filteredMatrixValue f (hCube x Finset.univ s) (hCube x Finset.univ (Function.update s i !s i)) = filteredMatrixValue f (x true) (x false) := <b>by</b></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <b>have</b> out := Finset.notMem_erase i Finset.univ</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <i>rw</i> [← Finset.insert_erase (Finset.mem_univ i), insert_eq_12, insert_eq_12, update_eq_16 out, Function.update_self,</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    filteredMatrixValue_eq_3 h ⟨_, (hx _).isSupportedOn_lemma_3 _⟩ ⟨_, (hx _).isSupportedOn_lemma_3 _⟩ ((hx _).isSupportedOn_lemma_3 _) ((hx _).isSupportedOn_lemma_3 _) ⟨_, isSupportedOn_lemma_12 hx _ s⟩</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>      (isSupportedOn_lemma_12 hx _ s) (universalIndexDisjoint_lemma_2 out), filteredMatrixValue_eq_5 hx h]</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a><b>end</b> Cube</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a><b>section</b> Zero</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a><b>variable</b> (Z : IsAdmissibleData) {x x' : PartitionFiltration UniversalIndex}</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a><b>theorem</b> <a href="../../graph/index.html#9327" title="Show dependencies">filteredMatrix_eq_12</a> (hx : x.IsAdmissible_2) (hx' : x'.IsAdmissible_2) (ϑ : ℝ) :</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    Z.J (FilteredMatrix.pairMatrix x x' ϑ) = ϑ + gaussianExcess (dist (Z.F x) (Z.F x')) ϑ := <b>by</b></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <i>obtain</i> ⟨p, q, r, h⟩ := Z.normal x x' hx hx'</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <b>have</b> law : L2Filtration.jointSpectralMeasure (Z.F x) (Z.F x') = gaussianRealValue p q r :=</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    L2Filtration.jointSpectralMeasure_eq _ _ <b>fun</b> a b =&gt; (ici_eq p q r a b).trans (h a b).symm</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <i>rw</i> [Z.rep.filteredMatrix_eq_4 partitionFiltration_implies Z.model hx hx', law, gaussianExcessMax_eq]</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  <i>rw</i> [L2Filtration.dist_sq_eq_integral, law, gaussianRealValue_eq]</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a><b>theorem</b> <a href="../../graph/index.html#9328" title="Show dependencies">gaussianExcessDist_eq</a> (hx : x.IsAdmissible_2) (hx' : x'.IsAdmissible_2) :</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    filteredMatrixValue Z.J x x' = <b>fun</b> ϑ =&gt; 2 * gaussianExcess (dist (Z.F x) (Z.F x')) ϑ := <b>by</b></span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <i>funext</i> ϑ</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>rw</i> [filteredMatrixValue, filteredMatrix_eq_12 Z hx hx', filteredMatrix_eq_12 Z hx' hx, dist_comm (Z.F x')]</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <i>ring</i></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a></span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a><b>theorem</b> <a href="../../graph/index.html#9329" title="Show dependencies">dist_lemma_12</a> {I I' : Finset UniversalIndex} {y y' : PartitionFiltration UniversalIndex} (hx : x.IsSupportedOn I) (hx' : x'.IsSupportedOn I) (hy : y.IsSupportedOn I')</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    (hy' : y'.IsSupportedOn I') (hd : Disjoint I I') : dist (Z.F (x.add y)) (Z.F (x'.add y')) ^ 2 =</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>      dist (Z.F x) (Z.F x') ^ 2 + dist (Z.F y) (Z.F y') ^ 2 := <b>by</b></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <b>have</b> step : ∀ {A : Finset UniversalIndex} {z : PartitionFiltration UniversalIndex}, z.IsSupportedOn A → ∀ a,</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      SubmoduleSystem.IsGenerated (filtrationSteps PartitionFiltration.IsAdmissible_2 Z.F A) Unit ((Z.F z).step a) := <b>fun</b> hz a =&gt; .gen ⟨_, a, ⟨_, hz⟩, hz, <i>rfl</i>⟩</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  <i>rw</i> [Z.add _ _ _ _ hx hy hd, Z.add _ _ _ _ hx' hy' hd]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  <i>exact</i> FiniteDimensionSystem.Indep.dist_eq_6 (Z.prod.submoduleSystem_lemma hd) (SubmoduleSystem.submoduleSystem_holds _) (SubmoduleSystem.submoduleSystem_holds _) Z.rep.mass (step hx) (step hy)</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    (step hx') (step hy') ((Z.rep.degreeConeNorm_eq partitionFiltration_implies Z.model ⟨I, hx⟩).1.trans</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>      (Z.rep.degreeConeNorm_eq partitionFiltration_implies Z.model ⟨I, hx'⟩).1.symm)</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a><b>theorem</b> <a href="../../graph/index.html#9330" title="Show dependencies">ioiIntegrableOn_eq_2</a> (hx : x.IsAdmissible_2) (hx' : x'.IsAdmissible_2) : IntegrableOn (filteredMatrixValue Z.J x x') (Ioi 0) ∧</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    dist (Z.F x) (Z.F x') ^ 2 = 2 * ∫ ϑ <b>in</b> Ioi 0, filteredMatrixValue Z.J x x' ϑ := Z.rep.filteredMatrix_eq_2 partitionFiltration_implies Z.model hx hx'</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a></span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a><b>theorem</b> <a href="../../graph/index.html#9331" title="Show dependencies">dist_lemma_8</a> {q : ℕ} {I : Finset UniversalIndex} {x : Bool → PartitionFiltration UniversalIndex} (hx : ∀ b, (x b).IsSupportedOn I) (A : Finset (Fin q))</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    (s : Fin q → Bool) : dist (Z.F (hCube x A s)) (Z.F (hCube x A <b>fun</b> i =&gt; !s i)) ^ 2 =</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>      A.card * dist (Z.F (x true)) (Z.F (x false)) ^ 2 := <b>by</b></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <i>induction</i> A using Finset.induction_on <b>with</b></span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  | empty =&gt; <i>simp</i> [hCube, PartitionFiltration.trivialFiltration_eq_2]</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  | insert i A hi ih =&gt;</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    <i>rw</i> [insert_eq_12, insert_eq_12, dist_lemma_12 Z ((hx _).isSupportedOn_lemma_3 _) ((hx _).isSupportedOn_lemma_3 _) (isSupportedOn_lemma_12 hx _ _) (isSupportedOn_lemma_12 hx _ _)</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>      (universalIndexDisjoint_lemma_2 hi), ih, (ioiIntegrableOn_eq_2 Z ⟨_, (hx _).isSupportedOn_lemma_3 _⟩ ⟨_, (hx _).isSupportedOn_lemma_3 _⟩).2,</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>      filteredMatrixValue_eq_5 hx Z.model.matrixFunctionalLaws_holds, ← (ioiIntegrableOn_eq_2 Z ⟨_, hx _⟩ ⟨_, hx _⟩).2, Finset.card_insert_of_notMem hi]</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    push_cast</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    <i>ring</i></span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a><b>end</b> Zero</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a></span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a><b>section</b> Prime</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a><b>variable</b> (Z : IsAdmissibleData) {ℓ : ℕ} (hℓ : ℓ.Prime) {x x' : PartitionFiltration UniversalIndex}</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>include hℓ</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a></span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a><b>theorem</b> <a href="../../graph/index.html#9332" title="Show dependencies">log_le_71</a> {ρ κ : <b>Type</b>} [Fintype ρ] [DecidableEq ρ] [Fintype κ] {s : FilteredMatrix UniversalIndex ρ κ}</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    (hs : s.IsAdmissible PartitionFiltration.IsAdmissible_2) {C : ℝ} (hC : ∀ sh w, IsTransportPlan s.v sh w → entropyCost s.v w ≤ C) :</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    Real.log ℓ * (Z.J s - Z.Δ ℓ s) ≤ C := <b>by</b></span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>  <i>refine</i> le_of_forall_pos_le_add <b>fun</b> ε hε =&gt; ?_</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>  <i>obtain</i> ⟨sh, w, -, hw, le⟩ := Z.model.localGlobalInequalities_holds.star s hs {ℓ} (<b>by</b> <i>simpa</i> using hℓ) ε hε</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>  <i>rw</i> [Finset.sum_singleton] at le</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>  <i>exact</i> le.trans (add_le_add (hC sh w hw) le_rfl)</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a></span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a><b>theorem</b> <a href="../../graph/index.html#9333" title="Show dependencies">filteredMatrixValue_le_2</a> (hx : x.IsAdmissible_2) (hx' : x'.IsAdmissible_2) (ϑ : ℝ) : filteredMatrixValue Z.J x x' ϑ - 2 ≤ filteredMatrixValue (Z.Δ ℓ) x x' ϑ := <b>by</b></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  <b>have</b> one : ∀ {x x' : PartitionFiltration UniversalIndex}, x.IsAdmissible_2 → x'.IsAdmissible_2 → Z.J (FilteredMatrix.pairMatrix x x' ϑ) - Z.Δ ℓ (FilteredMatrix.pairMatrix x x' ϑ) ≤ 1 :=</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <b>fun</b> hx hx' =&gt; <b>by</b></span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>      <b>have</b> two : (2 : ℝ) ≤ ℓ := <b>by</b> exact_mod_cast hℓ.two_le</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>      <i>refine</i> le_of_mul_le_mul_left ?_ (Real.log_pos (one_lt_two.trans_le two))</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>      <i>rw</i> [mul_one]</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>      <i>exact</i> (log_le_71 Z hℓ (filteredMatrix_lemma_2 hx hx' ϑ) <b>fun</b> _ _ =&gt; entropyCostUnit_le).trans (Real.log_le_log two_pos two)</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>  <i>rw</i> [filteredMatrixValue, filteredMatrixValue]</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>  <i>linarith</i> [one hx hx', one hx' hx]</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a></span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a><b>variable</b> (R : PartitionFiltrationLaws_2 PartitionFiltration.IsAdmissible_2 (Z.Δ ℓ))</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>include R</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a></span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a><b>theorem</b> <a href="../../graph/index.html#9334" title="Show dependencies">exists_partitionFiltration_4</a> : ∃ n : {x : PartitionFiltration UniversalIndex // x.IsAdmissible_2} → R.T.X, ∀ x x', IntegrableOn (filteredMatrixValue (Z.Δ ℓ) x.1 x'.1) (Ioi 0) ∧</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    Antitone (filteredMatrixValue (Z.Δ ℓ) x.1 x'.1) ∧ (∀ ϑ, 0 ≤ filteredMatrixValue (Z.Δ ℓ) x.1 x'.1 ϑ) ∧</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>      dist (n x) (n x') ^ 2 = 2 * ∫ ϑ <b>in</b> Ioi 0, filteredMatrixValue (Z.Δ ℓ) x.1 x'.1 ϑ := <b>by</b></span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  <b>have</b> hf := Z.model.matrixFunctionalLawsLaws_holds hℓ</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  choose n hn _ using <b>fun</b> x : {x : PartitionFiltration UniversalIndex // x.IsAdmissible_2} =&gt; R.exists_degreeToShiftedDimensionSystem_2 partitionFiltration_implies Z.model hf x.2</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  <i>refine</i> ⟨n, <b>fun</b> x x' =&gt; ?_⟩</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  <i>rw</i> [shiftedLatticePoint_eq_19 R hf.matrixFunctionalLaws_holds x.2 x'.2 (hn x) (hn x')]</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <i>exact</i> ⟨(ShiftedLatticePoint.integratedRelativeDimension_lemma _ _).add (ShiftedLatticePoint.integratedRelativeDimension_lemma _ _), (shiftedLatticePoint_lemma_4 _ _).add (shiftedLatticePoint_lemma_4 _ _),</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    <b>fun</b> _ =&gt; add_nonneg (shiftedLatticePoint_nonneg _ _ _) (shiftedLatticePoint_nonneg _ _ _), shiftedLatticePoint_eq_12 _ _⟩</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a></span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a><b>theorem</b> <a href="../../graph/index.html#9335" title="Show dependencies">ioi_le_3</a> {I : Finset UniversalIndex} {x : Bool → PartitionFiltration UniversalIndex} (hx : ∀ b, (x b).IsSupportedOn I) :</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    ∫ ϑ <b>in</b> Ioi 0, filteredMatrixValue Z.J (x true) (x false) ϑ ≤ ∫ ϑ <b>in</b> Ioi 0, filteredMatrixValue (Z.Δ ℓ) (x true) (x false) ϑ := <b>by</b></span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>  <i>obtain</i> ⟨n, hn⟩ := exists_partitionFiltration_4 Z hℓ R</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>  <b>have</b> plus : ∀ b, (x b).IsAdmissible_2 := <b>fun</b> b =&gt; ⟨I, hx b⟩</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>  <i>refine</i> ioi_le (ioiIntegrableOn_eq_2 Z (plus _) (plus _)).1 <b>fun</b> k hk ξ hξ =&gt; ?_</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>  <b>have</b> pos : (0 : ℝ) &lt; k := Nat.cast_pos.2 hk</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>  <b>let</b> y : (Fin (k ^ 2) → Bool) → {x : PartitionFiltration UniversalIndex // x.IsAdmissible_2} :=</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    <b>fun</b> s =&gt; ⟨hCube x Finset.univ s, _, isSupportedOn_lemma_12 hx _ s⟩</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <b>have</b> diag : ∀ s, 2 * ((k : ℝ) ^ 2 * (∫ t <b>in</b> (0 : ℝ)..ξ, filteredMatrixValue Z.J (x true) (x false) t) - 2 * k * ξ) ≤</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>      dist (n (y s)) (n (y <b>fun</b> i =&gt; !s i)) ^ 2 := <b>fun</b> s =&gt; <b>by</b></span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    <i>obtain</i> ⟨int, -, nonneg, e⟩ := hn (y s) (y <b>fun</b> i =&gt; !s i)</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>    <b>have</b> dist : dist (Z.F (y s)) (Z.F (y <b>fun</b> i =&gt; !s i)) = k * dist (Z.F (x true)) (Z.F (x false)) := <b>by</b></span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>      <i>rw</i> [← sq_eq_sq₀ dist_nonneg (<b>by</b> <i>positivity</i>), dist_lemma_8 Z hx, mul_pow]</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>      <i>simp</i></span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>    <i>rw</i> [e]</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    <i>refine</i> mul_le_mul_of_nonneg_left (ioi_le_2 ?_ int nonneg pos hξ <b>fun</b> t =&gt; ?_) zero_le_two</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    · <i>exact</i> gaussianExcessDist_eq Z (plus _) (plus _) ▸ (gaussianExcess_lemma _).const_mul 2</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>    · <i>refine</i> le_of_eq_of_le ?_ (filteredMatrixValue_le_2 Z hℓ (y s).2 (y _).2 _)</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>      <i>simp</i> only [gaussianExcessDist_eq Z (plus _) (plus _), gaussianExcessDist_eq Z (y _).2 (y _).2, dist, gaussianExcess_eq pos.le]</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>      <i>ring</i></span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>  <b>have</b> edge : ∀ s i, dist (n (y s)) (n (y (Function.update s i !s i))) ^ 2 =</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>      2 * ∫ ϑ <b>in</b> Ioi 0, filteredMatrixValue (Z.Δ ℓ) (x true) (x false) ϑ := <b>fun</b> s i =&gt; <b>by</b></span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    <i>rw</i> [(hn _ _).2.2.2, univUpdate_eq hx (Z.model.localGlobalInequalities_holds.matrixFunctionalLaws_holds ℓ hℓ)]</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>  <b>have</b> hCube := (Finset.sum_le_sum <b>fun</b> s _ =&gt; diag s).trans (distUpdate_lemma (k ^ 2) <b>fun</b> s =&gt; n (y s))</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>  <i>simp</i> only [edge, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow] at hCube</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  <i>linarith</i> [le_of_mul_le_mul_left hCube (Nat.cast_pos.2 Fintype.card_pos)]</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a></span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a><b>theorem</b> <a href="../../graph/index.html#9336" title="Show dependencies">filteredMatrix_eq_6</a> (hx : x.IsAdmissible_2) (hx' : x'.IsAdmissible_2) {ϑ : ℝ} (hNonneg_84 : 0 ≤ ϑ) :</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>    Z.Δ ℓ (FilteredMatrix.pairMatrix x x' ϑ) = Z.J (FilteredMatrix.pairMatrix x x' ϑ) := <b>by</b></span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>  <b>have</b> le : ∀ {x x' : PartitionFiltration UniversalIndex}, x.IsAdmissible_2 → x'.IsAdmissible_2 → ∀ ϑ, Z.Δ ℓ (FilteredMatrix.pairMatrix x x' ϑ) ≤ Z.J (FilteredMatrix.pairMatrix x x' ϑ) :=</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>    <b>fun</b> hx hx' ϑ =&gt; Z.model.localGlobalInequalities_holds.le ℓ hℓ _ (filteredMatrix_lemma_2 hx hx' ϑ)</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>  <i>obtain</i> ⟨I, hI⟩ := PartitionFiltration.exists_isSupportedOn (<b>fun</b> b =&gt; bif b <b>then</b> x <b>else</b> x') <b>fun</b> b =&gt; <b>by</b> <i>cases</i> b; <i>exacts</i> [hx', hx]</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>  <i>obtain</i> ⟨n, hn⟩ := exists_partitionFiltration_4 Z hℓ R</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>  <i>obtain</i> ⟨int, anti, -⟩ := hn ⟨x, hx⟩ ⟨x', hx'⟩</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>  <b>have</b> e := ioi_eq int (ioiIntegrableOn_eq_2 Z hx hx').1</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>    (<b>fun</b> t =&gt; add_le_add (sub_le_sub_right (le hx hx' t) t) (sub_le_sub_right (le hx' hx t) t))</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>    (ioi_le_3 Z hℓ R hI) anti (gaussianExcessDist_eq Z hx hx' ▸ (gaussianExcess_lemma _).const_mul 2) hNonneg_84</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>  <i>rw</i> [filteredMatrixValue, filteredMatrixValue] at e</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>  <i>linarith</i> [le hx hx' ϑ, le hx' hx ϑ]</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a><b>end</b> Prime</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a></span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a><b>end</b> EntropyGeometry.FilteredMatrixLemmas</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

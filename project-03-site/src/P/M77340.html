@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M77340 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>296 lines</span></div>
+<h1>P.M77340</h1>
+<div class="lean-file"><details class="lean-outline"><summary>26 declarations</summary><ul><li><a href="#L16"><span>16</span>convexHullRangeValue</a></li><li><a href="#L18"><span>18</span>subsetConvexHullValue</a></li><li><a href="#L20"><span>20</span>IsCompactConvexCondition</a></li><li><a href="#L23"><span>23</span>EuclideanPlaneToTensorFunctionalBound</a></li><li><a href="#L27"><span>27</span>sInfFlatValue</a></li><li><a href="#L33"><span>33</span>nodeRange_eq</a></li><li><a href="#L37"><span>37</span>euclideanPlaneToTensorFunctionalBound_holds</a></li><li><a href="#L49"><span>49</span>EuclideanPlaneToTensorFunctionalBound.nodeLabelTensorBound_holds_2</a></li><li><a href="#L59"><span>59</span>EuclideanPlaneToTensorFunctionalBound.mono</a></li><li><a href="#L70"><span>70</span>exists_isTensorRestrictionData</a></li><li><a href="#L82"><span>82</span>filter_le_20</a></li><li><a href="#L87"><span>87</span>sInfFlatValue_le_3</a></li><li><a href="#L92"><span>92</span>isCompactConvexCondition_holds</a></li><li><a href="#L97"><span>97</span>notNonemptyIff_lemma</a></li><li><a href="#L104"><span>104</span>flat_le_4</a></li><li><a href="#L112"><span>112</span>exists_flatToTensorFunctional_2</a></li><li><a href="#L119"><span>119</span>exists_flat_5</a></li><li><a href="#L133"><span>133</span>exists_flat</a></li><li><a href="#L147"><span>147</span>sInfFlatValue_le_2</a></li><li><a href="#L152"><span>152</span>exists_kroneckerPower_11</a></li><li><a href="#L172"><span>172</span>exists_isCompactConvexCondition</a></li><li><a href="#L202"><span>202</span>exists_euclideanPlane_14</a></li><li><a href="#L219"><span>219</span>exists_euclideanPlane_10</a></li><li><a href="#L236"><span>236</span>exists_euclideanPlaneFlat</a></li><li><a href="#L267"><span>267</span>sInfFlatValue_le_4</a></li><li><a href="#L279"><span>279</span>exists_euclideanPlane_11</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M05191.html" title="Open imported module">P.M05191</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>import</b> <a href="M41162.html" title="Open imported module">P.M41162</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>import</b> <a href="M67288.html" title="Open imported module">P.M67288</a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>import</b> <a href="M37618.html" title="Open imported module">P.M37618</a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> Finset Filter Topology</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>namespace</b> EntropyGeometry.PlanarTensors</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>variable</b> {B Z W V A : <b>Type</b>} {X : V → <b>Type</b>} [Fintype B] [DecidableEq B] [Fintype Z] [Fintype W] [Fintype V]</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  [DecidableEq V] [∀ v, Fintype (X v)] [Fintype A] [DecidableEq A]</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>def</b> <a href="../../graph/index.html#67350" title="Show dependencies">convexHullRangeValue</a> (y : V → EuclideanPlane) : Set EuclideanPlane := convexHull ℝ (Set.range y)</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>def</b> <a href="../../graph/index.html#67351" title="Show dependencies">subsetConvexHullValue</a> (y : V → EuclideanPlane) (v : V) : convexHullRangeValue y := ⟨y v, subset_convexHull ℝ _ ⟨v, <i>rfl</i>⟩⟩</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>def</b> <a href="../../graph/index.html#67352" title="Show dependencies">IsCompactConvexCondition</a> (R : Set EuclideanPlane) (K : B → Set EuclideanPlane) : <b>Prop</b> :=</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  ∀ b, (K b).Nonempty ∧ IsCompact (K b) ∧ Convex ℝ (K b) ∧ K b ⊆ R</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>def</b> <a href="../../graph/index.html#67353" title="Show dependencies">EuclideanPlaneToTensorFunctionalBound</a> (F : Flat) {R : Set EuclideanPlane} {G : ℝ} (K : B → Set EuclideanPlane) (ψ : IsTensorRestrictionData R B G) : <b>Prop</b> :=</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  ψ.LabelTensorIdentity F.toTensorFunctional Subtype.val id ∧</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    ∀ (b : B) (A : <b>Type</b>) [Fintype A] [DecidableEq A] (pos : A → R), (∀ a, (pos a : EuclideanPlane) ∈ K b) → ψ.I b pos ≤ supportFunctionValue (K b)</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>def</b> <a href="../../graph/index.html#67354" title="Show dependencies">sInfFlatValue</a> (F : Flat) (T : OpenSpace B Z W V X) (y : V → EuclideanPlane) (K : B → Set EuclideanPlane) : ℝ :=</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  sInf {r | ∃ ψ : IsTensorRestrictionData (convexHullRangeValue y) B (Flat.cosSinValue y), EuclideanPlaneToTensorFunctionalBound F K ψ ∧ r = ψ.val T (subsetConvexHullValue y)}</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>variable</b> (F : Flat) {T : OpenSpace B Z W V X} {y : V → EuclideanPlane}</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>omit [Fintype B] [DecidableEq B] [Fintype A] [DecidableEq A] <b>in</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#67355" title="Show dependencies">nodeRange_eq</a> {R : Set EuclideanPlane} (node : A → B) (pos : A → R) (b : B) :</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    Set.range (Subtype.val ∘ <b>fun</b> a : {a // node a = b} =&gt; pos a) = nodeValue_3 node (Subtype.val ∘ pos) b :=</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  (Set.image_eq_range (Subtype.val ∘ pos) {a | node a = b}).symm</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a><b>theorem</b> <a href="../../graph/index.html#67356" title="Show dependencies">euclideanPlaneToTensorFunctionalBound_holds</a> {R : Set EuclideanPlane} {G : ℝ} (hG : 0 &lt; G) {ψ : IsTensorRestrictionData R B G} (h : ψ.LabelTensorIdentity F.toTensorFunctional Subtype.val id)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    {node : A → B} (hn : Function.Surjective node) (pos : A → R)</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    (hI : ∀ b, ψ.I b (<b>fun</b> a : {a // node a = b} =&gt; pos a) ≤ supportFunctionValue (nodeValue_3 node (Subtype.val ∘ pos) b)) :</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    EuclideanPlaneToTensorFunctionalBound F (<b>fun</b> b =&gt; convexHull ℝ (nodeValue_3 node (Subtype.val ∘ pos) b)) ψ := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>refine</i> ⟨h, <b>fun</b> b A' _ _ pos' hp =&gt; ?_⟩</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>have</b> hContradiction : Nonempty {a // node a = b} := ⟨⟨_, (hn b).choose_spec⟩⟩</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>have</b> hfin : (nodeValue_3 node (Subtype.val ∘ pos) b).Finite := (Set.toFinite _).image _</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>have</b> hPosRange_le := NodeLemmas_2.posRange_le hG h b (isBounded_convexHull.2 hfin.isBounded) pos' hp</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    (<b>fun</b> a : {a // node a = b} =&gt; pos a) <b>fun</b> a =&gt; subset_convexHull ℝ _ ⟨a, a.2, <i>rfl</i>⟩</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <i>rw</i> [nodeRange_eq] at hPosRange_le</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <i>linarith</i> [hI b]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a><b>theorem</b> <a href="../../graph/index.html#67357" title="Show dependencies">EuclideanPlaneToTensorFunctionalBound.nodeLabelTensorBound_holds_2</a> {R : Set EuclideanPlane} {G : ℝ} (hG : 0 &lt; G) {K : B → Set EuclideanPlane} {ψ : IsTensorRestrictionData R B G} (h : EuclideanPlaneToTensorFunctionalBound F K ψ)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    (h0 : T ≠ 0) (y : V → R) (node : A → B) (pos : A → R) (hp : ∀ a, (pos a : EuclideanPlane) ∈ K (node a)) :</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    NodeLabelTensorBound F.toTensorFunctional T (Subtype.val ∘ y) node (Subtype.val ∘ pos) (ψ.val T y) <b>fun</b> b =&gt; supportFunctionValue (K b) := <b>by</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>intro</i> M _ hImplies_105 u θ hContradiction</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>rw</i> [← Sum.comp_elim, ← h.1]</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>refine</i> (ψ.openSpace_le _ _ u θ).trans ?_</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>rw</i> [Function.id_comp, ψ.nodeLog_eq hG h0 y node pos hImplies_105 (NodeLemmas_2.piFinsetEqEmpty_lemma hContradiction)]</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <i>refine</i> add_le_add le_rfl (sum_le_sum <b>fun</b> b _ =&gt; ?_)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>exact</i> mul_le_mul_of_nonneg_right (h.2 b _ _ <b>fun</b> ⟨a, ha⟩ =&gt; ha ▸ hp a) (Real.log_natCast_nonneg _)</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#67358" title="Show dependencies">EuclideanPlaneToTensorFunctionalBound.mono</a> {R : Set EuclideanPlane} {G : ℝ} (hG : 0 &lt; G) {K K' : B → Set EuclideanPlane} {ψ : IsTensorRestrictionData R B G} (h : EuclideanPlaneToTensorFunctionalBound F K ψ)</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    (hK : IsCompactConvexCondition R K) (hK' : IsCompactConvexCondition R K') (hSubset : ∀ b, K b ⊆ K' b) : EuclideanPlaneToTensorFunctionalBound F K' ψ := <b>by</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  classical</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>refine</i> ⟨h.1, <b>fun</b> b A _ _ pos hp =&gt; le_of_forall_pos_le_add <b>fun</b> ε hε =&gt; ?_⟩</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>obtain</i> ⟨S, hS, hSK, hV⟩ := exists_euclideanPlane (hK b).2.1.isBounded (hK b).1 hε</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <b>have</b> hContradiction : Nonempty S := hS.coe_sort</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>let</b> pos' : S → R := <b>fun</b> p =&gt; ⟨p, (hK b).2.2.2 (hSK p.2)⟩</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <b>have</b> hPosRange_le := NodeLemmas_2.posRange_le hG h.1 b (hK' b).2.1.isBounded pos hp pos' <b>fun</b> p =&gt; hSubset b (hSK p.2)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <i>rw</i> [<b>show</b> Set.range (Subtype.val ∘ pos') = S <b>from</b> Subtype.range_val] at hPosRange_le</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <i>linarith</i> [h.2 b S pos' <b>fun</b> p =&gt; hSK p.2]</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#67359" title="Show dependencies">exists_isTensorRestrictionData</a> {R : Set EuclideanPlane} {G : ℝ} (hG : 0 &lt; G) (𝒰 : Ultrafilter ℕ) (Ψ : ℕ → IsTensorRestrictionData R B G)</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    (hΨ : ∀ i, (Ψ i).LabelTensorIdentity F.toTensorFunctional Subtype.val id) {K : B → Set EuclideanPlane}</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    (hI : ∀ (b : B) (A : <b>Type</b>) [Fintype A] [DecidableEq A] (pos : A → R), (∀ a, (pos a : EuclideanPlane) ∈ K b) →</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      ∀ ε &gt; 0, ∀ᶠ i <b>in</b> (𝒰 : Filter ℕ), (Ψ i).I b pos ≤ supportFunctionValue (K b) + ε)</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    (y : V → R) {s : ℝ} (hs : ∀ ε &gt; 0, ∀ᶠ i <b>in</b> (𝒰 : Filter ℕ), (Ψ i).val T y ≤ s + ε) :</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    ∃ ψ : IsTensorRestrictionData R B G, EuclideanPlaneToTensorFunctionalBound F K ψ ∧ ψ.val T y ≤ s := <b>by</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <i>obtain</i> ⟨ψ, hψ⟩ := IsTensorRestrictionData.exists_tendsto hG 𝒰 Ψ</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <i>refine</i> ⟨ψ, ⟨<b>fun</b> S y' =&gt; ?_, <b>fun</b> b A _ _ pos hp =&gt; ?_⟩, ?_⟩</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  · <i>exact</i> tendsto_nhds_unique (hψ _ _) (tendsto_const_nhds.congr <b>fun</b> i =&gt; (hΨ i S y').symm)</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  · <i>exact</i> le_of_forall_pos_le_add <b>fun</b> ε hε =&gt; le_of_tendsto ((hψ _ _).div_const _) (hI b A pos hp ε hε)</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  · <i>exact</i> le_of_forall_pos_le_add <b>fun</b> ε hε =&gt; le_of_tendsto (hψ _ _) (hs ε hε)</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#67360" title="Show dependencies">filter_le_20</a> {ε : ℝ} (hε : 0 &lt; ε) :</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    ∀ᶠ i : ℕ <b>in</b> (hyperfilter ℕ : Filter ℕ), 1 / ((i : ℝ) + 1) ≤ ε :=</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  (tendsto_one_div_add_atTop_nhds_zero_nat.eventually (eventually_le_nhds hε)).filter_mono</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    (Nat.hyperfilter_le_atTop)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a><b>theorem</b> <a href="../../graph/index.html#67361" title="Show dependencies">sInfFlatValue_le_3</a> {K : B → Set EuclideanPlane} {ψ : IsTensorRestrictionData (convexHullRangeValue y) B (Flat.cosSinValue y)} (h : EuclideanPlaneToTensorFunctionalBound F K ψ) :</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    sInfFlatValue F T y K ≤ ψ.val T (subsetConvexHullValue y) :=</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  csInf_le ⟨0, <b>by</b> <i>rintro</i> _ ⟨ψ', -, <i>rfl</i>⟩; <i>exact</i> ψ'.empty_nonneg _ _⟩ ⟨ψ, h, <i>rfl</i>⟩</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>omit [Fintype B] [DecidableEq B] [DecidableEq V] <b>in</b></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#67362" title="Show dependencies">isCompactConvexCondition_holds</a> [Nonempty V] : IsCompactConvexCondition (convexHullRangeValue y) <b>fun</b> _ : B =&gt; convexHullRangeValue y := <b>fun</b> _ =&gt;</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  ⟨(Set.range_nonempty y).mono (subset_convexHull ℝ _), (Set.finite_range y).isCompact_convexHull ℝ,</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    convex_convexHull ℝ _, subset_rfl⟩</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>omit [DecidableEq V] <b>in</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#67363" title="Show dependencies">notNonemptyIff_lemma</a> (hy : 0 &lt; Flat.cosSinValue y) : Nonempty V := <b>by</b></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  by_contra hV</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>rw</i> [not_nonempty_iff] at hV</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>rw</i> [Subsingleton.elim y <b>fun</b> _ =&gt; 0, cosSinValue_eq_zero] at hy</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>exact</i> lt_irrefl _ hy</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>omit [DecidableEq V] <b>in</b></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#67364" title="Show dependencies">flat_le_4</a> (pos : A → convexHullRangeValue y) : F.g (Subtype.val ∘ pos) ≤ Flat.cosSinValue y := <b>by</b></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>rw</i> [NodeLemmas_2.range_eq_7, ← range_eq_2]</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <i>exact</i> cosSinValue_le _ _ <b>fun</b> a =&gt; (pos a).2</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a><b>section</b></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a><b>variable</b> (h0 : T ≠ 0) (hy : 0 &lt; Flat.cosSinValue y)</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>include h0 hy</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#67365" title="Show dependencies">exists_flatToTensorFunctional_2</a> (node : A → B) (pos : A → convexHullRangeValue y) {s : ℝ} {r : B → ℝ}</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    (h : ∀ n : ℕ, NodeLabelTensorBound F.toTensorFunctional (T.kroneckerPower n) y node (Subtype.val ∘ pos) (n * s) r) :</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    ∃ ψ : IsTensorRestrictionData (convexHullRangeValue y) B (Flat.cosSinValue y), ψ.LabelTensorIdentity F.toTensorFunctional Subtype.val id ∧ ψ.val T (subsetConvexHullValue y) ≤ s ∧</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      ∀ b, ψ.I b (<b>fun</b> a : {a // node a = b} =&gt; pos a) ≤ r b :=</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <b>have</b> := notNonemptyIff_lemma hy</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  exists_node F.toTensorFunctional Subtype.val hy (<b>fun</b> _ _ _ =&gt; flat_le_4 F) h0 (subsetConvexHullValue y) node pos s r h</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#67366" title="Show dependencies">exists_flat_5</a> {K : B → Set EuclideanPlane} (hK : IsCompactConvexCondition (convexHullRangeValue y) K) :</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    ∃ ψ : IsTensorRestrictionData (convexHullRangeValue y) B (Flat.cosSinValue y), EuclideanPlaneToTensorFunctionalBound F K ψ := <b>by</b></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  choose c hc using <b>fun</b> b =&gt; (hK b).1</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>let</b> pos : B → convexHullRangeValue y := <b>fun</b> b =&gt; ⟨c b, (hK b).2.2.2 (hc b)⟩</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>obtain</i> ⟨C, -, hC⟩ := NodeLemmas_2.exists_nodeKroneckerPower F.toTensorFunctional T y c</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <i>obtain</i> ⟨ψ, hψ, -, hI⟩ := exists_flatToTensorFunctional_2 F h0 hy id pos (hC B id)</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>refine</i> ⟨ψ, hψ, <b>fun</b> b A _ _ pos' hp =&gt; ?_⟩</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <b>have</b> hContradiction : Nonempty {a // id a = b} := ⟨⟨b, <i>rfl</i>⟩⟩</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> hPosRange_le := NodeLemmas_2.posRange_le hy hψ b (hK b).2.1.isBounded pos' hp (<b>fun</b> a : {a // id a = b} =&gt; pos a)</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <b>fun</b> ⟨a, ha⟩ =&gt; ha ▸ hc a</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>have</b> hV := supportFunctionValue_nonneg (Set.finite_range (Subtype.val ∘ <b>fun</b> a : {a // id a = b} =&gt; pos a)).isBounded</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <b>have</b> hI0 : ψ.I b (<b>fun</b> a : {a // id a = b} =&gt; pos a) ≤ 0 := hI b</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <i>linarith</i></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a><b>theorem</b> <a href="../../graph/index.html#67367" title="Show dependencies">exists_flat</a> {K : B → Set EuclideanPlane} (hK : IsCompactConvexCondition (convexHullRangeValue y) K) :</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    ∃ ψ : IsTensorRestrictionData (convexHullRangeValue y) B (Flat.cosSinValue y), EuclideanPlaneToTensorFunctionalBound F K ψ ∧ ψ.val T (subsetConvexHullValue y) = sInfFlatValue F T y K := <b>by</b></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <i>obtain</i> ⟨hHyp_3488, hPart⟩ := exists_flat_5 F h0 hy hK</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <b>have</b> hseq : ∀ i : ℕ, ∃ ψ : IsTensorRestrictionData (convexHullRangeValue y) B (Flat.cosSinValue y), EuclideanPlaneToTensorFunctionalBound F K ψ ∧</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>      ψ.val T (subsetConvexHullValue y) &lt; sInfFlatValue F T y K + 1 / ((i : ℝ) + 1) := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <i>obtain</i> ⟨_, ⟨ψ, hψ, <i>rfl</i>⟩, hlt⟩ := exists_lt_of_csInf_lt (s := {r | ∃ ψ : IsTensorRestrictionData (convexHullRangeValue y) B (Flat.cosSinValue y),</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>      EuclideanPlaneToTensorFunctionalBound F K ψ ∧ r = ψ.val T (subsetConvexHullValue y)}) ⟨_, hHyp_3488, hPart, <i>rfl</i>⟩ (lt_add_of_pos_right _ Nat.one_div_pos_of_nat)</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>exact</i> ⟨ψ, hψ, hlt⟩</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  choose Ψ hΨ hConstraint using hseq</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <i>obtain</i> ⟨ψ, hψ, hle⟩ := exists_isTensorRestrictionData F (T := T) (K := K) hy (hyperfilter ℕ) Ψ (<b>fun</b> i =&gt; (hΨ i).1)</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    (<b>fun</b> b A _ _ pos hp ε hε =&gt; Eventually.of_forall <b>fun</b> i =&gt; <b>by</b> <i>linarith</i> [(hΨ i).2 b A pos hp]) (subsetConvexHullValue y)</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    (s := sInfFlatValue F T y K) <b>fun</b> ε hε =&gt; (filter_le_20 hε).mono <b>fun</b> i hi =&gt; <b>by</b> <i>linarith</i> [hConstraint i]</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <i>exact</i> ⟨ψ, hψ, hle.antisymm (sInfFlatValue_le_3 F hψ)⟩</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a><b>theorem</b> <a href="../../graph/index.html#67368" title="Show dependencies">sInfFlatValue_le_2</a> {K K' : B → Set EuclideanPlane} (hK : IsCompactConvexCondition (convexHullRangeValue y) K) (hK' : IsCompactConvexCondition (convexHullRangeValue y) K')</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    (h : ∀ b, K b ⊆ K' b) : sInfFlatValue F T y K' ≤ sInfFlatValue F T y K := <b>by</b></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <i>obtain</i> ⟨ψ, hψ, hConstraint⟩ := exists_flat F h0 hy hK</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <i>exact</i> hConstraint ▸ sInfFlatValue_le_3 F (hψ.mono F hy hK hK' h)</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a></span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a><b>theorem</b> <a href="../../graph/index.html#67369" title="Show dependencies">exists_kroneckerPower_11</a> {ε : ℝ} (hε : 0 &lt; ε) : ∃ ν &gt; 0, ∃ u θ, (∀ b z, θ b z = 0 ∨ θ b z = 1) ∧</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    (T.kroneckerPower ν).locIdentity_holds u θ ≠ 0 ∧</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    ν * (sInfFlatValue F T y (<b>fun</b> _ =&gt; convexHullRangeValue y) - ε) ≤ F.val (labelTensor ((T.kroneckerPower ν).locIdentity_holds u θ) y) := <b>by</b></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  by_contra hcon</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  push Not at hcon</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <b>have</b> hV := notNonemptyIff_lemma hy</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <b>have</b> hContraHyp_3 := NodeLemmas_2.labelTensor_le_15 F.toTensorFunctional y <b>fun</b> ν hν u θ hθ hContradiction =&gt; (hcon ν hν u θ hθ hContradiction).le</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <b>let</b> pos : B × V → convexHullRangeValue y := <b>fun</b> a =&gt; subsetConvexHullValue y a.2</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>  <i>obtain</i> ⟨ψ, hψ, hConstraint, hI⟩ := exists_flatToTensorFunctional_2 F h0 hy Prod.fst pos <b>fun</b> n =&gt;</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    NodeLemmas_2.nodeLabelTensorBound_holds_3 F.toTensorFunctional y Prod.fst (Subtype.val ∘ pos)</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>      (Sum.comp_elim Subtype.val (subsetConvexHullValue y) pos ▸ flat_le_4 F (Sum.elim (subsetConvexHullValue y) pos)) (hContraHyp_3 n)</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <b>have</b> hEq : ∀ b, nodeValue_3 Prod.fst (Subtype.val ∘ pos) b = Set.range y := <b>fun</b> b =&gt;</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    Set.ext <b>fun</b> p =&gt; ⟨<b>fun</b> ⟨a, _, h⟩ =&gt; ⟨a.2, h⟩, <b>fun</b> ⟨v, h⟩ =&gt; ⟨(b, v), <i>rfl</i>, h⟩⟩</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <b>have</b> hadm := euclideanPlaneToTensorFunctionalBound_holds F hy hψ Prod.fst_surjective pos <b>fun</b> b =&gt; <b>by</b></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    <i>rw</i> [hEq, ← range_eq_2]</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <i>exact</i> hI b</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>  <i>simp</i> only [hEq] at hadm</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  <b>have</b> hle : sInfFlatValue F T y (<b>fun</b> _ =&gt; convexHullRangeValue y) ≤ ψ.val T (subsetConvexHullValue y) := sInfFlatValue_le_3 F hadm</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  <i>linarith</i></span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#67370" title="Show dependencies">exists_isCompactConvexCondition</a> {L : B → Set EuclideanPlane} (hL : IsCompactConvexCondition (convexHullRangeValue y) L) (hLocal : ℕ → B → Set EuclideanPlane)</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    (hKs : ∀ i, IsCompactConvexCondition (convexHullRangeValue y) (hLocal i)) (hsub : ∀ i b, hLocal i b ⊆ L b) {s m : ℝ}</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    (hs : ∀ i : ℕ, sInfFlatValue F T y (hLocal i) ≤ s + 1 / ((i : ℝ) + 1))</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    (hm : ∀ i : ℕ, ∑ b, supportFunctionValue (hLocal i b) ≤ m + 1 / ((i : ℝ) + 1)) :</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    ∃ K, IsCompactConvexCondition (convexHullRangeValue y) K ∧ (∀ b, K b ⊆ L b) ∧ sInfFlatValue F T y K ≤ s ∧ ∑ b, supportFunctionValue (K b) ≤ m := <b>by</b></span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  choose K hK hLocal2 using <b>fun</b> b =&gt; NodeLemmas_2.exists_euclideanPlaneIsCompact (hyperfilter ℕ) (hL b).2.1 (<b>fun</b> i =&gt; hLocal i b) <b>fun</b> i =&gt;</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    ⟨(hKs i b).1, (hKs i b).2.1, (hKs i b).2.2.1, hsub i b⟩</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  <i>refine</i> ⟨K, <b>fun</b> b =&gt; ⟨(hK b).1, (hK b).2.1, (hK b).2.2.1, (hK b).2.2.2.trans (hL b).2.2.2⟩,</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <b>fun</b> b =&gt; (hK b).2.2.2, ?_, ?_⟩</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>  · choose Ψ hΨ hConstraint using <b>fun</b> i =&gt; exists_flat F h0 hy (hKs i)</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>    <i>refine</i> (exists_isTensorRestrictionData F (T := T) (K := K) hy (hyperfilter ℕ) Ψ (<b>fun</b> i =&gt; (hΨ i).1)</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>      (<b>fun</b> b A _ _ pos hp ε hε =&gt; ?_) (subsetConvexHullValue y) (s := s) <b>fun</b> ε hε =&gt; (filter_le_20 hε).mono <b>fun</b> i hi =&gt; <b>by</b></span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>        <i>linarith</i> [hConstraint i, hs i]).elim <b>fun</b> ψ hψ =&gt; (sInfFlatValue_le_3 F hψ.1).trans hψ.2</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    <b>have</b> hc : 0 &lt; Real.pi + Fintype.card A := <b>by</b> <i>positivity</i></span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    <i>filter_upwards</i> [hLocal2 b _ (div_pos hε hc)] <b>with</b> i hi</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    choose q hq hd using <b>fun</b> a =&gt; hi.1 _ (hp a)</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    <b>have</b> h1 := NodeLemmas_2.pos_le_2 hy (hΨ i).1 b pos (<b>fun</b> a =&gt; ⟨q a, (hKs i b).2.2.2 (hq a)⟩) hd</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    <b>have</b> h2 := (hΨ i).2 b A (<b>fun</b> a =&gt; ⟨q a, (hKs i b).2.2.2 (hq a)⟩) hq</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    <b>have</b> h3 := supportFunctionValue_le_2 (hK b).2.1.isBounded (div_pos hε hc).le hi.2</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    <b>have</b> h4 := mul_div_cancel₀ ε hc.ne'</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    <i>linarith</i></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  · <i>refine</i> le_of_forall_pos_le_add <b>fun</b> ε hε =&gt; ?_</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    <b>have</b> hc : 0 &lt; 1 + Fintype.card B * Real.pi := <b>by</b> <i>positivity</i></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    <b>have</b> hδ := div_pos hε hc</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <i>obtain</i> ⟨i, hi, hPart2⟩ := ((filter_le_20 hδ).and (eventually_all.2 <b>fun</b> b =&gt; hLocal2 b _ hδ)).exists</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    <b>have</b> h1 := sum_le_sum <b>fun</b> b (_ : b ∈ univ) =&gt; supportFunctionValue_le_2 (hKs i b).2.1.isBounded hδ.le (hPart2 b).1</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    <i>rw</i> [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul] at h1</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    <b>have</b> h2 := mul_div_cancel₀ ε hc.ne'</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    <i>linarith</i> [hm i]</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a></span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#67371" title="Show dependencies">exists_euclideanPlane_14</a> : ∃ K : B → Set EuclideanPlane, IsCompactConvexCondition (convexHullRangeValue y) K ∧</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    sInfFlatValue F T y K ≤ sInfFlatValue F T y (<b>fun</b> _ =&gt; convexHullRangeValue y) ∧ ∀ K' : B → Set EuclideanPlane, IsCompactConvexCondition (convexHullRangeValue y) K' →</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>      sInfFlatValue F T y K' ≤ sInfFlatValue F T y (<b>fun</b> _ =&gt; convexHullRangeValue y) → ∑ b, supportFunctionValue (K b) ≤ ∑ b, supportFunctionValue (K' b) := <b>by</b></span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  <b>have</b> hV := notNonemptyIff_lemma hy</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <b>let</b> D : Set ℝ := {r | ∃ K : B → Set EuclideanPlane, IsCompactConvexCondition (convexHullRangeValue y) K ∧</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    sInfFlatValue F T y K ≤ sInfFlatValue F T y (<b>fun</b> _ =&gt; convexHullRangeValue y) ∧ r = ∑ b, supportFunctionValue (K b)}</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>  <b>have</b> hContradiction : D.Nonempty := ⟨_, _, isCompactConvexCondition_holds, le_rfl, <i>rfl</i>⟩</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>  <b>have</b> hbdd : BddBelow D := ⟨0, <b>by</b></span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    <i>rintro</i> _ ⟨K, hK, -, <i>rfl</i>⟩</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    <i>exact</i> sum_nonneg <b>fun</b> b _ =&gt; supportFunctionValue_nonneg (hK b).2.1.isBounded⟩</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  choose r hr hlt using <b>fun</b> i : ℕ =&gt; exists_lt_of_csInf_lt hContradiction</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    (lt_add_of_pos_right _ (Nat.one_div_pos_of_nat (n := i)))</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  choose hLocal hKs hΦ hsum using hr</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <i>obtain</i> ⟨K, hK, -, hPart3, hKV⟩ := exists_isCompactConvexCondition F h0 hy isCompactConvexCondition_holds hLocal hKs (<b>fun</b> i b =&gt; (hKs i b).2.2.2)</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    (<b>fun</b> i =&gt; (hΦ i).trans (le_add_of_nonneg_right Nat.one_div_pos_of_nat.le)) <b>fun</b> i =&gt; hsum i ▸ (hlt i).le</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  <i>exact</i> ⟨K, hK, hPart3, <b>fun</b> K' hK' h =&gt; hKV.trans (csInf_le hbdd ⟨K', hK', h, <i>rfl</i>⟩)⟩</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a></span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a><b>theorem</b> <a href="../../graph/index.html#67372" title="Show dependencies">exists_euclideanPlane_10</a> : ∃ K : B → Set EuclideanPlane, IsCompactConvexCondition (convexHullRangeValue y) K ∧</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    sInfFlatValue F T y K = sInfFlatValue F T y (<b>fun</b> _ =&gt; convexHullRangeValue y) ∧ ∀ δ &gt; 0, ∃ θ &gt; 0, ∀ K' : B → Set EuclideanPlane,</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>      IsCompactConvexCondition (convexHullRangeValue y) K' → (∀ b, K' b ⊆ K b) → δ ≤ ∑ b, (supportFunctionValue (K b) - supportFunctionValue (K' b)) →</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>      sInfFlatValue F T y K + θ ≤ sInfFlatValue F T y K' := <b>by</b></span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>  <b>have</b> hV := notNonemptyIff_lemma hy</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  <i>obtain</i> ⟨K, hK, hΦ, hPart4⟩ := exists_euclideanPlane_14 F h0 hy</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <i>refine</i> ⟨K, hK, hΦ.antisymm (sInfFlatValue_le_2 F h0 hy hK isCompactConvexCondition_holds <b>fun</b> b =&gt; (hK b).2.2.2), <b>fun</b> δ hδ =&gt; ?_⟩</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>  by_contra hcon</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>  push Not at hcon</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>  choose hLocal hKs hsub hLocal3 hlt using <b>fun</b> i : ℕ =&gt; hcon _ (Nat.one_div_pos_of_nat (n := i))</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>  <i>obtain</i> ⟨K', hK', -, hPart5, hV'⟩ := exists_isCompactConvexCondition F h0 hy hK hLocal hKs hsub (<b>fun</b> i =&gt; (hlt i).le)</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>    (m := ∑ b, supportFunctionValue (K b) - δ) <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>      <b>have</b> h := hLocal3 i</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>      <i>rw</i> [sum_sub_distrib] at h</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>      <i>linarith</i> [Nat.one_div_pos_of_nat (α := ℝ) (n := i)]</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  <i>linarith</i> [hPart4 K' hK' (hPart5.trans hΦ)]</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a></span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#67373" title="Show dependencies">exists_euclideanPlaneFlat</a> {K P : B → Set EuclideanPlane} (hK : IsCompactConvexCondition (convexHullRangeValue y) K) {c : B → EuclideanPlane} (hc : ∀ b, c b ∈ K b)</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    {C τ η : ℝ} (hC : ∀ (A : <b>Type</b>) [Fintype A] [DecidableEq A] (node : A → B) (n : ℕ),</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>      NodeLabelTensorBound F.toTensorFunctional (T.kroneckerPower n) y node (c ∘ node) (n * C) 0) (hNonneg : 0 ≤ τ) (hτ1 : τ ≤ 1) (hη : 0 &lt; η)</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    (hP : ∀ b, Bornology.IsBounded (P b)) (hKP : ∀ b, NodeLemmas_2.euclideanPlaneValue_11 (c b) τ '' K b ⊆ P b) :</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    ∃ ψ : IsTensorRestrictionData (convexHullRangeValue y) B (Flat.cosSinValue y), ψ.LabelTensorIdentity F.toTensorFunctional Subtype.val id ∧</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>      ψ.val T (subsetConvexHullValue y) ≤ (1 - τ) * sInfFlatValue F T y K + τ * C ∧</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>      ∀ (b : B) (A : <b>Type</b>) [Fintype A] [DecidableEq A] (pos : A → convexHullRangeValue y), (∀ a, (pos a : EuclideanPlane) ∈ P b) →</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>        ψ.I b pos ≤ supportFunctionValue (P b) + η := <b>by</b></span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  classical</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  <i>obtain</i> ⟨hHyp_3488, hPart, hConstraint⟩ := exists_flat F h0 hy hK</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>  choose S hS hSK hV using <b>fun</b> b =&gt; exists_euclideanPlane (hK b).2.1.isBounded (hK b).1 hη</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>  <b>have</b> hmem : ∀ a : Σ b, S b, (a.2 : EuclideanPlane) ∈ K a.1 := <b>fun</b> a =&gt; hSK a.1 a.2.2</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>  <b>let</b> auxMap : (Σ b, S b) → convexHullRangeValue y := <b>fun</b> a =&gt; ⟨a.2, (hK a.1).2.2.2 (hmem a)⟩</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>  <b>let</b> pos₁ : (Σ b, S b) → convexHullRangeValue y := <b>fun</b> a =&gt; ⟨NodeLemmas_2.euclideanPlaneValue_11 (c a.1) τ a.2,</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>    (hK a.1).2.2.2 ((hK a.1).2.2.1 (hmem a) (hc a.1) (sub_nonneg.2 hτ1) hNonneg (sub_add_cancel 1 τ))⟩</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>  <i>obtain</i> ⟨ψ, hψ, hle, hI⟩ := exists_flatToTensorFunctional_2 F h0 hy Sigma.fst pos₁ (s := (1 - τ) * sInfFlatValue F T y K + τ * C)</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>    (r := <b>fun</b> b =&gt; (1 - τ) * supportFunctionValue (K b)) <b>fun</b> n =&gt; <b>by</b></span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>      <b>have</b> h := NodeLemmas_2.nodeLabelTensorBound_holds (hPart.nodeLabelTensorBound_holds_2 F hy (NodeLemmas_2.kroneckerPower_ne_zero h0 n) (subsetConvexHullValue y) Sigma.fst auxMap hmem)</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>        (hC _ Sigma.fst n) hNonneg hτ1</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>      <i>rw</i> [hHyp_3488.pow, hConstraint, mul_left_comm, mul_left_comm τ, ← mul_add] at h</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>      <i>simpa</i> only [Pi.zero_apply, mul_zero, add_zero] using! h</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>  <i>refine</i> ⟨ψ, hψ, hle, <b>fun</b> b A _ _ pos hp =&gt; ?_⟩</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>  <b>have</b> hContradiction : Nonempty {a : Σ b, S b // a.1 = b} := ⟨⟨⟨b, _, (hS b).choose_spec⟩, <i>rfl</i>⟩⟩</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>  <b>have</b> hrange : Set.range (Subtype.val ∘ <b>fun</b> a : {a : Σ b, S b // a.1 = b} =&gt; pos₁ a) =</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>      NodeLemmas_2.euclideanPlaneValue_11 (c b) τ '' S b := Set.ext <b>fun</b> p =&gt;</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>    ⟨<b>fun</b> ⟨⟨⟨_, q⟩, <i>rfl</i>⟩, h⟩ =&gt; ⟨q, q.2, h⟩, <b>fun</b> ⟨q, hq, h⟩ =&gt; ⟨⟨⟨b, q, hq⟩, <i>rfl</i>⟩, h⟩⟩</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>  <b>have</b> hPosRange_le := NodeLemmas_2.posRange_le hy hψ b (hP b) pos hp (<b>fun</b> a : {a : Σ b, S b // a.1 = b} =&gt; pos₁ a)</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>    <b>fun</b> a =&gt; hKP b (Set.image_mono (hSK b) (hrange.le ⟨a, <i>rfl</i>⟩))</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>  <i>rw</i> [hrange, NodeLemmas_2.supportFunctionValue_eq_2 (S b).finite_toSet.isBounded (hS b) _ hτ1] at hPosRange_le</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>  <i>nlinarith</i> [hI b, hV b, mul_nonneg hNonneg hη.le]</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a></span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#67374" title="Show dependencies">sInfFlatValue_le_4</a> {K P : B → Set EuclideanPlane} (hK : IsCompactConvexCondition (convexHullRangeValue y) K) {c : B → EuclideanPlane} (hc : ∀ b, c b ∈ K b)</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>    {C τ : ℝ} (hC : ∀ (A : <b>Type</b>) [Fintype A] [DecidableEq A] (node : A → B) (n : ℕ),</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>      NodeLabelTensorBound F.toTensorFunctional (T.kroneckerPower n) y node (c ∘ node) (n * C) 0) (hNonneg : 0 ≤ τ) (hτ1 : τ ≤ 1)</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>    (hP : ∀ b, Bornology.IsBounded (P b)) (hKP : ∀ b, NodeLemmas_2.euclideanPlaneValue_11 (c b) τ '' K b ⊆ P b) :</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>    sInfFlatValue F T y P ≤ (1 - τ) * sInfFlatValue F T y K + τ * C := <b>by</b></span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>  choose Ψ hΨ hConstraint hI using <b>fun</b> i : ℕ =&gt;</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>    exists_euclideanPlaneFlat F h0 hy hK hc hC hNonneg hτ1 (Nat.one_div_pos_of_nat (n := i)) hP hKP</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>  <i>obtain</i> ⟨ψ, hψ, hle⟩ := exists_isTensorRestrictionData F (T := T) (K := P) hy (hyperfilter ℕ) Ψ hΨ</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>    (<b>fun</b> b A _ _ pos hp ε hε =&gt; (filter_le_20 hε).mono <b>fun</b> i hi =&gt; <b>by</b> <i>linarith</i> [hI i b A pos hp])</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>    (subsetConvexHullValue y) <b>fun</b> ε hε =&gt; Eventually.of_forall <b>fun</b> i =&gt; (hConstraint i).trans (le_add_of_nonneg_right hε.le)</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>  <i>exact</i> (sInfFlatValue_le_3 F hψ).trans hle</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a></span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a><b>theorem</b> <a href="../../graph/index.html#67375" title="Show dependencies">exists_euclideanPlane_11</a> {K : B → Set EuclideanPlane} (hK : IsCompactConvexCondition (convexHullRangeValue y) K) {ε : ℝ} (hε : 0 &lt; ε) :</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>    ∃ S : B → Finset EuclideanPlane, (∀ b, (S b).Nonempty ∧ (S b : Set EuclideanPlane) ⊆ K b) ∧</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>      sInfFlatValue F T y (<b>fun</b> b =&gt; convexHull ℝ (S b : Set EuclideanPlane)) ≤ sInfFlatValue F T y K + ε := <b>by</b></span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>  choose c hc hLocal4 using <b>fun</b> b =&gt; NodeLemmas_2.exists_euclideanPlane_5 (hK b).1 (hK b).2.1 (hK b).2.2.1</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>  <i>obtain</i> ⟨C, hPart6, hC⟩ := NodeLemmas_2.exists_nodeKroneckerPower F.toTensorFunctional T y c</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>  <b>have</b> hPositive : 0 &lt; C + ε := <b>by</b> <i>positivity</i></span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>  <b>have</b> hNonneg : 0 &lt; ε / (C + ε) := div_pos hε hPositive</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>  <b>have</b> hτ1 : ε / (C + ε) ≤ 1 := (div_le_one hPositive).2 (le_add_of_nonneg_left hPart6)</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>  choose S hS hSK hLocal5 using <b>fun</b> b =&gt; hLocal4 b _ hNonneg hτ1</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>  <i>refine</i> ⟨S, <b>fun</b> b =&gt; ⟨hS b, hSK b⟩, (sInfFlatValue_le_4 F h0 hy hK hc hC hNonneg.le hτ1</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>    (<b>fun</b> b =&gt; isBounded_convexHull.2 (S b).finite_toSet.isBounded) hLocal5).trans ?_⟩</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>  <i>obtain</i> ⟨ψ, -, hConstraint⟩ := exists_flat F h0 hy hK</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>  <b>have</b> hΦ : 0 ≤ sInfFlatValue F T y K := hConstraint ▸ ψ.empty_nonneg _ _</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>  <b>have</b> hStep := div_mul_cancel₀ ε hPositive.ne'</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>  <i>nlinarith</i> [mul_nonneg hNonneg.le hΦ, mul_pos hNonneg hε]</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a><b>end</b></span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a></span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a><b>end</b> EntropyGeometry.PlanarTensors</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M68273 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>532 lines</span></div>
+<h1>P.M68273</h1>
+<div class="lean-file"><details class="lean-outline"><summary>27 declarations</summary><ul><li><a href="#L14"><span>14</span>DeriveDegreeLe</a></li><li><a href="#L18"><span>18</span>DeriveDegreeLe.mono</a></li><li><a href="#L24"><span>24</span>deriveDegreeLe_holds_3</a></li><li><a href="#L29"><span>29</span>divNonneg_nonneg</a></li><li><a href="#L33"><span>33</span>height_eq_zero_3</a></li><li><a href="#L36"><span>36</span>exists_functionHasSize_3</a></li><li><a href="#L61"><span>61</span>deriveDegreeLe_holds</a></li><li><a href="#L64"><span>64</span>DeriveDegreeLe.add</a></li><li><a href="#L82"><span>82</span>DeriveDegreeLe.deriveDegreeLe_holds_2</a></li><li><a href="#L94"><span>94</span>deriveDegreeLe_mem</a></li><li><a href="#L108"><span>108</span>encard_le_19</a></li><li><a href="#L117"><span>117</span>residueValue_eq_24</a></li><li><a href="#L124"><span>124</span>residueValue_eq_18</a></li><li><a href="#L131"><span>131</span>residueValueAlgebraMap_eq_7</a></li><li><a href="#L149"><span>149</span>rationalPlaces_eq_2</a></li><li><a href="#L192"><span>192</span>height_eq_zero_4</a></li><li><a href="#L195"><span>195</span>modelHeight_nonneg</a></li><li><a href="#L198"><span>198</span>residueValue_eq_zero_2</a></li><li><a href="#L204"><span>204</span>membership_mem_44</a></li><li><a href="#L208"><span>208</span>encard_le_13</a></li><li><a href="#L222"><span>222</span>encard_le_18</a></li><li><a href="#L227"><span>227</span>detNatDegree_le_5</a></li><li><a href="#L239"><span>239</span>traceAdjoinSimple_lemma_2</a></li><li><a href="#L252"><span>252</span>tableDet_ne_zero</a></li><li><a href="#L268"><span>268</span>ResidueValueTableIdentity_2</a></li><li><a href="#L280"><span>280</span>exists_rationalPlacesEncard</a></li><li><a href="#L432"><span>432</span>exists_differentialIndex_2</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M09629.html" title="Open imported module">P.M09629</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M78168.html" title="Open imported module">P.M78168</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> Corollaries.Curves.ResidueValueLemmas_3</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> NumberField Module Polynomial IntermediateField Arithmetic.V Arithmetic.V.QuantitativeBounds AbcStatement Corollaries.RelativeFrames</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>section</b> LocalProofs</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>variable</b> {F K : <b>Type</b>} [Field F] [Field K] [Algebra F K]</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#59442" title="Show dependencies">DeriveDegreeLe</a> (F : <b>Type</b>) [Field F] [Algebra F K] (t y : K) (n d : ℕ) (f : K) : <b>Prop</b> :=</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  ∃ (A : F[X][X]) (B : F[X]), B ≠ 0 ∧ DegreeLe A n ∧ B.natDegree ≤ d ∧</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    aeval t B * f = A.eval₂ (aeval t : F[X] →ₐ[F] K).toRingHom y</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59443" title="Show dependencies">DeriveDegreeLe.mono</a> {t y f : K} {n d n' d' : ℕ} (h : DeriveDegreeLe F t y n d f) (hn : n ≤ n') (hd</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    : d ≤ d') :</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    DeriveDegreeLe F t y n' d' f := <b>by</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>obtain</i> ⟨A, B, hB, hA, hPart, he⟩ := h</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>exact</i> ⟨A, B, hB, ⟨hA.1.trans hn, <b>fun</b> i =&gt; (hA.2 i).trans hn⟩, hPart.trans hd, he⟩</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59444" title="Show dependencies">deriveDegreeLe_holds_3</a> [NumberField F] {t y f : K} {g : ℕ} {H : ℝ} (h : FunctionHasSize F t y g H f) :</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    DeriveDegreeLe F t y g g f := <b>by</b></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>obtain</i> ⟨A, B, hB, hA, hPart, -, -, he⟩ := h</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>exact</i> ⟨A, B, hB, hA, hPart, he⟩</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59445" title="Show dependencies">divNonneg_nonneg</a> [NumberField F] (x : F) : 0 ≤ ht x := <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>unfold</i> ht</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>exact</i> div_nonneg (Height.zero_le_logHeight₁ x) (Nat.cast_nonneg _)</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59446" title="Show dependencies">height_eq_zero_3</a> [NumberField F] : ht (0 : F) = 0 := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>simp</i> [ht, Height.logHeight₁_zero]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59447" title="Show dependencies">exists_functionHasSize_3</a> [NumberField F] {t y f : K} {g : ℕ} (h : DeriveDegreeLe F t y g g f) : ∃ H : ℝ,</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    FunctionHasSize F t y g H f := <b>by</b></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  classical</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>obtain</i> ⟨A, B, hB, hA, hPart, he⟩ := h</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  set H : ℝ := (∑ i ∈ A.support, ∑ j ∈ (A.coeff i).support, ht ((A.coeff i).coeff j)) +</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    ∑ j ∈ B.support, ht (B.coeff j)</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>have</b> h1 : 0 ≤ ∑ i ∈ A.support, ∑ j ∈ (A.coeff i).support, ht ((A.coeff i).coeff j) :=</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    Finset.sum_nonneg <b>fun</b> i _ =&gt; Finset.sum_nonneg <b>fun</b> j _ =&gt; divNonneg_nonneg _</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>have</b> h2 : 0 ≤ ∑ j ∈ B.support, ht (B.coeff j) := Finset.sum_nonneg <b>fun</b> j _ =&gt; divNonneg_nonneg _</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>refine</i> ⟨H, A, B, hB, hA, hPart, <b>fun</b> i j =&gt; ?_, <b>fun</b> j =&gt; ?_, he⟩</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  · by_cases hij : (A.coeff i).coeff j = 0</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    · <i>rw</i> [hij, height_eq_zero_3]; <i>linarith</i></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    · <b>have</b> hi : i ∈ A.support := <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>        <i>rw</i> [Polynomial.mem_support_iff]; <i>intro</i> h0; <i>rw</i> [h0] at hij; <i>exact</i> hij (coeff_zero j)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      <b>have</b> hj : j ∈ (A.coeff i).support := Polynomial.mem_support_iff.mpr hij</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>      <b>have</b> := (Finset.single_le_sum (<b>fun</b> j _ =&gt; divNonneg_nonneg ((A.coeff i).coeff j)) hj).trans</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>        (Finset.single_le_sum (f := <b>fun</b> i =&gt; ∑ j ∈ (A.coeff i).support, ht ((A.coeff i).coeff j))</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>          (<b>fun</b> i _ =&gt; Finset.sum_nonneg <b>fun</b> j _ =&gt; divNonneg_nonneg _) hi)</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>      <i>linarith</i></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  · by_cases hj : B.coeff j = 0</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    · <i>rw</i> [hj, height_eq_zero_3]; <i>linarith</i></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    · <b>have</b> := Finset.single_le_sum (<b>fun</b> j _ =&gt; divNonneg_nonneg (B.coeff j))</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>          (Polynomial.mem_support_iff.mpr hj)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      <i>linarith</i></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59448" title="Show dependencies">deriveDegreeLe_holds</a> (t y : K) (n d : ℕ) : DeriveDegreeLe F t y n d 0 :=</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  ⟨0, 1, one_ne_zero, ⟨<b>by</b> <i>simp</i>, <b>fun</b> i =&gt; <b>by</b> <i>simp</i>⟩, <b>by</b> <i>simp</i>, <b>by</b> <i>simp</i>⟩</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59449" title="Show dependencies">DeriveDegreeLe.add</a> {t y a b : K} {n n₁ n₂ d₁ d₂ : ℕ} (ha : DeriveDegreeLe F t y n₁ d₁ a)</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    (hb : DeriveDegreeLe F t y n₂ d₂ b) (h₁ : n₁ + d₂ ≤ n) (h₂ : n₂ + d₁ ≤ n) :</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    DeriveDegreeLe F t y n (d₁ + d₂) (a + b) := <b>by</b></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <i>obtain</i> ⟨A₁, B₁, hB₁, hA₁, hd₁, he₁⟩ := ha</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <i>obtain</i> ⟨A₂, B₂, hB₂, hA₂, hd₂, he₂⟩ := hb</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>refine</i> ⟨C B₂ * A₁ + C B₁ * A₂, B₁ * B₂, mul_ne_zero hB₁ hB₂, ⟨?_, <b>fun</b> i =&gt; ?_⟩, ?_, ?_⟩</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  · <i>refine</i> (natDegree_add_le _ _).trans (max_le ?_ ?_)</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    · <i>exact</i> (natDegree_C_mul_le _ _).trans (hA₁.1.trans (<b>by</b> <i>omega</i>))</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    · <i>exact</i> (natDegree_C_mul_le _ _).trans (hA₂.1.trans (<b>by</b> <i>omega</i>))</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  · <i>rw</i> [coeff_add, coeff_C_mul, coeff_C_mul]</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    <i>refine</i> (natDegree_add_le _ _).trans (max_le ?_ ?_)</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    · <i>exact</i> natDegree_mul_le.trans (<b>by</b> <b>have</b> := hA₁.2 i; <i>omega</i>)</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    · <i>exact</i> natDegree_mul_le.trans (<b>by</b> <b>have</b> := hA₂.2 i; <i>omega</i>)</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  · <i>exact</i> natDegree_mul_le.trans (<b>by</b> <i>omega</i>)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  · <i>simp</i> only [eval₂_add, eval₂_mul, eval₂_C, map_mul, AlgHom.toRingHom_eq_coe,</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>        AlgHom.coe_toRingHom] at he₁ he₂ ⊢</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    linear_combination (aeval t B₂) * he₁ + (aeval t B₁) * he₂</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59450" title="Show dependencies">DeriveDegreeLe.deriveDegreeLe_holds_2</a> {t y f : K} {n d : ℕ} (h : DeriveDegreeLe F t y n d f) (c : F) (j : ℕ)</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    :</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    DeriveDegreeLe F t y (n + j) d (algebraMap F K c * t ^ j * f) := <b>by</b></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <i>obtain</i> ⟨A, B, hB, hA, hPart, he⟩ := h</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>refine</i> ⟨C (C c * X ^ j) * A, B, hB, ⟨?_, <b>fun</b> i =&gt; ?_⟩, hPart, ?_⟩</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  · <i>exact</i> (natDegree_C_mul_le _ _).trans (hA.1.trans (<b>by</b> <i>omega</i>))</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  · <i>rw</i> [coeff_C_mul]</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>exact</i> natDegree_mul_le.trans (<b>by</b> <b>have</b> := hA.2 i; <b>have</b> := natDegree_C_mul_X_pow_le c j; <i>omega</i>)</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  · <i>simp</i> only [eval₂_mul, eval₂_C, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom] at he ⊢</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>simp</i> only [map_mul, map_pow, aeval_C, aeval_X]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    linear_combination (algebraMap F K c * t ^ j) * he</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59451" title="Show dependencies">deriveDegreeLe_mem</a> {ι : <b>Type</b>} (s : Finset ι) (t y : K) (f : ι → K) {n₀ d₀ : ℕ}</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    (h : ∀ i ∈ s, DeriveDegreeLe F t y n₀ d₀ (f i)) :</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    DeriveDegreeLe F t y (n₀ + s.card * d₀) (s.card * d₀) (∑ i ∈ s, f i) := <b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  classical</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  | empty =&gt; <i>simpa</i> using deriveDegreeLe_holds (F := F) t y n₀ 0</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  | insert a s ha ih =&gt;</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <i>rw</i> [Finset.sum_insert ha, Finset.card_insert_of_notMem ha]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <b>have</b> h1 := h a (Finset.mem_insert_self a s)</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <b>have</b> h2 := ih <b>fun</b> i hi =&gt; h i (Finset.mem_insert_of_mem hi)</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <b>have</b> := DeriveDegreeLe.add h1 h2 (n := n₀ + (s.card + 1) * d₀) (<b>by</b> <i>nlinarith</i>) (<b>by</b> <i>nlinarith</i>)</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    convert this using 1</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <i>ring</i></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59452" title="Show dependencies">encard_le_19</a> {ι α : <b>Type</b>} (s : Finset ι) (A : ι → Set α) :</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    (⋃ i ∈ s, A i).encard ≤ ∑ i ∈ s, (A i).encard := <b>by</b></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  classical</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  | empty =&gt; <i>simp</i></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  | insert a s ha ih =&gt;</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>rw</i> [Finset.set_biUnion_insert, Finset.sum_insert ha]</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <i>exact</i> (Set.encard_union_le _ _).trans (add_le_add le_rfl ih)</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59453" title="Show dependencies">residueValue_eq_24</a> [NumberField F] (hLocal : ResidueMapsAndFibres) (O : rationalPlaces F K) {a b : K} (ha :</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    a ∈ O.1) (hb : b ∈ O.1) :</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    residueValue O (a + b) = residueValue O a + residueValue O b := <b>by</b></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <i>obtain</i> ⟨φ, hφ, -, -⟩ := (hLocal F K).1 O</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <i>rw</i> [← hφ ⟨a + b, add_mem ha hb⟩, ← hφ ⟨a, ha⟩, ← hφ ⟨b, hb⟩, ← map_add]</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <i>rfl</i></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a></span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59454" title="Show dependencies">residueValue_eq_18</a> [NumberField F] (hLocal : ResidueMapsAndFibres) (O : rationalPlaces F K) {a b : K} (ha :</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    a ∈ O.1) (hb : b ∈ O.1) :</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    residueValue O (a * b) = residueValue O a * residueValue O b := <b>by</b></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>obtain</i> ⟨φ, hφ, -, -⟩ := (hLocal F K).1 O</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <i>rw</i> [← hφ ⟨a * b, mul_mem ha hb⟩, ← hφ ⟨a, ha⟩, ← hφ ⟨b, hb⟩, ← map_mul]</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <i>rfl</i></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59455" title="Show dependencies">residueValueAlgebraMap_eq_7</a> [NumberField F] (hLocal : ResidueMapsAndFibres) (O : rationalPlaces F K) {ι : <b>Type</b>} (s :</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    Finset ι) (c : ι → F)</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    (f : ι → K) (hf : ∀ i ∈ s, f i ∈ O.1) :</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    residueValue O (∑ i ∈ s, algebraMap F K (c i) * f i) = ∑ i ∈ s, c i * residueValue O (f i) := <b>by</b></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  classical</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <b>have</b> hc : ∀ c : F, algebraMap F K c ∈ O.1 := O.2.1</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  | empty =&gt;</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <i>simpa</i> using (hLocal F K).1 O |&gt;.elim <b>fun</b> φ h =&gt; h.2.1 0</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  | insert a s ha ih =&gt;</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <b>have</b> hs : ∀ i ∈ s, f i ∈ O.1 := <b>fun</b> i hi =&gt; hf i (Finset.mem_insert_of_mem hi)</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <i>rw</i> [Finset.sum_insert ha, Finset.sum_insert ha, residueValue_eq_24 hLocal O</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>      (mul_mem (hc _) (hf a (Finset.mem_insert_self a s)))</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>      (Subring.sum_mem _ <b>fun</b> i hi =&gt; mul_mem (hc _) (hs i hi)), ih hs,</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>      residueValue_eq_18 hLocal O (hc _) (hf a (Finset.mem_insert_self a s))]</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    <i>obtain</i> ⟨φ, -, hGiven, -⟩ := (hLocal F K).1 O</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <i>rw</i> [hGiven]</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59456" title="Show dependencies">rationalPlaces_eq_2</a> [NumberField F] (hLocal2 : RegularDifferentialBasis) {G : ℕ → ℕ} (hLocal3 : RationalFunctionHeightBounds G)</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    {𝓑 : TraceDualBasisData F K} {P₁ : F[X][X]} {y : K} {g₂ : ℕ} {H₁ : ℝ} (hS : IsBoundedPresentation 𝓑 P₁ y g₂ H₁)</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    (c : 𝓑.DifferentialIndex → F) (hc : c ≠ 0) :</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    {O : rationalPlaces F K | residueValue O (∑ b, algebraMap F K (c b) * 𝓑.s b) = 0}.encard ≤ G ((g₂ + 2) ^ 2) :=</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>        <b>by</b></span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  classical</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  set f := ∑ b, algebraMap F K (c b) * 𝓑.s b</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>have</b> hHyp_141 : f ≠ 0 := <b>by</b></span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <i>intro</i> h0</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    <i>apply</i> hc</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <b>have</b> hli := (hLocal2 F K 𝓑).1</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <i>rw</i> [Fintype.linearIndependent_iff] at hli</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>funext</i> b</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <i>refine</i> hli c ?_ b</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    <i>simpa</i> [f, Algebra.smul_def] using h0</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  <b>have</b> hMem : ∀ b ∈ (Finset.univ : Finset 𝓑.DifferentialIndex),</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>      DeriveDegreeLe F 𝓑.t y (2 * g₂) g₂ (algebraMap F K (c b) * 𝓑.s b) := <b>by</b></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    <i>intro</i> b _</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <b>have</b> h := (deriveDegreeLe_holds_3 (hS.basis b.1).2).deriveDegreeLe_holds_2 (c b) (b.2 : ℕ)</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    <b>have</b> hj : (b.2 : ℕ) ≤ g₂ := <b>by</b> <b>have</b> := b.2.2; <b>have</b> := hS.auxField_103 b.1; <i>omega</i></span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <b>have</b> h' := h.mono (n' := 2 * g₂) (d' := g₂) (<b>by</b> <i>omega</i>) le_rfl</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <i>simpa</i> [TraceDualBasisData.s, mul_assoc] using h'</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  <b>have</b> hsum := deriveDegreeLe_mem Finset.univ 𝓑.t y _ hMem</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <b>have</b> hcard : (Finset.univ : Finset 𝓑.DifferentialIndex).card ≤ g₂ := hS.card_le</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <b>have</b> hR := hsum.mono (n' := (g₂ + 2) ^ 2) (d' := (g₂ + 2) ^ 2) (<b>by</b> <i>nlinarith</i>) (<b>by</b> <i>nlinarith</i>)</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <i>obtain</i> ⟨hPart2, hPart3⟩ := exists_functionHasSize_3 hR</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  set H' := max H₁ hPart2</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  <b>have</b> hLocal4 : FunctionHasSize F 𝓑.t y ((g₂ + 2) ^ 2) H' f := <b>by</b></span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>obtain</i> ⟨A, B, hB, hA, hPart, hPart4, hPart5, he⟩ := hPart3</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    <i>exact</i> ⟨A, B, hB, hA, hPart, <b>fun</b> i j =&gt; (hPart4 i j).trans (le_max_right _ _),</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>      <b>fun</b> j =&gt; (hPart5 j).trans (le_max_right _ _), he⟩</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  <b>have</b> hBound : DegreeLe P₁ ((g₂ + 2) ^ 2) :=</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    ⟨hS.degree.1.trans (<b>by</b> <i>nlinarith</i>), <b>fun</b> i =&gt; (hS.degree.2 i).trans (<b>by</b> <i>nlinarith</i>)⟩</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <b>have</b> hL := ((hLocal3 F K P₁ 𝓑.t y 𝓑.D ((g₂ + 2) ^ 2) H' hS.model 𝓑.deriv_parameter hBound</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    (hS.height_le.trans (le_max_left _ _))).2 f f hLocal4 hLocal4).2.1 hHyp_141</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>  <i>exact</i> (Set.encard_le_encard <b>fun</b> O hO =&gt; Or.inl hO).trans hL</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a></span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a><b>end</b> LocalProofs</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a></span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a><b>section</b> Points</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a><b>variable</b> {F K : <b>Type</b>} [Field F] [NumberField F] [Field K] [Algebra F K]</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a></span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59457" title="Show dependencies">height_eq_zero_4</a> : ht (1 : F) = 0 := <b>by</b></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  <i>simp</i> [ht, Height.logHeight₁_one]</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59458" title="Show dependencies">modelHeight_nonneg</a> (P : F[X][X]) : 0 ≤ modelHeight P :=</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  Finset.sum_nonneg <b>fun</b> _ _ =&gt; Finset.sum_nonneg <b>fun</b> _ _ =&gt; divNonneg_nonneg _</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a></span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59459" title="Show dependencies">residueValue_eq_zero_2</a> (hLocal : ResidueMapsAndFibres) (O : rationalPlaces F K) : residueValue O 0 = 0 := <b>by</b></span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <i>obtain</i> ⟨φ, hφ, -, -⟩ := (hLocal F K).1 O</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <b>have</b> := hφ 0</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>  <i>simpa</i> using this.symm</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a></span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>omit [NumberField F] <b>in</b></span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59460" title="Show dependencies">membership_mem_44</a> {O : rationalPlaces F K} {f : K} (h : residueValue O f ≠ 0) : f ∈ O.1 := <b>by</b></span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  by_contra hf</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <i>exact</i> h (<b>by</b> <i>simp</i> [residueValue, hf])</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a></span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59461" title="Show dependencies">encard_le_13</a> {ι α : <b>Type</b>} (s : Finset ι) (A : ι → Set α) (c : ℕ∞)</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    (h : ∀ i ∈ s, (A i).encard ≤ c) : (⋃ i ∈ s, A i).encard ≤ s.card * c := <b>by</b></span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  classical</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  | empty =&gt; <i>simp</i></span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  | insert a s ha ih =&gt;</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>    <i>rw</i> [Finset.set_biUnion_insert, Finset.card_insert_of_notMem ha]</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    <i>refine</i> (Set.encard_union_le _ _).trans ?_</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    <b>have</b> h1 := h a (Finset.mem_insert_self a s)</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>    <b>have</b> h2 := ih <b>fun</b> i hi =&gt; h i (Finset.mem_insert_of_mem hi)</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    <i>refine</i> (add_le_add h1 h2).trans (le_of_eq ?_)</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    push_cast</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    <i>ring</i></span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a></span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59462" title="Show dependencies">encard_le_18</a> {α : <b>Type</b>} {s t : Set α} {a b : ℕ∞} (hs : s.encard ≤ a)</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>    (ht : t.encard ≤ b) : (s ∪ t).encard ≤ a + b :=</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  (Set.encard_union_le s t).trans (add_le_add hs ht)</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a></span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>omit [NumberField F] [Field K] [Algebra F K] <b>in</b></span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59463" title="Show dependencies">detNatDegree_le_5</a> {n : <b>Type</b>} [Fintype n] [DecidableEq n] (A : Matrix n n F[X]) {b :</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>    ℕ}</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>    (h : ∀ i j, (A i j).natDegree ≤ b) : A.det.natDegree ≤ Fintype.card n * b := <b>by</b></span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>  <i>rw</i> [Matrix.det_apply']</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>  <i>refine</i> natDegree_sum_le_of_forall_le _ _ <b>fun</b> σ _ =&gt; ?_</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>  <i>refine</i> natDegree_mul_le.trans ?_</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  <i>rw</i> [natDegree_intCast, zero_add]</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  <i>refine</i> le_trans (Polynomial.natDegree_prod_le _ _) ?_</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>  <i>calc</i> ∑ i, (A (σ i) i).natDegree ≤ ∑ _i : n, b := Finset.sum_le_sum <b>fun</b> i _ =&gt; h _ _</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>    _ = Fintype.card n * b := <b>by</b> <i>simp</i></span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a></span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>omit [NumberField F] <b>in</b></span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59464" title="Show dependencies">traceAdjoinSimple_lemma_2</a> (𝓑 : TraceDualBasisData F K) (l l' : Fin (𝓑.m + 1)) :</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    Algebra.trace F⟮𝓑.t⟯ K (𝓑.ω l * 𝓑.ω l') =</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>      ((𝓑.m + 1 : ℕ) : F⟮𝓑.t⟯) * aeval (AdjoinSimple.gen F 𝓑.t) (𝓑.table l l' 0) := <b>by</b></span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  <b>have</b> hgen : ∀ p : F[X], algebraMap F⟮𝓑.t⟯ K (aeval (AdjoinSimple.gen F 𝓑.t) p) = aeval 𝓑.t p :=</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    <b>fun</b> p =&gt; <b>by</b> <i>rw</i> [← aeval_algebraMap_apply, AdjoinSimple.algebraMap_gen]</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  <i>rw</i> [𝓑.mul_eq, map_sum, Finset.sum_eq_single 0]</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  · <i>rw</i> [𝓑.basis_zero_eq_one, mul_one, ← hgen, Algebra.trace_algebraMap, finrank_eq_card_basis 𝓑.ω,</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>        Fintype.card_fin,</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>      nsmul_eq_mul]</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>  · <i>intro</i> a _ ha</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    <i>rw</i> [← hgen, ← Algebra.smul_def, LinearMap.map_smul, 𝓑.trace_eq_zero_of_ne a ha, smul_zero]</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>  · <i>simp</i></span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a></span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59465" title="Show dependencies">tableDet_ne_zero</a> (𝓑 : TraceDualBasisData F K) :</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>    (Matrix.of <b>fun</b> l l' =&gt; 𝓑.table l l' 0).det ≠ 0 := <b>by</b></span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>  <i>intro</i> h</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>  <b>have</b> : FiniteDimensional F⟮𝓑.t⟯ K := Module.Finite.of_basis 𝓑.ω</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>  <b>have</b> : Algebra.IsSeparable F⟮𝓑.t⟯ K := Algebra.IsAlgebraic.isSeparable_of_perfectField</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>  <i>apply</i> Algebra.discr_not_zero_of_basis F⟮𝓑.t⟯ 𝓑.ω</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>  set ψ := (aeval (AdjoinSimple.gen F 𝓑.t) : F[X] →ₐ[F] F⟮𝓑.t⟯).toRingHom</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>  <b>have</b> hM : Algebra.traceMatrix F⟮𝓑.t⟯ 𝓑.ω =</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>      ((𝓑.m + 1 : ℕ) : F⟮𝓑.t⟯) • (Matrix.of <b>fun</b> l l' =&gt; 𝓑.table l l' 0).map ψ := <b>by</b></span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>    <i>ext</i> l l'</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>    <i>rw</i> [Algebra.traceMatrix_apply, Algebra.traceForm_apply, traceAdjoinSimple_lemma_2]</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>    <i>simp</i> [ψ, Matrix.smul_apply]</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>  <i>rw</i> [Algebra.discr_def, hM, Matrix.det_smul, ← RingHom.mapMatrix_apply, ← RingHom.map_det, h,</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>      map_zero,</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>    mul_zero]</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a></span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a><b>def</b> <a href="../../graph/index.html#59466" title="Show dependencies">ResidueValueTableIdentity_2</a> (𝓑 : TraceDualBasisData F K) (y t₀ y₀ : K) (A H₁ : ℝ) (O : rationalPlaces F K) : <b>Prop</b> :=</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>  (∀ f ∈ O.1, 𝓑.D f ∈ O.1) ∧</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>  (Matrix.of <b>fun</b> l l' =&gt; 𝓑.table l l' 0).det.eval (residueValue O 𝓑.t) ≠ 0 ∧</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>  (∀ e ≤ Fintype.card 𝓑.DifferentialIndex, residueValue O 𝓑.t ≠ (e : ℕ)) ∧</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>  (∀ f, f = 𝓑.t ∨ f = y ∨ f ∈ Set.range 𝓑.ω ∨ f ∈ Set.range 𝓑.dual → f ∈ O.1) ∧</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>  ht (residueValue O y) ≤ A * (1 + H₁ + ht (residueValue O 𝓑.t)) ∧</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>  (∀ l, ht (residueValue O (𝓑.ω l)) ≤ A * (1 + H₁ + ht (residueValue O 𝓑.t) + ht (residueValue O y)) ∧</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>    ht (residueValue O (𝓑.dual l)) ≤ A * (1 + H₁ + ht (residueValue O 𝓑.t) + ht (residueValue O y))) ∧</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>  ht (residueValue O 𝓑.t) ≤ A * (1 + H₁ + ht (residueValue O t₀)) ∧</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>  ht (residueValue O t₀) ≤ A * (1 + H₁ + ht (residueValue O 𝓑.t) + ht (residueValue O y)) ∧</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>  ht (residueValue O y₀) ≤ A * (1 + H₁ + ht (residueValue O 𝓑.t) + ht (residueValue O y))</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a></span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a><b>theorem</b> <a href="../../graph/index.html#59467" title="Show dependencies">exists_rationalPlacesEncard</a> (hLocal : ResidueMapsAndFibres) {G : ℕ → ℕ} (hLocal3 : RationalFunctionHeightBounds G)</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>    (hC : IsCurveFunctionField F K) {𝓑 : TraceDualBasisData F K} {P₁ : F[X][X]} {y t₀ y₀ : K} {g₂ : ℕ} {H₁ : ℝ}</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>    (hS : IsBoundedPresentation 𝓑 P₁ y g₂ H₁) (ht₀ : FunctionHasSize F 𝓑.t y g₂ H₁ t₀) (hy₀ : FunctionHasSize F 𝓑.t y g₂ H₁ y₀)</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>    (hBound2 : Transcendental F t₀) (hG : 1 ≤ G g₂) :</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>    ∃ icoValue : Set (rationalPlaces F K), icoValue.encard ≤ ((8 * g₂ ^ 3 + 8) * G g₂ : ℕ) ∧</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>      ∀ O ∉ icoValue, ResidueValueTableIdentity_2 𝓑 y t₀ y₀ (G g₂) H₁ O := <b>by</b></span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>  classical</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>  <b>have</b> hfd : FiniteDimensional F⟮𝓑.t⟯ K := Module.Finite.of_basis 𝓑.ω</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>  <b>have</b> hrank : finrank F⟮𝓑.t⟯ K = 𝓑.m + 1 := <b>by</b></span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>    <i>rw</i> [finrank_eq_card_basis 𝓑.ω, Fintype.card_fin]</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>  <b>have</b> hm : 𝓑.m + 1 ≤ g₂ := <b>by</b></span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>    <i>rw</i> [← hrank, ← hS.model.natDegree_eq]; <i>exact</i> hS.degree.1</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>  <b>have</b> hH₁ : 0 ≤ H₁ := (modelHeight_nonneg P₁).trans hS.height_le</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>  <b>have</b> hZero : ∀ x : F, x = 0 ∨ x = 1 → ht x ≤ H₁ := <b>by</b></span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>    <i>rintro</i> x (<i>rfl</i> | <i>rfl</i>)</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>    · <i>rw</i> [height_eq_zero_3]; <i>exact</i> hH₁</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>    · <i>rw</i> [height_eq_zero_4]; <i>exact</i> hH₁</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>  <b>have</b> hLocal5 : FunctionHasSize F 𝓑.t y g₂ H₁ 𝓑.t := <b>by</b></span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>    <i>refine</i> ⟨C X, 1, one_ne_zero, ⟨<b>by</b> <i>simp</i>, <b>fun</b> i =&gt; ?_⟩, <b>by</b> <i>simp</i>, <b>fun</b> i j =&gt; hZero _ ?_, <b>fun</b> j =&gt; hZero</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>        _ ?_, <b>by</b> <i>simp</i>⟩</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>    · <i>rw</i> [coeff_C]; split_ifs &lt;;&gt; <i>simp</i>; <i>omega</i></span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>    · <i>rw</i> [coeff_C]; split_ifs</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>      · <i>rw</i> [coeff_X]; split_ifs &lt;;&gt; <i>simp</i></span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>      · <i>simp</i></span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>    · <i>rw</i> [coeff_one]; split_ifs &lt;;&gt; <i>simp</i></span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>  <b>have</b> hLocal6 : FunctionHasSize F 𝓑.t y g₂ H₁ y := <b>by</b></span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>    <i>refine</i> ⟨X, 1, one_ne_zero, ⟨<b>by</b> <i>simp</i>; <i>omega</i>, <b>fun</b> i =&gt; ?_⟩, <b>by</b> <i>simp</i>, <b>fun</b> i j =&gt; hZero _ ?_, <b>fun</b> j</span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>        =&gt; hZero _ ?_, <b>by</b> <i>simp</i>⟩</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>    · <i>rw</i> [coeff_X]; split_ifs &lt;;&gt; <i>simp</i></span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>    · <i>rw</i> [coeff_X]; split_ifs</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>      · <i>rw</i> [coeff_one]; split_ifs &lt;;&gt; <i>simp</i></span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>      · <i>simp</i></span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>    · <i>rw</i> [coeff_one]; split_ifs &lt;;&gt; <i>simp</i></span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a>  <i>obtain</i> ⟨hPart6, hPart7⟩ := hLocal3 F K P₁ 𝓑.t y 𝓑.D g₂ H₁ hS.model 𝓑.deriv_parameter hS.degree hS.height_le</span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a>  <b>have</b> power_le_4 : ∀ a, FunctionHasSize F 𝓑.t y g₂ H₁ a → a ≠ 0 → ∃ S : Set (rationalPlaces F K), S.encard ≤ G g₂ ∧ ∀ O ∉ S,</span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>      residueValue O a ≠ 0 ∧ ht (residueValue O a) ≤ G g₂ * (1 + H₁ + ht (residueValue O 𝓑.t) + ht (residueValue O y)) := <b>by</b></span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>    <i>intro</i> a ha ha0</span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>    <i>refine</i> ⟨_, (hPart7 a a ha ha).2.1 ha0, <b>fun</b> O hO =&gt; ?_⟩</span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>    <i>simpa</i> only [Set.mem_ofPred_eq, not_or, not_lt] using hO</span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a>  <b>have</b> powerValue20Value_le : ∀ a b, FunctionHasSize F 𝓑.t y g₂ H₁ a → FunctionHasSize F 𝓑.t y g₂ H₁ b → 𝓑.D a ≠ 0 → ∃ S : Set (rationalPlaces F K),</span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a>      S.encard ≤ G g₂ ∧ ∀ O ∉ S, ht (residueValue O b) ≤ G g₂ * (1 + H₁ + ht (residueValue O a)) := <b>by</b></span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a>    <i>intro</i> a b ha hb hArg</span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a>    <i>refine</i> ⟨_, (hPart7 a b ha hb).2.2 hArg, <b>fun</b> O hO =&gt; ?_⟩</span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>    <i>simpa</i> only [Set.mem_ofPred_eq, not_lt] using hO</span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>  <b>have</b> hEq : ∀ c : F, {O : rationalPlaces F K | residueValue O 𝓑.t = c}.encard ≤ ((2 * g₂ : ℕ) : ℕ∞) := <b>fun</b> c =&gt;</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a>    ((hLocal F K).2 𝓑.t 𝓑.transcendental hfd c).trans (<b>by</b> <i>rw</i> [hrank]; exact_mod_cast (<b>by</b> <i>omega</i>))</span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a>  <b>have</b> hNonzero : 𝓑.D t₀ ≠ 0 := <b>by</b></span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>    <i>intro</i> h</span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a>    <i>obtain</i> ⟨c, hc⟩ := RegularDifferentialBasisImplication_2.rangeAlgebraMap_mem_2 hC 𝓑 h</span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a>    <i>exact</i> hBound2 (hc ▸ isAlgebraic_algebraMap c)</span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>  <b>have</b> hNonzero2 : t₀ ≠ 0 := <b>by</b></span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>    <i>rintro</i> <i>rfl</i>; <i>exact</i> hBound2 isAlgebraic_zero</span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a>  <i>obtain</i> ⟨hPart8, hPart9, hPart10⟩ := powerValue20Value_le _ _ hLocal5 hLocal6 (<b>by</b> <i>rw</i> [𝓑.deriv_parameter]; <i>exact</i> one_ne_zero)</span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a>  <i>obtain</i> ⟨hPart11, hPart12, hPart13⟩ := powerValue20Value_le _ _ ht₀ hLocal5 hNonzero</span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a>  <i>obtain</i> ⟨hPart14, hPart15, hPart16⟩ := power_le_4 _ ht₀ hNonzero2</span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a>  <i>obtain</i> ⟨hPart17, hPart18, hPart19⟩ : ∃ S : Set (rationalPlaces F K), S.encard ≤ G g₂ ∧ ∀ O ∉ S,</span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>      ht (residueValue O y₀) ≤ G g₂ * (1 + H₁ + ht (residueValue O 𝓑.t) + ht (residueValue O y)) := <b>by</b></span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>    by_cases hy0 : y₀ = 0</span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a>    · <i>refine</i> ⟨∅, <b>by</b> <i>simp</i>, <b>fun</b> O _ =&gt; ?_⟩</span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a>      <i>rw</i> [hy0, residueValue_eq_zero_2 hLocal, height_eq_zero_3]</span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>      <i>exact</i> mul_nonneg (Nat.cast_nonneg _)</span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a>        (<b>by</b> <i>linarith</i> [divNonneg_nonneg (residueValue O 𝓑.t), divNonneg_nonneg (residueValue O y)])</span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>    · <i>obtain</i> ⟨S, h1, h2⟩ := power_le_4 y₀ hy₀ hy0</span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>      <i>exact</i> ⟨S, h1, <b>fun</b> O hO =&gt; (h2 O hO).2⟩</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a>  <b>have</b> hω : ∀ l, ∃ S : Set (rationalPlaces F K), S.encard ≤ G g₂ ∧ ∀ O ∉ S, residueValue O (𝓑.ω l) ≠ 0 ∧</span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a>      ht (residueValue O (𝓑.ω l)) ≤ G g₂ * (1 + H₁ + ht (residueValue O 𝓑.t) + ht (residueValue O y)) :=</span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a>    <b>fun</b> l =&gt; power_le_4 _ (hS.basis l).1 (𝓑.ω.ne_zero l)</span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a>  <b>have</b> hd : ∀ l, ∃ S : Set (rationalPlaces F K), S.encard ≤ G g₂ ∧ ∀ O ∉ S, residueValue O (𝓑.dual l) ≠ 0 ∧</span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a>      ht (residueValue O (𝓑.dual l)) ≤ G g₂ * (1 + H₁ + ht (residueValue O 𝓑.t) + ht (residueValue O y)) := <b>by</b></span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a>    <i>intro</i> l</span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a>    <i>refine</i> power_le_4 _ (hS.basis l).2 <b>fun</b> h =&gt; ?_</span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a>    <b>have</b> := 𝓑.trace_dual l l</span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>    <i>simp</i> [h] at this</span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a>  choose hLocal7 hLocal8 hLocal9 using hω</span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a>  choose hLocal10 hSd hLocal11 using hd</span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a>  set p := (Matrix.of <b>fun</b> l l' =&gt; 𝓑.table l l' 0).det <b>with</b> hDef</span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a>  <b>have</b> hp : p ≠ 0 := tableDet_ne_zero 𝓑</span>
+<span id="L357"><a href="#L357" aria-label="Line 357"></a>  <b>have</b> hpdeg : p.natDegree ≤ (𝓑.m + 1) * (2 * g₂) := <b>by</b></span>
+<span id="L358"><a href="#L358" aria-label="Line 358"></a>    <i>refine</i> (detNatDegree_le_5 _ <b>fun</b> l l' =&gt; ?_).trans (<b>by</b> <i>rw</i> [Fintype.card_fin])</span>
+<span id="L359"><a href="#L359" aria-label="Line 359"></a>    <i>simp</i> only [Matrix.of_apply]</span>
+<span id="L360"><a href="#L360" aria-label="Line 360"></a>    by_cases h : 𝓑.table l l' 0 = 0</span>
+<span id="L361"><a href="#L361" aria-label="Line 361"></a>    · <i>simp</i> [h]</span>
+<span id="L362"><a href="#L362" aria-label="Line 362"></a>    · <b>have</b> := 𝓑.mulTable_degree_le l l' 0 h</span>
+<span id="L363"><a href="#L363" aria-label="Line 363"></a>      <b>have</b> := hS.auxField_103 l</span>
+<span id="L364"><a href="#L364" aria-label="Line 364"></a>      <b>have</b> := hS.auxField_103 l'</span>
+<span id="L365"><a href="#L365" aria-label="Line 365"></a>      <i>omega</i></span>
+<span id="L366"><a href="#L366" aria-label="Line 366"></a>  set indexSet := ⋃ c ∈ p.roots.toFinset, {O : rationalPlaces F K | residueValue O 𝓑.t = c}</span>
+<span id="L367"><a href="#L367" aria-label="Line 367"></a>  set indexSet2 := ⋃ e ∈ Finset.range (Fintype.card 𝓑.DifferentialIndex + 1), {O : rationalPlaces F K | residueValue O 𝓑.t = ((e :</span>
+<span id="L368"><a href="#L368" aria-label="Line 368"></a>      ℕ) : F)}</span>
+<span id="L369"><a href="#L369" aria-label="Line 369"></a>  set S0 := {O : rationalPlaces F K | ¬ (𝓑.t ∈ O.1 ∧ y ∈ O.1 ∧ ∀ f ∈ O.1, 𝓑.D f ∈ O.1)}</span>
+<span id="L370"><a href="#L370" aria-label="Line 370"></a>  <i>refine</i> ⟨S0 ∪ hPart8 ∪ (⋃ l ∈ Finset.univ, hLocal7 l) ∪ (⋃ l ∈ Finset.univ, hLocal10 l) ∪ hPart11 ∪ hPart14 ∪ hPart17 ∪ indexSet</span>
+<span id="L371"><a href="#L371" aria-label="Line 371"></a>      ∪ indexSet2,</span>
+<span id="L372"><a href="#L372" aria-label="Line 372"></a>    ?_, <b>fun</b> O hO =&gt; ?_⟩</span>
+<span id="L373"><a href="#L373" aria-label="Line 373"></a>  · <b>have</b> hBound3 : Fintype.card 𝓑.DifferentialIndex ≤ g₂ := hS.card_le</span>
+<span id="L374"><a href="#L374" aria-label="Line 374"></a>    <b>have</b> hroots : p.roots.toFinset.card ≤ (𝓑.m + 1) * (2 * g₂) :=</span>
+<span id="L375"><a href="#L375" aria-label="Line 375"></a>      (Multiset.toFinset_card_le _).trans ((card_roots' p).trans hpdeg)</span>
+<span id="L376"><a href="#L376" aria-label="Line 376"></a>    <b>have</b> e1 := encard_le_13 Finset.univ hLocal7 _ <b>fun</b> l _ =&gt; hLocal8 l</span>
+<span id="L377"><a href="#L377" aria-label="Line 377"></a>    <b>have</b> e2 := encard_le_13 Finset.univ hLocal10 _ <b>fun</b> l _ =&gt; hSd l</span>
+<span id="L378"><a href="#L378" aria-label="Line 378"></a>    <b>have</b> hStep := encard_le_13 p.roots.toFinset (<b>fun</b> c =&gt; {O : rationalPlaces F K | residueValue O 𝓑.t = c})</span>
+<span id="L379"><a href="#L379" aria-label="Line 379"></a>        _</span>
+<span id="L380"><a href="#L380" aria-label="Line 380"></a>      <b>fun</b> c _ =&gt; hEq c</span>
+<span id="L381"><a href="#L381" aria-label="Line 381"></a>    <b>have</b> hStep2 := encard_le_13 (Finset.range (Fintype.card 𝓑.DifferentialIndex + 1))</span>
+<span id="L382"><a href="#L382" aria-label="Line 382"></a>      (<b>fun</b> e =&gt; {O : rationalPlaces F K | residueValue O 𝓑.t = ((e : ℕ) : F)}) _ <b>fun</b> e _ =&gt; hEq _</span>
+<span id="L383"><a href="#L383" aria-label="Line 383"></a>    <i>simp</i> only [Finset.card_univ, Fintype.card_fin, Finset.card_range] at e1 e2 hStep2</span>
+<span id="L384"><a href="#L384" aria-label="Line 384"></a>    <b>have</b> hContraHyp_3 := encard_le_18 (encard_le_18 (encard_le_18 (encard_le_18</span>
+<span id="L385"><a href="#L385" aria-label="Line 385"></a>      (encard_le_18 (encard_le_18 (encard_le_18 (encard_le_18 hPart6</span>
+<span id="L386"><a href="#L386" aria-label="Line 386"></a>          hPart9) e1) e2)</span>
+<span id="L387"><a href="#L387" aria-label="Line 387"></a>        hPart12) hPart15) hPart18) hStep) hStep2</span>
+<span id="L388"><a href="#L388" aria-label="Line 388"></a>    <i>refine</i> hContraHyp_3.trans ?_</span>
+<span id="L389"><a href="#L389" aria-label="Line 389"></a>    <b>have</b> hLocal12 : G g₂ + G g₂ + (𝓑.m + 1) * G g₂ + (𝓑.m + 1) * G g₂ + G g₂ + G g₂ + G g₂ +</span>
+<span id="L390"><a href="#L390" aria-label="Line 390"></a>        p.roots.toFinset.card * (2 * g₂) + (Fintype.card 𝓑.DifferentialIndex + 1) * (2 * g₂) ≤ (8 * g₂ ^ 3 + 8)</span>
+<span id="L391"><a href="#L391" aria-label="Line 391"></a>            * G g₂ := <b>by</b></span>
+<span id="L392"><a href="#L392" aria-label="Line 392"></a>      <b>have</b> h1 : p.roots.toFinset.card * (2 * g₂) ≤ (𝓑.m + 1) * (2 * g₂) * (2 * g₂) :=</span>
+<span id="L393"><a href="#L393" aria-label="Line 393"></a>        Nat.mul_le_mul_right _ hroots</span>
+<span id="L394"><a href="#L394" aria-label="Line 394"></a>      <b>have</b> h2 : (𝓑.m + 1) * (2 * g₂) * (2 * g₂) ≤ 4 * g₂ ^ 3 := <b>by</b></span>
+<span id="L395"><a href="#L395" aria-label="Line 395"></a>        <b>have</b> := Nat.mul_le_mul_right (4 * g₂ * g₂) hm</span>
+<span id="L396"><a href="#L396" aria-label="Line 396"></a>        <i>nlinarith</i></span>
+<span id="L397"><a href="#L397" aria-label="Line 397"></a>      <b>have</b> h3 : (Fintype.card 𝓑.DifferentialIndex + 1) * (2 * g₂) ≤ (g₂ + 1) * (2 * g₂) := Nat.mul_le_mul_right</span>
+<span id="L398"><a href="#L398" aria-label="Line 398"></a>          _ (<b>by</b> <i>omega</i>)</span>
+<span id="L399"><a href="#L399" aria-label="Line 399"></a>      <b>have</b> h4 : (𝓑.m + 1) * G g₂ ≤ g₂ * G g₂ := Nat.mul_le_mul_right _ hm</span>
+<span id="L400"><a href="#L400" aria-label="Line 400"></a>      <b>have</b> hg1 : 1 ≤ g₂ := <b>by</b> <i>omega</i></span>
+<span id="L401"><a href="#L401" aria-label="Line 401"></a>      <b>have</b> h5 : g₂ ≤ g₂ ^ 3 := <b>by</b> <i>nlinarith</i></span>
+<span id="L402"><a href="#L402" aria-label="Line 402"></a>      <b>have</b> hBound4 : 4 * g₂ ^ 3 + (g₂ + 1) * (2 * g₂) ≤ 6 * g₂ ^ 3 + 3 := <b>by</b></span>
+<span id="L403"><a href="#L403" aria-label="Line 403"></a>        <i>rcases</i> Nat.lt_or_ge g₂ 2 <b>with</b> h | h</span>
+<span id="L404"><a href="#L404" aria-label="Line 404"></a>        · interval_cases g₂; <i>norm_num</i></span>
+<span id="L405"><a href="#L405" aria-label="Line 405"></a>        · <b>have</b> h' : g₂ + 1 ≤ g₂ * g₂ := <b>by</b> <i>nlinarith</i></span>
+<span id="L406"><a href="#L406" aria-label="Line 406"></a>          <b>have</b> h'' : (g₂ + 1) * g₂ ≤ g₂ * g₂ * g₂ := Nat.mul_le_mul_right _ h'</span>
+<span id="L407"><a href="#L407" aria-label="Line 407"></a>          <i>nlinarith</i></span>
+<span id="L408"><a href="#L408" aria-label="Line 408"></a>      <b>have</b> hLe_1842 : 4 * g₂ ^ 3 + (g₂ + 1) * (2 * g₂) ≤ (6 * g₂ ^ 3 + 3) * G g₂ :=</span>
+<span id="L409"><a href="#L409" aria-label="Line 409"></a>        hBound4.trans (Nat.le_mul_of_pos_right _ hG)</span>
+<span id="L410"><a href="#L410" aria-label="Line 410"></a>      <b>have</b> h7 : g₂ * G g₂ ≤ g₂ ^ 3 * G g₂ := Nat.mul_le_mul_right _ h5</span>
+<span id="L411"><a href="#L411" aria-label="Line 411"></a>      <i>nlinarith</i></span>
+<span id="L412"><a href="#L412" aria-label="Line 412"></a>    <i>calc</i> _ = (((G g₂ + G g₂ + (𝓑.m + 1) * G g₂ + (𝓑.m + 1) * G g₂ + G g₂ + G g₂ + G g₂ +</span>
+<span id="L413"><a href="#L413" aria-label="Line 413"></a>        p.roots.toFinset.card * (2 * g₂) + (Fintype.card 𝓑.DifferentialIndex + 1) * (2 * g₂) : ℕ)) : ℕ∞) := <b>by</b></span>
+<span id="L414"><a href="#L414" aria-label="Line 414"></a>            push_cast; <i>ring</i></span>
+<span id="L415"><a href="#L415" aria-label="Line 415"></a>      _ ≤ _ := <b>by</b> exact_mod_cast hLocal12</span>
+<span id="L416"><a href="#L416" aria-label="Line 416"></a>  · <i>simp</i> only [Set.mem_union, not_or] at hO</span>
+<span id="L417"><a href="#L417" aria-label="Line 417"></a>    <i>obtain</i> ⟨⟨⟨⟨⟨⟨⟨⟨h0, hy⟩, hPart20⟩, hd'⟩, hτ⟩, hPart21⟩, hy0⟩, hboundAux⟩, hint⟩ := hO</span>
+<span id="L418"><a href="#L418" aria-label="Line 418"></a>    <b>have</b> hNotMem : ∀ l, O ∉ hLocal7 l := <b>fun</b> l h =&gt; hPart20 (Set.mem_iUnion₂.mpr ⟨l, Finset.mem_univ l, h⟩)</span>
+<span id="L419"><a href="#L419" aria-label="Line 419"></a>    <b>have</b> hNotMem2 : ∀ l, O ∉ hLocal10 l := <b>fun</b> l h =&gt; hd' (Set.mem_iUnion₂.mpr ⟨l, Finset.mem_univ l, h⟩)</span>
+<span id="L420"><a href="#L420" aria-label="Line 420"></a>    <b>have</b> hMem2 : 𝓑.t ∈ O.1 ∧ y ∈ O.1 ∧ ∀ f ∈ O.1, 𝓑.D f ∈ O.1 := <b>by</b></span>
+<span id="L421"><a href="#L421" aria-label="Line 421"></a>      by_contra h; <i>exact</i> h0 h</span>
+<span id="L422"><a href="#L422" aria-label="Line 422"></a>    <i>refine</i> ⟨hMem2.2.2, <b>fun</b> h =&gt; hboundAux (Set.mem_iUnion₂.mpr ⟨residueValue O 𝓑.t, ?_, <i>rfl</i>⟩), <b>fun</b> e he h =&gt; hint</span>
+<span id="L423"><a href="#L423" aria-label="Line 423"></a>      (Set.mem_iUnion₂.mpr ⟨e, Finset.mem_range.mpr (<b>by</b> <i>omega</i>), h⟩), ?_, hPart10 O hy, <b>fun</b> l =&gt;</span>
+<span id="L424"><a href="#L424" aria-label="Line 424"></a>      ⟨(hLocal9 l O (hNotMem l)).2, (hLocal11 l O (hNotMem2 l)).2⟩, hPart13 O hτ, (hPart16 O hPart21).2, hPart19 O hy0⟩</span>
+<span id="L425"><a href="#L425" aria-label="Line 425"></a>    · <i>exact</i> Multiset.mem_toFinset.mpr ((mem_roots hp).mpr h)</span>
+<span id="L426"><a href="#L426" aria-label="Line 426"></a>    · <i>rintro</i> f (<i>rfl</i> | <i>rfl</i> | ⟨l, <i>rfl</i>⟩ | ⟨l, <i>rfl</i>⟩)</span>
+<span id="L427"><a href="#L427" aria-label="Line 427"></a>      · <i>exact</i> hMem2.1</span>
+<span id="L428"><a href="#L428" aria-label="Line 428"></a>      · <i>exact</i> hMem2.2.1</span>
+<span id="L429"><a href="#L429" aria-label="Line 429"></a>      · <i>exact</i> membership_mem_44 (hLocal9 l O (hNotMem l)).1</span>
+<span id="L430"><a href="#L430" aria-label="Line 430"></a>      · <i>exact</i> membership_mem_44 (hLocal11 l O (hNotMem2 l)).1</span>
+<span id="L431"><a href="#L431" aria-label="Line 431"></a></span>
+<span id="L432"><a href="#L432" aria-label="Line 432"></a><b>theorem</b> <a href="../../graph/index.html#59468" title="Show dependencies">exists_differentialIndex_2</a> (hLocal : ResidueMapsAndFibres) (hLocal2 : RegularDifferentialBasis) {G : ℕ → ℕ} (hLocal3 : RationalFunctionHeightBounds G)</span>
+<span id="L433"><a href="#L433" aria-label="Line 433"></a>    {𝓑 : TraceDualBasisData F K} {P₁ : F[X][X]} {y : K} {g₂ : ℕ} {H₁ : ℝ} (hS : IsBoundedPresentation 𝓑 P₁ y g₂ H₁)</span>
+<span id="L434"><a href="#L434" aria-label="Line 434"></a>    (T : Set (rationalPlaces F K))</span>
+<span id="L435"><a href="#L435" aria-label="Line 435"></a>    (hmem : ∀ O ∈ T, ∀ f, f = 𝓑.t ∨ f = y ∨ f ∈ Set.range 𝓑.ω ∨ f ∈ Set.range 𝓑.dual → f ∈ O.1)</span>
+<span id="L436"><a href="#L436" aria-label="Line 436"></a>    (hMem3 : ∀ O ∈ T, ∀ e ≤ Fintype.card 𝓑.DifferentialIndex, residueValue O 𝓑.t ≠ (e : ℕ))</span>
+<span id="L437"><a href="#L437" aria-label="Line 437"></a>    (hcard : ((2 * g₂ * G ((g₂ + 2) ^ 2) : ℕ) : ℕ∞) &lt; T.encard) :</span>
+<span id="L438"><a href="#L438" aria-label="Line 438"></a>    ∃ q : 𝓑.DifferentialIndex → rationalPlaces F K, (∀ j, q j ∈ T) ∧ IsCanonicalFrame 𝓑 q := <b>by</b></span>
+<span id="L439"><a href="#L439" aria-label="Line 439"></a>  classical</span>
+<span id="L440"><a href="#L440" aria-label="Line 440"></a>  <b>have</b> hEq : ∀ c : F, {O : rationalPlaces F K | residueValue O 𝓑.t = c}.encard ≤ ((2 * g₂ : ℕ) : ℕ∞) := <b>by</b></span>
+<span id="L441"><a href="#L441" aria-label="Line 441"></a>    <i>intro</i> c</span>
+<span id="L442"><a href="#L442" aria-label="Line 442"></a>    <b>have</b> hfin : FiniteDimensional F⟮𝓑.t⟯ K := Module.Finite.of_basis 𝓑.ω</span>
+<span id="L443"><a href="#L443" aria-label="Line 443"></a>    <b>have</b> hr : finrank F⟮𝓑.t⟯ K ≤ g₂ := <b>by</b> <i>rw</i> [← hS.model.natDegree_eq]; <i>exact</i> hS.degree.1</span>
+<span id="L444"><a href="#L444" aria-label="Line 444"></a>    <i>exact</i> ((hLocal F K).2 𝓑.t 𝓑.transcendental hfin c).trans (Nat.cast_le.mpr (<b>by</b> <i>omega</i>))</span>
+<span id="L445"><a href="#L445" aria-label="Line 445"></a>  set auxMap : rationalPlaces F K → F := <b>fun</b> O =&gt; residueValue O 𝓑.t <b>with</b> hDef2</span>
+<span id="L446"><a href="#L446" aria-label="Line 446"></a>  <b>have</b> hW : ((G ((g₂ + 2) ^ 2) : ℕ) : ℕ∞) &lt; (auxMap '' T).encard := <b>by</b></span>
+<span id="L447"><a href="#L447" aria-label="Line 447"></a>    by_contra hle</span>
+<span id="L448"><a href="#L448" aria-label="Line 448"></a>    replace hle := not_lt.mp hle</span>
+<span id="L449"><a href="#L449" aria-label="Line 449"></a>    <b>have</b> hLocal13 : (auxMap '' T).Finite := Set.finite_of_encard_le_coe hle</span>
+<span id="L450"><a href="#L450" aria-label="Line 450"></a>    <b>have</b> hsub : T ⊆ ⋃ c ∈ hLocal13.toFinset, {O : rationalPlaces F K | residueValue O 𝓑.t = c} := <b>by</b></span>
+<span id="L451"><a href="#L451" aria-label="Line 451"></a>      <i>intro</i> O hO</span>
+<span id="L452"><a href="#L452" aria-label="Line 452"></a>      <i>simp</i> only [Set.mem_iUnion, Set.Finite.mem_toFinset]</span>
+<span id="L453"><a href="#L453" aria-label="Line 453"></a>      <i>exact</i> ⟨auxMap O, ⟨O, hO, <i>rfl</i>⟩, <i>rfl</i>⟩</span>
+<span id="L454"><a href="#L454" aria-label="Line 454"></a>    <b>have</b> h1 := (Set.encard_le_encard hsub).trans (encard_le_19 _ _)</span>
+<span id="L455"><a href="#L455" aria-label="Line 455"></a>    <b>have</b> h2 : ∑ c ∈ hLocal13.toFinset, {O : rationalPlaces F K | residueValue O 𝓑.t = c}.encard ≤</span>
+<span id="L456"><a href="#L456" aria-label="Line 456"></a>        hLocal13.toFinset.card • ((2 * g₂ : ℕ) : ℕ∞) := Finset.sum_le_card_nsmul _ _ _ <b>fun</b> c _ =&gt; hEq</span>
+<span id="L457"><a href="#L457" aria-label="Line 457"></a>            c</span>
+<span id="L458"><a href="#L458" aria-label="Line 458"></a>    <b>have</b> h3 : (hLocal13.toFinset.card : ℕ∞) ≤ (G ((g₂ + 2) ^ 2) : ℕ) := <b>by</b></span>
+<span id="L459"><a href="#L459" aria-label="Line 459"></a>      <i>rw</i> [← hLocal13.encard_eq_coe_toFinset_card]; <i>exact</i> hle</span>
+<span id="L460"><a href="#L460" aria-label="Line 460"></a>    <b>have</b> h4 : hLocal13.toFinset.card * (2 * g₂) ≤ 2 * g₂ * G ((g₂ + 2) ^ 2) := <b>by</b></span>
+<span id="L461"><a href="#L461" aria-label="Line 461"></a>      <i>rw</i> [mul_comm]; <i>exact</i> Nat.mul_le_mul_left _ (<b>by</b> exact_mod_cast h3)</span>
+<span id="L462"><a href="#L462" aria-label="Line 462"></a>    <b>have</b> h5 : T.encard ≤ ((2 * g₂ * G ((g₂ + 2) ^ 2) : ℕ) : ℕ∞) := <b>by</b></span>
+<span id="L463"><a href="#L463" aria-label="Line 463"></a>      <i>refine</i> (h1.trans h2).trans ?_</span>
+<span id="L464"><a href="#L464" aria-label="Line 464"></a>      <i>rw</i> [nsmul_eq_mul]</span>
+<span id="L465"><a href="#L465" aria-label="Line 465"></a>      exact_mod_cast h4</span>
+<span id="L466"><a href="#L466" aria-label="Line 466"></a>    <i>exact</i> absurd (hcard.trans_le h5) (lt_irrefl _)</span>
+<span id="L467"><a href="#L467" aria-label="Line 467"></a>  <i>obtain</i> ⟨W', hPart22, hPart23⟩ := Set.exists_subset_encard_eq</span>
+<span id="L468"><a href="#L468" aria-label="Line 468"></a>    (k := ((G ((g₂ + 2) ^ 2) + 1 : ℕ) : ℕ∞)) (<b>by</b> push_cast; <i>exact</i> Order.add_one_le_of_lt hW)</span>
+<span id="L469"><a href="#L469" aria-label="Line 469"></a>  <b>have</b> hLocal14 : W'.Finite := Set.finite_of_encard_eq_coe hPart23</span>
+<span id="L470"><a href="#L470" aria-label="Line 470"></a>  <b>have</b> : Nonempty (rationalPlaces F K) := <b>by</b></span>
+<span id="L471"><a href="#L471" aria-label="Line 471"></a>    <i>obtain</i> ⟨O, -⟩ := Set.nonempty_of_encard_ne_zero (pos_of_gt hcard).ne'</span>
+<span id="L472"><a href="#L472" aria-label="Line 472"></a>    <i>exact</i> ⟨O⟩</span>
+<span id="L473"><a href="#L473" aria-label="Line 473"></a>  set σ : F → rationalPlaces F K := Function.invFunOn auxMap T</span>
+<span id="L474"><a href="#L474" aria-label="Line 474"></a>  <b>have</b> hσ : ∀ c ∈ W', σ c ∈ T ∧ residueValue (σ c) 𝓑.t = c := <b>by</b></span>
+<span id="L475"><a href="#L475" aria-label="Line 475"></a>    <i>intro</i> c hc</span>
+<span id="L476"><a href="#L476" aria-label="Line 476"></a>    <i>obtain</i> ⟨O, hO, hPart24⟩ := hPart22 hc</span>
+<span id="L477"><a href="#L477" aria-label="Line 477"></a>    <i>exact</i> ⟨Function.invFunOn_mem ⟨O, hO, hPart24⟩, Function.invFunOn_eq ⟨O, hO, hPart24⟩⟩</span>
+<span id="L478"><a href="#L478" aria-label="Line 478"></a>  <b>have</b> hMem4 : ∀ O ∈ T, ∀ b, 𝓑.s b ∈ O.1 := <b>by</b></span>
+<span id="L479"><a href="#L479" aria-label="Line 479"></a>    <i>intro</i> O hO b</span>
+<span id="L480"><a href="#L480" aria-label="Line 480"></a>    <i>exact</i> mul_mem (pow_mem (hmem O hO _ (Or.inl <i>rfl</i>)) _)</span>
+<span id="L481"><a href="#L481" aria-label="Line 481"></a>      (hmem O hO _ (Or.inr (Or.inr (Or.inr ⟨b.1, <i>rfl</i>⟩))))</span>
+<span id="L482"><a href="#L482" aria-label="Line 482"></a>  set r : W' → (𝓑.DifferentialIndex → F) := <b>fun</b> c b =&gt; residueValue (σ c.1) (𝓑.s b)</span>
+<span id="L483"><a href="#L483" aria-label="Line 483"></a>  <b>have</b> hSubmodule_14 : Submodule.span F (Set.range r) = ⊤ := <b>by</b></span>
+<span id="L484"><a href="#L484" aria-label="Line 484"></a>    by_contra hContradiction</span>
+<span id="L485"><a href="#L485" aria-label="Line 485"></a>    <i>obtain</i> ⟨φ, hPart25, hle⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 hContradiction)</span>
+<span id="L486"><a href="#L486" aria-label="Line 486"></a>    set c : 𝓑.DifferentialIndex → F := <b>fun</b> b =&gt; φ (<b>fun</b> j =&gt; <b>if</b> b = j <b>then</b> 1 <b>else</b> 0)</span>
+<span id="L487"><a href="#L487" aria-label="Line 487"></a>    <b>have</b> hφ : ∀ v, φ v = ∑ b, c b * v b := <b>by</b></span>
+<span id="L488"><a href="#L488" aria-label="Line 488"></a>      <i>intro</i> v</span>
+<span id="L489"><a href="#L489" aria-label="Line 489"></a>      <i>rw</i> [LinearMap.pi_apply_eq_sum_univ]</span>
+<span id="L490"><a href="#L490" aria-label="Line 490"></a>      <i>simp</i> [c, smul_eq_mul, mul_comm]</span>
+<span id="L491"><a href="#L491" aria-label="Line 491"></a>    <b>have</b> hc : c ≠ 0 := <b>by</b></span>
+<span id="L492"><a href="#L492" aria-label="Line 492"></a>      <i>intro</i> h0</span>
+<span id="L493"><a href="#L493" aria-label="Line 493"></a>      <i>apply</i> hPart25</span>
+<span id="L494"><a href="#L494" aria-label="Line 494"></a>      <i>ext</i> v</span>
+<span id="L495"><a href="#L495" aria-label="Line 495"></a>      <i>simp</i> [hφ, h0]</span>
+<span id="L496"><a href="#L496" aria-label="Line 496"></a>    <b>have</b> hz : σ '' W' ⊆ {O : rationalPlaces F K | residueValue O (∑ b, algebraMap F K (c b) * 𝓑.s b) = 0} := <b>by</b></span>
+<span id="L497"><a href="#L497" aria-label="Line 497"></a>      <i>rintro</i> _ ⟨w, hw, <i>rfl</i>⟩</span>
+<span id="L498"><a href="#L498" aria-label="Line 498"></a>      <b>have</b> h0 : φ (r ⟨w, hw⟩) = 0 := hle (Submodule.subset_span ⟨⟨w, hw⟩, <i>rfl</i>⟩)</span>
+<span id="L499"><a href="#L499" aria-label="Line 499"></a>      <i>rw</i> [hφ] at h0</span>
+<span id="L500"><a href="#L500" aria-label="Line 500"></a>      <i>change</i> residueValue (σ w) (∑ b, algebraMap F K (c b) * 𝓑.s b) = 0</span>
+<span id="L501"><a href="#L501" aria-label="Line 501"></a>      <i>rw</i> [residueValueAlgebraMap_eq_7 hLocal _ _ _ _ <b>fun</b> b _ =&gt; hMem4 _ (hσ w hw).1 b]</span>
+<span id="L502"><a href="#L502" aria-label="Line 502"></a>      <i>exact</i> h0</span>
+<span id="L503"><a href="#L503" aria-label="Line 503"></a>    <b>have</b> hinj : Set.InjOn σ W' := <b>by</b></span>
+<span id="L504"><a href="#L504" aria-label="Line 504"></a>      <i>intro</i> a ha b hb hab</span>
+<span id="L505"><a href="#L505" aria-label="Line 505"></a>      <i>rw</i> [← (hσ a ha).2, ← (hσ b hb).2, hab]</span>
+<span id="L506"><a href="#L506" aria-label="Line 506"></a>    <b>have</b> h1 := (Set.encard_le_encard hz).trans (rationalPlaces_eq_2 hLocal2 hLocal3 hS c hc)</span>
+<span id="L507"><a href="#L507" aria-label="Line 507"></a>    <i>rw</i> [hinj.encard_image, hPart23] at h1</span>
+<span id="L508"><a href="#L508" aria-label="Line 508"></a>    <b>have</b> : G ((g₂ + 2) ^ 2) + 1 ≤ G ((g₂ + 2) ^ 2) := <b>by</b> exact_mod_cast h1</span>
+<span id="L509"><a href="#L509" aria-label="Line 509"></a>    <i>omega</i></span>
+<span id="L510"><a href="#L510" aria-label="Line 510"></a>  <i>obtain</i> ⟨κ, a, ha, hPart26, hli⟩ := exists_linearIndependent' F r</span>
+<span id="L511"><a href="#L511" aria-label="Line 511"></a>  <b>have</b> : Finite W' := hLocal14.to_subtype</span>
+<span id="L512"><a href="#L512" aria-label="Line 512"></a>  <b>have</b> : Finite κ := Finite.of_injective a ha</span>
+<span id="L513"><a href="#L513" aria-label="Line 513"></a>  <b>have</b> : Fintype κ := Fintype.ofFinite κ</span>
+<span id="L514"><a href="#L514" aria-label="Line 514"></a>  <b>let</b> auxValue := Module.Basis.mk hli (<b>by</b> <i>rw</i> [hPart26, hSubmodule_14])</span>
+<span id="L515"><a href="#L515" aria-label="Line 515"></a>  <b>have</b> hEq2 : Fintype.card κ = Fintype.card 𝓑.DifferentialIndex := <b>by</b></span>
+<span id="L516"><a href="#L516" aria-label="Line 516"></a>    <i>rw</i> [← Module.finrank_eq_card_basis auxValue, Module.finrank_fintype_fun_eq_card]</span>
+<span id="L517"><a href="#L517" aria-label="Line 517"></a>  <b>let</b> e : κ ≃ 𝓑.DifferentialIndex := Fintype.equivOfCardEq hEq2</span>
+<span id="L518"><a href="#L518" aria-label="Line 518"></a>  <i>refine</i> ⟨<b>fun</b> j =&gt; σ (a (e.symm j)).1, <b>fun</b> j =&gt; (hσ _ (a (e.symm j)).2).1, ?_, <b>fun</b> j =&gt; hMem3 _</span>
+<span id="L519"><a href="#L519" aria-label="Line 519"></a>      (hσ _ (a (e.symm j)).2).1, ?_⟩</span>
+<span id="L520"><a href="#L520" aria-label="Line 520"></a>  · <i>intro</i> i j hij</span>
+<span id="L521"><a href="#L521" aria-label="Line 521"></a>    <i>simp</i> only at hij</span>
+<span id="L522"><a href="#L522" aria-label="Line 522"></a>    <i>rw</i> [(hσ _ (a (e.symm i)).2).2, (hσ _ (a (e.symm j)).2).2] at hij</span>
+<span id="L523"><a href="#L523" aria-label="Line 523"></a>    <i>exact</i> e.symm.injective (ha (Subtype.ext hij))</span>
+<span id="L524"><a href="#L524" aria-label="Line 524"></a>  · <b>have</b> hrows : LinearIndependent F (Matrix.of <b>fun</b> j b =&gt; residueValue (σ (a (e.symm j)).1) (𝓑.s b)).row</span>
+<span id="L525"><a href="#L525" aria-label="Line 525"></a>        :=</span>
+<span id="L526"><a href="#L526" aria-label="Line 526"></a>      hli.comp e.symm e.symm.injective</span>
+<span id="L527"><a href="#L527" aria-label="Line 527"></a>    <i>exact</i> ((Matrix.isUnit_iff_isUnit_det _).mp (Matrix.linearIndependent_rows_iff_isUnit.mp</span>
+<span id="L528"><a href="#L528" aria-label="Line 528"></a>        hrows)).ne_zero</span>
+<span id="L529"><a href="#L529" aria-label="Line 529"></a></span>
+<span id="L530"><a href="#L530" aria-label="Line 530"></a><b>end</b> Points</span>
+<span id="L531"><a href="#L531" aria-label="Line 531"></a></span>
+<span id="L532"><a href="#L532" aria-label="Line 532"></a><b>end</b> Corollaries.Curves.ResidueValueLemmas_3</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M67877 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>118 lines</span></div>
+<h1>P.M67877</h1>
+<div class="lean-file"><details class="lean-outline"><summary>4 declarations</summary><ul><li><a href="#L13"><span>13</span>isUniform_holds_47</a></li><li><a href="#L28"><span>28</span>productMeasure_eq_3</a></li><li><a href="#L58"><span>58</span>exists_universalSampleSpace_14</a></li><li><a href="#L88"><span>88</span>exists_finiteRenaming_3</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M61676.html" title="Open imported module">P.M61676</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> Filter Topology MeasureTheory ProbabilityTheory</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> <b>scoped</b> NNReal BigOperators ENNReal</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>namespace</b> EntropyGeometry.AsymptoticFiltrations.TotalVariationLemmas</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> PrimePowerFiltrations (residueIndex residueVariable)</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>theorem</b> <a href="../../graph/index.html#59080" title="Show dependencies">isUniform_holds_47</a> {π : <b>Type</b>} [Fintype π] [DecidableEq π] (q : π → ℕ) [∀ p, NeZero (q p)] (hq : ∀ p, 2 ≤ q p)</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    (idx : π ↪ ℕ) : IsUniform <b>fun</b> ω p =&gt; residueVariable (q p) (idx p) ω := <b>by</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <b>have</b> h₁ : ∀ p, IsUniform (residueVariable (q p) (idx p)) := <b>fun</b> p =&gt;</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    (PrimePowerFiltrations.isUniform_iff.1 (PrimePowerFiltrations.isUniform_holds_3 (hq p) (σ := Unit) ⟨<b>fun</b> _ =&gt; idx p, <b>fun</b> _ _ _ =&gt; <i>rfl</i>⟩)).1 ()</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>refine</i> PrimePowerFiltrations.isUniform_iff.2 ⟨h₁, <b>fun</b> p =&gt; (h₁ p).1, <b>fun</b> c =&gt; ?_⟩</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <b>have</b> hinj : Function.Injective <b>fun</b> p =&gt; residueIndex (q p) (idx p) := <b>fun</b> p p' h =&gt; idx.injective (congrArg Prod.snd h)</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <b>have</b> hind : iIndepFun (<b>fun</b> (n : UniversalIndex) (ω : UniversalSampleSpace) =&gt; ω n) productMeasure :=</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    iIndepFun_infinitePi (X := <b>fun</b> _ x =&gt; x) <b>fun</b> _ =&gt; measurable_id</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <b>have</b> h := (hind.precomp hinj).measure_inter_preimage_eq_mul Finset.univ</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    (sets := <b>fun</b> p =&gt; {a | ((a : ℕ) : ZMod (q p)) = c p}) <b>fun</b> _ _ =&gt; MeasurableSet.of_discrete</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>simp</i> only [probability_2, measureReal_def, ← ENNReal.toReal_prod]</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>refine</i> congrArg ENNReal.toReal (Eq.trans (congrArg productMeasure ?_) h)</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>ext</i> ω</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>simp</i> [residueVariable]</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a><b>theorem</b> <a href="../../graph/index.html#59081" title="Show dependencies">productMeasure_eq_3</a> {σ : <b>Type</b>} [Fintype σ] [DecidableEq σ] {q : σ → ℕ} [∀ α, NeZero (q α)]</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    {E : UniversalSampleSpace → ∀ α, ZMod (q α)} (h : IsUniform E) :</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    productMeasure.map (<b>fun</b> ω α =&gt; ((E ω α).val : ℤ)) = Measure.pi <b>fun</b> α =&gt; uniformOnIcoValue (q α) := <b>by</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <b>have</b> := <b>fun</b> α =&gt; isProbabilityMeasure_lemma (u := q α) (<b>by</b> exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne (q α)))</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <b>have</b> l : Loc <b>fun</b> ω α =&gt; ((E ω α).val : ℤ) := h.1.comp <b>fun</b> x α =&gt; ((x α).val : ℤ)</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>refine</i> Measure.ext_of_singleton <b>fun</b> c =&gt; ?_</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>rw</i> [← ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _), Measure.pi_singleton,</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    ENNReal.toReal_prod, ← measureReal_def, map_measureReal_apply (measurable_lemma_2 l) MeasurableSet.of_discrete]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>have</b> hc : ∀ α, (Set.Ico (0 : ℤ) (q α)).ncard = q α := <b>fun</b> α =&gt; <b>by</b></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <i>rw</i> [← Finset.coe_Ico, Set.ncard_coe_finset]</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <i>simp</i></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>simp</i> only [← measureReal_def, uniformOnReal_eq (Set.finite_Ico _ _), hc]</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  by_cases hCase : ∀ α, c α ∈ Set.Ico (0 : ℤ) (q α)</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  · <b>have</b> e : (<b>fun</b> ω α =&gt; ((E ω α).val : ℤ)) ⁻¹' {c} = {ω | E ω = <b>fun</b> α =&gt; (c α : ZMod (q α))} := <b>by</b></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>      <i>ext</i> ω</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>      <i>simp</i> only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_ofPred_eq, funext_iff]</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>      <i>refine</i> forall_congr' <b>fun</b> α =&gt; ⟨<b>fun</b> h' =&gt; <b>by</b> <i>rw</i> [← h', Int.cast_natCast, ZMod.natCast_zmod_val], <b>fun</b> h' =&gt; ?_⟩</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>      <i>rw</i> [h', ZMod.val_intCast, Int.emod_eq_of_lt (hCase α).1 (hCase α).2]</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <i>rw</i> [e]</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <i>refine</i> (h.2 _).trans ?_</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <i>simp</i> [hCase]</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  · <i>obtain</i> ⟨α, hα⟩ := not_forall.1 hCase</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    <b>have</b> e : (<b>fun</b> ω α =&gt; ((E ω α).val : ℤ)) ⁻¹' {c} = ∅ := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>      <i>refine</i> Set.eq_empty_of_forall_notMem <b>fun</b> ω hω =&gt; hα ?_</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>      <i>rw</i> [← Set.mem_singleton_iff.1 hω]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>      <i>exact</i> ⟨Nat.cast_nonneg _, Int.ofNat_lt.2 (ZMod.val_lt _)⟩</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    <i>rw</i> [e, measureReal_empty, Finset.prod_eq_zero (Finset.mem_univ α) (<b>by</b> <i>simp</i> [hα])]</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a><b>variable</b> {κ σ ι : <b>Type</b>} [Fintype κ] [Fintype σ] [DecidableEq ι] (recInferInstanceValue : σ → ι) (c : κ → ι) {Q : κ → ℕ}</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a><b>theorem</b> <a href="../../graph/index.html#59082" title="Show dependencies">exists_universalSampleSpace_14</a> (hQ : ∀ b, 2 ≤ Q b) (hc : Pairwise <b>fun</b> b b' =&gt; Nat.Coprime (Q b) (Q b')) (idx : κ × σ ↪ ℕ) :</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    ∃ F : UniversalSampleSpace → σ → ℤ, Loc F ∧ (productMeasure.map F = Measure.pi <b>fun</b> α =&gt; uniformOnIcoValue (∏ b <b>with</b> c b = recInferInstanceValue α, Q b : ℕ)) ∧</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>      ∀ b α, recInferInstanceValue α = c b → ∀ ω ω' : UniversalSampleSpace, ω (residueIndex (Q b) (idx (b, α))) = ω' (residueIndex (Q b) (idx (b, α))) →</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>        F ω α ≡ F ω' α [ZMOD Q b] := <b>by</b></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  classical</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>have</b> e : ∀ α, ∏ b <b>with</b> c b = recInferInstanceValue α, Q b = ∏ b : {b // c b = recInferInstanceValue α}, Q b := <b>fun</b> α =&gt;</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    Finset.prod_subtype _ (<b>by</b> <i>simp</i>) _</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>simp</i> only [e]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <b>have</b> : ∀ b, NeZero (Q b) := <b>fun</b> b =&gt; ⟨<b>by</b> <b>have</b> := hQ b; <i>omega</i>⟩</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <b>have</b> : ∀ α, NeZero (∏ b : {b // c b = recInferInstanceValue α}, Q b) := <b>fun</b> α =&gt; ⟨Finset.prod_ne_zero_iff.2 <b>fun</b> b _ =&gt; NeZero.ne _⟩</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <b>let</b> auxMap := <b>fun</b> α =&gt; ZMod.prodEquivPi (<b>fun</b> b : {b // c b = recInferInstanceValue α} =&gt; Q b) <b>fun</b> b b' h =&gt; hc (Subtype.coe_ne_coe.2 h)</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>let</b> auxMap2 : (Σ α, {b // c b = recInferInstanceValue α}) ↪ ℕ := ⟨<b>fun</b> p =&gt; idx (p.2, p.1), <b>by</b></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    <i>rintro</i> ⟨α, b, hb⟩ ⟨α', b', hb'⟩ h</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <i>obtain</i> ⟨<i>rfl</i>, <i>rfl</i>⟩ : b = b' ∧ α = α' := Prod.ext_iff.1 (idx.injective h)</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    <i>rfl</i>⟩</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <b>have</b> hE := (isUniform_holds_47 (<b>fun</b> p : Σ α, {b // c b = recInferInstanceValue α} =&gt; Q p.2) (<b>fun</b> p =&gt; hQ _) auxMap2).comp (PrimePowerFiltrations.hasEqualFibers_holds</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    ((Equiv.piCurry <b>fun</b> α (b : {b // c b = recInferInstanceValue α}) =&gt; ZMod (Q b)).trans</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      (Equiv.piCongrRight <b>fun</b> α =&gt; (auxMap α).symm.toEquiv)))</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <i>refine</i> ⟨_, hE.1.comp <b>fun</b> x α =&gt; ((x α).val : ℤ), productMeasure_eq_3 hE, <b>fun</b> b α hb ω ω' h =&gt; ?_⟩</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> hEq : ∀ x, (((ZMod.val x : ℕ) : ℤ) : ZMod (Q b)) = auxMap α x ⟨b, hb.symm⟩ := <b>fun</b> x =&gt; <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>rw</i> [Int.cast_natCast, ZMod.natCast_val]</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>exact</i> ((ZMod.prodEquivPi_apply (<b>fun</b> b : {b // c b = recInferInstanceValue α} =&gt; Q b) _ x ⟨b, hb.symm⟩).trans</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>      (ZMod.castHom_apply _)).symm</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> key : ∀ ω : UniversalSampleSpace, ((((auxMap α).symm <b>fun</b> b =&gt; residueVariable (Q b) (idx (b, α)) ω).val : ℤ) : ZMod (Q b)) =</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>      residueVariable (Q b) (idx (b, α)) ω := <b>fun</b> ω =&gt; <b>by</b></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <b>have</b> := congrFun ((auxMap α).apply_symm_apply <b>fun</b> b =&gt; residueVariable (Q b) (idx (b, α)) ω) ⟨b, hb.symm⟩</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>exact</i> (hEq _).trans this</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <i>refine</i> (ZMod.intCast_eq_intCast_iff _ _ _).1 ((key ω).trans (Eq.trans ?_ (key ω').symm))</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>simp</i> only [residueVariable, h]</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a><b>theorem</b> <a href="../../graph/index.html#59083" title="Show dependencies">exists_finiteRenaming_3</a> {Z : σ → UniversalSampleSpace → ℤ} (l : ∀ α, Loc (Z α)) (hQ : ∀ b, 2 ≤ Q b)</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    (hc : Pairwise <b>fun</b> b b' =&gt; Nat.Coprime (Q b) (Q b')) (idx : κ × σ ↪ ℕ) :</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    ∃ g : FiniteRenaming, ∀ b α, recInferInstanceValue α = c b → ∀ h : FiniteRenaming,</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>      (∀ ω, (g⁻¹ * h * g : FiniteRenaming).1 ω (residueIndex (Q b) (idx (b, α))) = ω (residueIndex (Q b) (idx (b, α)))) →</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      productMeasure.real {ω | ¬ Z α ω ≡ renameVariable h (Z α) ω [ZMOD Q b]} ≤</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>        2 * totalVariation (productMeasure.map <b>fun</b> ω α =&gt; Z α ω % (∏ b <b>with</b> c b = recInferInstanceValue α, Q b : ℕ))</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>          (Measure.pi <b>fun</b> α =&gt; uniformOnIcoValue (∏ b <b>with</b> c b = recInferInstanceValue α, Q b : ℕ)) := <b>by</b></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>obtain</i> ⟨F, lF, hF, hres⟩ := exists_universalSampleSpace_14 recInferInstanceValue c hQ hc idx</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>have</b> hEq2 : Loc <b>fun</b> ω α =&gt; Z α ω % (∏ b <b>with</b> c b = recInferInstanceValue α, Q b : ℕ) :=</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    (PrimePowerFiltrations.Loc.loc_lemma_2 l).comp <b>fun</b> x α =&gt; x α % (∏ b <b>with</b> c b = recInferInstanceValue α, Q b : ℕ)</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <i>obtain</i> ⟨g, hg⟩ := exists_productMeasure lF hEq2</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>rw</i> [hF, totalVariation_eq] at hg</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>refine</i> ⟨g, <b>fun</b> b α hb h hh =&gt; ?_⟩</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  set sparseRows : UniversalSampleSpace → <b>Prop</b> := <b>fun</b> ω =&gt; renameVariable g F ω ≠ <b>fun</b> α =&gt; Z α ω % (∏ b <b>with</b> c b = recInferInstanceValue α, Q b : ℕ) <b>with</b> hLocal</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <b>have</b> hLocal2 : Loc sparseRows := ((lF.renameVariable g).pairMatrix hEq2).comp <b>fun</b> v =&gt; v.1 ≠ v.2</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <b>have</b> hAll : ∀ ω, ¬ sparseRows ω → F (g.1.symm ω) α ≡ Z α ω [ZMOD Q b] := <b>fun</b> ω hω =&gt; <b>by</b></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>rw</i> [<b>show</b> F (g.1.symm ω) α = _ <b>from</b> congrFun (not_not.1 hω) α]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>refine</i> (Int.mod_modEq _ _).of_dvd (Int.natCast_dvd_natCast.2 (Finset.dvd_prod_of_mem _ ?_))</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <i>simp</i> [hb]</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <b>have</b> hsub : {ω | ¬ Z α ω ≡ renameVariable h (Z α) ω [ZMOD Q b]} ⊆ {ω | sparseRows ω} ∪ {ω | renameVariable h sparseRows ω} := <b>fun</b> ω hω =&gt; <b>by</b></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    by_contra hcon</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <i>obtain</i> ⟨h₁, h₂⟩ := not_or.1 hcon</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <i>refine</i> hω ((hAll ω h₁).symm.trans ((hres b α hb _ _ ?_).trans (hAll _ h₂)))</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>rw</i> [← hh (g.1.symm (h.1.symm ω))]</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <i>simp</i> [Equiv.Perm.inv_def]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <b>have</b> hEq3 : productMeasure.real {ω | renameVariable h sparseRows ω} = productMeasure.real {ω | sparseRows ω} := PrimePowerFiltrations.probability_eq h hLocal2</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <i>refine</i> (measureReal_mono hsub).trans ((measureReal_union_le _ _).trans ?_)</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <i>rw</i> [hEq3, two_mul]</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <i>exact</i> add_le_add hg hg</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a><b>end</b> EntropyGeometry.AsymptoticFiltrations.TotalVariationLemmas</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

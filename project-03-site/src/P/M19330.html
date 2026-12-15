@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M19330 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>172 lines</span></div>
+<h1>P.M19330</h1>
+<div class="lean-file"><details class="lean-outline"><summary>5 declarations</summary><ul><li><a href="#L10"><span>10</span>natAbs_lt</a></li><li><a href="#L18"><span>18</span>natAbs_le_15</a></li><li><a href="#L22"><span>22</span>radicalNatAbs_le</a></li><li><a href="#L50"><span>50</span>exists_natAbs_3</a></li><li><a href="#L104"><span>104</span>deriveGeneralizedAbcWith_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M82179.html" title="Open imported module">P.M82179</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.Roth.Subspace</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> Finset</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#16295" title="Show dependencies">natAbs_lt</a> {p d B : ℕ} (hp : p.Prime) {x : ℤ} (hx : x ≠ 0)</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    (hdvd : (p : ℤ) ^ d ∣ x) (hB : x.natAbs ≤ B) : d &lt; B := <b>by</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  <b>have</b> h1 : p ^ d ∣ x.natAbs := <b>by</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    <b>have</b> := Int.natAbs_dvd_natAbs.mpr hdvd</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    <i>simpa</i> [Int.natAbs_pow] using this</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <b>have</b> h2 : p ^ d ≤ x.natAbs := Nat.le_of_dvd (Int.natAbs_pos.mpr hx) h1</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>exact</i> lt_of_lt_of_le (Nat.lt_pow_self hp.one_lt) (h2.trans hB)</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#16296" title="Show dependencies">natAbs_le_15</a> {c : ℤ} {G : ℕ} (h : |c| ≤ G) : c.natAbs ≤ G := <b>by</b></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>rw</i> [Int.abs_eq_natAbs] at h</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  exact_mod_cast h</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#16297" title="Show dependencies">radicalNatAbs_le</a> {n : ℕ} (c b : Fin n → ℤ) (p e : Fin n → ℕ)</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    (hc : ∀ t, c t ≠ 0) (hp : ∀ t, p t ≠ 0) (hb : ∀ t, b t ∣ c t * (p t : ℤ) ^ e t) :</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    radical_2 (∏ t, (b t).natAbs) ≤ ∏ t, (c t).natAbs * p t := <b>by</b></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  set M := ∏ t, (c t).natAbs * p t</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> hM : M ≠ 0 := Finset.prod_ne_zero_iff.mpr <b>fun</b> t _ =&gt;</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    Nat.mul_ne_zero (Int.natAbs_ne_zero.mpr (hc t)) (hp t)</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <b>have</b> hsub : (∏ t, (b t).natAbs).primeFactors ⊆ M.primeFactors := <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <i>intro</i> q hq</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <i>rw</i> [Nat.mem_primeFactors] at hq ⊢</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <i>obtain</i> ⟨hq, hPart, -⟩ := hq</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <i>refine</i> ⟨hq, ?_, hM⟩</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    <i>obtain</i> ⟨t, -, ht⟩ := (Prime.dvd_finsetProd_iff hq.prime _).mp hPart</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <b>have</b> h1 : q ∣ (c t).natAbs * p t ^ e t := <b>by</b></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>      <b>have</b> := Int.natAbs_dvd_natAbs.mpr (hb t)</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>      <i>simp</i> only [Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_natCast] at this</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>      <i>exact</i> ht.trans this</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <b>have</b> h2 : q ∣ (c t).natAbs * p t := <b>by</b></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>      <i>rcases</i> (Nat.Prime.dvd_mul hq).mp h1 <b>with</b> h | h</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      · <i>exact</i> h.mul_right _</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>      · <i>exact</i> (hq.dvd_of_dvd_pow h).mul_left _</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    <i>exact</i> h2.trans (Finset.dvd_prod_of_mem _ (Finset.mem_univ t))</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>have</b> hPositive : 0 &lt; ∏ q ∈ M.primeFactors, q :=</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    Finset.prod_pos <b>fun</b> q hq =&gt; (Nat.prime_of_mem_primeFactors hq).pos</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>unfold</i> radical_2</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <i>calc</i> ∏ q ∈ (∏ t, (b t).natAbs).primeFactors, q ≤ ∏ q ∈ M.primeFactors, q :=</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>        Nat.le_of_dvd hPositive (Finset.prod_dvd_prod_of_subset _ _ _ hsub)</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    _ ≤ M := Nat.le_of_dvd (Nat.pos_of_ne_zero hM) (Nat.prod_primeFactors_dvd M)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#16298" title="Show dependencies">exists_natAbs_3</a> {A : ℕ → ℕ} (hA : GeneralizedAbcWith A) {s G P m : ℕ}</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    (hm : m ≤ s) (c : Fin (m + 1) → ℤ) (p e : Fin (m + 1) → ℕ) (hc : ∀ t, |c t| ≤ G)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (hp : ∀ t, p t = 1 ∨ (p t).Prime) (hP : ∀ t, p t ≤ P)</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    (hContradiction : ∀ t, c t * (p t : ℤ) ^ e t ≠ 0) (hsum : ∑ t, c t * (p t : ℤ) ^ e t = 0)</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    (hsub : ∀ J : Finset (Fin (m + 1)), J.Nonempty → J ≠ univ →</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>      ∑ t ∈ J, c t * (p t : ℤ) ^ e t ≠ 0) :</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    ∃ (g : ℤ) (b : Fin (m + 1) → ℤ), (∀ t, c t * (p t : ℤ) ^ e t = g * b t) ∧</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      ∀ t, (b t).natAbs ≤ (2 * G ^ (s + 1) * P ^ (s + 1)) ^ rangeSum_3 A s := <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>obtain</i> ⟨b, hb, hgcd⟩ :=</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    Finset.extract_gcd (<b>fun</b> t =&gt; c t * (p t : ℤ) ^ e t) (Finset.univ_nonempty (α := Fin (m + 1)))</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  set g := (univ : Finset (Fin (m + 1))).gcd <b>fun</b> t =&gt; c t * (p t : ℤ) ^ e t</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <b>have</b> hyb : ∀ t, c t * (p t : ℤ) ^ e t = g * b t := <b>fun</b> t =&gt; hb t (mem_univ t)</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <b>have</b> hg : g ≠ 0 := <b>fun</b> h0 =&gt; hContradiction 0 (<b>by</b> <i>rw</i> [hyb, h0, zero_mul])</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>have</b> hpne : ∀ t, p t ≠ 0 := <b>fun</b> t =&gt; <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>rcases</i> hp t <b>with</b> h | h</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    · <i>omega</i></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    · <i>exact</i> h.ne_zero</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <b>have</b> hNonzero : ∀ t, c t ≠ 0 := <b>fun</b> t h =&gt; hContradiction t (<b>by</b> <i>simp</i> [h])</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <b>have</b> hG : 1 ≤ G := <b>by</b></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <b>have</b> h1 : (1 : ℤ) ≤ |c 0| := Int.one_le_abs (hNonzero 0)</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    exact_mod_cast h1.trans (hc 0)</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> hP1 : 1 ≤ P := (Nat.one_le_iff_ne_zero.mpr (hpne 0)).trans (hP 0)</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> hZero : ∑ t, b t = 0 := <b>by</b></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    <b>have</b> h : g * ∑ t, b t = 0 := <b>by</b></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>      <i>rw</i> [Finset.mul_sum, ← hsum]</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> t _ =&gt; (hyb t).symm</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>exact</i> (mul_eq_zero.mp h).resolve_left hg</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> hNonzero2 : ∀ J : Finset (Fin (m + 1)), J.Nonempty → J ≠ univ → ∑ t ∈ J, b t ≠ 0 := <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>intro</i> J hThreshold hArg h0</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>apply</i> hsub J hThreshold hArg</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>rw</i> [Finset.sum_congr <i>rfl</i> <b>fun</b> t _ =&gt; hyb t, ← Finset.mul_sum, h0, mul_zero]</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> key := hA m b hZero hgcd hNonzero2</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <i>refine</i> ⟨g, b, hyb, <b>fun</b> t =&gt; ?_⟩</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <b>have</b> h1 : (b t).natAbs ≤ (2 * radical_2 (∏ j, (b j).natAbs)) ^ A m := <b>by</b></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <b>have</b> := key t</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>rw</i> [← Int.cast_abs, Int.abs_eq_natAbs] at this</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    exact_mod_cast this</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <b>have</b> h2 : radical_2 (∏ j, (b j).natAbs) ≤ G ^ (s + 1) * P ^ (s + 1) := <b>by</b></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <i>refine</i> (radicalNatAbs_le c b p e hNonzero hpne <b>fun</b> j =&gt; Dvd.intro_left _ (hyb j).symm).trans ?_</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>calc</i> ∏ j, (c j).natAbs * p j ≤ ∏ _j : Fin (m + 1), G * P :=</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>          Finset.prod_le_prod <b>fun</b> j _ =&gt;</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>            Nat.mul_le_mul (natAbs_le_15 (hc j)) (hP j)</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      _ = (G * P) ^ (m + 1) := <b>by</b> <i>simp</i></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>      _ ≤ (G * P) ^ (s + 1) := Nat.pow_le_pow_right (Nat.mul_pos hG hP1) (<b>by</b> <i>omega</i>)</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>      _ = G ^ (s + 1) * P ^ (s + 1) := mul_pow _ _ _</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <b>have</b> hbase : 1 ≤ 2 * G ^ (s + 1) * P ^ (s + 1) :=</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    Nat.mul_pos (Nat.mul_pos (<b>by</b> <i>norm_num</i>) (pow_pos hG _)) (pow_pos hP1 _)</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <b>have</b> h3 : A m ≤ rangeSum_3 A s :=</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    Finset.single_le_sum (f := A) (<b>fun</b> _ _ =&gt; Nat.zero_le _) (Finset.mem_range.mpr (<b>by</b> <i>omega</i>))</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>calc</i> (b t).natAbs ≤ (2 * radical_2 (∏ j, (b j).natAbs)) ^ A m := h1</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    _ ≤ (2 * (G ^ (s + 1) * P ^ (s + 1))) ^ A m := Nat.pow_le_pow_left (<b>by</b> <i>omega</i>) _</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    _ = (2 * G ^ (s + 1) * P ^ (s + 1)) ^ A m := <b>by</b> <i>rw</i> [mul_assoc]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    _ ≤ _ := Nat.pow_le_pow_right hbase h3</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a><b>theorem</b> <a href="../../graph/index.html#16299" title="Show dependencies">deriveGeneralizedAbcWith_holds</a> (A : ℕ → ℕ) : DeriveGeneralizedAbcWith A := <b>by</b></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>intro</i> hA s G P ι _ _ hcard c p e I hc hp hP hI i hi j hj _ hpi</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <i>obtain</i> ⟨hI2, hPart2, hPart3, hPart4⟩ := hI</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  beta_reduce at hPart2 hPart3 hPart4</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <b>have</b> hIm : Fintype.card I = (I.card - 1) + 1 := <b>by</b> <i>rw</i> [Fintype.card_coe]; <i>omega</i></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <b>have</b> hms : I.card - 1 ≤ s := <b>by</b> <b>have</b> := Finset.card_le_univ I; <i>omega</i></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  set σ : Fin (I.card - 1 + 1) ≃ I := (Fintype.equivFinOfCardEq hIm).symm</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  set f : Fin (I.card - 1 + 1) → ι := <b>fun</b> t =&gt; (σ t : ι) <b>with</b> hf</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <b>have</b> hinj : Function.Injective f := Subtype.val_injective.comp σ.injective</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <i>obtain</i> ⟨g, b, hyb, hPart5⟩ := exists_natAbs_3 hA hms (<b>fun</b> t =&gt; c (f t))</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    (<b>fun</b> t =&gt; p (f t)) (<b>fun</b> t =&gt; e (f t)) (<b>fun</b> t =&gt; hc _) (<b>fun</b> t =&gt; hp _) (<b>fun</b> t =&gt; hP _)</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    (<b>fun</b> t =&gt; hPart2 _ (σ t).2)</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    (<b>by</b></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>      <i>rw</i> [← hPart3, ← Finset.sum_coe_sort I]</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>      <i>exact</i> Equiv.sum_comp σ (<b>fun</b> x : I =&gt; c x * (p x : ℤ) ^ e x))</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    (<b>by</b></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      <i>intro</i> J hThreshold hArg</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>      <i>rw</i> [<b>show</b> ∑ t ∈ J, c (f t) * (p (f t) : ℤ) ^ e (f t) =</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>          ∑ x ∈ J.map ⟨f, hinj⟩, c x * (p x : ℤ) ^ e x <b>by</b> <i>rw</i> [Finset.sum_map]; <i>rfl</i>]</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>      <i>refine</i> hPart4 _ ?_ (hThreshold.map)</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      <i>rw</i> [Finset.ssubset_iff_subset_ne]</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>      <i>refine</i> ⟨<b>fun</b> x hx =&gt; ?_, <b>fun</b> hPart6 =&gt; hArg ?_⟩</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      · <i>obtain</i> ⟨t, -, <i>rfl</i>⟩ := Finset.mem_map.mp hx</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>        <i>exact</i> (σ t).2</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>      · <i>rw</i> [Finset.eq_univ_iff_forall]</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>        <i>intro</i> t</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>        <b>have</b> hft : f t ∈ J.map ⟨f, hinj⟩ := <b>by</b> <i>rw</i> [hPart6]; <i>exact</i> (σ t).2</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>        <i>obtain</i> ⟨t', ht', h'⟩ := Finset.mem_map.mp hft</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>        <i>exact</i> hinj h' ▸ ht')</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <b>have</b> hfi : f (σ.symm ⟨i, hi⟩) = i := <b>by</b> <i>simp</i> [hf]</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <b>have</b> hEq : f (σ.symm ⟨j, hj⟩) = j := <b>by</b> <i>simp</i> [hf]</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <b>have</b> yi := hyb (σ.symm ⟨i, hi⟩)</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <b>have</b> yj := hyb (σ.symm ⟨j, hj⟩)</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <i>simp</i> only [hfi, hEq] at yi yj</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  set bi := b (σ.symm ⟨i, hi⟩)</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  set auxValue := b (σ.symm ⟨j, hj⟩)</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>have</b> hpri : (p i).Prime := (hp i).resolve_left hpi</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <b>have</b> hNonzero3 : bi ≠ 0 := <b>fun</b> h =&gt; hPart2 i hi (<b>by</b> <i>rw</i> [yi, h, mul_zero])</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> hNonzero4 : c j ≠ 0 := <b>fun</b> h =&gt; hPart2 j hj (<b>by</b> <i>rw</i> [h, zero_mul])</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <b>have</b> hcb : c j * bi ≠ 0 := mul_ne_zero hNonzero4 hNonzero3</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <b>have</b> hbound : (c j * bi).natAbs ≤ powerBound_45 A s G P := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>rw</i> [Int.natAbs_mul]</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    <i>calc</i> (c j).natAbs * bi.natAbs ≤ G * (2 * G ^ (s + 1) * P ^ (s + 1)) ^ rangeSum_3 A s :=</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>          Nat.mul_le_mul (natAbs_le_15 (hc j)) (hPart5 _)</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>      _ = powerBound_45 A s G P := <b>by</b> <i>unfold</i> powerBound_45; <i>ring</i></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <b>have</b> hd : (p i : ℤ) ^ e i ∣ c j * bi * (p j : ℤ) ^ e j := <b>by</b></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <b>have</b> h1 : (p i : ℤ) ^ e i ∣ c i * (p i : ℤ) ^ e i * auxValue :=</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>      Dvd.dvd.mul_right (Dvd.intro_left _ <i>rfl</i>) _</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <b>have</b> h2 : c i * (p i : ℤ) ^ e i * auxValue = c j * bi * (p j : ℤ) ^ e j := <b>by</b></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>      linear_combination auxValue * yi - bi * yj</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    <i>rwa</i> [h2] at h1</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>refine</i> ⟨<b>fun</b> hContradiction =&gt; ?_, <b>fun</b> heq =&gt; ?_⟩</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  · <b>have</b> hcop : IsCoprime ((p i : ℤ) ^ e i) ((p j : ℤ) ^ e j) := <b>by</b></span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>      <b>have</b> h : Nat.Coprime (p i) (p j) := <b>by</b></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>        <i>rcases</i> hp j <b>with</b> h | h</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>        · <i>rw</i> [h]; <i>exact</i> Nat.coprime_one_right _</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>        · <i>exact</i> (Nat.coprime_primes hpri h).mpr hContradiction</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>      <i>exact</i> (Nat.isCoprime_iff_coprime.mpr h).pow</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <i>exact</i> natAbs_lt hpri hcb (hcop.dvd_of_dvd_mul_right hd) hbound</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  · <i>rcases</i> le_or_gt (e i) (e j) <b>with</b> h | h</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    · <b>have</b> : 0 &lt; (c j * bi).natAbs := Int.natAbs_pos.mpr hcb</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>      <i>omega</i></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    · <i>obtain</i> ⟨k, hk⟩ := Nat.exists_eq_add_of_le h.le</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      <i>rw</i> [← heq, hk, pow_add, mul_comm ((p i : ℤ) ^ e j)] at hd</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>      <b>have</b> hk' := natAbs_lt hpri hcb</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>        ((mul_dvd_mul_iff_right (pow_ne_zero _ (<b>by</b> exact_mod_cast hpri.ne_zero))).mp hd) hbound</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>      <i>omega</i></span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a><b>end</b> Arithmetic.Roth.Subspace</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

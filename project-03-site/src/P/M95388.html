@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M95388 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>150 lines</span></div>
+<h1>P.M95388</h1>
+<div class="lean-file"><details class="lean-outline"><summary>7 declarations</summary><ul><li><a href="#L8"><span>8</span>AlgClosureCriterion</a></li><li><a href="#L18"><span>18</span>AbelianVarietyToOverIdentity</a></li><li><a href="#L25"><span>25</span>exists_weierstrassCurve_2</a></li><li><a href="#L35"><span>35</span>toOverFromSpecStalk_lemma_4</a></li><li><a href="#L45"><span>45</span>SharpnessCoordinatesIdentity</a></li><li><a href="#L48"><span>48</span>coreField</a></li><li><a href="#L111"><span>111</span>sharpnessCurvePower_exists</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M00430.html" title="Open imported module">P.M00430</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>namespace</b> Arithmetic.AbelianHeights.Semiabelian</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> CategoryTheory AlgebraicGeometry CartesianMonoidalCategory NumberField IsDedekindDomain WeierstrassCurve</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>open</b> IntermediateField MonObj</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>def</b> <a href="../../graph/index.html#82759" title="Show dependencies">AlgClosureCriterion</a> : <b>Prop</b> := ∀ (K : IntermediateField ℚ (AlgebraicClosure ℚ)) [NumberField K] (W : WeierstrassCurve K)</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a>  [W.IsElliptic], ∃ (A : AbelianVariety K) (c : ∀ {F : <b>Type</b>} [Field F], (Spec (.of F) ⟶ A.toOver.left) → (Fin 3 → F) → <b>Prop</b>)</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>    (θ : A.geometricPoints ≃+ (W.baseChange (AlgebraicClosure ℚ)).toProjective.Point), A.dim = 1 ∧</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    (∀ P, ∃ y, c P.toMul.left y ∧ (θ P).point = ⟦y⟧) ∧ ∀ (F : <b>Type</b>) [Field F] (P : Spec (.of F) ⟶ A.toOver.left),</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>      (∃ x, c P x) ∧ ∀ x, c P x → (∃ j, IsUnit (x j)) ∧ (∀ y, c P y ↔ ∃ a : Fˣ, y = a • x) ∧</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>        (∀ σ : F →+* F, c (Spec.map (CommRingCat.ofHom σ) ≫ P) <b>fun</b> i =&gt; σ (x i)) ∧</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>        ∀ (E : <b>Type</b>) [Field E] (e : K →+* E) (i : E →+* F),</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>          P ≫ A.toOver.hom = Spec.map (CommRingCat.ofHom (i.comp e)) → W.toProjective.polynomial.eval₂ (i.comp e) x = 0 ∧</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>            ∀ v : Fin 3 → E, (x = <b>fun</b> j =&gt; i (v j)) → ∃ Q, Spec.map (CommRingCat.ofHom i) ≫ Q = P</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>def</b> <a href="../../graph/index.html#82760" title="Show dependencies">AbelianVarietyToOverIdentity</a> : <b>Prop</b> := ∀ K : IntermediateField ℚ (AlgebraicClosure ℚ),</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  (∃ A : AbelianVariety K, A.dim = 0 ∧ IsIso A.toOver.hom) ∧ ∀ A B : AbelianVariety K, ∃ (C : AbelianVariety K)</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    (p : C.toOver ⟶ A.toOver) (q : C.toOver ⟶ B.toOver), C.dim = A.dim + B.dim ∧ IsIso (lift p q) ∧</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>      IsMonHom p ∧ IsMonHom q</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>namespace</b> WeierstrassCurveLemmas</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a><b>theorem</b> <a href="../../graph/index.html#82761" title="Show dependencies">exists_weierstrassCurve_2</a> {k : <b>Type</b>} [Field k] [DecidableEq k] {W : WeierstrassCurve.Projective k} (σ : k →+* k) {Q : W.Point}</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    {z : Fin 3 → k} {x y : k} {h : W.toAffine.Nonsingular x y}</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    (hz : ((WeierstrassCurve.Projective.Point.toAffineAddEquiv W).symm (.some x y h)).point = ⟦z⟧) (hQ : Q.point = ⟦<b>fun</b> i =&gt; σ (z i)⟧) :</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    ∃ h', WeierstrassCurve.Projective.Point.toAffineAddEquiv W Q = .some (σ x) (σ y) h' := <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>obtain</i> ⟨u, <i>rfl</i>⟩ : ∃ u : kˣ, u • ![x, y, 1] = z := Quotient.eq.1 hz.symm</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>obtain</i> @⟨Q, n⟩ := Q</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>obtain</i> <i>rfl</i> : Q = ⟦![σ x, σ y, 1]⟧ := hQ.trans (Quotient.eq.2 ⟨Units.map σ u, <i>funext</i> <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    fin_cases i &lt;;&gt; <i>simp</i> [Units.smul_def]⟩)</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>exact</i> ⟨_, WeierstrassCurve.Projective.Point.toAffineLift_some n⟩</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a><b>theorem</b> <a href="../../graph/index.html#82762" title="Show dependencies">toOverFromSpecStalk_lemma_4</a> {K : <b>Type</b>} [Field K] (A : AbelianVariety K) :</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    A.toOver.left.fromSpecStalk (genericPoint _) ≫ A.toOver.hom =</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>      Spec.map (CommRingCat.ofHom (algebraMap K A.functionFieldAux)) := <b>by</b></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>change</i> _ = Spec.map (_ ≫ _ ≫ A.toOver.left.presheaf.germ ⊤ _ <i>trivial</i>)</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>rw</i> [Spec.map_comp, Spec.map_comp, ← Scheme.fromSpecStalk_toSpecΓ, Category.assoc, Category.assoc,</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    ← Scheme.toSpecΓ_naturality_assoc]</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>simp</i></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a><b>variable</b> (K : IntermediateField ℚ (AlgebraicClosure ℚ)) [NumberField K] (t : ℕ)</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a><b>def</b> <a href="../../graph/index.html#82763" title="Show dependencies">SharpnessCoordinatesIdentity</a> (g : ℕ) (A : AbelianVariety K) : <b>Prop</b> := A.dim = g ∧ (∃ x y : Fin g → A.functionFieldAux, SharpnessCoordinates K t x y) ∧</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  ∀ w : HeightOneSpectrum (𝓞 K), ((t * (16 * t - 1) : ℕ) : 𝓞 K) ∉ w.asIdeal → A.HasGoodReductionAt w</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a><b>theorem</b> <a href="../../graph/index.html#82764" title="Show dependencies">coreField</a> (lamField_6 : AlgClosureCriterion) (good : ToAffineBaseChangeIdentity) (gen : SchemeSpecIdentity) (ht : 0 &lt; t) : ∃ A, SharpnessCoordinatesIdentity K t 1 A := <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  classical</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <b>let</b> W : WeierstrassCurve ℤ := ⟨1, 4 * t, 0, t, 0⟩</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <b>have</b> hΔ : W.Δ = ((t * (16 * t - 1) : ℕ) : ℤ) ^ 2 := <b>by</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>rw</i> [Nat.cast_mul, Nat.cast_sub (<b>by</b> <i>omega</i>)]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>simp</i> only [W, Δ, b₂, b₄, b₆, b₈]</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    push_cast</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <i>ring</i></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> : (W.baseChange K).IsElliptic := ⟨<b>by</b></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    <i>rw</i> [WeierstrassCurve.baseChange, map_Δ, hΔ, isUnit_iff_ne_zero, map_pow, map_natCast]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    <i>exact</i> pow_ne_zero _ (Nat.cast_ne_zero.2 (Nat.mul_pos ht (<b>by</b> <i>omega</i>)).ne')⟩</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>obtain</i> ⟨B, c, θ, dim, hθ, hc⟩ := lamField_6 K (W.baseChange K)</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>refine</i> ⟨B, dim, ?_, <b>fun</b> w hw σ hσ ⟨p, _, e, above, hPart⟩ n P hn hP =&gt; ?_⟩</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  · <i>obtain</i> ⟨⟨z, hz⟩, hc⟩ := hc B.functionFieldAux (B.toOver.left.fromSpecStalk (genericPoint _))</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>obtain</i> ⟨unit, smul, -, eq⟩ := hc z hz</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    <b>have</b> top (E : IntermediateField K B.functionFieldAux) (v : Fin 3 → E)</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>        (h : ∃ a : B.functionFieldAuxˣ, (<b>fun</b> i =&gt; (v i).1) = a • z) : E = ⊤ := <b>by</b></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>      <i>obtain</i> ⟨Q, hQ⟩ := ((hc _ ((smul _).2 h)).2.2.2 E (algebraMap K E) (algebraMap E _) (toOverFromSpecStalk_lemma_4 B)).2 v <i>rfl</i></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      <i>exact</i> eq_top_iff.2 <b>fun</b> x _ =&gt; (gen _ E _ _ hQ x).elim <b>fun</b> y e =&gt; e ▸ y.2</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    replace eq := (eq K (RingHom.id K) (algebraMap K _) (toOverFromSpecStalk_lemma_4 B)).1</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <i>simp</i> only [WeierstrassCurve.Projective.polynomial, W, WeierstrassCurve.baseChange, WeierstrassCurve.map,</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>      ← MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂Hom_X', map_sub, map_add, map_pow, map_one, map_zero, map_mul,</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>      map_natCast, map_ofNat] at eq</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    by_cases h : z 2 = 0</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    · <b>have</b> h₀ : z 0 = 0 := <b>by</b> <i>simpa</i> [h] using eq</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      <i>obtain</i> ⟨u, hu⟩ : IsUnit (z 1) := unit.elim <b>fun</b> j =&gt; <b>by</b> fin_cases j &lt;;&gt; <i>simp</i> [h, h₀]</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>      <i>refine</i> ⟨0, 0, <b>fun</b> _ =&gt; <b>by</b> <i>simp</i> [OnSharpnessCurve], top _ ![0, 1, 0] ⟨u⁻¹, <i>funext</i> <b>fun</b> i =&gt; ?_⟩⟩</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      fin_cases i &lt;;&gt; <i>simp</i> [h, h₀, ← hu, Units.smul_def]</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    · <i>refine</i> ⟨<b>fun</b> _ =&gt; z 0 / z 2, <b>fun</b> _ =&gt; z 1 / z 2, <b>fun</b> _ =&gt; ?_, top _ ![⟨z 0 / z 2, subset_adjoin _ _ (<b>by</b> <i>simp</i>)⟩,</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>        ⟨z 1 / z 2, subset_adjoin _ _ (<b>by</b> <i>simp</i>)⟩, 1] ⟨(Units.mk0 _ h)⁻¹, <i>funext</i> <b>fun</b> i =&gt; ?_⟩⟩</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>      · <i>unfold</i> OnSharpnessCurve</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>        <i>field_simp</i></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>        linear_combination eq</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      · fin_cases i &lt;;&gt; <i>simp</i> [h, Units.smul_def, div_eq_inv_mul]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  · <b>let</b> v := (NormedField.valuation (K := PadicAlgCl p)).comap e</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <b>have</b> one (m : ℕ) (h : (m : 𝓞 K) ∉ w.asIdeal) : v m = 1 := le_antisymm</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>      (<b>show</b> ‖e m‖ ≤ 1 <b>from</b> map_natCast e m ▸ IsUltrametricDist.norm_natCast_le_one _ m)</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>      (<b>show</b> 1 ≤ ‖e m‖ <b>by</b> <i>simpa</i> using (above m).not.1 h)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <b>have</b> sep := good _ v W n</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>rw</i> [<b>show</b> @WeierstrassCurve.baseChange _ _ W _ _ (Ring.toIntAlgebra _) = (W.baseChange K).baseChange _ <b>from</b></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>      (congrArg W.map (RingHom.ext_int _ _)).trans (W.map_map _ _).symm] at sep</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <b>let</b> ϑ := θ.trans (WeierstrassCurve.Projective.Point.toAffineAddEquiv _)</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>obtain</i> ⟨R, <i>rfl</i>⟩ := ϑ.symm.surjective P</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <b>have</b> hR : n • R = 0 := ϑ.symm.injective (<b>by</b> <i>rw</i> [map_nsmul, map_zero]; <i>exact</i> hP)</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>obtain</i> _ | ⟨x, y, h⟩ := R</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    · <i>exact</i> (congrArg _ ϑ.symm.map_zero).trans ((map_zero _).trans ϑ.symm.map_zero.symm)</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>obtain</i> ⟨z, hz, hPart2⟩ := hθ (ϑ.symm (.some x y h))</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>obtain</i> ⟨z', hz', hPart3⟩ := hθ (B.galoisAct σ hσ (ϑ.symm (.some x y h)))</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    <i>obtain</i> ⟨u, hu⟩ := (((hc _ _).2 _ (((hc _ _).2 z hz).2.2.1 σ)).2.1 z').1 hz'</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <i>obtain</i> ⟨h', e'⟩ := exists_weierstrassCurve_2 (σ : AlgebraicClosure ℚ →+* AlgebraicClosure ℚ)</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      ((congrArg _ (θ.apply_symm_apply _).symm).trans hPart2) (hPart3.trans (Quotient.eq.2 ⟨u, hu.symm⟩))</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <i>obtain</i> ⟨⟨hx, hy⟩, k⟩ := sep x y _ _ h h' (<b>by</b> <i>rw</i> [hΔ, Int.cast_pow, map_pow, Int.cast_natCast, one _ hw, one_pow])</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      (one n hn) hR</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <i>obtain</i> ⟨ex, hPart4⟩ := k (<b>by</b></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      <i>rw</i> [← e']</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>      <i>exact</i> (map_nsmul ϑ n _).symm.trans ((congrArg ϑ ((map_nsmul (B.galoisAct σ hσ) n _).symm.trans</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>        ((congrArg _ hP).trans (map_zero _)))).trans (map_zero ϑ))) (hPart x hx) (hPart y hy)</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>refine</i> ϑ.injective (e'.trans (.trans ?_ (ϑ.apply_symm_apply _).symm))</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <i>simp</i> only [ex, hPart4]</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a><b>end</b> WeierstrassCurveLemmas</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a><b>open</b> WeierstrassCurveLemmas <b>in</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a><b>theorem</b> <a href="../../graph/index.html#82765" title="Show dependencies">sharpnessCurvePower_exists</a> (lamField_6 : AlgClosureCriterion) (prods : AbelianVarietyToOverIdentity) (good : ToAffineBaseChangeIdentity) (gen : SchemeSpecIdentity)</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    (scalarMulIdentity5_lemma : ProductCoordinatesGenerate) : SharpnessCurvePower := <b>by</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <i>intro</i> K _ t g ht</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <i>obtain</i> ⟨E, hPart5, ⟨a, b, injectiveField, top⟩, hE⟩ := coreField K t lamField_6 good gen ht</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <i>suffices</i> ∃ A, SharpnessCoordinatesIdentity K t g A <b>by</b></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <i>obtain</i> ⟨A, <i>rfl</i>, ⟨x, y, h⟩, k⟩ := this</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <i>exact</i> ⟨A, x, y, <i>rfl</i>, h, k⟩</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <i>induction</i> g <b>with</b></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  | zero =&gt;</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>obtain</i> ⟨A, d, iso⟩ := (prods K).1</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>refine</i> ⟨A, d, ⟨0, 0, nofun, eq_top_iff.2 <b>fun</b> x _ =&gt; ?_⟩, <b>fun</b> _ _ _ _ _ _ _ _ _ =&gt; Over.OverMorphism.ext</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      ((cancel_mono A.toOver.hom).1 ((Over.w _).trans (Over.w _).symm))⟩</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>obtain</i> ⟨c, <i>rfl</i>⟩ := gen _ K (algebraMap K A.functionFieldAux) (inv A.toOver.hom) (<b>by</b> <i>simp</i> [← toOverFromSpecStalk_lemma_4]) x</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <i>exact</i> IntermediateField.algebraMap_mem _ c</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  | succ g ih =&gt;</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    <i>obtain</i> ⟨A, dA, ⟨x, y, filterField, top'⟩, hA⟩ := ih</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    <i>obtain</i> ⟨C, p, q, d, iso, _, _⟩ := (prods K).2 E A</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <i>obtain</i> ⟨i, j, hPart6⟩ := scalarMulIdentity5_lemma K E A C p q iso</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <i>refine</i> ⟨C, <b>by</b> <i>omega</i>, ⟨Fin.cons (i (a 0)) (j ∘ x), Fin.cons (i (b 0)) (j ∘ y),</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>      Fin.forall_fin_succ.2 ⟨?_, <b>fun</b> l =&gt; ?_⟩, eq_top_iff.2 (hPart6.ge.trans (adjoin_le_iff.2 ?_))⟩,</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>      <b>fun</b> w hw σ hσ s n P hn hP =&gt; ?_⟩</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    · <i>simpa</i> [OnSharpnessCurve, map_ofNat] using congrArg i (injectiveField 0)</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    · <i>simpa</i> [OnSharpnessCurve, map_ofNat] using congrArg j (filterField l)</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    · <b>have</b> key {F : <b>Type</b>} [Field F] [Algebra K F] (f : F →ₐ[K] C.functionFieldAux) {s : Set F} (h : adjoin K s = ⊤) {s'}</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>          (le : f '' s ⊆ s') (z : F) : f z ∈ adjoin K s' :=</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>        adjoin.mono _ _ _ le ((adjoin_map K s f).le ⟨z, h.ge <i>trivial</i>, <i>rfl</i>⟩)</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>      <i>rintro</i> _ (⟨z, <i>rfl</i>⟩ | ⟨z, <i>rfl</i>⟩)</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>      · <i>refine</i> key i top ?_ z</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>        <i>rintro</i> _ ⟨_, ⟨l, <i>rfl</i>⟩ | ⟨l, <i>rfl</i>⟩, <i>rfl</i>⟩ &lt;;&gt; <i>obtain</i> <i>rfl</i> := Subsingleton.elim l 0</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>        <i>exacts</i> [.inl ⟨0, <i>rfl</i>⟩, .inr ⟨0, <i>rfl</i>⟩]</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>      · <i>refine</i> key j top' ?_ z</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>        <i>rintro</i> _ ⟨_, ⟨l, <i>rfl</i>⟩ | ⟨l, <i>rfl</i>⟩, <i>rfl</i>⟩</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>        <i>exacts</i> [.inl ⟨l.succ, <i>rfl</i>⟩, .inr ⟨l.succ, <i>rfl</i>⟩]</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    · <b>have</b> z {X : AbelianVariety K} (f : C.toOver ⟶ X.toOver) [IsMonHom f] : (P.toMul ≫ f) ^ n = 1 := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>        <i>rw</i> [← pow_comp, <b>show</b> P.toMul ^ n = 1 <b>from</b> hP, one_comp]</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>      <i>refine</i> (cancel_mono (CartesianMonoidalCategory.lift p q)).1 (.trans (comp_lift _ _ _) (.trans ?_ (comp_lift _ _ _).symm))</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>      <i>exact</i> congrArg₂ CartesianMonoidalCategory.lift ((Category.assoc _ _ _).trans (hE w hw σ hσ s n (.ofMul _) hn (z p)))</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>        ((Category.assoc _ _ _).trans (hA w hw σ hσ s n (.ofMul _) hn (z q)))</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a><b>end</b> Arithmetic.AbelianHeights.Semiabelian</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

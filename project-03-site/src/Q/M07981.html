@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q.M07981 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>162 lines</span></div>
+<h1>Q.M07981</h1>
+<div class="lean-file"><details class="lean-outline"><summary>7 declarations</summary><ul><li><a href="#L11"><span>11</span>taylorCoeff_eq</a></li><li><a href="#L17"><span>17</span>resultantTaylor_eq</a></li><li><a href="#L33"><span>33</span>hasWeightAtLeast_holds_6</a></li><li><a href="#L51"><span>51</span>hasWeightAtLeast_mem_3</a></li><li><a href="#L66"><span>66</span>hasWeightAtMost_holds_3</a></li><li><a href="#L92"><span>92</span>resultant_mem</a></li><li><a href="#L104"><span>104</span>resultant_ne_zero_4</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M18194.html" title="Open imported module">Q.M18194</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> WittPolynomialBounds</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> MultivariateLemmas_43</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> Polynomial</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>theorem</b> <a href="../../graph/index.html#86259" title="Show dependencies">taylorCoeff_eq</a> {R : <b>Type</b>*} [CommRing R] (f : R[X]) (r : R) {j : ℕ}</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    (hj : f.natDegree ≤ j) : (taylor r f).coeff j = f.coeff j := <b>by</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  <i>rcases</i> hj.lt_or_eq <b>with</b> h | <i>rfl</i></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  · <i>rw</i> [coeff_eq_zero_of_natDegree_lt h, coeff_eq_zero_of_natDegree_lt (<b>by</b> <i>rwa</i> [natDegree_taylor])]</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  · <i>rw</i> [coeff_taylor_natDegree, coeff_natDegree]</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>theorem</b> <a href="../../graph/index.html#86260" title="Show dependencies">resultantTaylor_eq</a> {R : <b>Type</b>*} [CommRing R] (f g : R[X]) (r : R) {m n : ℕ}</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    (hf : f.natDegree ≤ m) (hg : g.natDegree ≤ n) :</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    resultant (taylor r f) (taylor r g) m n = resultant f g m n := <b>by</b></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>obtain</i> ⟨a, <i>rfl</i>⟩ := Nat.exists_eq_add_of_le hf</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>obtain</i> ⟨b, <i>rfl</i>⟩ := Nat.exists_eq_add_of_le hg</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <b>have</b> hf' : (taylor r f).natDegree ≤ f.natDegree := (natDegree_taylor f r).le</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <b>have</b> hg' : (taylor r g).natDegree ≤ g.natDegree := (natDegree_taylor g r).le</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>rw</i> [resultant_add_right_deg (hg := hg'), resultant_add_left_deg (hf := hf'),</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    resultant_add_right_deg (hg := le_rfl), resultant_add_left_deg (hf := le_rfl),</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    taylorCoeff_eq _ _ (<b>by</b> <i>omega</i>), taylorCoeff_eq _ _ le_rfl]</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <b>have</b> := resultant_taylor f g r</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>rw</i> [natDegree_taylor, natDegree_taylor] at this</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>rw</i> [this]</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>variable</b> {σ k : <b>Type</b>*} [CommRing k] {w : σ → ℕ}</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>theorem</b> <a href="../../graph/index.html#86261" title="Show dependencies">hasWeightAtLeast_holds_6</a> {s W : ℕ} {F G : (MvPolynomial σ k)[X]}</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    (hF : ∀ i, HasWeightAtLeast w (s - i * W) (F.coeff i)) (hG : ∀ i, HasWeightAtLeast w (s - i * W) (G.coeff i))</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    (m n : ℕ) (i j : Fin (m + n)) : HasWeightAtLeast w (s - (i : ℕ) * W) (sylvester F G m n i j) := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>have</b> key : ∀ (H : (MvPolynomial σ k)[X]), (∀ i, HasWeightAtLeast w (s - i * W) (H.coeff i)) →</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>      ∀ j' : ℕ, HasWeightAtLeast w (s - (i : ℕ) * W) (H.coeff ((i : ℕ) - j')) := <b>fun</b> H hH j' =&gt;</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    (hH _).mono (Nat.sub_le_sub_left (Nat.mul_le_mul_right _ (Nat.sub_le _ _)) _)</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>induction</i> j using Fin.addCases <b>with</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  | left j =&gt;</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    <i>simp</i> only [sylvester, Matrix.of_apply, Fin.addCases_left]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    split_ifs</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    · <i>exact</i> key G hG _</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    · <i>exact</i> HasWeightAtLeast.hasWeightAtLeast_holds_2 _</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  | right j =&gt;</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <i>simp</i> only [sylvester, Matrix.of_apply, Fin.addCases_right]</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    split_ifs</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    · <i>exact</i> key F hF _</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    · <i>exact</i> HasWeightAtLeast.hasWeightAtLeast_holds_2 _</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a><b>theorem</b> <a href="../../graph/index.html#86262" title="Show dependencies">hasWeightAtLeast_mem_3</a> {s W : ℕ} {F G : (MvPolynomial σ k)[X]}</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (hF : ∀ i, HasWeightAtLeast w (s - i * W) (F.coeff i)) (hG : ∀ i, HasWeightAtLeast w (s - i * W) (G.coeff i))</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    (m n : ℕ) :</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    HasWeightAtLeast w (∑ i ∈ Finset.range (m + n), (s - i * W)) (resultant F G m n) := <b>by</b></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>rw</i> [resultant, Matrix.det_apply]</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <i>apply</i> HasWeightAtLeast.hasWeightAtLeast_mem_2</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>intro</i> p _</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> h1 : HasWeightAtLeast w (∑ i, (s - ((p i : Fin (m + n)) : ℕ) * W)) (∏ i, sylvester F G m n (p i) i) :=</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    HasWeightAtLeast.hasWeightAtLeast_mem <b>fun</b> i _ =&gt; hasWeightAtLeast_holds_6 hF hG m n _ _</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>rw</i> [Equiv.sum_comp p (<b>fun</b> i : Fin (m + n) =&gt; s - (i : ℕ) * W),</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    Fin.sum_univ_eq_sum_range (<b>fun</b> i =&gt; s - i * W) (m + n)] at h1</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>rcases</i> Int.units_eq_one_or (Equiv.Perm.sign p) <b>with</b> h | h &lt;;&gt; <i>rw</i> [h]</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  · <i>simpa</i> using h1</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  · <i>simpa</i> using h1.hasWeightAtLeast_holds_3</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a><b>theorem</b> <a href="../../graph/index.html#86263" title="Show dependencies">hasWeightAtMost_holds_3</a> {N : ℕ} {F G : (MvPolynomial σ k)[X]}</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    (hF : ∀ i, HasWeightAtMost w N (F.coeff i)) (hG : ∀ i, HasWeightAtMost w N (G.coeff i)) (m n : ℕ) :</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    HasWeightAtMost w ((m + n) * N) (resultant F G m n) := <b>by</b></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>have</b> entry : ∀ i j : Fin (m + n), HasWeightAtMost w N (sylvester F G m n i j) := <b>by</b></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    <i>intro</i> i j</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <i>induction</i> j using Fin.addCases <b>with</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    | left j =&gt;</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      <i>simp</i> only [sylvester, Matrix.of_apply, Fin.addCases_left]</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>      split_ifs</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      · <i>exact</i> hG _</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>      · <i>exact</i> HasWeightAtMost.hasWeightAtLeast_holds_2 _</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    | right j =&gt;</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>      <i>simp</i> only [sylvester, Matrix.of_apply, Fin.addCases_right]</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>      split_ifs</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>      · <i>exact</i> hF _</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      · <i>exact</i> HasWeightAtMost.hasWeightAtLeast_holds_2 _</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <i>rw</i> [resultant, Matrix.det_apply]</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <i>apply</i> HasWeightAtMost.hasWeightAtLeast_mem_2</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <i>intro</i> p _</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> h1 : HasWeightAtMost w (∑ _i : Fin (m + n), N) (∏ i, sylvester F G m n (p i) i) :=</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    HasWeightAtMost.hasWeightAtLeast_mem <b>fun</b> i _ =&gt; entry _ _</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>simp</i> only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at h1</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <i>rcases</i> Int.units_eq_one_or (Equiv.Perm.sign p) <b>with</b> h | h &lt;;&gt; <i>rw</i> [h]</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  · <i>simpa</i> using h1</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  · <i>simpa</i> using h1.hasWeightAtLeast_holds_3</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a><b>theorem</b> <a href="../../graph/index.html#86264" title="Show dependencies">resultant_mem</a> {S : <b>Type</b>*} [CommRing S] (A : Subring S) {F G : S[X]}</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    (hF : ∀ i, F.coeff i ∈ A) (hG : ∀ i, G.coeff i ∈ A) (m n : ℕ) :</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    resultant F G m n ∈ A := <b>by</b></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <b>have</b> hl : ∀ H : S[X], (∀ i, H.coeff i ∈ A) → H ∈ lifts A.subtype := <b>by</b></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    <i>intro</i> H hH</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <i>rw</i> [lifts_iff_coeff_lifts]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>intro</i> i; <i>exact</i> ⟨⟨_, hH i⟩, <i>rfl</i>⟩</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>obtain</i> ⟨F', <i>rfl</i>⟩ := (mem_lifts _).mp (hl F hF)</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>obtain</i> ⟨G', <i>rfl</i>⟩ := (mem_lifts _).mp (hl G hG)</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>rw</i> [resultant_map_map]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <i>exact</i> (resultant F' G' m n).2</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a><b>theorem</b> <a href="../../graph/index.html#86265" title="Show dependencies">resultant_ne_zero_4</a> {B : <b>Type</b>*} [CommRing B] [IsDomain B] [UniqueFactorizationMonoid B]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    {f g : B[X]} (hf : f ≠ 0) (hfg : IsRelPrime f g) : resultant f g ≠ 0 := <b>by</b></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  classical</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <i>intro</i> h0</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  set K := FractionRing B</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  set ι := algebraMap B K</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <b>have</b> inj : Function.Injective ι := IsFractionRing.injective B K</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <b>have</b> e1 : (f.map ι).natDegree = f.natDegree := natDegree_map_eq_of_injective inj f</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <b>have</b> e2 : (g.map ι).natDegree = g.natDegree := natDegree_map_eq_of_injective inj g</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <b>have</b> h1 : resultant (f.map ι) (g.map ι) = 0 := <b>by</b></span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <b>have</b> := congrArg ι h0</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <i>rw</i> [map_zero, ← resultant_map_map, ← e1, ← e2] at this</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <i>exact</i> this</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <i>rw</i> [resultant_eq_zero_iff, ← isRelPrime_iff_isCoprime] at h1</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <i>obtain</i> ⟨-, h1⟩ := h1</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <i>simp</i> only [IsRelPrime, not_forall] at h1</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <i>obtain</i> ⟨d, ⟨a', ha'⟩, ⟨b', hb'⟩, hdu⟩ := h1</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <b>have</b> hfK : f.map ι ≠ 0 := (Polynomial.map_ne_zero_iff inj).mpr hf</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> hEqzero_65 : d ≠ 0 := <b>by</b> <i>rintro</i> <i>rfl</i>; <i>simp</i> at ha'; <i>exact</i> hfK ha'</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <b>have</b> ha0 : a' ≠ 0 := <b>by</b> <i>rintro</i> <i>rfl</i>; <i>simp</i> at ha'; <i>exact</i> hfK ha'</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <b>have</b> hBound : 0 &lt; d.natDegree := <b>by</b></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    by_contra hc</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    <i>apply</i> hdu</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    <i>rw</i> [eq_C_of_natDegree_eq_zero (<b>by</b> <i>omega</i> : d.natDegree = 0)]</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <i>apply</i> isUnit_C.mpr</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <i>apply</i> Ne.isUnit</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>intro</i> hc0</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <i>apply</i> hEqzero_65</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    <i>rw</i> [eq_C_of_natDegree_eq_zero (<b>by</b> <i>omega</i> : d.natDegree = 0), hc0, map_zero]</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <b>have</b> hStrict : a'.natDegree &lt; f.natDegree := <b>by</b></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    <i>rw</i> [← e1, ha', natDegree_mul hEqzero_65 ha0]; <i>omega</i></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <b>have</b> hrel : g.map ι * a' = f.map ι * b' := <b>by</b> <i>rw</i> [ha', hb']; <i>ring</i></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <i>obtain</i> ⟨c1, hc1, auxField_900⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors B) a'</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <i>obtain</i> ⟨c2, hPart, auxField_705⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors B) b'</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  set a0 := IsLocalization.integerNormalization (nonZeroDivisors B) a'</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  set auxValue := IsLocalization.integerNormalization (nonZeroDivisors B) b'</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>have</b> hNonzero : c1 ≠ 0 := nonZeroDivisors.ne_zero hc1</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <b>have</b> hNonzero2 : c2 ≠ 0 := nonZeroDivisors.ne_zero hPart</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> ea' : map ι a0 = C (ι c1) * a' := <b>by</b></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>rw</i> [auxField_900]; <i>simp</i> [Algebra.smul_def, Polynomial.algebraMap_apply, ι]</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <b>have</b> eb' : map ι auxValue = C (ι c2) * b' := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>rw</i> [auxField_705]; <i>simp</i> [Algebra.smul_def, Polynomial.algebraMap_apply, ι]</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <b>have</b> key : g * (C c2 * a0) = f * (C c1 * auxValue) := <b>by</b></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <i>apply</i> map_injective ι inj</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>simp</i> only [Polynomial.map_mul, map_C, ea', eb']</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    linear_combination (C (ι c1) * C (ι c2)) * hrel</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> hNonzero3 : ι c1 ≠ 0 := <b>fun</b> h =&gt; hNonzero (inj (h.trans (map_zero ι).symm))</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <b>have</b> hNonzero4 : a0 ≠ 0 := <b>by</b></span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <i>intro</i> h; <i>rw</i> [h, Polynomial.map_zero] at ea'</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    <i>exact</i> mul_ne_zero (C_ne_zero.mpr hNonzero3) ha0 ea'.symm</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>have</b> hα : C c2 * a0 ≠ 0 := mul_ne_zero (C_ne_zero.mpr hNonzero2) hNonzero4</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <b>have</b> hdvd : f ∣ C c2 * a0 := hfg.dvd_of_dvd_mul_right ⟨C c1 * auxValue, <b>by</b> <i>rw</i> [mul_comm, key]⟩</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>have</b> hle := natDegree_le_of_dvd hdvd hα</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <i>rw</i> [natDegree_C_mul hNonzero2, ← natDegree_map_eq_of_injective inj a0, ea',</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    natDegree_C_mul hNonzero3] at hle</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <i>omega</i></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a><b>end</b> MultivariateLemmas_43</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a><b>end</b> WittPolynomialBounds</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

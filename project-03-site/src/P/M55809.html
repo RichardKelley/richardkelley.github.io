@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M55809 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>97 lines</span></div>
+<h1>P.M55809</h1>
+<div class="lean-file"><details class="lean-outline"><summary>14 declarations</summary><ul><li><a href="#L11"><span>11</span>weightedEquationInFiveVariables</a></li><li><a href="#L13"><span>13</span>curveAndBezoutEquations</a></li><li><a href="#L17"><span>17</span>IsIntegralWeightedForm</a></li><li><a href="#L22"><span>22</span>IsAdmissibleReduction</a></li><li><a href="#L30"><span>30</span>discriminantPower</a></li><li><a href="#L31"><span>31</span>jetWeightBound</a></li><li><a href="#L32"><span>32</span>jetComplexityBound</a></li><li><a href="#L33"><span>33</span>conjugateJetComplexity</a></li><li><a href="#L34"><span>34</span>wt</a></li><li><a href="#L35"><span>35</span>depthTwo</a></li><li><a href="#L36"><span>36</span>wittReduction</a></li><li><a href="#L38"><span>38</span>LocalJetNonvanishing</a></li><li><a href="#L55"><span>55</span>ConjugateJetProduct</a></li><li><a href="#L71"><span>71</span>BinaryPolynomialCondition</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M40876.html" title="Open imported module">P.M40876</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M23309.html" title="Open imported module">P.M23309</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>namespace</b> Arithmetic.D</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>open</b> NumberField Polynomial EntropyGeometry EntropyGeometry.WittVanishing.TruncatedWittPolynomials</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> EntropyGeometry.PrimePowerFiltrations (FpBar)</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>section</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>variable</b> {R : <b>Type</b>} [CommRing R]</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>def</b> <a href="../../graph/index.html#48361" title="Show dependencies">weightedEquationInFiveVariables</a> (G : (MvPolynomial (Fin 2) R)[X]) : MvPolynomial (Fin 5) R :=</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  G.eval₂ (MvPolynomial.rename ![(0 : Fin 5), 2]).toRingHom (MvPolynomial.X 1)</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>def</b> <a href="../../graph/index.html#48362" title="Show dependencies">curveAndBezoutEquations</a> (G : (MvPolynomial (Fin 2) R)[X]) (m0 : R) : Fin 2 → MvPolynomial (Fin 5) R :=</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  ![weightedEquationInFiveVariables G, MvPolynomial.C m0 - MvPolynomial.X 3 * MvPolynomial.X 0 - MvPolynomial.X 4 * MvPolynomial.X 2]</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>end</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>structure</b> <a href="../../graph/index.html#48363" title="Show dependencies">IsIntegralWeightedForm</a> {R : <b>Type</b>} [CommRing R] (a N : ℕ) (G : (MvPolynomial (Fin 2) R)[X]) : <b>Prop</b> <b>where</b></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  monic : G.Monic</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  deg : G.natDegree = N</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  hom : ∀ i ≤ N, (G.coeff i).IsHomogeneous (a * (N - i))</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>structure</b> <a href="../../graph/index.html#48364" title="Show dependencies">IsAdmissibleReduction</a> {K : <b>Type</b>} [Field K] (a N : ℕ) (G : (BinaryPolynomial K)[X]) (α β : K) (lam : BinaryPolynomial K) : <b>Prop</b> <b>where</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  a1 : 1 ≤ a</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  N2 : 2 ≤ N</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  form : IsMonicWeightedForm a N G</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  auxField_536 : lam.IsHomogeneous (a - 1)</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  irreducibleField : Irreducible G</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  R : ∀ h : BinaryPolynomial K, h ∣ adjoinRootNorm G (derivative G) → h ∣ adjoinRootNorm G (weightedDirectionalDerivative G α β lam) → h.totalDegree + 2 * N &lt; a * N * (N - 1)</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>def</b> <a href="../../graph/index.html#48365" title="Show dependencies">discriminantPower</a> (a N : ℕ) : ℕ := 8 * a * N ^ 2</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>def</b> <a href="../../graph/index.html#48366" title="Show dependencies">jetWeightBound</a> (a N : ℕ) : ℕ := discriminantPower a N * (a * N + 2) + 2 * a * (N - 1)</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a><b>def</b> <a href="../../graph/index.html#48367" title="Show dependencies">jetComplexityBound</a> (a N : ℕ) : ℕ := jetWeightBound a N + 100 * a ^ 2 * N ^ 4 + 5</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>def</b> <a href="../../graph/index.html#48368" title="Show dependencies">conjugateJetComplexity</a> (a N d : ℕ) : ℕ := 2 * (d + 1) * jetComplexityBound a N</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>def</b> <a href="../../graph/index.html#48369" title="Show dependencies">wt</a> (a : ℕ) : Fin 5 → ℝ := ![1, a, 1, 1, 1]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a><b>abbrev</b> <a href="../../graph/index.html#48370" title="Show dependencies">depthTwo</a> : Fin 5 → ℕ := <b>fun</b> _ =&gt; 2</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a><b>def</b> <a href="../../graph/index.html#48371" title="Show dependencies">wittReduction</a> {p : ℕ} [Fact p.Prime] {K : <b>Type</b>} [CommRing K] : WittVector p K →+* K := WittVector.constantCoeff</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a><b>def</b> <a href="../../graph/index.html#48372" title="Show dependencies">LocalJetNonvanishing</a> : <b>Prop</b> :=</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  ∀ (a N p : ℕ) [Fact p.Prime], jetComplexityBound a N &lt; p →</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  ∀ (G : (MvPolynomial (Fin 2) (WittVector p (FpBar p)))[X]) (m0 : WittVector p (FpBar p)) (ζ : Fin 5 → WittVector p (FpBar p))</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    (α β : FpBar p) (lam : BinaryPolynomial (FpBar p)), IsIntegralWeightedForm a N G →</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    IsAdmissibleReduction a N (G.map (MvPolynomial.map wittReduction)) α β lam →</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    MvPolynomial.eval ![0, 1] (adjoinRootNorm (G.map (MvPolynomial.map wittReduction)) (derivative (G.map (MvPolynomial.map wittReduction)))) ≠ 0 →</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    MvPolynomial.eval ![wittReduction (ζ 0), wittReduction (ζ 2)]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>      (adjoinRootNorm (G.map (MvPolynomial.map wittReduction)) (derivative (G.map (MvPolynomial.map wittReduction)))) ≠ 0 →</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    wittReduction (ζ 0) ≠ 0 → wittReduction m0 ≠ 0 →</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    (∀ q, MvPolynomial.eval ζ (curveAndBezoutEquations G m0 q) = 0) →</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    ∃ P : WittPolynomialRing (FpBar p) depthTwo, P ∈ weightLE p depthTwo (FpBar p) 1 (jetComplexityBound a N) ∧ P ∈ weightLE p depthTwo (FpBar p) (wt a) (jetWeightBound a N) ∧</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      P ∈ (Submodule.span (FpBar p) {frobeniusLiftVariables p depthTwo (FpBar p) (MvPolynomial.X 0) ^ (jetWeightBound a N + 1)} ⊔</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>          relationSpace p (FpBar p) 2 (jetComplexityBound a N)</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>            (<b>fun</b> q =&gt; MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (universalWittTuple p depthTwo (FpBar p)) (curveAndBezoutEquations G m0 q))) *</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>        weightLE p depthTwo (FpBar p) 1 (jetComplexityBound a N) ∧</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>      ev (FpBar p) depthTwo ζ P ≠ 0</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a><b>def</b> <a href="../../graph/index.html#48373" title="Show dependencies">ConjugateJetProduct</a> : <b>Prop</b> :=</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  ∀ (a N d k p : ℕ) [Fact p.Prime] {R : <b>Type</b>} [CommRing R] (σ : Fin d → (R →+* WittVector p (FpBar p)))</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    (G : (MvPolynomial (Fin 2) R)[X]) (m0 : R) (z : Fin 5 → R) (hBound : ℝ), 0 ≤ hBound → 2 * d * jetComplexityBound a N ≤ k →</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    (∀ i, ∃ P : WittPolynomialRing (FpBar p) depthTwo, P ∈ weightLE p depthTwo (FpBar p) 1 (jetComplexityBound a N) ∧ P ∈ weightLE p depthTwo (FpBar p) (wt a) (jetWeightBound a N) ∧</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      P ∈ (Submodule.span (FpBar p) {frobeniusLiftVariables p depthTwo (FpBar p) (MvPolynomial.X 0) ^ (jetWeightBound a N + 1)} ⊔</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>          relationSpace p (FpBar p) 2 (jetComplexityBound a N) (<b>fun</b> q =&gt; MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (universalWittTuple p depthTwo (FpBar p))</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>            (curveAndBezoutEquations (G.map (MvPolynomial.map (σ i))) (σ i m0) q))) *</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>        weightLE p depthTwo (FpBar p) 1 (jetComplexityBound a N) ∧</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      ev (FpBar p) depthTwo (<b>fun</b> l =&gt; σ i (z l)) P ≠ 0) →</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    ∃ equivValue_3 ∈ null (ι := Fin 5 × Fin d) (κ := Fin 2 × Fin d) (φ := Unit) p (FpBar p) 2 k</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>        (<b>fun</b> q =&gt; MvPolynomial.eval₂ ((WittVector.map MvPolynomial.C).comp (σ q.2))</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>          (<b>fun</b> l =&gt; universalWittTuple p (<b>fun</b> _ : Fin 5 × Fin d =&gt; 2) (FpBar p) (l, q.2)) (curveAndBezoutEquations G m0 q.1))</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>        (<b>fun</b> q =&gt; (<b>fun</b> l =&gt; hBound * wt a l) q.1) (<b>fun</b> _ =&gt; d * jetWeightBound a N * hBound)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>        (<b>fun</b> j _ =&gt; (∏ i, frobeniusLiftVariables p _ _ (MvPolynomial.X ((<b>fun</b> _ : ℕ =&gt; (0 : Fin 5)) j, i))) ^ (<b>fun</b> _ : ℕ =&gt; jetWeightBound a N + 1) j) 1,</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>      ev (FpBar p) (<b>fun</b> _ : Fin 5 × Fin d =&gt; 2) (<b>fun</b> q =&gt; σ q.2 (z q.1)) equivValue_3 ≠ 0</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a><b>def</b> <a href="../../graph/index.html#48374" title="Show dependencies">BinaryPolynomialCondition</a> (hLocal : ℕ → ℕ → ℕ → ℕ) : <b>Prop</b> :=</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  ∀ (a N d J₀ Q : ℕ) (F : <b>Type</b>) [Field F] [NumberField F], Module.finrank ℚ F = d →</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  ∀ (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F), AdmissibleModel a N G α β lam →</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  ∀ s t : F, G.eval₂ (MvPolynomial.eval ![1, t]) s = 0 →</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    ((hLocal a N d * (J₀ + Q + 1) : ℕ) : ℝ) *</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>        (1 + weightedFormHeight G + AbcStatement.ht α + AbcStatement.ht β + hP lam + Real.log |(discr F : ℝ)|) &lt; AbcStatement.ht t →</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    ∃ (J : ℝ) (BinaryCubeSpace_2 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (m0 : 𝓞 F) (z : Fin 5 → 𝓞 F) (hBound : ℝ) (M : ℤ),</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>      (J₀ : ℝ) ≤ J ∧ Q * (1 + Real.log |(discr F : ℝ)|) ≤ J ∧ 0 ≤ hBound ∧</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>      (∀ l, Real.log (max 1 (house (z l : F))) ≤ hBound * wt a l * J ∧ hBound * wt a l ≤ 1 / 5) ∧</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>      (∀ i, (curveAndBezoutEquations BinaryCubeSpace_2 m0 i).totalDegree ≤ conjugateJetComplexity a N d ∧</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>        (∀ m, Q * Real.log (max 1 (house (((curveAndBezoutEquations BinaryCubeSpace_2 m0 i).coeff m : 𝓞 F) : F))) ≤ J) ∧</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>        MvPolynomial.eval z (curveAndBezoutEquations BinaryCubeSpace_2 m0 i) = 0) ∧</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>      logAbsMaxOne (Algebra.norm ℤ (z 0)) ≤ J / 5 ∧</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>      (d * jetWeightBound a N * hBound : ℝ) + 1 / conjugateJetComplexity a N d ≤ (jetWeightBound a N + 1 : ℕ) * (logAbsMaxOne (Algebra.norm ℤ (z 0)) / J) ∧</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>      M ≠ 0 ∧ logAbsMaxOne M ≤ conjugateJetComplexity a N d * J ∧</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>      ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (FpBar p)), ¬ (p : ℤ) ∣ M → conjugateJetComplexity a N d &lt; p →</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>        ∃ (α' β' : FpBar p) (hLocal2 : BinaryPolynomial (FpBar p)), IsIntegralWeightedForm a N (BinaryCubeSpace_2.map (MvPolynomial.map σ)) ∧</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>          IsAdmissibleReduction a N ((BinaryCubeSpace_2.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction)) α' β' hLocal2 ∧</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>          MvPolynomial.eval ![0, 1] (adjoinRootNorm ((BinaryCubeSpace_2.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>            (derivative ((BinaryCubeSpace_2.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction)))) ≠ 0 ∧</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>          MvPolynomial.eval ![wittReduction (σ (z 0)), wittReduction (σ (z 2))]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>            (adjoinRootNorm ((BinaryCubeSpace_2.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>              (derivative ((BinaryCubeSpace_2.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction)))) ≠ 0 ∧</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>          wittReduction (σ (z 0)) ≠ 0 ∧ wittReduction (σ m0) ≠ 0 ∧</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>          ∀ q, MvPolynomial.eval (<b>fun</b> l =&gt; σ (z l)) (curveAndBezoutEquations (BinaryCubeSpace_2.map (MvPolynomial.map σ)) (σ m0) q) = 0</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a><b>end</b> Arithmetic.D</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

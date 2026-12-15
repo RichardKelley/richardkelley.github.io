@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M36059 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>147 lines</span></div>
+<h1>P.M36059</h1>
+<div class="lean-file"><details class="lean-outline"><summary>12 declarations</summary><ul><li><a href="#L16"><span>16</span>functionFieldPlaceValue</a></li><li><a href="#L25"><span>25</span>functionFieldPlace_iff_2</a></li><li><a href="#L29"><span>29</span>principalDivisorOrderAt_eq_3</a></li><li><a href="#L34"><span>34</span>orderAt_eq_14</a></li><li><a href="#L38"><span>38</span>max_iff</a></li><li><a href="#L59"><span>59</span>exists_riemannRochSpaceOrderAt</a></li><li><a href="#L75"><span>75</span>principalDivisorDegree_pos</a></li><li><a href="#L80"><span>80</span>principalDivisor_iff</a></li><li><a href="#L83"><span>83</span>riemannRochSpace_mem_6</a></li><li><a href="#L90"><span>90</span>riemannRochSpace_iff_5</a></li><li><a href="#L117"><span>117</span>riemannRochSpace_iff_3</a></li><li><a href="#L129"><span>129</span>exists_principalDivisorOrderAt</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M77348.html" title="Open imported module">P.M77348</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M41472.html" title="Open imported module">P.M41472</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>namespace</b> Arithmetic.PlaneEquationHeights</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> FunctionFields.V CartierOperator IntermediateField Module Polynomial</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>variable</b> {k L : <b>Type</b>} [Field k] [Field L] [Algebra k L]</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>variable</b> (k) <b>in</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>def</b> <a href="../../graph/index.html#30426" title="Show dependencies">functionFieldPlaceValue</a> (t : L) : Subalgebra k L <b>where</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  carrier := {f | ∀ P : FunctionFieldPlace k L, P.1 t ≤ 1 → P.1 f ≤ 1}</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  add_mem' hf hg P hP := Valuation.map_add_le _ (hf P hP) (hg P hP)</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  mul_mem' hf hg P hP := <b>by</b> <i>rw</i> [map_mul]; <i>exact</i> mul_le_one' (hf P hP) (hg P hP)</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  algebraMap_mem' a P _ := <b>by</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    <i>rcases</i> eq_or_ne a 0 <b>with</b> <i>rfl</i> | h</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    · <i>simp</i></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    · <i>exact</i> (P.2.2 a h).le</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a><b>theorem</b> <a href="../../graph/index.html#30427" title="Show dependencies">functionFieldPlace_iff_2</a> {t f : L} : f ∈ functionFieldPlaceValue k t ↔ ∀ P : FunctionFieldPlace k L, P.1 t ≤ 1 → P.1 f ≤ 1 := Iff.rfl</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>variable</b> [IsAlgClosed k] [IsFunctionFieldOfOneVariable k L]</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>theorem</b> <a href="../../graph/index.html#30428" title="Show dependencies">principalDivisorOrderAt_eq_3</a> (t : L) (P : FunctionFieldPlace k L) : (principalDivisor k t)⁻ P = max (-P.orderAt t) 0 := <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>rw</i> [negPart_def, Finsupp.sup_apply, Finsupp.neg_apply, principalDivisorOrderAt_eq]</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>rfl</i></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>omit [IsAlgClosed k] [IsFunctionFieldOfOneVariable k L] <b>in</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#30429" title="Show dependencies">orderAt_eq_14</a> {t : L} (P : FunctionFieldPlace k L) : P.orderAt t⁻¹ = -P.orderAt t := <b>by</b></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>rw</i> [← zpow_neg_one, P.orderAt_eq_2]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>ring</i></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#30430" title="Show dependencies">max_iff</a> (m : ℕ) (a b : ℤ) :</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    -(m * max (-a) 0) ≤ b ↔ (0 ≤ a → 0 ≤ b) ∧ (0 ≤ -a → 0 ≤ b - m * a) := <b>by</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <b>have</b> hm : (0 : ℤ) ≤ m := Nat.cast_nonneg m</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>rcases</i> le_or_gt 0 a <b>with</b> h | h</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  · <i>rw</i> [max_eq_right (<b>by</b> <i>omega</i>)]</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    <i>constructor</i></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    · <i>intro</i> H</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>      <i>refine</i> ⟨<b>fun</b> _ =&gt; <b>by</b> <i>linarith</i>, <b>fun</b> h' =&gt; ?_⟩</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>      <i>obtain</i> <i>rfl</i> : a = 0 := <b>by</b> <i>omega</i></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>      <i>linarith</i></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    · <i>intro</i> H</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      <b>have</b> := H.1 h</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      <i>linarith</i></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  · <i>rw</i> [max_eq_left (<b>by</b> <i>omega</i>)]</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>constructor</i></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    · <i>intro</i> H</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>      <i>exact</i> ⟨<b>fun</b> h' =&gt; absurd h' (<b>by</b> <i>omega</i>), <b>fun</b> _ =&gt; <b>by</b> <i>linarith</i>⟩</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    · <i>intro</i> H</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>      <b>have</b> := H.2 (<b>by</b> <i>omega</i>)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      <i>linarith</i></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a><b>theorem</b> <a href="../../graph/index.html#30431" title="Show dependencies">exists_riemannRochSpaceOrderAt</a> {D : WeilDivisor k L} (hD : 2 * (genus k L : ℤ) ≤ D.degree) (S : Finset (FunctionFieldPlace k L)) :</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    ∃ f ∈ riemannRochSpace D, f ≠ 0 ∧ ∀ P ∈ S, P.orderAt f = -D P := <b>by</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  classical</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>obtain</i> ⟨P₀⟩ := (inferInstance : Nonempty (FunctionFieldPlace k L))</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>have</b> hLocal (P : FunctionFieldPlace k L) : ¬riemannRochSpace D ≤ riemannRochSpace (D - primeDivisor P) := <b>fun</b> hle =&gt; <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <b>have</b> e := riemannRochDimension_eq (D := D) (<b>by</b> <i>omega</i>)</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <b>have</b> e' := riemannRochDimension_eq (D := D - primeDivisor P) (<b>by</b> <i>rw</i> [map_sub, Finsupp.degree_single]; <i>omega</i>)</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <b>have</b> hm : riemannRochDimension D ≤ riemannRochDimension (D - primeDivisor P) := Submodule.finrank_mono hle</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>rw</i> [map_sub, Finsupp.degree_single] at e'</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <i>omega</i></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>obtain</i> ⟨f, hf, hS⟩ := exists_withZeroExp le_rfl (insert P₀ S) <b>fun</b> P _ =&gt; hLocal P</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>refine</i> ⟨f, hf, <b>fun</b> h =&gt; ?_, <b>fun</b> P hP =&gt; orderAt_eq_3 (hS P (Finset.mem_insert_of_mem hP))⟩</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> := hS P₀ (Finset.mem_insert_self _ _)</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>rw</i> [h, map_zero] at this</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>exact</i> WithZero.exp_ne_zero this.symm</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a><b>theorem</b> <a href="../../graph/index.html#30432" title="Show dependencies">principalDivisorDegree_pos</a> {t : L} (ht : Transcendental k t) : 0 &lt; (principalDivisor k t)⁻.degree := <b>by</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> := transcendental_lemma ht</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <i>rw</i> [degree_poleDivisor ht]</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  exact_mod_cast Module.finrank_pos</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a><b>theorem</b> <a href="../../graph/index.html#30433" title="Show dependencies">principalDivisor_iff</a> {t : L} {P : FunctionFieldPlace k L} : (principalDivisor k t)⁻ P = 0 ↔ P.1 t ≤ 1 := <b>by</b></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <i>rw</i> [principalDivisorOrderAt_eq_3, max_eq_right_iff, neg_nonpos, P.orderAt_iff]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a><b>theorem</b> <a href="../../graph/index.html#30434" title="Show dependencies">riemannRochSpace_mem_6</a> (t : L) : t ∈ riemannRochSpace (principalDivisor k t)⁻ := <b>by</b></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <i>rcases</i> eq_or_ne t 0 <b>with</b> <i>rfl</i> | t0</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  · <i>exact</i> zero_mem _</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>refine</i> (riemannRochSpace_iff_2 t0).2 ?_</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>rw</i> [← eq_add_of_sub_eq (posPart_sub_negPart (principalDivisor k t))]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <i>exact</i> posPart_nonneg _</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a><b>theorem</b> <a href="../../graph/index.html#30435" title="Show dependencies">riemannRochSpace_iff_5</a> {t f : L} :</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    f ∈ functionFieldPlaceValue k t ↔ ∃ m₀ : ℕ, ∀ m ≥ m₀, f ∈ riemannRochSpace (m • (principalDivisor k t)⁻) := <b>by</b></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>constructor</i></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  · <i>intro</i> hf</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>rcases</i> eq_or_ne f 0 <b>with</b> <i>rfl</i> | hHyp_446</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    · <i>exact</i> ⟨0, <b>fun</b> _ _ =&gt; zero_mem _⟩</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    <i>refine</i> ⟨∑ P ∈ (principalDivisor k t)⁻.support, (-P.orderAt f).toNat, <b>fun</b> m hm =&gt; (riemannRochSpaceOrderAt_iff hHyp_446).2 <b>fun</b> P =&gt; ?_⟩</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <i>rw</i> [Finsupp.smul_apply, nsmul_eq_mul, principalDivisorOrderAt_eq_3]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    by_cases hP : P.1 t ≤ 1</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    · <b>have</b> h1 := (P.orderAt_iff f).2 (hf P hP)</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      <b>have</b> h2 := (P.orderAt_iff t).2 hP</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      <i>rw</i> [max_eq_right (<b>by</b> <i>omega</i>), mul_zero, neg_zero]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      <i>exact</i> h1</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    · <b>have</b> hs : P ∈ (principalDivisor k t)⁻.support := <b>by</b></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>        <i>rw</i> [Finsupp.mem_support_iff, Ne, principalDivisor_iff]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>        <i>exact</i> hP</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      <b>have</b> h1 := Finset.single_le_sum (f := <b>fun</b> P : FunctionFieldPlace k L =&gt; (-P.orderAt f).toNat)</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>        (<b>fun</b> _ _ =&gt; Nat.zero_le _) hs</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>      <b>have</b> h2 : P.orderAt t &lt; 0 := not_le.1 <b>fun</b> h =&gt; hP ((P.orderAt_iff t).1 h)</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>      <b>have</b> h3 : ((-P.orderAt f).toNat : ℤ) ≤ m := <b>by</b> exact_mod_cast h1.trans hm</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      <b>have</b> h4 := Int.self_le_toNat (-P.orderAt f)</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      <i>rw</i> [max_eq_left (<b>by</b> <i>omega</i>)]</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>      <i>nlinarith</i></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  · <i>rintro</i> ⟨m₀, h⟩ P hP</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <b>have</b> := riemannRochSpace_iff.1 (h m₀ le_rfl) P</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <i>rwa</i> [Finsupp.smul_apply, principalDivisor_iff.2 hP, smul_zero, WithZero.exp_zero] at this</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a><b>theorem</b> <a href="../../graph/index.html#30436" title="Show dependencies">riemannRochSpace_iff_3</a> {t f : L} (ht : t ≠ 0) (m : ℕ) :</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    f ∈ riemannRochSpace (m • (principalDivisor k t)⁻) ↔ f ∈ functionFieldPlaceValue k t ∧ f * t⁻¹ ^ m ∈ functionFieldPlaceValue k t⁻¹ := <b>by</b></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <i>rcases</i> eq_or_ne f 0 <b>with</b> <i>rfl</i> | hHyp_446</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  · <i>simp</i> only [zero_mem, zero_mul, and_self]</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <b>have</b> hu : t⁻¹ ^ m ≠ 0 := pow_ne_zero _ (inv_ne_zero ht)</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> hLocal2 (P : FunctionFieldPlace k L) : P.orderAt (f * t⁻¹ ^ m) = P.orderAt f - m * P.orderAt t := <b>by</b></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>rw</i> [P.orderAt_eq hHyp_446 hu, inv_pow, ← zpow_natCast, ← zpow_neg, P.orderAt_eq_2]</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <i>ring</i></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>simp</i> only [riemannRochSpaceOrderAt_iff hHyp_446, functionFieldPlace_iff_2, ← FunctionFieldPlace.orderAt_iff, orderAt_eq_14, hLocal2, Finsupp.smul_apply,</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    nsmul_eq_mul, principalDivisorOrderAt_eq_3, ← forall_and]</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>exact</i> forall_congr' <b>fun</b> P =&gt; max_iff m _ _</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a><b>theorem</b> <a href="../../graph/index.html#30437" title="Show dependencies">exists_principalDivisorOrderAt</a> {t : L} (ht : Transcendental k t) {Q : FunctionFieldPlace k L} (hQ : Q.1 t ≤ 1) :</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ S : Finset (FunctionFieldPlace k L), ∃ b ∈ riemannRochSpace (m • (principalDivisor k t)⁻), b ≠ 0 ∧ Q.orderAt b = 1 ∧</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>      ∀ Q' ∈ S, Q' ≠ Q → Q'.orderAt b = -(m • (principalDivisor k t)⁻) Q' := <b>by</b></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  classical</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <i>refine</i> ⟨2 * genus k L + 1, <b>fun</b> m hm S =&gt; ?_⟩</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <b>have</b> hH : 0 &lt; (principalDivisor k t)⁻.degree := principalDivisorDegree_pos ht</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <b>have</b> hHyp_1612 : (principalDivisor k t)⁻ Q = 0 := principalDivisor_iff.2 hQ</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <b>have</b> hm' : 2 * (genus k L : ℤ) + 1 ≤ m := <b>by</b> exact_mod_cast hm</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <i>obtain</i> ⟨f, hf, hHyp_446, hS⟩ := exists_riemannRochSpaceOrderAt (D := m • (principalDivisor k t)⁻ - primeDivisor Q)</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    (<b>by</b> <i>rw</i> [map_sub, map_nsmul, Finsupp.degree_single, nsmul_eq_mul]; <i>nlinarith</i>) (insert Q S)</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <i>refine</i> ⟨f, riemannRochSpace_le (sub_le_self _ (Finsupp.single_nonneg.2 zero_le_one)) hf, hHyp_446, ?_,</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <b>fun</b> Q' hQ' hContradiction =&gt; ?_⟩</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  · <i>rw</i> [hS Q (Finset.mem_insert_self _ _), Finsupp.sub_apply, Finsupp.smul_apply, hHyp_1612, smul_zero,</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>      Finsupp.single_eq_same]</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>norm_num</i></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  · <i>rw</i> [hS Q' (Finset.mem_insert_of_mem hQ'), Finsupp.sub_apply, Finsupp.single_eq_of_ne hContradiction,</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>      sub_zero]</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a><b>end</b> Arithmetic.PlaneEquationHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M22954 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>472 lines</span></div>
+<h1>P.M22954</h1>
+<div class="lean-file"><details class="lean-outline"><summary>18 declarations</summary><ul><li><a href="#L20"><span>20</span>algClosure_le</a></li><li><a href="#L31"><span>31</span>algClosureMemOfPredEqValue</a></li><li><a href="#L51"><span>51</span>algClosure_iff_2</a></li><li><a href="#L55"><span>55</span>instIsPrimeEqTopIffOne</a></li><li><a href="#L70"><span>70</span>exists_algClosure_3</a></li><li><a href="#L149"><span>149</span>sub_lt_5</a></li><li><a href="#L187"><span>187</span>algClosureSMulCommClass_equiv</a></li><li><a href="#L195"><span>195</span>algClosureIsInvariant_equiv</a></li><li><a href="#L212"><span>212</span>algClosure_equiv</a></li><li><a href="#L221"><span>221</span>exists_algClosure_2</a></li><li><a href="#L232"><span>232</span>exists_algClosureQuotient</a></li><li><a href="#L250"><span>250</span>algClosure_iff</a></li><li><a href="#L264"><span>264</span>exists_algClosurePadicAlgCl</a></li><li><a href="#L289"><span>289</span>exists_primeAsIdeal</a></li><li><a href="#L298"><span>298</span>letI_lemma_24</a></li><li><a href="#L320"><span>320</span>letI_lemma_28</a></li><li><a href="#L345"><span>345</span>letI_lemma_39</a></li><li><a href="#L460"><span>460</span>intermediateFieldBound_3_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M38663.html" title="Open imported module">P.M38663</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> Mathlib.RingTheory.Invariant.Profinite</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>import</b> Mathlib.NumberTheory.RamificationInertia.Galois</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>import</b> Mathlib.FieldTheory.Galois.Profinite</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>import</b> Mathlib.NumberTheory.Padics.Complex</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>import</b> Mathlib.RingTheory.DedekindDomain.Dvr</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>namespace</b> Arithmetic.AbelianHeights</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>open</b> NumberField IsDedekindDomain</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>open</b> <b>scoped</b> Pointwise</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>section</b> IsLocalRingResidueFieldSpace</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>variable</b> {p : ℕ} [Fact p.Prime]</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19504" title="Show dependencies">algClosure_le</a> (e : AlgebraicClosure ℚ →+* PadicAlgCl p)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    (b : 𝓞 (AlgebraicClosure ℚ)) : ‖e (b : AlgebraicClosure ℚ)‖ ≤ 1 := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <b>let</b> v : Valuation (PadicAlgCl p) NNReal := Valued.v</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <b>have</b> hint : IsIntegral ℤ (e (b : AlgebraicClosure ℚ)) :=</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    (RingOfIntegers.isIntegral_coe b).map e.toIntAlgHom</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <b>have</b> hint' : IsIntegral v.integer (e (b : AlgebraicClosure ℚ)) := hint.tower_top</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>obtain</i> ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.mp hint'</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <b>have</b> hGiven : v (e (b : AlgebraicClosure ℚ)) ≤ 1 := hy ▸ y.2</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <b>have</b> h2 : ‖e (b : AlgebraicClosure ℚ)‖₊ ≤ 1 := hGiven</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  exact_mod_cast h2</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#19505" title="Show dependencies">algClosureMemOfPredEqValue</a> (e : AlgebraicClosure ℚ →+* PadicAlgCl p) :</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    Ideal (𝓞 (AlgebraicClosure ℚ)) <b>where</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  carrier := {b | ‖e (b : AlgebraicClosure ℚ)‖ &lt; 1}</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  add_mem' := <b>by</b></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <i>intro</i> a b ha hb</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>simp</i> only [Set.mem_ofPred_eq] at ha hb ⊢</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    push_cast</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <i>rw</i> [map_add]</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    <i>exact</i> lt_of_le_of_lt (IsUltrametricDist.norm_add_le_max _ _) (max_lt ha hb)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  zero_mem' := <b>by</b> <i>simp</i></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  smul_mem' := <b>by</b></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    <i>intro</i> c x hx</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    <i>simp</i> only [Set.mem_ofPred_eq, smul_eq_mul] at hx ⊢</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    push_cast</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    <i>rw</i> [map_mul, norm_mul]</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <i>calc</i> ‖e (c : AlgebraicClosure ℚ)‖ * ‖e (x : AlgebraicClosure ℚ)‖</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>        ≤ 1 * ‖e (x : AlgebraicClosure ℚ)‖ :=</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>          mul_le_mul_of_nonneg_right (algClosure_le e c) (norm_nonneg _)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      _ &lt; 1 := <b>by</b> <i>rw</i> [one_mul]; <i>exact</i> hx</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19506" title="Show dependencies">algClosure_iff_2</a> (e : AlgebraicClosure ℚ →+* PadicAlgCl p)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (b : 𝓞 (AlgebraicClosure ℚ)) : b ∈ algClosureMemOfPredEqValue e ↔ ‖e (b : AlgebraicClosure ℚ)‖ &lt; 1 :=</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  Iff.rfl</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a><b>private</b> <b>instance</b> <a href="../../graph/index.html#19507" title="Show dependencies">instIsPrimeEqTopIffOne</a> (e : AlgebraicClosure ℚ →+* PadicAlgCl p) :</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    (algClosureMemOfPredEqValue e).IsPrime := <b>by</b></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>refine</i> ⟨?_, ?_⟩</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  · <i>rw</i> [Ne, Ideal.eq_top_iff_one, algClosure_iff_2]</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <i>simp</i></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  · <i>intro</i> a b hab</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <i>rw</i> [algClosure_iff_2, algClosure_iff_2]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>rw</i> [algClosure_iff_2] at hab</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    push_cast at hab</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>rw</i> [map_mul, norm_mul] at hab</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    by_contra hc</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <i>simp</i> only [not_or, not_lt] at hc</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <b>have</b> := mul_le_mul hc.1 hc.2 zero_le_one (norm_nonneg _)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <i>linarith</i></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19508" title="Show dependencies">exists_algClosure_3</a> (e : AlgebraicClosure ℚ →+* PadicAlgCl p)</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    (z : AlgebraicClosure ℚ) (hz : ‖e z‖ ≤ 1) :</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    ∃ b s : 𝓞 (AlgebraicClosure ℚ), ‖e (s : AlgebraicClosure ℚ)‖ = 1 ∧</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      (s : AlgebraicClosure ℚ) * z = b := <b>by</b></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>rcases</i> eq_or_ne z 0 <b>with</b> <i>rfl</i> | hNezero_97</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  · <i>exact</i> ⟨0, 1, <b>by</b> <i>simp</i>, <b>by</b> <i>simp</i>⟩</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>let</b> M : IntermediateField ℚ (AlgebraicClosure ℚ) := IntermediateField.adjoin ℚ {z}</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> : FiniteDimensional ℚ M :=</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral z)</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>have</b> : NumberField M := ⟨⟩</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>let</b> ι : 𝓞 M →+* 𝓞 (AlgebraicClosure ℚ) := algebraMap _ _</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> hι : ∀ a : 𝓞 M, ((ι a : 𝓞 (AlgebraicClosure ℚ)) : AlgebraicClosure ℚ) =</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>      ((a : M) : AlgebraicClosure ℚ) := <b>fun</b> _ =&gt; <i>rfl</i></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <b>let</b> Q : Ideal (𝓞 M) := (algClosureMemOfPredEqValue e).comap ι</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <b>have</b> : Q.IsPrime := Ideal.comap_isPrime _ _</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> hQ : ∀ a : 𝓞 M, a ∈ Q ↔ ‖e ((a : M) : AlgebraicClosure ℚ)‖ &lt; 1 := <b>fun</b> _ =&gt; Iff.rfl</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <b>have</b> hHyp_1612 : Q ≠ ⊥ := <b>by</b></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>intro</i> h</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <b>have</b> hpQ : (p : 𝓞 M) ∈ Q := <b>by</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      <i>rw</i> [hQ]</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      <b>have</b> h1 : e (((p : 𝓞 M) : M) : AlgebraicClosure ℚ) = ((p : ℚ_[p]) : PadicAlgCl p) := <b>by</b></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>        <i>simp</i></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      <i>rw</i> [h1, PadicAlgCl.norm_extends, Padic.norm_p]</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>      <i>exact</i> inv_lt_one_of_one_lt₀ (<b>by</b> exact_mod_cast (Fact.out : p.Prime).one_lt)</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>rw</i> [h, Ideal.mem_bot] at hpQ</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>exact</i> (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero) hpQ</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>let</b> R := Localization.subalgebra.ofField M Q.primeCompl Q.primeCompl_le_nonZeroDivisors</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <b>have</b> : IsDiscreteValuationRing R :=</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain (𝓞 M) hHyp_1612 R</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>have</b> hs1 : ∀ s ∈ Q.primeCompl, ‖e ((s : M) : AlgebraicClosure ℚ)‖ = 1 := <b>fun</b> s hs =&gt;</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    le_antisymm (algClosure_le e (ι s)) (not_lt.mp hs)</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <b>let</b> z' : M := ⟨z, IntermediateField.mem_adjoin_simple_self ℚ z⟩</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <b>have</b> hz' : ((z' : M) : AlgebraicClosure ℚ) = z := <i>rfl</i></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <i>rcases</i> ValuationRing.isInteger_or_isInteger R z' <b>with</b> ⟨r, hr⟩ | ⟨r, hr⟩</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  · <i>obtain</i> ⟨a, s, hs, hPart⟩ := r.2</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>refine</i> ⟨ι a, ι s, hs1 s hs, ?_⟩</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <b>have</b> hsne : (algebraMap (𝓞 M) M s) ≠ 0 := <b>by</b></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      <i>intro</i> h0</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>      <i>apply</i> hs</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>      <i>change</i> s ∈ Q</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      <i>rw</i> [hQ, <b>show</b> ((s : M)) = algebraMap (𝓞 M) M s <b>from</b> <i>rfl</i>, h0]</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      <i>simp</i></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <b>have</b> h2 : (z' : M) = algebraMap (𝓞 M) M a * (algebraMap (𝓞 M) M s)⁻¹ := <b>by</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>      <i>rw</i> [← hr]; <i>exact</i> hPart</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <b>have</b> h3 : algebraMap (𝓞 M) M s * z' = algebraMap (𝓞 M) M a := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      <i>rw</i> [h2]; <i>field_simp</i></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <i>rw</i> [hι, hι, ← hz']</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <i>exact</i> congrArg (<b>fun</b> t : M =&gt; (t : AlgebraicClosure ℚ)) h3</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  · <i>obtain</i> ⟨a, s, hs, hPart⟩ := r.2</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <b>have</b> hsne : (algebraMap (𝓞 M) M s) ≠ 0 := <b>by</b></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      <i>intro</i> h0</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>      <i>apply</i> hs</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      <i>change</i> s ∈ Q</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>      <i>rw</i> [hQ, <b>show</b> ((s : M)) = algebraMap (𝓞 M) M s <b>from</b> <i>rfl</i>, h0]</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      <i>simp</i></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <b>have</b> h2 : (z' : M)⁻¹ = algebraMap (𝓞 M) M a * (algebraMap (𝓞 M) M s)⁻¹ := <b>by</b></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      <i>rw</i> [← hr]; <i>exact</i> hPart</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    <b>have</b> hNonzero : z' ≠ 0 := <b>fun</b> h0 =&gt; hNezero_97 (<b>by</b> <i>rw</i> [← hz', h0]; <i>rfl</i>)</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <b>have</b> h3 : algebraMap (𝓞 M) M a * z' = algebraMap (𝓞 M) M s := <b>by</b></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>      <b>have</b> h4 : z' * (z' : M)⁻¹ = 1 := mul_inv_cancel₀ hNonzero</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>      <i>rw</i> [h2] at h4</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>      <i>field_simp</i> at h4</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>      linear_combination h4</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    <b>have</b> hNotMem : a ∉ Q := <b>by</b></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>      <i>intro</i> ha</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      <b>have</b> h5 := congrArg (<b>fun</b> t : M =&gt; ‖e (t : AlgebraicClosure ℚ)‖) h3</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>      <i>simp</i> only [IntermediateField.coe_mul, map_mul, norm_mul] at h5</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>      <i>rw</i> [hs1 s hs] at h5</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>      <i>rw</i> [hQ] at ha</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>      <b>have</b> : ‖e ((algebraMap (𝓞 M) M a : M) : AlgebraicClosure ℚ)‖ * ‖e (z' : AlgebraicClosure ℚ)‖</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>          &lt; 1 := <b>by</b></span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>        <i>calc</i> _ ≤ ‖e ((algebraMap (𝓞 M) M a : M) : AlgebraicClosure ℚ)‖ * 1 :=</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>              mul_le_mul_of_nonneg_left hz (norm_nonneg _)</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>          _ &lt; 1 := <b>by</b> <i>rw</i> [mul_one]; <i>exact</i> ha</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>      <i>linarith</i></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>refine</i> ⟨ι s, ι a, hs1 a hNotMem, ?_⟩</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    <i>rw</i> [hι, hι, ← hz']</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <i>exact</i> congrArg (<b>fun</b> t : M =&gt; (t : AlgebraicClosure ℚ)) h3</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19509" title="Show dependencies">sub_lt_5</a> {p : ℕ} [Fact p.Prime]</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    (e : AlgebraicClosure ℚ →+* PadicAlgCl p) (g : AlgebraicClosure ℚ →+* AlgebraicClosure ℚ)</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    (hg : ∀ c : 𝓞 (AlgebraicClosure ℚ), ‖e (g c - c)‖ &lt; 1) (z : AlgebraicClosure ℚ)</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    (hz : ‖e z‖ ≤ 1) : ‖e (g z - z)‖ &lt; 1 := <b>by</b></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>obtain</i> ⟨b, s, hs, hPart2⟩ := exists_algClosure_3 e z hz</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>have</b> hb := algClosure_le e b</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <b>have</b> hgs : 1 ≤ ‖e (g s)‖ := <b>by</b></span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <b>have</b> h1 := IsUltrametricDist.norm_add_le_max (e (g s)) (e (s - g s))</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <i>rw</i> [← map_add, add_sub_cancel, hs] at h1</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    <b>have</b> h2 : ‖e ((s : AlgebraicClosure ℚ) - g s)‖ &lt; 1 := <b>by</b></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>      <i>rw</i> [← neg_sub, map_neg, norm_neg]; <i>exact</i> hg s</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <i>rcases</i> le_max_iff.mp h1 <b>with</b> h3 | h3</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    · <i>exact</i> h3</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    · <i>exact</i> absurd h3 (not_le.mpr h2)</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <b>have</b> key : (s : AlgebraicClosure ℚ) * g s * (g z - z) =</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>      s * (g b - b) - b * (g s - s) := <b>by</b></span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <b>have</b> hgb : g (b : AlgebraicClosure ℚ) = g s * g z := <b>by</b> <i>rw</i> [← hPart2, map_mul]</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    <i>rw</i> [hgb, ← hPart2]; <i>ring</i></span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  <b>have</b> hlt : ‖e ((s : AlgebraicClosure ℚ) * g s * (g z - z))‖ &lt; 1 := <b>by</b></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    <i>rw</i> [key, sub_eq_add_neg, map_add]</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <i>refine</i> lt_of_le_of_lt (IsUltrametricDist.norm_add_le_max _ _) (max_lt ?_ ?_)</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    · <i>rw</i> [map_mul, norm_mul, hs, one_mul]; <i>exact</i> hg b</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    · <i>rw</i> [map_neg, norm_neg, map_mul, norm_mul]</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>      <i>calc</i> ‖e b‖ * ‖e (g s - s)‖ ≤ 1 * ‖e (g s - s)‖ := <b>by</b> <i>gcongr</i></span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>        _ &lt; 1 := <b>by</b> <i>rw</i> [one_mul]; <i>exact</i> hg s</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <i>rw</i> [map_mul, map_mul, norm_mul, norm_mul, hs, one_mul] at hlt</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  by_contra hLe_226</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  <i>rw</i> [not_lt] at hLe_226</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  <b>have</b> := mul_le_mul hgs hLe_226 zero_le_one (norm_nonneg _)</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  <i>linarith</i></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a></span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a><b>end</b> IsLocalRingResidueFieldSpace</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a></span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a><b>section</b> Profinite</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a></span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a><b>variable</b> (F : <b>Type</b>) [Field F] [Algebra F (AlgebraicClosure ℚ)] [IsGalois F (AlgebraicClosure ℚ)]</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a></span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>omit [IsGalois F (AlgebraicClosure ℚ)] <b>in</b></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19510" title="Show dependencies">algClosureSMulCommClass_equiv</a> :</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    SMulCommClass (AlgebraicClosure ℚ ≃ₐ[F] AlgebraicClosure ℚ) (𝓞 F) (𝓞 (AlgebraicClosure ℚ)) <b>where</b></span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>  smul_comm g a b := <b>by</b></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    <i>apply</i> RingOfIntegers.ext</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    <i>change</i> g ((algebraMap F (AlgebraicClosure ℚ) (a : F)) * (b : AlgebraicClosure ℚ)) =</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>      (algebraMap F (AlgebraicClosure ℚ) (a : F)) * g (b : AlgebraicClosure ℚ)</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    <i>rw</i> [map_mul, AlgEquiv.commutes]</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19511" title="Show dependencies">algClosureIsInvariant_equiv</a> :</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    Algebra.IsInvariant (𝓞 F) (𝓞 (AlgebraicClosure ℚ))</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>      (AlgebraicClosure ℚ ≃ₐ[F] AlgebraicClosure ℚ) := <b>by</b></span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <i>constructor</i></span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <i>intro</i> b hb</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <b>have</b> hfix : ∀ g : AlgebraicClosure ℚ ≃ₐ[F] AlgebraicClosure ℚ,</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>      g (b : AlgebraicClosure ℚ) = b := <b>fun</b> g =&gt; congrArg (<b>fun</b> c : 𝓞 (AlgebraicClosure ℚ) =&gt;</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>        (c : AlgebraicClosure ℚ)) (hb g)</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>  <i>obtain</i> ⟨f, hf⟩ :=</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    (InfiniteGalois.mem_range_algebraMap_iff_fixed (b : AlgebraicClosure ℚ)).mpr hfix</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  <b>have</b> hint : IsIntegral ℤ f := <b>by</b></span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    <b>have</b> hb' : IsIntegral ℤ (b : AlgebraicClosure ℚ) := b.2</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    <i>rw</i> [← hf] at hb'</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    <i>exact</i> (isIntegral_algHom_iff (IsScalarTower.toAlgHom ℤ F (AlgebraicClosure ℚ))</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>      (algebraMap F (AlgebraicClosure ℚ)).injective).mp hb'</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  <i>exact</i> ⟨⟨f, hint⟩, RingOfIntegers.ext hf⟩</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a></span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19512" title="Show dependencies">algClosure_equiv</a> [TopologicalSpace (𝓞 (AlgebraicClosure ℚ))]</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    [DiscreteTopology (𝓞 (AlgebraicClosure ℚ))] :</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>    ContinuousSMul (AlgebraicClosure ℚ ≃ₐ[F] AlgebraicClosure ℚ) (𝓞 (AlgebraicClosure ℚ)) := <b>by</b></span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <i>refine</i> continuousSMul_iff_stabilizer_isOpen.mpr <b>fun</b> b =&gt; ?_</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>  convert stabilizer_isOpen_of_isIntegral (K := F) (b : AlgebraicClosure ℚ) using 2</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  <i>ext</i> g</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>  <i>simp</i> only [MulAction.mem_stabilizer_iff]</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>  <i>exact</i> RingOfIntegers.ext_iff</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a></span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19513" title="Show dependencies">exists_algClosure_2</a> (P₁ P₂ : Ideal (𝓞 (AlgebraicClosure ℚ))) [P₁.IsPrime]</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>    [P₂.IsPrime] (h : P₁.under (𝓞 F) = P₂.under (𝓞 F)) :</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>    ∃ g : AlgebraicClosure ℚ ≃ₐ[F] AlgebraicClosure ℚ, P₂ = g • P₁ := <b>by</b></span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  <b>let</b> _ : TopologicalSpace (𝓞 (AlgebraicClosure ℚ)) := ⊥</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <b>have</b> : DiscreteTopology (𝓞 (AlgebraicClosure ℚ)) := ⟨<i>rfl</i>⟩</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>  <b>have</b> := algClosure_equiv F</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>  <b>have</b> := algClosureSMulCommClass_equiv F</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>  <b>have</b> := algClosureIsInvariant_equiv F</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>  <i>exact</i> Algebra.IsInvariant.exists_smul_of_under_eq_of_profinite (A := 𝓞 F)</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>    (G := AlgebraicClosure ℚ ≃ₐ[F] AlgebraicClosure ℚ) P₁ P₂ h</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a></span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19514" title="Show dependencies">exists_algClosureQuotient</a> (P : Ideal (𝓞 F)) (Q : Ideal (𝓞 (AlgebraicClosure ℚ)))</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    [Q.IsPrime] [Q.LiesOver P]</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>    (ρ : (𝓞 (AlgebraicClosure ℚ) ⧸ Q) ≃ₐ[𝓞 F ⧸ P] (𝓞 (AlgebraicClosure ℚ) ⧸ Q)) :</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    ∃ g : AlgebraicClosure ℚ ≃ₐ[F] AlgebraicClosure ℚ, g • Q = Q ∧</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>      ∀ b : 𝓞 (AlgebraicClosure ℚ), Ideal.Quotient.mk Q (g • b) = ρ (Ideal.Quotient.mk Q b) := <b>by</b></span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>  <b>let</b> _ : TopologicalSpace (𝓞 (AlgebraicClosure ℚ)) := ⊥</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>  <b>have</b> : DiscreteTopology (𝓞 (AlgebraicClosure ℚ)) := ⟨<i>rfl</i>⟩</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>  <b>have</b> := algClosure_equiv F</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>  <b>have</b> := algClosureSMulCommClass_equiv F</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>  <b>have</b> := algClosureIsInvariant_equiv F</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  <i>obtain</i> ⟨g, hg⟩ := Ideal.Quotient.stabilizerHom_surjective_of_profinite</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    (G := AlgebraicClosure ℚ ≃ₐ[F] AlgebraicClosure ℚ) P Q ρ</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  <i>refine</i> ⟨g.1, g.2, <b>fun</b> b =&gt; ?_⟩</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  <i>rw</i> [← hg]</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>  <i>rfl</i></span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a></span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a><b>end</b> Profinite</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a></span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19515" title="Show dependencies">algClosure_iff</a> (p : ℕ) [hp : Fact p.Prime] (Q : Ideal (𝓞 (AlgebraicClosure ℚ)))</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>    [Q.IsPrime] (hpQ : (p : 𝓞 (AlgebraicClosure ℚ)) ∈ Q) (n : ℤ) :</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>    (n : 𝓞 (AlgebraicClosure ℚ)) ∈ Q ↔ (p : ℤ) ∣ n := <b>by</b></span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>  <b>have</b> hmax : (Ideal.span {(p : ℤ)}).IsMaximal :=</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>    PrincipalIdealRing.isMaximal_of_irreducible (Nat.prime_iff_prime_int.mp hp.out).irreducible</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>  <b>have</b> hle : Ideal.span {(p : ℤ)} ≤ Q.comap (Int.castRingHom (𝓞 (AlgebraicClosure ℚ))) := <b>by</b></span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>    <i>rw</i> [Ideal.span_le, Set.singleton_subset_iff]</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>    <i>simpa</i> using hpQ</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>  <b>have</b> hContradiction : Q.comap (Int.castRingHom (𝓞 (AlgebraicClosure ℚ))) ≠ ⊤ :=</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>    (inferInstance : (Q.comap (Int.castRingHom (𝓞 (AlgebraicClosure ℚ)))).IsPrime).ne_top</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>  <b>have</b> heq := hmax.eq_of_le hContradiction hle</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>  <b>have</b> h1 : (n : 𝓞 (AlgebraicClosure ℚ)) ∈ Q ↔ n ∈ Q.comap (Int.castRingHom _) := <b>by</b> <i>simp</i></span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>  <i>rw</i> [h1, ← heq, Ideal.mem_span_singleton]</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a></span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19516" title="Show dependencies">exists_algClosurePadicAlgCl</a> (p : ℕ) [Fact p.Prime]</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>    (Q : Ideal (𝓞 (AlgebraicClosure ℚ)))</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>    [Q.IsPrime] (hp : (p : 𝓞 (AlgebraicClosure ℚ)) ∈ Q) :</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>    ∃ e : AlgebraicClosure ℚ →+* PadicAlgCl p, ∀ b : 𝓞 (AlgebraicClosure ℚ),</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>      b ∈ Q ↔ ‖e (b : AlgebraicClosure ℚ)‖ &lt; 1 := <b>by</b></span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>  <b>let</b> e₀ : AlgebraicClosure ℚ →+* PadicAlgCl p :=</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>    (IsAlgClosed.lift : AlgebraicClosure ℚ →ₐ[ℚ] PadicAlgCl p).toRingHom</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>  <b>have</b> h0 : (algClosureMemOfPredEqValue e₀).IsPrime := instIsPrimeEqTopIffOne e₀</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>  <b>have</b> hp0 : (p : 𝓞 (AlgebraicClosure ℚ)) ∈ algClosureMemOfPredEqValue e₀ := <b>by</b></span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>    <i>change</i> ‖e₀ ((p : 𝓞 (AlgebraicClosure ℚ)) : AlgebraicClosure ℚ)‖ &lt; 1</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>    push_cast</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>    <i>rw</i> [map_natCast, ← map_natCast (algebraMap ℚ_[p] (PadicAlgCl p)), PadicAlgCl.norm_extends]</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>    <i>exact</i> Padic.norm_p_lt_one</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>  <b>have</b> hEq : (algClosureMemOfPredEqValue e₀).under (𝓞 ℚ) = Q.under (𝓞 ℚ) := <b>by</b></span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>    <i>ext</i> a</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>    <i>obtain</i> ⟨n, <i>rfl</i>⟩ : ∃ n : ℤ, (n : 𝓞 ℚ) = a :=</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>      ⟨Rat.ringOfIntegersEquiv a, (map_intCast Rat.ringOfIntegersEquiv.symm _).symm.trans</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>        (Rat.ringOfIntegersEquiv.symm_apply_apply a)⟩</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>    <i>simp</i> only [Ideal.under, Ideal.mem_comap, map_intCast]</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>    <i>rw</i> [algClosure_iff p _ hp0, algClosure_iff p Q hp]</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>  <i>obtain</i> ⟨g, hg⟩ := exists_algClosure_2 ℚ (algClosureMemOfPredEqValue e₀) Q hEq</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>  <i>refine</i> ⟨e₀.comp (g.symm : AlgebraicClosure ℚ →+* AlgebraicClosure ℚ), <b>fun</b> b =&gt; ?_⟩</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>  <i>rw</i> [hg, Ideal.mem_pointwise_smul_iff_inv_smul_mem]</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>  <i>rfl</i></span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a></span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19517" title="Show dependencies">exists_primeAsIdeal</a> (K : <b>Type</b>) [Field K] [NumberField K]</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>    (w : HeightOneSpectrum (𝓞 K)) :</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>    ∃ p : ℕ, p.Prime ∧ (p : 𝓞 K) ∈ w.asIdeal := <b>by</b></span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>  <b>have</b> : w.asIdeal.IsMaximal := w.isMaximal</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>  <b>have</b> : Finite (𝓞 K ⧸ w.asIdeal) := inferInstance</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>  <i>refine</i> ⟨ringChar (𝓞 K ⧸ w.asIdeal), CharP.char_is_prime (𝓞 K ⧸ w.asIdeal) _, ?_⟩</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>  <i>rw</i> [← Ideal.Quotient.eq_zero_iff_mem, map_natCast]</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>  <i>exact</i> CharP.cast_eq_zero _ _</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a></span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19518" title="Show dependencies">letI_lemma_24</a> (K L : IntermediateField ℚ (AlgebraicClosure ℚ))</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>    [FiniteDimensional ℚ L] (h : K ≤ L) (hs : AlgClosureCondition K L) :</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>    letI : Algebra K L := (IntermediateField.inclusion h).toRingHom.toAlgebra</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>    IsGalois K L := <b>by</b></span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>  <b>let</b> : Algebra K L := (IntermediateField.inclusion h).toRingHom.toAlgebra</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>  <b>have</b> : Algebra.IsAlgebraic K (AlgebraicClosure ℚ) := Algebra.IsAlgebraic.tower_top (K := ℚ) K</span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>  <b>let</b> E : IntermediateField K (AlgebraicClosure ℚ) := IntermediateField.extendScalars h</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>  <b>have</b> hE : Normal K E := <b>by</b></span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>    <i>rw</i> [IntermediateField.normal_iff_forall_map_le']</span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>    <i>rintro</i> σ _ ⟨y, hy, <i>rfl</i>⟩</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>    <i>exact</i> hs (σ.restrictScalars ℚ) (<b>fun</b> x =&gt; σ.commutes x) y hy</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>  <b>have</b> : IsGalois K E := isGalois_iff.mpr ⟨inferInstance, hE⟩</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>  <b>let</b> f : E ≃ₐ[K] L :=</span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>    { toFun := <b>fun</b> x =&gt; ⟨x.1, x.2⟩</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>      invFun := <b>fun</b> x =&gt; ⟨x.1, x.2⟩</span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a>      left_inv := <b>fun</b> _ =&gt; <i>rfl</i></span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a>      right_inv := <b>fun</b> _ =&gt; <i>rfl</i></span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>      map_mul' := <b>fun</b> _ _ =&gt; <i>rfl</i></span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>      map_add' := <b>fun</b> _ _ =&gt; <i>rfl</i></span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>      commutes' := <b>fun</b> _ =&gt; <i>rfl</i> }</span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>  <i>exact</i> f.transfer_galois.mp inferInstance</span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a></span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19519" title="Show dependencies">letI_lemma_28</a> (K L : IntermediateField ℚ (AlgebraicClosure ℚ))</span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a>    [NumberField K]</span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a>    [NumberField L] (h : K ≤ L) (w : HeightOneSpectrum (𝓞 K)) :</span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>    letI : Algebra K L := (IntermediateField.inclusion h).toRingHom.toAlgebra</span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>    IsGalois K L → ¬ Algebra.IsUnramifiedIn (𝓞 L) w.asIdeal →</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a>      ∃ (P : Ideal (𝓞 L)) (_ : P.IsPrime), P.LiesOver w.asIdeal ∧</span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a>        ∃ σ : L ≃ₐ[K] L, σ ≠ 1 ∧ ∀ x : 𝓞 L, σ • x - x ∈ P := <b>by</b></span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>  <b>let</b> : Algebra K L := (IntermediateField.inclusion h).toRingHom.toAlgebra</span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a>  <i>intro</i> hG hn</span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a>  <b>have</b> : IsScalarTower ℚ K L := IsScalarTower.of_algebraMap_eq <b>fun</b> _ =&gt; <i>rfl</i></span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>  <b>have</b> : FiniteDimensional K L := Module.Finite.of_restrictScalars_finite ℚ K L</span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>  <b>have</b> : IsGaloisGroup (L ≃ₐ[K] L) (𝓞 K) (𝓞 L) :=</span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a>    IsGaloisGroup.of_isFractionRing (L ≃ₐ[K] L) (𝓞 K) (𝓞 L) K L</span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a>  <i>rw</i> [Algebra.isUnramifiedIn_iff_forall_ramificationIdx_eq_one] at hn</span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a>  push Not at hn</span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a>  <i>obtain</i> ⟨P, hP, hlo, hContradiction⟩ := hn</span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>  <i>refine</i> ⟨P, hP, hlo, ?_⟩</span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>  <b>have</b> hcard : Nat.card (P.inertia (L ≃ₐ[K] L)) ≠ 1 := <b>by</b></span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a>    <i>rw</i> [Ideal.card_inertia_eq_ramificationIdxIn (G := L ≃ₐ[K] L) w.asIdeal P,</span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a>      Ideal.ramificationIdxIn_eq_ramificationIdx w.asIdeal P (L ≃ₐ[K] L)]</span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>    <i>exact</i> hContradiction</span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a>  <b>have</b> hbot : P.inertia (L ≃ₐ[K] L) ≠ ⊥ := <b>fun</b> hb =&gt; hcard (<b>by</b> <i>rw</i> [hb]; <i>exact</i> Subgroup.card_bot)</span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>  <i>obtain</i> ⟨⟨σ, hσ⟩, hσ1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hbot</span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>  <i>exact</i> ⟨σ, <b>fun</b> h1 =&gt; hσ1 (Subtype.ext h1), <b>fun</b> x =&gt; hσ x⟩</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a></span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19520" title="Show dependencies">letI_lemma_39</a> (K L : IntermediateField ℚ (AlgebraicClosure ℚ)) [NumberField K]</span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a>    [NumberField L] (h : K ≤ L) (w : HeightOneSpectrum (𝓞 K)) :</span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a>    letI : Algebra K L := (IntermediateField.inclusion h).toRingHom.toAlgebra</span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a>    ∀ (P : Ideal (𝓞 L)) [P.IsPrime], P.LiesOver w.asIdeal → ∀ σ : L ≃ₐ[K] L,</span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a>      (∀ x : 𝓞 L, σ • x - x ∈ P) →</span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a>        ∃ γ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ, (∀ x : K, γ x = x) ∧</span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a>          AbelianVariety.IsInertiaAt w γ ∧ ∀ x : L, γ x = σ x := <b>by</b></span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>  <b>let</b> : Algebra K L := (IntermediateField.inclusion h).toRingHom.toAlgebra</span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a>  <i>intro</i> P _ hArg σ hσ</span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a>  <b>have</b> : IsScalarTower K L (AlgebraicClosure ℚ) := IsScalarTower.of_algebraMap_eq <b>fun</b> _ ↦ <i>rfl</i></span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a>  <i>obtain</i> ⟨Q, -, hQ, hQP⟩ := Ideal.exists_ideal_over_prime_of_isIntegral P</span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a>    (⊥ : Ideal (𝓞 (AlgebraicClosure ℚ)))</span>
+<span id="L357"><a href="#L357" aria-label="Line 357"></a>    (Ideal.comap_bot_le_of_injective _ (FaithfulSMul.algebraMap_injective _ _))</span>
+<span id="L358"><a href="#L358" aria-label="Line 358"></a>  <b>have</b> : Q.LiesOver P := ⟨hQP.symm⟩</span>
+<span id="L359"><a href="#L359" aria-label="Line 359"></a>  <i>obtain</i> ⟨p, hp, hPart3⟩ := exists_primeAsIdeal K w</span>
+<span id="L360"><a href="#L360" aria-label="Line 360"></a>  <b>have</b> : Fact p.Prime := ⟨hp⟩</span>
+<span id="L361"><a href="#L361" aria-label="Line 361"></a>  <b>have</b> hpQ : (p : 𝓞 (AlgebraicClosure ℚ)) ∈ Q := <b>by</b></span>
+<span id="L362"><a href="#L362" aria-label="Line 362"></a>    <b>have</b> h1 := (Ideal.mem_of_liesOver P w.asIdeal (p : 𝓞 K)).mp hPart3</span>
+<span id="L363"><a href="#L363" aria-label="Line 363"></a>    <b>have</b> h2 := (Ideal.mem_of_liesOver Q P _).mp h1</span>
+<span id="L364"><a href="#L364" aria-label="Line 364"></a>    <i>simpa</i> using h2</span>
+<span id="L365"><a href="#L365" aria-label="Line 365"></a>  <i>obtain</i> ⟨e, he⟩ := exists_algClosurePadicAlgCl p Q hpQ</span>
+<span id="L366"><a href="#L366" aria-label="Line 366"></a>  <b>have</b> hcoe : ∀ {F : <b>Type</b>} [Field F] [Algebra F (AlgebraicClosure ℚ)]</span>
+<span id="L367"><a href="#L367" aria-label="Line 367"></a>      (g : AlgebraicClosure ℚ ≃ₐ[F] AlgebraicClosure ℚ) (b : 𝓞 (AlgebraicClosure ℚ)),</span>
+<span id="L368"><a href="#L368" aria-label="Line 368"></a>      ((g • b : 𝓞 (AlgebraicClosure ℚ)) : AlgebraicClosure ℚ) = g b := <b>fun</b> _ _ ↦ <i>rfl</i></span>
+<span id="L369"><a href="#L369" aria-label="Line 369"></a>  <b>have</b> hAll : ∀ a : 𝓞 L, ((algebraMap (𝓞 L) (𝓞 (AlgebraicClosure ℚ)) a : 𝓞 (AlgebraicClosure ℚ)) :</span>
+<span id="L370"><a href="#L370" aria-label="Line 370"></a>      AlgebraicClosure ℚ) = ((a : L) : AlgebraicClosure ℚ) := <b>fun</b> _ ↦ <i>rfl</i></span>
+<span id="L371"><a href="#L371" aria-label="Line 371"></a>  <b>have</b> hEq2 : ∀ (g : L ≃ₐ[K] L) (a : 𝓞 L), ((g • a : 𝓞 L) : L) = g a := <b>fun</b> _ _ ↦ <i>rfl</i></span>
+<span id="L372"><a href="#L372" aria-label="Line 372"></a>  <b>let</b> γ₀ : AlgebraicClosure ℚ ≃ₐ[K] AlgebraicClosure ℚ := σ.liftNormal (AlgebraicClosure ℚ)</span>
+<span id="L373"><a href="#L373" aria-label="Line 373"></a>  <b>have</b> hEq3 : ∀ x : L, γ₀ x = σ x := <b>fun</b> x ↦ σ.liftNormal_commutes (AlgebraicClosure ℚ) x</span>
+<span id="L374"><a href="#L374" aria-label="Line 374"></a>  <b>have</b> hIff : ∀ a : 𝓞 L, σ⁻¹ • a ∈ P ↔ a ∈ P := <b>by</b></span>
+<span id="L375"><a href="#L375" aria-label="Line 375"></a>    <i>intro</i> a</span>
+<span id="L376"><a href="#L376" aria-label="Line 376"></a>    <b>have</b> h1 := hσ (σ⁻¹ • a)</span>
+<span id="L377"><a href="#L377" aria-label="Line 377"></a>    <i>rw</i> [smul_inv_smul] at h1</span>
+<span id="L378"><a href="#L378" aria-label="Line 378"></a>    <i>constructor</i></span>
+<span id="L379"><a href="#L379" aria-label="Line 379"></a>    · <i>intro</i> ha</span>
+<span id="L380"><a href="#L380" aria-label="Line 380"></a>      <i>simpa</i> using P.add_mem h1 ha</span>
+<span id="L381"><a href="#L381" aria-label="Line 381"></a>    · <i>intro</i> ha</span>
+<span id="L382"><a href="#L382" aria-label="Line 382"></a>      <i>simpa</i> using P.sub_mem ha h1</span>
+<span id="L383"><a href="#L383" aria-label="Line 383"></a>  <b>have</b> hinv : ∀ a : 𝓞 L, γ₀⁻¹ • algebraMap (𝓞 L) (𝓞 (AlgebraicClosure ℚ)) a =</span>
+<span id="L384"><a href="#L384" aria-label="Line 384"></a>      algebraMap (𝓞 L) (𝓞 (AlgebraicClosure ℚ)) (σ⁻¹ • a) := <b>by</b></span>
+<span id="L385"><a href="#L385" aria-label="Line 385"></a>    <i>intro</i> a</span>
+<span id="L386"><a href="#L386" aria-label="Line 386"></a>    <i>apply</i> RingOfIntegers.ext</span>
+<span id="L387"><a href="#L387" aria-label="Line 387"></a>    <i>rw</i> [hcoe, hAll, hAll, hEq2]</span>
+<span id="L388"><a href="#L388" aria-label="Line 388"></a>    <i>change</i> γ₀.symm _ = _</span>
+<span id="L389"><a href="#L389" aria-label="Line 389"></a>    <i>rw</i> [AlgEquiv.symm_apply_eq, hEq3]</span>
+<span id="L390"><a href="#L390" aria-label="Line 390"></a>    <i>simp</i> [AlgEquiv.aut_inv]</span>
+<span id="L391"><a href="#L391" aria-label="Line 391"></a>  <b>have</b> hEq : (γ₀ • Q).under (𝓞 L) = Q.under (𝓞 L) := <b>by</b></span>
+<span id="L392"><a href="#L392" aria-label="Line 392"></a>    <i>ext</i> a</span>
+<span id="L393"><a href="#L393" aria-label="Line 393"></a>    <i>rw</i> [Ideal.under_def, Ideal.under_def, Ideal.mem_comap, Ideal.mem_comap,</span>
+<span id="L394"><a href="#L394" aria-label="Line 394"></a>      Ideal.mem_pointwise_smul_iff_inv_smul_mem, hinv, ← Ideal.mem_of_liesOver Q P,</span>
+<span id="L395"><a href="#L395" aria-label="Line 395"></a>      ← Ideal.mem_of_liesOver Q P, hIff]</span>
+<span id="L396"><a href="#L396" aria-label="Line 396"></a>  <i>obtain</i> ⟨δ, hδ⟩ := exists_algClosure_2 L (γ₀ • Q) Q hEq</span>
+<span id="L397"><a href="#L397" aria-label="Line 397"></a>  <b>have</b> hres : ∀ (g : AlgebraicClosure ℚ ≃ₐ[L] AlgebraicClosure ℚ)</span>
+<span id="L398"><a href="#L398" aria-label="Line 398"></a>      (I : Ideal (𝓞 (AlgebraicClosure ℚ))),</span>
+<span id="L399"><a href="#L399" aria-label="Line 399"></a>      g.restrictScalars K • I = g • I := <b>by</b></span>
+<span id="L400"><a href="#L400" aria-label="Line 400"></a>    <i>intro</i> g I</span>
+<span id="L401"><a href="#L401" aria-label="Line 401"></a>    <i>ext</i> x</span>
+<span id="L402"><a href="#L402" aria-label="Line 402"></a>    <i>rw</i> [Ideal.mem_pointwise_smul_iff_inv_smul_mem, Ideal.mem_pointwise_smul_iff_inv_smul_mem]</span>
+<span id="L403"><a href="#L403" aria-label="Line 403"></a>    <i>rfl</i></span>
+<span id="L404"><a href="#L404" aria-label="Line 404"></a>  <b>let</b> γ₁ : AlgebraicClosure ℚ ≃ₐ[K] AlgebraicClosure ℚ := δ.restrictScalars K * γ₀</span>
+<span id="L405"><a href="#L405" aria-label="Line 405"></a>  <b>have</b> hEq4 : γ₁ • Q = Q := <b>by</b></span>
+<span id="L406"><a href="#L406" aria-label="Line 406"></a>    <i>rw</i> [mul_smul, hres, ← hδ]</span>
+<span id="L407"><a href="#L407" aria-label="Line 407"></a>  <b>have</b> hEq5 : ∀ x : L, γ₁ x = σ x := <b>by</b></span>
+<span id="L408"><a href="#L408" aria-label="Line 408"></a>    <i>intro</i> x</span>
+<span id="L409"><a href="#L409" aria-label="Line 409"></a>    <i>change</i> δ (γ₀ x) = _</span>
+<span id="L410"><a href="#L410" aria-label="Line 410"></a>    <i>rw</i> [hEq3]</span>
+<span id="L411"><a href="#L411" aria-label="Line 411"></a>    <i>exact</i> δ.commutes (σ x)</span>
+<span id="L412"><a href="#L412" aria-label="Line 412"></a>  <b>have</b> hEq6 : Q = Q.map (MulSemiringAction.toRingEquiv _ (𝓞 (AlgebraicClosure ℚ)) γ₁ :</span>
+<span id="L413"><a href="#L413" aria-label="Line 413"></a>      𝓞 (AlgebraicClosure ℚ) →+* 𝓞 (AlgebraicClosure ℚ)) := <b>by</b></span>
+<span id="L414"><a href="#L414" aria-label="Line 414"></a>    conv_lhs =&gt; <i>rw</i> [← hEq4]</span>
+<span id="L415"><a href="#L415" aria-label="Line 415"></a>    <i>rw</i> [Ideal.pointwise_smul_def]</span>
+<span id="L416"><a href="#L416" aria-label="Line 416"></a>    <i>rfl</i></span>
+<span id="L417"><a href="#L417" aria-label="Line 417"></a>  <b>let</b> ρ₀ := Ideal.quotientEquiv Q Q (MulSemiringAction.toRingEquiv _ _ γ₁) hEq6</span>
+<span id="L418"><a href="#L418" aria-label="Line 418"></a>  <b>have</b> hEq7 : ∀ b, ρ₀ (Ideal.Quotient.mk Q b) = Ideal.Quotient.mk Q (γ₁ • b) := <b>fun</b> _ ↦ <i>rfl</i></span>
+<span id="L419"><a href="#L419" aria-label="Line 419"></a>  <b>have</b> hfix : ∀ a : 𝓞 L, Ideal.Quotient.mk Q (γ₁ • algebraMap (𝓞 L) (𝓞 (AlgebraicClosure ℚ)) a) =</span>
+<span id="L420"><a href="#L420" aria-label="Line 420"></a>      Ideal.Quotient.mk Q (algebraMap (𝓞 L) (𝓞 (AlgebraicClosure ℚ)) a) := <b>by</b></span>
+<span id="L421"><a href="#L421" aria-label="Line 421"></a>    <i>intro</i> a</span>
+<span id="L422"><a href="#L422" aria-label="Line 422"></a>    <b>have</b> e1 : γ₁ • algebraMap (𝓞 L) (𝓞 (AlgebraicClosure ℚ)) a =</span>
+<span id="L423"><a href="#L423" aria-label="Line 423"></a>        algebraMap (𝓞 L) (𝓞 (AlgebraicClosure ℚ)) (σ • a) := <b>by</b></span>
+<span id="L424"><a href="#L424" aria-label="Line 424"></a>      <i>apply</i> RingOfIntegers.ext</span>
+<span id="L425"><a href="#L425" aria-label="Line 425"></a>      <i>rw</i> [hcoe, hAll, hAll, hEq2, hEq5]</span>
+<span id="L426"><a href="#L426" aria-label="Line 426"></a>    <i>rw</i> [e1, Ideal.Quotient.eq, ← map_sub, ← Ideal.mem_of_liesOver Q P]</span>
+<span id="L427"><a href="#L427" aria-label="Line 427"></a>    <i>exact</i> hσ a</span>
+<span id="L428"><a href="#L428" aria-label="Line 428"></a>  <b>let</b> ρ : (𝓞 (AlgebraicClosure ℚ) ⧸ Q) ≃ₐ[𝓞 L ⧸ P] (𝓞 (AlgebraicClosure ℚ) ⧸ Q) :=</span>
+<span id="L429"><a href="#L429" aria-label="Line 429"></a>    AlgEquiv.ofRingEquiv (f := ρ₀) (<b>by</b></span>
+<span id="L430"><a href="#L430" aria-label="Line 430"></a>      <i>intro</i> x</span>
+<span id="L431"><a href="#L431" aria-label="Line 431"></a>      <i>obtain</i> ⟨a, <i>rfl</i>⟩ := Ideal.Quotient.mk_surjective x</span>
+<span id="L432"><a href="#L432" aria-label="Line 432"></a>      <i>change</i> ρ₀ (Ideal.Quotient.mk Q (algebraMap _ _ a)) = Ideal.Quotient.mk Q (algebraMap _ _ a)</span>
+<span id="L433"><a href="#L433" aria-label="Line 433"></a>      <i>rw</i> [hEq7, hfix])</span>
+<span id="L434"><a href="#L434" aria-label="Line 434"></a>  <i>obtain</i> ⟨δ₂, -, hδ₂⟩ := exists_algClosureQuotient L P Q ρ</span>
+<span id="L435"><a href="#L435" aria-label="Line 435"></a>  <b>let</b> γ : AlgebraicClosure ℚ ≃ₐ[K] AlgebraicClosure ℚ := (δ₂.restrictScalars K)⁻¹ * γ₁</span>
+<span id="L436"><a href="#L436" aria-label="Line 436"></a>  <b>have</b> hγ : ∀ x : L, γ x = σ x := <b>by</b></span>
+<span id="L437"><a href="#L437" aria-label="Line 437"></a>    <i>intro</i> x</span>
+<span id="L438"><a href="#L438" aria-label="Line 438"></a>    <i>change</i> δ₂.symm (γ₁ x) = _</span>
+<span id="L439"><a href="#L439" aria-label="Line 439"></a>    <i>rw</i> [hEq5, AlgEquiv.symm_apply_eq]</span>
+<span id="L440"><a href="#L440" aria-label="Line 440"></a>    <i>exact</i> (δ₂.commutes (σ x)).symm</span>
+<span id="L441"><a href="#L441" aria-label="Line 441"></a>  <b>have</b> hStrict : ∀ c : 𝓞 (AlgebraicClosure ℚ), ‖e (γ c - c)‖ &lt; 1 := <b>by</b></span>
+<span id="L442"><a href="#L442" aria-label="Line 442"></a>    <i>intro</i> c</span>
+<span id="L443"><a href="#L443" aria-label="Line 443"></a>    <b>have</b> h1 : δ₂ • (γ • c) = γ₁ • c := <b>by</b></span>
+<span id="L444"><a href="#L444" aria-label="Line 444"></a>      <i>apply</i> RingOfIntegers.ext</span>
+<span id="L445"><a href="#L445" aria-label="Line 445"></a>      <i>rw</i> [hcoe, hcoe, hcoe]</span>
+<span id="L446"><a href="#L446" aria-label="Line 446"></a>      <i>change</i> δ₂ (δ₂.symm (γ₁ c)) = _</span>
+<span id="L447"><a href="#L447" aria-label="Line 447"></a>      <i>simp</i></span>
+<span id="L448"><a href="#L448" aria-label="Line 448"></a>    <b>have</b> h2 : ρ (Ideal.Quotient.mk Q (γ • c)) = ρ (Ideal.Quotient.mk Q c) := <b>by</b></span>
+<span id="L449"><a href="#L449" aria-label="Line 449"></a>      <i>rw</i> [← hδ₂, h1]</span>
+<span id="L450"><a href="#L450" aria-label="Line 450"></a>      <i>rfl</i></span>
+<span id="L451"><a href="#L451" aria-label="Line 451"></a>    <b>have</b> h3 := (he _).mp (Ideal.Quotient.eq.mp (ρ.injective h2))</span>
+<span id="L452"><a href="#L452" aria-label="Line 452"></a>    <i>simpa</i> [hcoe] using h3</span>
+<span id="L453"><a href="#L453" aria-label="Line 453"></a>  <i>refine</i> ⟨γ.restrictScalars ℚ, <b>fun</b> x ↦ γ.commutes x, ⟨p, inferInstance, e, ?_, ?_⟩, <b>fun</b> x ↦ hγ x⟩</span>
+<span id="L454"><a href="#L454" aria-label="Line 454"></a>  · <i>intro</i> z</span>
+<span id="L455"><a href="#L455" aria-label="Line 455"></a>    <i>rw</i> [Ideal.mem_of_liesOver P w.asIdeal, Ideal.mem_of_liesOver Q P, he]</span>
+<span id="L456"><a href="#L456" aria-label="Line 456"></a>    <i>rfl</i></span>
+<span id="L457"><a href="#L457" aria-label="Line 457"></a>  · <i>intro</i> z hz</span>
+<span id="L458"><a href="#L458" aria-label="Line 458"></a>    <i>exact</i> sub_lt_5 e (γ : AlgebraicClosure ℚ →+* AlgebraicClosure ℚ) hStrict z hz</span>
+<span id="L459"><a href="#L459" aria-label="Line 459"></a></span>
+<span id="L460"><a href="#L460" aria-label="Line 460"></a><b>public</b> <b>theorem</b> <a href="../../graph/index.html#19521" title="Show dependencies">intermediateFieldBound_3_holds</a> : IntermediateFieldBound_3 := <b>by</b></span>
+<span id="L461"><a href="#L461" aria-label="Line 461"></a>  <i>intro</i> K L _ _ h hs w hfix</span>
+<span id="L462"><a href="#L462" aria-label="Line 462"></a>  <b>let</b> : Algebra K L := (IntermediateField.inclusion h).toRingHom.toAlgebra</span>
+<span id="L463"><a href="#L463" aria-label="Line 463"></a>  by_contra hn</span>
+<span id="L464"><a href="#L464" aria-label="Line 464"></a>  <i>obtain</i> ⟨P, hP, hlo, σ, hσ, hPart4⟩ := letI_lemma_28 K L h w (letI_lemma_24 K L h hs) hn</span>
+<span id="L465"><a href="#L465" aria-label="Line 465"></a>  <i>obtain</i> ⟨γ, hK, hI, hL⟩ := letI_lemma_39 K L h w P hlo σ hPart4</span>
+<span id="L466"><a href="#L466" aria-label="Line 466"></a>  <i>apply</i> hσ</span>
+<span id="L467"><a href="#L467" aria-label="Line 467"></a>  <i>ext</i> x</span>
+<span id="L468"><a href="#L468" aria-label="Line 468"></a>  <b>have</b> h1 := hfix γ hK hI x x.2</span>
+<span id="L469"><a href="#L469" aria-label="Line 469"></a>  <i>rw</i> [hL x] at h1</span>
+<span id="L470"><a href="#L470" aria-label="Line 470"></a>  <i>simpa</i> using h1</span>
+<span id="L471"><a href="#L471" aria-label="Line 471"></a></span>
+<span id="L472"><a href="#L472" aria-label="Line 472"></a><b>end</b> Arithmetic.AbelianHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

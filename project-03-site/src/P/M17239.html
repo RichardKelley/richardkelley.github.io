@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M17239 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>526 lines</span></div>
+<h1>P.M17239</h1>
+<div class="lean-file"><details class="lean-outline"><summary>36 declarations</summary><ul><li><a href="#L13"><span>13</span>supportMonomialSum_19</a></li><li><a href="#L16"><span>16</span>multivariateLamValue</a></li><li><a href="#L20"><span>20</span>weightedDirectionalDerivative_eq</a></li><li><a href="#L23"><span>23</span>coeffPderiv_eq</a></li><li><a href="#L32"><span>32</span>multivariateCoeff_eq_3</a></li><li><a href="#L37"><span>37</span>multivariateLam_lemma</a></li><li><a href="#L45"><span>45</span>derivativeCoeff_lemma_3</a></li><li><a href="#L57"><span>57</span>derivativeCoeff_eq_zero_2</a></li><li><a href="#L61"><span>61</span>lamCoeff_eq_zero</a></li><li><a href="#L73"><span>73</span>isHomogeneous_lemma_32</a></li><li><a href="#L77"><span>77</span>lamCoeff_lemma</a></li><li><a href="#L107"><span>107</span>isIntegralWeightedForm_holds_2</a></li><li><a href="#L110"><span>110</span>adjoinRootNorm_lemma</a></li><li><a href="#L115"><span>115</span>adjoinRootNorm_lemma_2</a></li><li><a href="#L133"><span>133</span>multivariate_eq_zero_19</a></li><li><a href="#L135"><span>135</span>sum_le_113</a></li><li><a href="#L143"><span>143</span>piNormLeIffOfNonneg_le_2</a></li><li><a href="#L148"><span>148</span>exp_le_36</a></li><li><a href="#L153"><span>153</span>logMax_le_9</a></li><li><a href="#L160"><span>160</span>logMax_le_7</a></li><li><a href="#L177"><span>177</span>logMax_le_12</a></li><li><a href="#L182"><span>182</span>logMax_le_20</a></li><li><a href="#L189"><span>189</span>support_le</a></li><li><a href="#L200"><span>200</span>mul_le_126</a></li><li><a href="#L208"><span>208</span>logCoeff_le</a></li><li><a href="#L228"><span>228</span>logMax_eq_zero_3</a></li><li><a href="#L230"><span>230</span>logMax_lemma_2</a></li><li><a href="#L236"><span>236</span>logMax_le_25</a></li><li><a href="#L242"><span>242</span>logMax_le_17</a></li><li><a href="#L249"><span>249</span>logMax_le_19</a></li><li><a href="#L256"><span>256</span>logCoeff_lemma_2</a></li><li><a href="#L322"><span>322</span>isHomogeneous_lemma_6</a></li><li><a href="#L326"><span>326</span>reduceWeightedEquation_eq</a></li><li><a href="#L333"><span>333</span>mulValue_86</a></li><li><a href="#L335"><span>335</span>mulValue_45</a></li><li><a href="#L338"><span>338</span>resultantGapAtGoodPrimes_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M82947.html" title="Open imported module">P.M82947</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M04365.html" title="Open imported module">P.M04365</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> <a href="M11848.html" title="Open imported module">P.M11848</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.D</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> NumberField Polynomial EntropyGeometry</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> EntropyGeometry.PrimePowerFiltrations (FpBar)</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>section</b> Derivative</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>variable</b> {R : <b>Type</b>} [CommRing R]</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>def</b> <a href="../../graph/index.html#14554" title="Show dependencies">supportMonomialSum_19</a> (i : Fin 2) (G : (MvPolynomial (Fin 2) R)[X]) : (MvPolynomial (Fin 2) R)[X] :=</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  ∑ j ∈ G.support, monomial j (MvPolynomial.pderiv i (G.coeff j))</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>def</b> <a href="../../graph/index.html#14555" title="Show dependencies">multivariateLamValue</a> (G : (MvPolynomial (Fin 2) R)[X]) (α β : R) (lam : MvPolynomial (Fin 2) R) :</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    (MvPolynomial (Fin 2) R)[X] :=</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  C (MvPolynomial.C α) * supportMonomialSum_19 0 G + C (MvPolynomial.C β) * supportMonomialSum_19 1 G + C lam * derivative G</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>theorem</b> <a href="../../graph/index.html#14556" title="Show dependencies">weightedDirectionalDerivative_eq</a> {K : <b>Type</b>} [Field K] (G : (BinaryPolynomial K)[X]) (α β : K) (lam : BinaryPolynomial K) : multivariateLamValue G α β lam = weightedDirectionalDerivative G α β lam :=</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>rfl</i></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>theorem</b> <a href="../../graph/index.html#14557" title="Show dependencies">coeffPderiv_eq</a> (i : Fin 2) (G : (MvPolynomial (Fin 2) R)[X]) (j : ℕ) :</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    (supportMonomialSum_19 i G).coeff j = MvPolynomial.pderiv i (G.coeff j) := <b>by</b></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>rw</i> [supportMonomialSum_19, Polynomial.finsetSum_coeff]</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>simp</i> only [Polynomial.coeff_monomial]</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>rw</i> [Finset.sum_ite_eq']</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  split_ifs <b>with</b> h</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  · <i>rfl</i></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  · <i>rw</i> [Polynomial.notMem_support_iff.1 h, map_zero]</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a><b>theorem</b> <a href="../../graph/index.html#14558" title="Show dependencies">multivariateCoeff_eq_3</a> (G : (MvPolynomial (Fin 2) R)[X]) (α β : R) (lam : MvPolynomial (Fin 2) R) (j : ℕ) :</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    (multivariateLamValue G α β lam).coeff j = MvPolynomial.C α * MvPolynomial.pderiv 0 (G.coeff j) +</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>      MvPolynomial.C β * MvPolynomial.pderiv 1 (G.coeff j) + lam * (G.coeff (j + 1) * ((j : MvPolynomial (Fin 2) R) + 1)) := <b>by</b></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>simp</i> only [multivariateLamValue, Polynomial.coeff_add, Polynomial.coeff_C_mul, coeffPderiv_eq, Polynomial.coeff_derivative]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a><b>theorem</b> <a href="../../graph/index.html#14559" title="Show dependencies">multivariateLam_lemma</a> {S : <b>Type</b>} [CommRing S] (f : R →+* S) (G : (MvPolynomial (Fin 2) R)[X]) (α β : R)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    (lam : MvPolynomial (Fin 2) R) :</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    (multivariateLamValue G α β lam).map (MvPolynomial.map f) =</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      multivariateLamValue (G.map (MvPolynomial.map f)) (f α) (f β) (MvPolynomial.map f lam) := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  ext1 j</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <i>simp</i> only [Polynomial.coeff_map, multivariateCoeff_eq_3, map_add, map_mul, MvPolynomial.map_C, MvPolynomial.pderiv_map,</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    map_natCast, map_one]</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#14560" title="Show dependencies">derivativeCoeff_lemma_3</a> {a N : ℕ} {G : (MvPolynomial (Fin 2) R)[X]} (hG : IsIntegralWeightedForm a N G) (i : ℕ) :</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    ((derivative G).coeff i).IsHomogeneous (a * (N - 1) - a * i) := <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <i>rw</i> [Polynomial.coeff_derivative]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  by_cases hi : i + 1 ≤ N</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  · <b>have</b> hc : ((i : MvPolynomial (Fin 2) R) + 1) = MvPolynomial.C ((i : R) + 1) := <b>by</b> <i>simp</i></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    <i>rw</i> [hc]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <b>have</b> := (hG.hom (i + 1) hi).mul (MvPolynomial.isHomogeneous_C (Fin 2) ((i : R) + 1))</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>rw</i> [add_zero, <b>show</b> N - (i + 1) = N - 1 - i <b>by</b> <i>omega</i>, Nat.mul_sub] at this</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>exact</i> this</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  · <i>rw</i> [Polynomial.coeff_eq_zero_of_natDegree_lt (<b>by</b> <i>rw</i> [hG.deg]; <i>omega</i>), zero_mul]</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <i>exact</i> MvPolynomial.isHomogeneous_zero _ _ _</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#14561" title="Show dependencies">derivativeCoeff_eq_zero_2</a> {a N : ℕ} {G : (MvPolynomial (Fin 2) R)[X]} (hG : IsIntegralWeightedForm a N G) {i : ℕ}</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    (hi : N ≤ i) : (derivative G).coeff i = 0 := <b>by</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>rw</i> [Polynomial.coeff_derivative, Polynomial.coeff_eq_zero_of_natDegree_lt (<b>by</b> <i>rw</i> [hG.deg]; <i>omega</i>), zero_mul]</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a><b>theorem</b> <a href="../../graph/index.html#14562" title="Show dependencies">lamCoeff_eq_zero</a> {a N : ℕ} {G : (MvPolynomial (Fin 2) R)[X]} (hG : IsIntegralWeightedForm a N G) {α β : R}</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    {lam : MvPolynomial (Fin 2) R} {i : ℕ} (hi : N ≤ i) : (multivariateLamValue G α β lam).coeff i = 0 := <b>by</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>have</b> hc0 : G.coeff (i + 1) = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt (<b>by</b> <i>rw</i> [hG.deg]; <i>omega</i>)</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <b>have</b> hp : ∀ k : Fin 2, MvPolynomial.pderiv k (G.coeff i) = 0 := <b>by</b></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <i>intro</i> k</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <i>rcases</i> eq_or_lt_of_le hi <b>with</b> h | h</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    · <i>rw</i> [← h, ← hG.deg, hG.monic.coeff_natDegree]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>      <i>exact</i> Derivation.map_one_eq_zero _</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    · <i>rw</i> [Polynomial.coeff_eq_zero_of_natDegree_lt (<b>by</b> <i>rw</i> [hG.deg]; <i>exact</i> h), map_zero]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>rw</i> [multivariateCoeff_eq_3, hp 0, hp 1, hc0]</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>simp</i></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#14563" title="Show dependencies">isHomogeneous_lemma_32</a> {φ : MvPolynomial (Fin 2) R} {m n : ℕ} (h : φ.IsHomogeneous m) (e : m = n) :</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    φ.IsHomogeneous n :=</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  e ▸ h</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a><b>theorem</b> <a href="../../graph/index.html#14564" title="Show dependencies">lamCoeff_lemma</a> {a N : ℕ} {G : (MvPolynomial (Fin 2) R)[X]} (hG : IsIntegralWeightedForm a N G) (ha : 1 ≤ a)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    {lam : MvPolynomial (Fin 2) R} (auxField_536 : lam.IsHomogeneous (a - 1)) (α β : R) (i : ℕ) :</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    ((multivariateLamValue G α β lam).coeff i).IsHomogeneous (a * N - 1 - a * i) := <b>by</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>rw</i> [multivariateCoeff_eq_3]</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  by_cases hi : i &lt; N</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  · <i>obtain</i> ⟨q, <i>rfl</i>⟩ : ∃ q, N = i + 1 + q := ⟨N - i - 1, <b>by</b> <i>omega</i>⟩</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <b>have</b> e1 : a * (i + 1 + q - i) = a * i + a + a * q - a * i := <b>by</b></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>      <i>rw</i> [<b>show</b> i + 1 + q - i = q + 1 <b>by</b> <i>omega</i>]</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>      ring_nf</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>      <i>omega</i></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <b>have</b> e2 : a * (i + 1 + q) = a * i + a + a * q := <b>by</b> <i>ring</i></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <b>have</b> hEq : a * (i + 1 + q - (i + 1)) = a * q := <b>by</b> <i>rw</i> [<b>show</b> i + 1 + q - (i + 1) = q <b>by</b> <i>omega</i>]</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <b>have</b> hStep := hG.hom i (<b>by</b> <i>omega</i>)</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <b>have</b> hStep2 := hG.hom (i + 1) (<b>by</b> <i>omega</i>)</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>rw</i> [hEq] at hStep2</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>rw</i> [e1] at hStep</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <b>have</b> hc : ((i : MvPolynomial (Fin 2) R) + 1) = MvPolynomial.C ((i : R) + 1) := <b>by</b> <i>simp</i></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>rw</i> [hc, e2]</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    generalize a * i = x at *</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    generalize a * q = y at *</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <b>have</b> t1 := isHomogeneous_lemma_32 ((MvPolynomial.isHomogeneous_C _ α).mul (hStep.pderiv (i := 0)))</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      (<b>show</b> 0 + (x + a + y - x - 1) = x + a + y - 1 - x <b>by</b> <i>omega</i>)</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <b>have</b> t2 := isHomogeneous_lemma_32 ((MvPolynomial.isHomogeneous_C _ β).mul (hStep.pderiv (i := 1)))</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      (<b>show</b> 0 + (x + a + y - x - 1) = x + a + y - 1 - x <b>by</b> <i>omega</i>)</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <b>have</b> auxField_749 := isHomogeneous_lemma_32 (auxField_536.mul (hStep2.mul (MvPolynomial.isHomogeneous_C _ ((i : R) + 1))))</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      (<b>show</b> a - 1 + (y + 0) = x + a + y - 1 - x <b>by</b> <i>omega</i>)</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <i>exact</i> (t1.add t2).add auxField_749</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  · <i>rw</i> [← multivariateCoeff_eq_3, lamCoeff_eq_zero hG (not_lt.1 hi)]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>exact</i> MvPolynomial.isHomogeneous_zero _ _ _</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a><b>theorem</b> <a href="../../graph/index.html#14565" title="Show dependencies">isIntegralWeightedForm_holds_2</a> {K : <b>Type</b>} [Field K] {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : IsMonicWeightedForm a N G) : IsIntegralWeightedForm a N G :=</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  ⟨hG.monic, hG.deg, hG.hom⟩</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a><b>theorem</b> <a href="../../graph/index.html#14566" title="Show dependencies">adjoinRootNorm_lemma</a> {K : <b>Type</b>} [Field K] {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : IsMonicWeightedForm a N G) :</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    (adjoinRootNorm G (derivative G)).IsHomogeneous (N * (a * (N - 1))) :=</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  adjoinRootNorm_isHomogeneous hG (derivativeCoeff_lemma_3 (isIntegralWeightedForm_holds_2 hG))</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    (<b>fun</b> i hi =&gt; derivativeCoeff_eq_zero_2 (isIntegralWeightedForm_holds_2 hG) (<b>by</b> <b>have</b> := Nat.lt_of_mul_lt_mul_left hi; <i>omega</i>))</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a><b>theorem</b> <a href="../../graph/index.html#14567" title="Show dependencies">adjoinRootNorm_lemma_2</a> {K : <b>Type</b>} [Field K] {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : IsMonicWeightedForm a N G) (ha : 1 ≤ a)</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    {lam : BinaryPolynomial K} (auxField_536 : lam.IsHomogeneous (a - 1)) (α β : K) :</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    (adjoinRootNorm G (weightedDirectionalDerivative G α β lam)).IsHomogeneous (N * (a * N - 1)) := <b>by</b></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <i>rw</i> [← weightedDirectionalDerivative_eq]</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <i>refine</i> adjoinRootNorm_isHomogeneous hG (lamCoeff_lemma (isIntegralWeightedForm_holds_2 hG) ha auxField_536 α β) (<b>fun</b> i hi =&gt; ?_)</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <i>refine</i> lamCoeff_eq_zero (isIntegralWeightedForm_holds_2 hG) ?_</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  by_contra h</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> h1 := Nat.mul_le_mul_left a (<b>show</b> i + 1 ≤ N <b>by</b> <i>omega</i>)</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>rw</i> [Nat.mul_add, mul_one] at h1</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  generalize a * i = x at *</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  generalize a * N = y at *</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <i>omega</i></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a><b>end</b> Derivative</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a><b>section</b> ComplexityLeCondition</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a><b>variable</b> {F : <b>Type</b>} [Field F] [NumberField F]</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#14568" title="Show dependencies">multivariate_eq_zero_19</a> : house (0 : F) = 0 := <b>by</b> <i>simp</i> [house]</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#14569" title="Show dependencies">sum_le_113</a> {ι : <b>Type</b>} (s : Finset ι) (f : ι → F) : house (∑ i ∈ s, f i) ≤ ∑ i ∈ s, house (f i) := <b>by</b></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  classical</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  | empty =&gt; <i>simp</i> [multivariate_eq_zero_19]</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  | insert j s hj ih =&gt;</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>rw</i> [Finset.sum_insert hj, Finset.sum_insert hj]</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <i>exact</i> (house_add_le _ _).trans (add_le_add_right ih _)</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#14570" title="Show dependencies">piNormLeIffOfNonneg_le_2</a> (n : ℕ) : house (n : F) ≤ n := <b>by</b></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <i>refine</i> (pi_norm_le_iff_of_nonneg (Nat.cast_nonneg n)).2 <b>fun</b> φ =&gt; ?_</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <b>have</b> : (canonicalEmbedding F (n : F)) φ = (n : ℂ) := <b>by</b> <i>simp</i></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <i>rw</i> [this, Complex.norm_natCast]</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a></span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#14571" title="Show dependencies">exp_le_36</a> {x : F} {b : ℝ} (h : Real.log (max 1 (house x)) ≤ b) : house x ≤ Real.exp b := <b>by</b></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <i>calc</i> house x ≤ max 1 (house x) := le_max_right _ _</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    _ = Real.exp (Real.log (max 1 (house x))) := (Real.exp_log (<b>by</b> <i>positivity</i>)).symm</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    _ ≤ Real.exp b := Real.exp_le_exp.2 h</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a><b>theorem</b> <a href="../../graph/index.html#14572" title="Show dependencies">logMax_le_9</a> (x y : F) :</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    Real.log (max 1 (house (x * y))) ≤ Real.log (max 1 (house x)) + Real.log (max 1 (house y)) := <b>by</b></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>rw</i> [← Real.log_mul (<b>by</b> <i>positivity</i>) (<b>by</b> <i>positivity</i>)]</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <i>refine</i> Real.log_le_log (<b>by</b> <i>positivity</i>) (max_le ?_ ?_)</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  · <i>exact</i> one_le_mul_of_one_le_of_one_le (le_max_left _ _) (le_max_left _ _)</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  · <i>exact</i> (house_mul_le x y).trans (mul_le_mul (le_max_right _ _) (le_max_right _ _) (house_nonneg _) (<b>by</b> <i>positivity</i>))</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a><b>theorem</b> <a href="../../graph/index.html#14573" title="Show dependencies">logMax_le_7</a> {ι : <b>Type</b>} (s : Finset ι) (f : ι → F) {b : ℝ} (hb : 0 ≤ b)</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    (h : ∀ i ∈ s, Real.log (max 1 (house (f i))) ≤ b) :</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    Real.log (max 1 (house (∑ i ∈ s, f i))) ≤ b + s.card := <b>by</b></span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <b>have</b> h1 : house (∑ i ∈ s, f i) ≤ s.card * Real.exp b := <b>by</b></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <i>refine</i> (sum_le_113 s f).trans ?_</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <i>calc</i> ∑ i ∈ s, house (f i) ≤ ∑ _i ∈ s, Real.exp b := Finset.sum_le_sum <b>fun</b> i hi =&gt; exp_le_36 (h i hi)</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>      _ = s.card * Real.exp b := <b>by</b> <i>rw</i> [Finset.sum_const, nsmul_eq_mul]</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  <b>have</b> h2 : max 1 (house (∑ i ∈ s, f i)) ≤ (s.card + 1) * Real.exp b := <b>by</b></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    <b>have</b> := Real.one_le_exp hb</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <i>refine</i> max_le ?_ ?_ &lt;;&gt; <i>nlinarith</i> [Real.exp_pos b]</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  <i>calc</i> Real.log (max 1 (house (∑ i ∈ s, f i))) ≤ Real.log ((s.card + 1) * Real.exp b) :=</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>        Real.log_le_log (<b>by</b> <i>positivity</i>) h2</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    _ = Real.log (s.card + 1) + b := <b>by</b> <i>rw</i> [Real.log_mul (<b>by</b> <i>positivity</i>) (Real.exp_pos b).ne', Real.log_exp]</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    _ ≤ b + s.card := <b>by</b></span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>        <b>have</b> := Real.log_le_sub_one_of_pos (<b>show</b> (0 : ℝ) &lt; s.card + 1 <b>by</b> <i>positivity</i>)</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>        <i>linarith</i></span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a></span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a><b>theorem</b> <a href="../../graph/index.html#14574" title="Show dependencies">logMax_le_12</a> {x y : F} {b : ℝ} (hb : 0 ≤ b) (hx : Real.log (max 1 (house x)) ≤ b)</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    (hy : Real.log (max 1 (house y)) ≤ b) : Real.log (max 1 (house (x + y))) ≤ b + 2 := <b>by</b></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  <b>have</b> := logMax_le_7 (Finset.univ : Finset (Fin 2)) ![x, y] hb (<b>fun</b> i _ =&gt; <b>by</b> fin_cases i &lt;;&gt; <i>simpa</i>)</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  <i>simpa</i> [Fin.sum_univ_two] using this</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a></span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a><b>theorem</b> <a href="../../graph/index.html#14575" title="Show dependencies">logMax_le_20</a> (n : ℕ) : Real.log (max 1 (house (n : F))) ≤ n := <b>by</b></span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  <b>have</b> h := piNormLeIffOfNonneg_le_2 (F := F) n</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>  <i>calc</i> Real.log (max 1 (house (n : F))) ≤ Real.log (max 1 (n : ℝ)) :=</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>        Real.log_le_log (lt_of_lt_of_le one_pos (le_max_left _ _)) (max_le_max le_rfl h)</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    _ ≤ max 1 (n : ℝ) - 1 := Real.log_le_sub_one_of_pos (lt_of_lt_of_le one_pos (le_max_left _ _))</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    _ ≤ n := <b>by</b> <i>rcases</i> le_total (1 : ℝ) n <b>with</b> h' | h' &lt;;&gt; <i>simp</i> [h']</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a></span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#14576" title="Show dependencies">support_le</a> {R : <b>Type</b>} [CommRing R] {P : MvPolynomial (Fin 2) R} {n : ℕ} (hP : P.IsHomogeneous n) :</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    P.support.card ≤ n + 1 := <b>by</b></span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>  <b>have</b> hsub : P.support ⊆ (Finset.range (n + 1)).image (<b>fun</b> j =&gt; Finsupp.single 0 (n - j) + Finsupp.single 1 j) := <b>by</b></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    <i>intro</i> m hm</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    <b>have</b> h := add_eq_28 hP hm</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    <i>rw</i> [Finset.mem_image]</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    <i>refine</i> ⟨m 1, Finset.mem_range.2 (<b>by</b> <i>omega</i>), ?_⟩</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <i>ext</i> i</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    fin_cases i &lt;;&gt; <i>simp</i> &lt;;&gt; <i>omega</i></span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <i>exact</i> (Finset.card_le_card hsub).trans (Finset.card_image_le.trans (<b>by</b> <i>simp</i>))</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a></span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a><b>theorem</b> <a href="../../graph/index.html#14577" title="Show dependencies">mul_le_126</a> {R : <b>Type</b>} [CommRing R] {a N : ℕ} {G : (MvPolynomial (Fin 2) R)[X]}</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    (hG : IsIntegralWeightedForm a N G) (i : ℕ) {m : Fin 2 →₀ ℕ} (hm : m ∈ (G.coeff i).support) : m 0 + m 1 ≤ a * N := <b>by</b></span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>  by_cases hi : i ≤ N</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>  · <i>rw</i> [add_eq_28 (hG.hom i hi) hm]</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    <i>exact</i> Nat.mul_le_mul_left a (Nat.sub_le N i)</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  · <i>rw</i> [Polynomial.coeff_eq_zero_of_natDegree_lt (<b>by</b> <i>rw</i> [hG.deg]; <i>omega</i>)] at hm</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    <i>simp</i> at hm</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a></span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a><b>theorem</b> <a href="../../graph/index.html#14578" title="Show dependencies">logCoeff_le</a> {a N : ℕ} {BinaryCubeSpace_2 : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : IsIntegralWeightedForm a N BinaryCubeSpace_2) {Λ : ℝ}</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    (hΛ : 0 ≤ Λ) (hBound2 : ∀ i m, Real.log (max 1 (house (((BinaryCubeSpace_2.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) (i : ℕ)</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    (m : Fin 2 →₀ ℕ) :</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    Real.log (max 1 (house ((((derivative BinaryCubeSpace_2).coeff i).coeff m : 𝓞 F) : F))) ≤ Λ + N := <b>by</b></span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  <b>have</b> hc : ((i : MvPolynomial (Fin 2) (𝓞 F)) + 1) = MvPolynomial.C ((i : 𝓞 F) + 1) := <b>by</b> <i>simp</i></span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  <i>rw</i> [Polynomial.coeff_derivative, hc, mul_comm, MvPolynomial.coeff_C_mul]</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  by_cases hi : i + 1 ≤ N</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  · <b>have</b> h1 := logMax_le_9 ((i : F) + 1) (((BinaryCubeSpace_2.coeff (i + 1)).coeff m : 𝓞 F) : F)</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    <b>have</b> h3 : Real.log (max 1 (house ((i : F) + 1))) ≤ N := <b>by</b></span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>      <b>have</b> := logMax_le_20 (F := F) (i + 1)</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>      push_cast at this</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>      <i>exact</i> this.trans (<b>by</b> exact_mod_cast hi)</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    push_cast</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>    <i>linarith</i> [hBound2 (i + 1) m]</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>  · <i>rw</i> [Polynomial.coeff_eq_zero_of_natDegree_lt (<b>by</b> <i>rw</i> [hG.deg]; <i>omega</i>)]</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>    <b>have</b> h0 : Real.log (max 1 (house ((0 : 𝓞 F) : F))) = 0 := <b>by</b> <i>simp</i> [multivariate_eq_zero_19]</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    <i>simp</i> only [MvPolynomial.coeff_zero, Finsupp.coe_zero, Pi.zero_apply, mul_zero]</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>    <i>rw</i> [h0]</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>    <i>positivity</i></span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a></span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a><b>theorem</b> <a href="../../graph/index.html#14579" title="Show dependencies">logMax_eq_zero_3</a> : Real.log (max 1 (house ((0 : 𝓞 F) : F))) = 0 := <b>by</b> <i>simp</i> [multivariate_eq_zero_19]</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a></span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a><b>theorem</b> <a href="../../graph/index.html#14580" title="Show dependencies">logMax_lemma_2</a> (x y : 𝓞 F) : Real.log (max 1 (house ((x * y : 𝓞 F) : F))) ≤</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>    Real.log (max 1 (house ((x : 𝓞 F) : F))) + Real.log (max 1 (house ((y : 𝓞 F) : F))) := <b>by</b></span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>  <b>have</b> h : ((x * y : 𝓞 F) : F) = (x : F) * (y : F) := map_mul (algebraMap (𝓞 F) F) x y</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  <i>rw</i> [h]</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  <i>exact</i> logMax_le_9 _ _</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a></span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a><b>theorem</b> <a href="../../graph/index.html#14581" title="Show dependencies">logMax_le_25</a> {x y : 𝓞 F} {b : ℝ} (hb : 0 ≤ b) (hx : Real.log (max 1 (house ((x : 𝓞 F) : F))) ≤ b)</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    (hy : Real.log (max 1 (house ((y : 𝓞 F) : F))) ≤ b) : Real.log (max 1 (house ((x + y : 𝓞 F) : F))) ≤ b + 2 := <b>by</b></span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>  <b>have</b> h : ((x + y : 𝓞 F) : F) = (x : F) + (y : F) := map_add (algebraMap (𝓞 F) F) x y</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>  <i>rw</i> [h]</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>  <i>exact</i> logMax_le_12 hb hx hy</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a></span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a><b>theorem</b> <a href="../../graph/index.html#14582" title="Show dependencies">logMax_le_17</a> {ι : <b>Type</b>} (s : Finset ι) (f : ι → 𝓞 F) {b : ℝ} (hb : 0 ≤ b)</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    (h : ∀ i ∈ s, Real.log (max 1 (house ((f i : 𝓞 F) : F))) ≤ b) :</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>    Real.log (max 1 (house ((∑ i ∈ s, f i : 𝓞 F) : F))) ≤ b + s.card := <b>by</b></span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  <b>have</b> h' : ((∑ i ∈ s, f i : 𝓞 F) : F) = ∑ i ∈ s, ((f i : 𝓞 F) : F) := map_sum (algebraMap (𝓞 F) F) f s</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>  <i>rw</i> [h']</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>  <i>exact</i> logMax_le_7 s _ hb h</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a></span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a><b>theorem</b> <a href="../../graph/index.html#14583" title="Show dependencies">logMax_le_19</a> (n : ℕ) : Real.log (max 1 (house (((n : 𝓞 F) + 1 : 𝓞 F) : F))) ≤ n + 1 := <b>by</b></span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>  <b>have</b> h : (((n : 𝓞 F) + 1 : 𝓞 F) : F) = ((n + 1 : ℕ) : F) := <b>by</b></span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>    <i>rw</i> [← Nat.cast_succ]</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>    <i>exact</i> map_natCast (algebraMap (𝓞 F) F) (n + 1)</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>  <i>rw</i> [h]</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>  exact_mod_cast logMax_le_20 (F := F) (n + 1)</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a></span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a><b>theorem</b> <a href="../../graph/index.html#14584" title="Show dependencies">logCoeff_lemma_2</a> {a N : ℕ} {BinaryCubeSpace_2 : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : IsIntegralWeightedForm a N BinaryCubeSpace_2) (ha : 1 ≤ a)</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>    {α β : 𝓞 F} {lam : MvPolynomial (Fin 2) (𝓞 F)} (auxField_536 : lam.IsHomogeneous (a - 1)) {Λ : ℝ} (hΛ : 0 ≤ Λ)</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>    (hBound2 : ∀ i m, Real.log (max 1 (house (((BinaryCubeSpace_2.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ)</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>    (hα : Real.log (max 1 (house ((α : 𝓞 F) : F))) ≤ Λ) (hβ : Real.log (max 1 (house ((β : 𝓞 F) : F))) ≤ Λ)</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>    (hl : ∀ m, Real.log (max 1 (house ((lam.coeff m : 𝓞 F) : F))) ≤ Λ) (i : ℕ) (m : Fin 2 →₀ ℕ) :</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>    Real.log (max 1 (house ((((multivariateLamValue BinaryCubeSpace_2 α β lam).coeff i).coeff m : 𝓞 F) : F))) ≤</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>      2 * Λ + (a * N + N + a + 4 : ℕ) := <b>by</b></span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>  <b>have</b> hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>  <b>have</b> ha' : (0 : ℝ) ≤ a := Nat.cast_nonneg a</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>  set b : ℝ := 2 * Λ + ((a : ℝ) * N + N + a) <b>with</b> hb</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>  <b>have</b> hNonneg : 0 ≤ b := <b>by</b> <i>positivity</i></span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>  <b>have</b> haN : 0 ≤ (a : ℝ) * N := <b>by</b> <i>positivity</i></span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>  <b>have</b> hT : ∀ (k : Fin 2) (γ : 𝓞 F), Real.log (max 1 (house ((γ : 𝓞 F) : F))) ≤ Λ →</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>      Real.log (max 1 (house (((MvPolynomial.C γ * MvPolynomial.pderiv k (BinaryCubeSpace_2.coeff i)).coeff m : 𝓞 F) : F))) ≤ b := <b>by</b></span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>    <i>intro</i> k γ hγ</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>    <i>rw</i> [MvPolynomial.coeff_C_mul, MvPolynomial.coeff_pderiv]</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>    by_cases hc : (BinaryCubeSpace_2.coeff i).coeff (m + Finsupp.single k 1) = 0</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>    · <i>rw</i> [hc, zero_mul, mul_zero, logMax_eq_zero_3]</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>      <i>exact</i> hNonneg</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>    · <b>have</b> hmem : m + Finsupp.single k 1 ∈ (BinaryCubeSpace_2.coeff i).support := MvPolynomial.mem_support_iff.2 hc</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>      <b>have</b> hBound := mul_le_126 hG i hmem</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>      <b>have</b> hBound3 : m k + 1 ≤ a * N := <b>by</b></span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>        fin_cases k &lt;;&gt; <i>simp</i> at hBound ⊢ &lt;;&gt; <i>omega</i></span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>      <b>have</b> h1 := logMax_lemma_2 γ ((BinaryCubeSpace_2.coeff i).coeff (m + Finsupp.single k 1) * ((m k : 𝓞 F) + 1))</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>      <b>have</b> h2 := logMax_lemma_2 ((BinaryCubeSpace_2.coeff i).coeff (m + Finsupp.single k 1)) ((m k : 𝓞 F) + 1)</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>      <b>have</b> h3 := logMax_le_19 (F := F) (m k)</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>      <b>have</b> h4 : ((m k : ℕ) : ℝ) + 1 ≤ (a : ℝ) * N := <b>by</b> exact_mod_cast hBound3</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>      <i>linarith</i> [hBound2 i (m + Finsupp.single k 1)]</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>  <b>have</b> hL : Real.log (max 1 (house (((lam * (BinaryCubeSpace_2.coeff (i + 1) * ((i : MvPolynomial (Fin 2) (𝓞 F)) + 1))).coeff m :</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>      𝓞 F) : F))) ≤ b + 2 := <b>by</b></span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>    <b>have</b> hc : ((i : MvPolynomial (Fin 2) (𝓞 F)) + 1) = MvPolynomial.C ((i : 𝓞 F) + 1) := <b>by</b> <i>simp</i></span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>    <i>rw</i> [hc]</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>    conv_lhs =&gt; <i>rw</i> [← MvPolynomial.support_sum_monomial_coeff lam, Finset.sum_mul, MvPolynomial.coeff_sum]</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>    <b>have</b> hcard : (lam.support.card : ℝ) ≤ a := <b>by</b></span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>      <b>have</b> := support_le auxField_536</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>      exact_mod_cast (<b>show</b> lam.support.card ≤ a <b>by</b> <i>omega</i>)</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>    <b>have</b> hs := logMax_le_17 lam.support</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>      (<b>fun</b> v =&gt; (MvPolynomial.monomial v (lam.coeff v) * (BinaryCubeSpace_2.coeff (i + 1) * MvPolynomial.C ((i : 𝓞 F) + 1))).coeff m)</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>      (b := 2 * Λ + N) (<b>by</b> <i>positivity</i>) (<b>fun</b> v _ =&gt; ?_)</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>    · <i>linarith</i></span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>    <i>rw</i> [MvPolynomial.coeff_monomial_mul']</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>    split_ifs <b>with</b> hGiven</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>    · <i>rw</i> [mul_comm (BinaryCubeSpace_2.coeff (i + 1)), MvPolynomial.coeff_C_mul]</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>      by_cases hi : i + 1 ≤ N</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>      · <b>have</b> h1 := logMax_lemma_2 (lam.coeff v) (((i : 𝓞 F) + 1) * (BinaryCubeSpace_2.coeff (i + 1)).coeff (m - v))</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>        <b>have</b> h2 := logMax_lemma_2 ((i : 𝓞 F) + 1) ((BinaryCubeSpace_2.coeff (i + 1)).coeff (m - v))</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>        <b>have</b> h3 := logMax_le_19 (F := F) i</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>        <b>have</b> h4 : (i : ℝ) + 1 ≤ N := <b>by</b> exact_mod_cast hi</span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>        <i>linarith</i> [hl v, hBound2 (i + 1) (m - v)]</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>      · <i>rw</i> [Polynomial.coeff_eq_zero_of_natDegree_lt (<b>by</b> <i>rw</i> [hG.deg]; <i>omega</i>)]</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>        <i>simp</i> only [MvPolynomial.coeff_zero, Finsupp.coe_zero, Pi.zero_apply, mul_zero]</span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>        <i>rw</i> [logMax_eq_zero_3]</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>        <i>positivity</i></span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>    · <i>rw</i> [logMax_eq_zero_3]</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>      <i>positivity</i></span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>  <i>rw</i> [multivariateCoeff_eq_3, MvPolynomial.coeff_add, MvPolynomial.coeff_add]</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>  <b>have</b> h12 := logMax_le_25 hNonneg (hT 0 α hα) (hT 1 β hβ)</span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a>  <b>have</b> hStep3 := logMax_le_25 (<b>by</b> <i>positivity</i>) h12 hL</span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a>  <b>have</b> hcast : ((a * N + N + a + 4 : ℕ) : ℝ) = (a : ℝ) * N + N + a + 4 := <b>by</b> push_cast; <i>ring</i></span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>  <i>rw</i> [hcast]</span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>  <i>linarith</i></span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a></span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a><b>end</b> ComplexityLeCondition</span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a></span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a><b>section</b> Main</span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a></span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#14585" title="Show dependencies">isHomogeneous_lemma_6</a> {R S : <b>Type</b>} [CommRing R] [CommRing S] {f : R →+* S}</span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>    (hf : Function.Injective f) {φ : MvPolynomial (Fin 2) R} {n : ℕ} (h : (MvPolynomial.map f φ).IsHomogeneous n) :</span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>    φ.IsHomogeneous n := <b>fun</b> d hd =&gt; h (<b>by</b> <i>rwa</i> [MvPolynomial.coeff_map, ne_eq, map_eq_zero_iff f hf])</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a></span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#14586" title="Show dependencies">reduceWeightedEquation_eq</a> {F : <b>Type</b>} [Field F] [NumberField F] {p : ℕ} [Fact p.Prime]</span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>    (σ : 𝓞 F →+* WittVector p (FpBar p)) (G : (MvPolynomial (Fin 2) (𝓞 F))[X]) :</span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a>    reduceWeightedEquation σ G = G.map (MvPolynomial.map (wittReduction.comp σ)) := <b>by</b></span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a>  <i>rw</i> [reduceWeightedEquation, Polynomial.map_map]</span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>  <i>congr</i> 1</span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>  <i>ext</i> &lt;;&gt; <i>simp</i></span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a></span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a><b>def</b> <a href="../../graph/index.html#14587" title="Show dependencies">mulValue_86</a> (a N : ℕ) : ℕ := N * (a * N - 1) + N * (a * (N - 1))</span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a></span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a><b>def</b> <a href="../../graph/index.html#14588" title="Show dependencies">mulValue_45</a> (cr : ℕ → ℕ → ℕ → ℕ) (a N d : ℕ) : ℕ :=</span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>  d * (2 * mulValue_86 a N + 2) * (cr a N d * (a * N + N + a + 6) + 2 * mulValue_86 a N + 3)</span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a></span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a><b>theorem</b> <a href="../../graph/index.html#14589" title="Show dependencies">resultantGapAtGoodPrimes_holds</a> {cr : ℕ → ℕ → ℕ → ℕ} (hrk : RankPreservedOutsideSmallSet) (hLocal : NormCommutesWithBaseChange) (hLocal2 : ResultantHouseBound cr) :</span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a>    ResultantGapAtGoodPrimes (mulValue_45 cr) := <b>by</b></span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>  <i>intro</i> a N d F _ _ hd BinaryCubeSpace_2 α₁ β₁ hArg Λ hΛ hArg2 hArg3 hArg4 hBound2 hLocal3 hLocal4 hLocal5</span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a>  classical</span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>  <b>have</b> hLocal6 : Function.Injective (algebraMap (𝓞 F) F) := IsFractionRing.injective (𝓞 F) F</span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>  <i>obtain</i> ⟨e, he⟩ : ∃ e, N * (a * N - 1) = e := ⟨_, <i>rfl</i>⟩</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a>  <i>obtain</i> ⟨D, hD⟩ : ∃ D, N * (a * (N - 1)) = D := ⟨_, <i>rfl</i>⟩</span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a>  <b>have</b> hS : mulValue_86 a N = e + D := <b>by</b> <i>rw</i> [mulValue_86, he, hD]</span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a>  <b>have</b> hAll : ∀ (K : <b>Type</b>) [Field K] (f : 𝓞 F →+* K), MvPolynomial.map f (integralAdjoinRootNorm BinaryCubeSpace_2 (derivative BinaryCubeSpace_2)) =</span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a>      adjoinRootNorm (BinaryCubeSpace_2.map (MvPolynomial.map f)) (derivative (BinaryCubeSpace_2.map (MvPolynomial.map f))) := <b>by</b></span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a>    <i>intro</i> K _ f</span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a>    <i>rw</i> [hLocal (𝓞 F) K f BinaryCubeSpace_2 (derivative BinaryCubeSpace_2) hArg2.monic, Polynomial.derivative_map]</span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a>    <i>rfl</i></span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a>  <b>have</b> hAll2 : ∀ (K : <b>Type</b>) [Field K] (f : 𝓞 F →+* K), MvPolynomial.map f (integralAdjoinRootNorm BinaryCubeSpace_2 (multivariateLamValue BinaryCubeSpace_2 α₁ β₁ hArg)) =</span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>      adjoinRootNorm (BinaryCubeSpace_2.map (MvPolynomial.map f)) (weightedDirectionalDerivative (BinaryCubeSpace_2.map (MvPolynomial.map f)) (f α₁) (f β₁) (MvPolynomial.map f hArg)) := <b>by</b></span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a>    <i>intro</i> K _ f</span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a>    <i>rw</i> [hLocal (𝓞 F) K f BinaryCubeSpace_2 _ hArg2.monic, multivariateLam_lemma]</span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a>    <i>rfl</i></span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a>  <b>have</b> hStep4 := hAll F (algebraMap (𝓞 F) F)</span>
+<span id="L357"><a href="#L357" aria-label="Line 357"></a>  <b>have</b> hStep5 := hAll2 F (algebraMap (𝓞 F) F)</span>
+<span id="L358"><a href="#L358" aria-label="Line 358"></a>  <b>have</b> hStep6 := adjoinRootNorm_lemma hArg3.form</span>
+<span id="L359"><a href="#L359" aria-label="Line 359"></a>  <b>have</b> hStep7 := adjoinRootNorm_lemma_2 hArg3.form hArg3.a1 hArg3.auxField_536 (α₁ : F) (β₁ : F)</span>
+<span id="L360"><a href="#L360" aria-label="Line 360"></a>  <i>rw</i> [hD] at hStep6</span>
+<span id="L361"><a href="#L361" aria-label="Line 361"></a>  <i>rw</i> [he] at hStep7</span>
+<span id="L362"><a href="#L362" aria-label="Line 362"></a>  <b>have</b> hLocal7 : (integralAdjoinRootNorm BinaryCubeSpace_2 (derivative BinaryCubeSpace_2)).IsHomogeneous D := isHomogeneous_lemma_6 hLocal6 (<b>by</b> <i>rw</i> [hStep4]; <i>exact</i> hStep6)</span>
+<span id="L363"><a href="#L363" aria-label="Line 363"></a>  <b>have</b> hLocal8 : (integralAdjoinRootNorm BinaryCubeSpace_2 (multivariateLamValue BinaryCubeSpace_2 α₁ β₁ hArg)).IsHomogeneous e :=</span>
+<span id="L364"><a href="#L364" aria-label="Line 364"></a>    isHomogeneous_lemma_6 hLocal6 (<b>by</b> <i>rw</i> [hStep5]; <i>exact</i> hStep7)</span>
+<span id="L365"><a href="#L365" aria-label="Line 365"></a>  <b>have</b> hLocal9 : hArg.IsHomogeneous (a - 1) := isHomogeneous_lemma_6 hLocal6 hArg3.auxField_536</span>
+<span id="L366"><a href="#L366" aria-label="Line 366"></a>  <b>have</b> hNezero_179 : (0 : ℝ) ≤ N := Nat.cast_nonneg N</span>
+<span id="L367"><a href="#L367" aria-label="Line 367"></a>  <b>have</b> hB0 : (0 : ℝ) ≤ ((a * N + N + a + 4 : ℕ) : ℝ) := Nat.cast_nonneg _</span>
+<span id="L368"><a href="#L368" aria-label="Line 368"></a>  <b>have</b> hBN : (N : ℝ) ≤ ((a * N + N + a + 4 : ℕ) : ℝ) := <b>by</b> exact_mod_cast (<b>show</b> N ≤ a * N + N + a + 4 <b>by</b> <i>omega</i>)</span>
+<span id="L369"><a href="#L369" aria-label="Line 369"></a>  set L : ℝ := 2 * Λ + ((a * N + N + a + 4 : ℕ) : ℝ) <b>with</b> hL</span>
+<span id="L370"><a href="#L370" aria-label="Line 370"></a>  <b>have</b> hNonneg2 : 0 ≤ L := <b>by</b> <i>positivity</i></span>
+<span id="L371"><a href="#L371" aria-label="Line 371"></a>  <b>have</b> hBound4 : ∀ i m, Real.log (max 1 (house (((BinaryCubeSpace_2.coeff i).coeff m : 𝓞 F) : F))) ≤ L := <b>fun</b> i m =&gt; <b>by</b></span>
+<span id="L372"><a href="#L372" aria-label="Line 372"></a>    <b>have</b> := hBound2 i m</span>
+<span id="L373"><a href="#L373" aria-label="Line 373"></a>    <i>linarith</i></span>
+<span id="L374"><a href="#L374" aria-label="Line 374"></a>  <b>have</b> hStep8 := hLocal2 a N d F hd BinaryCubeSpace_2 (derivative BinaryCubeSpace_2) L hNonneg2 hArg2</span>
+<span id="L375"><a href="#L375" aria-label="Line 375"></a>    ((Polynomial.natDegree_derivative_le BinaryCubeSpace_2).trans (<b>by</b> <i>rw</i> [hArg2.deg]; <i>omega</i>))</span>
+<span id="L376"><a href="#L376" aria-label="Line 376"></a>    (<b>fun</b> i =&gt; (derivativeCoeff_lemma_3 hArg2 i).totalDegree_le.trans</span>
+<span id="L377"><a href="#L377" aria-label="Line 377"></a>      ((Nat.sub_le _ _).trans (Nat.mul_le_mul_left a (Nat.sub_le N 1))))</span>
+<span id="L378"><a href="#L378" aria-label="Line 378"></a>    hBound4 (<b>fun</b> i m =&gt; <b>by</b> <b>have</b> := logCoeff_le hArg2 hΛ hBound2 i m; <i>linarith</i>)</span>
+<span id="L379"><a href="#L379" aria-label="Line 379"></a>  <b>have</b> hStep9 := hLocal2 a N d F hd BinaryCubeSpace_2 (multivariateLamValue BinaryCubeSpace_2 α₁ β₁ hArg) L hNonneg2 hArg2</span>
+<span id="L380"><a href="#L380" aria-label="Line 380"></a>    (Polynomial.natDegree_le_iff_coeff_eq_zero.2 <b>fun</b> i hi =&gt; lamCoeff_eq_zero hArg2 hi.le)</span>
+<span id="L381"><a href="#L381" aria-label="Line 381"></a>    (<b>fun</b> i =&gt; (lamCoeff_lemma hArg2 hArg3.a1 hLocal9 α₁ β₁ i).totalDegree_le.trans</span>
+<span id="L382"><a href="#L382" aria-label="Line 382"></a>      ((Nat.sub_le _ _).trans (Nat.sub_le _ _)))</span>
+<span id="L383"><a href="#L383" aria-label="Line 383"></a>    hBound4 (<b>fun</b> i m =&gt; <b>by</b> <b>have</b> := logCoeff_lemma_2 hArg2 hArg3.a1 hLocal9 hΛ hBound2 hLocal3 hLocal4 hLocal5 i m; <i>linarith</i>)</span>
+<span id="L384"><a href="#L384" aria-label="Line 384"></a>  set l : ℝ := (cr a N d : ℝ) * (1 + L) <b>with</b> hl</span>
+<span id="L385"><a href="#L385" aria-label="Line 385"></a>  <b>have</b> hNonneg3 : 0 ≤ l := <b>by</b> <i>positivity</i></span>
+<span id="L386"><a href="#L386" aria-label="Line 386"></a>  <b>have</b> hentry : ∀ P : MvPolynomial (Fin 2) (𝓞 F), ∀ n, P.IsHomogeneous n →</span>
+<span id="L387"><a href="#L387" aria-label="Line 387"></a>      (∀ m, Real.log (max 1 (house ((P.coeff m : 𝓞 F) : F))) ≤ l) →</span>
+<span id="L388"><a href="#L388" aria-label="Line 388"></a>      ∀ k, Real.log (max 1 (house (((polynomialMultivariateValue_2 P).coeff k : 𝓞 F) : F))) ≤ l := <b>by</b></span>
+<span id="L389"><a href="#L389" aria-label="Line 389"></a>    <i>intro</i> P n hP hb k</span>
+<span id="L390"><a href="#L390" aria-label="Line 390"></a>    <i>obtain</i> ⟨m, hm⟩ := exists_coeff_2 hP k</span>
+<span id="L391"><a href="#L391" aria-label="Line 391"></a>    <i>rw</i> [hm]</span>
+<span id="L392"><a href="#L392" aria-label="Line 392"></a>    <i>exact</i> hb m</span>
+<span id="L393"><a href="#L393" aria-label="Line 393"></a>  set A := coeffValue_28 e D (polynomialMultivariateValue_2 (integralAdjoinRootNorm BinaryCubeSpace_2 (derivative BinaryCubeSpace_2))) (polynomialMultivariateValue_2 (integralAdjoinRootNorm BinaryCubeSpace_2 (multivariateLamValue BinaryCubeSpace_2 α₁ β₁ hArg)))</span>
+<span id="L394"><a href="#L394" aria-label="Line 394"></a>    <b>with</b> hA</span>
+<span id="L395"><a href="#L395" aria-label="Line 395"></a>  <b>have</b> hBound5 : ∀ i j, Real.log (max 1 (house ((A i j : 𝓞 F) : F))) ≤ l := <b>by</b></span>
+<span id="L396"><a href="#L396" aria-label="Line 396"></a>    <i>intro</i> i j</span>
+<span id="L397"><a href="#L397" aria-label="Line 397"></a>    <i>induction</i> j using Fin.addCases <b>with</b></span>
+<span id="L398"><a href="#L398" aria-label="Line 398"></a>    | left j =&gt;</span>
+<span id="L399"><a href="#L399" aria-label="Line 399"></a>      <i>simp</i> only [hA, coeffValue_28, Matrix.of_apply, addCasesValue, Fin.addCases_left]</span>
+<span id="L400"><a href="#L400" aria-label="Line 400"></a>      <i>rw</i> [Polynomial.coeff_X_pow_mul']</span>
+<span id="L401"><a href="#L401" aria-label="Line 401"></a>      split_ifs</span>
+<span id="L402"><a href="#L402" aria-label="Line 402"></a>      · <i>exact</i> hentry _ _ hLocal7 hStep8 _</span>
+<span id="L403"><a href="#L403" aria-label="Line 403"></a>      · <i>rw</i> [logMax_eq_zero_3]</span>
+<span id="L404"><a href="#L404" aria-label="Line 404"></a>        <i>exact</i> hNonneg3</span>
+<span id="L405"><a href="#L405" aria-label="Line 405"></a>    | right j =&gt;</span>
+<span id="L406"><a href="#L406" aria-label="Line 406"></a>      <i>simp</i> only [hA, coeffValue_28, Matrix.of_apply, addCasesValue, Fin.addCases_right]</span>
+<span id="L407"><a href="#L407" aria-label="Line 407"></a>      <i>rw</i> [Polynomial.coeff_X_pow_mul']</span>
+<span id="L408"><a href="#L408" aria-label="Line 408"></a>      split_ifs</span>
+<span id="L409"><a href="#L409" aria-label="Line 409"></a>      · <i>exact</i> hentry _ _ hLocal8 hStep9 _</span>
+<span id="L410"><a href="#L410" aria-label="Line 410"></a>      · <i>rw</i> [logMax_eq_zero_3]</span>
+<span id="L411"><a href="#L411" aria-label="Line 411"></a>        <i>exact</i> hNonneg3</span>
+<span id="L412"><a href="#L412" aria-label="Line 412"></a>  <i>obtain</i> ⟨E₁, hPart, hPart2, hPart3⟩ := hrk d F hd (e + D) (e + D) A l hNonneg3 hBound5</span>
+<span id="L413"><a href="#L413" aria-label="Line 413"></a>  set A₀ : Matrix (Fin 1) (Fin 1) (𝓞 F) := Matrix.of <b>fun</b> _ _ =&gt; (polynomialMultivariateValue_2 (integralAdjoinRootNorm BinaryCubeSpace_2 (derivative BinaryCubeSpace_2))).coeff D</span>
+<span id="L414"><a href="#L414" aria-label="Line 414"></a>    <b>with</b> hA₀</span>
+<span id="L415"><a href="#L415" aria-label="Line 415"></a>  <i>obtain</i> ⟨E₂, hPart4, hPart5, hPart6⟩ := hrk d F hd 1 1 A₀ l hNonneg3 (<b>fun</b> _ _ =&gt; hentry _ _ hLocal7 hStep8 D)</span>
+<span id="L416"><a href="#L416" aria-label="Line 416"></a>  <i>refine</i> ⟨E₁ * E₂, mul_ne_zero hPart hPart4, ?_, ?_⟩</span>
+<span id="L417"><a href="#L417" aria-label="Line 417"></a>  ·</span>
+<span id="L418"><a href="#L418" aria-label="Line 418"></a>    <b>have</b> hw : (1 : ℝ) ≤ 1 + Λ := <b>by</b> <i>linarith</i></span>
+<span id="L419"><a href="#L419" aria-label="Line 419"></a>    <b>have</b> hEqzero_65 : (0 : ℝ) ≤ d := Nat.cast_nonneg d</span>
+<span id="L420"><a href="#L420" aria-label="Line 420"></a>    <b>have</b> hNonneg_160 : (0 : ℝ) ≤ ((e + D : ℕ) : ℝ) := Nat.cast_nonneg _</span>
+<span id="L421"><a href="#L421" aria-label="Line 421"></a>    <b>have</b> hBound6 : (0 : ℝ) ≤ (cr a N d : ℝ) := Nat.cast_nonneg _</span>
+<span id="L422"><a href="#L422" aria-label="Line 422"></a>    set C : ℝ := (cr a N d : ℝ) * (((a * N + N + a + 4 : ℕ) : ℝ) + 2) <b>with</b> hC</span>
+<span id="L423"><a href="#L423" aria-label="Line 423"></a>    <b>have</b> hNonneg4 : 0 ≤ C := <b>by</b> <i>positivity</i></span>
+<span id="L424"><a href="#L424" aria-label="Line 424"></a>    <b>have</b> hBound7 : l ≤ C * (1 + Λ) := <b>by</b></span>
+<span id="L425"><a href="#L425" aria-label="Line 425"></a>      <b>have</b> h1 : (1 : ℝ) + L ≤ (((a * N + N + a + 4 : ℕ) : ℝ) + 2) * (1 + Λ) := <b>by</b></span>
+<span id="L426"><a href="#L426" aria-label="Line 426"></a>        <i>rw</i> [hL]</span>
+<span id="L427"><a href="#L427" aria-label="Line 427"></a>        <i>nlinarith</i></span>
+<span id="L428"><a href="#L428" aria-label="Line 428"></a>      <i>calc</i> l = (cr a N d : ℝ) * (1 + L) := <i>rfl</i></span>
+<span id="L429"><a href="#L429" aria-label="Line 429"></a>        _ ≤ (cr a N d : ℝ) * ((((a * N + N + a + 4 : ℕ) : ℝ) + 2) * (1 + Λ)) :=</span>
+<span id="L430"><a href="#L430" aria-label="Line 430"></a>          mul_le_mul_of_nonneg_left h1 hBound6</span>
+<span id="L431"><a href="#L431" aria-label="Line 431"></a>        _ = C * (1 + Λ) := <b>by</b> <i>rw</i> [hC]; <i>ring</i></span>
+<span id="L432"><a href="#L432" aria-label="Line 432"></a>    <b>have</b> hBound8 : Real.log (((e + D : ℕ) : ℝ) + ((e + D : ℕ) : ℝ) + 1) ≤ (2 * ((e + D : ℕ) : ℝ) + 3) * (1 + Λ) := <b>by</b></span>
+<span id="L433"><a href="#L433" aria-label="Line 433"></a>      <b>have</b> := Real.log_le_sub_one_of_pos (<b>show</b> (0 : ℝ) &lt; ((e + D : ℕ) : ℝ) + ((e + D : ℕ) : ℝ) + 1 <b>by</b> <i>positivity</i>)</span>
+<span id="L434"><a href="#L434" aria-label="Line 434"></a>      <i>nlinarith</i></span>
+<span id="L435"><a href="#L435" aria-label="Line 435"></a>    <b>have</b> hBound9 : Real.log (((1 : ℕ) : ℝ) + ((1 : ℕ) : ℝ) + 1) ≤ (2 * ((e + D : ℕ) : ℝ) + 3) * (1 + Λ) := <b>by</b></span>
+<span id="L436"><a href="#L436" aria-label="Line 436"></a>      <b>have</b> := Real.log_le_sub_one_of_pos (<b>show</b> (0 : ℝ) &lt; ((1 : ℕ) : ℝ) + ((1 : ℕ) : ℝ) + 1 <b>by</b> <i>positivity</i>)</span>
+<span id="L437"><a href="#L437" aria-label="Line 437"></a>      push_cast at this ⊢</span>
+<span id="L438"><a href="#L438" aria-label="Line 438"></a>      <i>nlinarith</i></span>
+<span id="L439"><a href="#L439" aria-label="Line 439"></a>    <b>have</b> h1 : logAbsMaxOne E₁ ≤ (d : ℝ) * (((e + D : ℕ) : ℝ) + ((e + D : ℕ) : ℝ)) *</span>
+<span id="L440"><a href="#L440" aria-label="Line 440"></a>        ((C + (2 * ((e + D : ℕ) : ℝ) + 3)) * (1 + Λ)) :=</span>
+<span id="L441"><a href="#L441" aria-label="Line 441"></a>      hPart2.trans (mul_le_mul_of_nonneg_left (<b>by</b> <i>nlinarith</i>) (<b>by</b> <i>positivity</i>))</span>
+<span id="L442"><a href="#L442" aria-label="Line 442"></a>    <b>have</b> h2 : logAbsMaxOne E₂ ≤ (d : ℝ) * (((1 : ℕ) : ℝ) + ((1 : ℕ) : ℝ)) * ((C + (2 * ((e + D : ℕ) : ℝ) + 3)) * (1 + Λ)) :=</span>
+<span id="L443"><a href="#L443" aria-label="Line 443"></a>      hPart5.trans (mul_le_mul_of_nonneg_left (<b>by</b> <i>nlinarith</i>) (<b>by</b> <i>positivity</i>))</span>
+<span id="L444"><a href="#L444" aria-label="Line 444"></a>    <b>have</b> hG : ((mulValue_45 cr a N d : ℕ) : ℝ) = (d : ℝ) * (2 * ((e + D : ℕ) : ℝ) + 2) *</span>
+<span id="L445"><a href="#L445" aria-label="Line 445"></a>        ((cr a N d : ℝ) * (((a * N + N + a + 4 : ℕ) : ℝ) + 2) + 2 * ((e + D : ℕ) : ℝ) + 3) := <b>by</b></span>
+<span id="L446"><a href="#L446" aria-label="Line 446"></a>      <i>simp</i> only [mulValue_45, hS]</span>
+<span id="L447"><a href="#L447" aria-label="Line 447"></a>      push_cast</span>
+<span id="L448"><a href="#L448" aria-label="Line 448"></a>      <i>ring</i></span>
+<span id="L449"><a href="#L449" aria-label="Line 449"></a>    <i>calc</i> logAbsMaxOne (E₁ * E₂) ≤ logAbsMaxOne E₁ + logAbsMaxOne E₂ := NumberFieldBounds.logAbsMaxOne_le _ _</span>
+<span id="L450"><a href="#L450" aria-label="Line 450"></a>      _ ≤ _ := add_le_add h1 h2</span>
+<span id="L451"><a href="#L451" aria-label="Line 451"></a>      _ = ((mulValue_45 cr a N d : ℕ) : ℝ) * (1 + Λ) := <b>by</b></span>
+<span id="L452"><a href="#L452" aria-label="Line 452"></a>        <i>rw</i> [hG, hC]</span>
+<span id="L453"><a href="#L453" aria-label="Line 453"></a>        push_cast</span>
+<span id="L454"><a href="#L454" aria-label="Line 454"></a>        <i>ring</i></span>
+<span id="L455"><a href="#L455" aria-label="Line 455"></a>  ·</span>
+<span id="L456"><a href="#L456" aria-label="Line 456"></a>    <i>intro</i> p _ σ hArg5 _ h hArg6 hArg7</span>
+<span id="L457"><a href="#L457" aria-label="Line 457"></a>    set φp : 𝓞 F →+* FpBar p := wittReduction.comp σ <b>with</b> hDef</span>
+<span id="L458"><a href="#L458" aria-label="Line 458"></a>    <b>have</b> hNonzero : ((E₁ : ℤ) : FpBar p) ≠ 0 := <b>by</b></span>
+<span id="L459"><a href="#L459" aria-label="Line 459"></a>      <i>intro</i> h0</span>
+<span id="L460"><a href="#L460" aria-label="Line 460"></a>      <i>rw</i> [CharP.intCast_eq_zero_iff (FpBar p) p] at h0</span>
+<span id="L461"><a href="#L461" aria-label="Line 461"></a>      <i>exact</i> hArg5 (dvd_mul_of_dvd_left h0 _)</span>
+<span id="L462"><a href="#L462" aria-label="Line 462"></a>    <b>have</b> hNonzero2 : ((E₂ : ℤ) : FpBar p) ≠ 0 := <b>by</b></span>
+<span id="L463"><a href="#L463" aria-label="Line 463"></a>      <i>intro</i> h0</span>
+<span id="L464"><a href="#L464" aria-label="Line 464"></a>      <i>rw</i> [CharP.intCast_eq_zero_iff (FpBar p) p] at h0</span>
+<span id="L465"><a href="#L465" aria-label="Line 465"></a>      <i>exact</i> hArg5 (dvd_mul_of_dvd_right h0 _)</span>
+<span id="L466"><a href="#L466" aria-label="Line 466"></a>    <b>have</b> hStep10 := reduceWeightedEquation_eq σ BinaryCubeSpace_2</span>
+<span id="L467"><a href="#L467" aria-label="Line 467"></a>    <b>have</b> hLocal10 : MvPolynomial.map φp (integralAdjoinRootNorm BinaryCubeSpace_2 (derivative BinaryCubeSpace_2)) =</span>
+<span id="L468"><a href="#L468" aria-label="Line 468"></a>        adjoinRootNorm (reduceWeightedEquation σ BinaryCubeSpace_2) (derivative (reduceWeightedEquation σ BinaryCubeSpace_2)) := <b>by</b></span>
+<span id="L469"><a href="#L469" aria-label="Line 469"></a>      <i>rw</i> [hStep10]</span>
+<span id="L470"><a href="#L470" aria-label="Line 470"></a>      <i>exact</i> hAll (FpBar p) φp</span>
+<span id="L471"><a href="#L471" aria-label="Line 471"></a>    <b>have</b> hEq2 : MvPolynomial.map φp (integralAdjoinRootNorm BinaryCubeSpace_2 (multivariateLamValue BinaryCubeSpace_2 α₁ β₁ hArg)) = adjoinRootNorm (reduceWeightedEquation σ BinaryCubeSpace_2)</span>
+<span id="L472"><a href="#L472" aria-label="Line 472"></a>        (weightedDirectionalDerivative (reduceWeightedEquation σ BinaryCubeSpace_2) (wittReduction (σ α₁)) (wittReduction (σ β₁)) (hArg.map (wittReduction.comp σ))) := <b>by</b></span>
+<span id="L473"><a href="#L473" aria-label="Line 473"></a>      <i>rw</i> [hStep10]</span>
+<span id="L474"><a href="#L474" aria-label="Line 474"></a>      <i>exact</i> hAll2 (FpBar p) φp</span>
+<span id="L475"><a href="#L475" aria-label="Line 475"></a>    <i>rw</i> [← hLocal10] at hArg6</span>
+<span id="L476"><a href="#L476" aria-label="Line 476"></a>    <i>rw</i> [← hEq2] at hArg7</span>
+<span id="L477"><a href="#L477" aria-label="Line 477"></a>    <b>have</b> hStep11 := hLocal7.map φp</span>
+<span id="L478"><a href="#L478" aria-label="Line 478"></a>    <b>have</b> hStep12 := hLocal8.map φp</span>
+<span id="L479"><a href="#L479" aria-label="Line 479"></a>    <b>have</b> hNonzero3 : algebraMap (𝓞 F) F ((polynomialMultivariateValue_2 (integralAdjoinRootNorm BinaryCubeSpace_2 (derivative BinaryCubeSpace_2))).coeff D) ≠ 0 := <b>by</b></span>
+<span id="L480"><a href="#L480" aria-label="Line 480"></a>      <i>rw</i> [← Polynomial.coeff_map, multivariate_eq_7, hStep4, ← multivariateEval_eq hStep6]</span>
+<span id="L481"><a href="#L481" aria-label="Line 481"></a>      <i>exact</i> hArg4</span>
+<span id="L482"><a href="#L482" aria-label="Line 482"></a>    <b>have</b> hNonzero4 : MvPolynomial.eval ![0, 1] (MvPolynomial.map φp (integralAdjoinRootNorm BinaryCubeSpace_2 (derivative BinaryCubeSpace_2))) ≠ 0 := <b>by</b></span>
+<span id="L483"><a href="#L483" aria-label="Line 483"></a>      <i>rw</i> [multivariateEval_eq hStep11, ← multivariate_eq_7, Polynomial.coeff_map]</span>
+<span id="L484"><a href="#L484" aria-label="Line 484"></a>      <i>intro</i> h0</span>
+<span id="L485"><a href="#L485" aria-label="Line 485"></a>      <b>have</b> hr := hPart6 (FpBar p) φp hNonzero2</span>
+<span id="L486"><a href="#L486" aria-label="Line 486"></a>      <b>have</b> hz : A₀.map φp = 0 := <b>by</b></span>
+<span id="L487"><a href="#L487" aria-label="Line 487"></a>        <i>ext</i> i j</span>
+<span id="L488"><a href="#L488" aria-label="Line 488"></a>        <i>simp</i> [hA₀, h0]</span>
+<span id="L489"><a href="#L489" aria-label="Line 489"></a>      <i>rw</i> [hz, Matrix.rank_zero] at hr</span>
+<span id="L490"><a href="#L490" aria-label="Line 490"></a>      <b>have</b> hunit : IsUnit (A₀.map (algebraMap (𝓞 F) F)) := <b>by</b></span>
+<span id="L491"><a href="#L491" aria-label="Line 491"></a>        <i>rw</i> [Matrix.isUnit_iff_isUnit_det, Matrix.det_unique]</span>
+<span id="L492"><a href="#L492" aria-label="Line 492"></a>        <i>exact</i> isUnit_iff_ne_zero.2 (<b>by</b> <i>simpa</i> [hA₀] using hNonzero3)</span>
+<span id="L493"><a href="#L493" aria-label="Line 493"></a>      <i>rw</i> [Matrix.rank_of_isUnit _ hunit] at hr</span>
+<span id="L494"><a href="#L494" aria-label="Line 494"></a>      <i>simp</i> at hr</span>
+<span id="L495"><a href="#L495" aria-label="Line 495"></a>    <b>have</b> hLe_1192 := totalDegreeNatDegree_le hStep11 hNonzero4 hArg6</span>
+<span id="L496"><a href="#L496" aria-label="Line 496"></a>    <b>have</b> hNonzero5 : polynomialMultivariateValue_2 (MvPolynomial.map φp (integralAdjoinRootNorm BinaryCubeSpace_2 (derivative BinaryCubeSpace_2))) ≠ 0 := <b>by</b></span>
+<span id="L497"><a href="#L497" aria-label="Line 497"></a>      <i>intro</i> h0</span>
+<span id="L498"><a href="#L498" aria-label="Line 498"></a>      <i>apply</i> hNonzero4</span>
+<span id="L499"><a href="#L499" aria-label="Line 499"></a>      <i>rw</i> [multivariateEval_eq hStep11, h0, Polynomial.coeff_zero]</span>
+<span id="L500"><a href="#L500" aria-label="Line 500"></a>    <b>have</b> hD1 := natDegreeRank_le (e := e) ((natDegreeTotalDegree_le_2 _).trans hStep11.totalDegree_le) hNonzero5</span>
+<span id="L501"><a href="#L501" aria-label="Line 501"></a>      ((natDegreeTotalDegree_le_2 _).trans hStep12.totalDegree_le) (map_dvd polynomialMultivariateValue_2 hArg6) (map_dvd polynomialMultivariateValue_2 hArg7)</span>
+<span id="L502"><a href="#L502" aria-label="Line 502"></a>    <b>have</b> hEq3 : A.map φp = coeffValue_28 e D (polynomialMultivariateValue_2 (MvPolynomial.map φp (integralAdjoinRootNorm BinaryCubeSpace_2 (derivative BinaryCubeSpace_2))))</span>
+<span id="L503"><a href="#L503" aria-label="Line 503"></a>        (polynomialMultivariateValue_2 (MvPolynomial.map φp (integralAdjoinRootNorm BinaryCubeSpace_2 (multivariateLamValue BinaryCubeSpace_2 α₁ β₁ hArg)))) := <b>by</b></span>
+<span id="L504"><a href="#L504" aria-label="Line 504"></a>      <i>rw</i> [hA, coeffValue28_eq, multivariate_eq_7, multivariate_eq_7]</span>
+<span id="L505"><a href="#L505" aria-label="Line 505"></a>    <b>have</b> hAF : A.map (algebraMap (𝓞 F) F) = coeffValue_28 e D</span>
+<span id="L506"><a href="#L506" aria-label="Line 506"></a>        (polynomialMultivariateValue_2 (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (derivative (toFieldCoefficients BinaryCubeSpace_2))))</span>
+<span id="L507"><a href="#L507" aria-label="Line 507"></a>        (polynomialMultivariateValue_2 (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (weightedDirectionalDerivative (toFieldCoefficients BinaryCubeSpace_2) (α₁ : F) (β₁ : F) (hArg.map (algebraMap (𝓞 F) F))))) := <b>by</b></span>
+<span id="L508"><a href="#L508" aria-label="Line 508"></a>      <i>rw</i> [hA, coeffValue28_eq, multivariate_eq_7, multivariate_eq_7, hStep4, hStep5]</span>
+<span id="L509"><a href="#L509" aria-label="Line 509"></a>    <b>have</b> hcF : (polynomialMultivariateValue_2 (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (derivative (toFieldCoefficients BinaryCubeSpace_2)))).coeff D ≠ 0 := <b>by</b></span>
+<span id="L510"><a href="#L510" aria-label="Line 510"></a>      <i>rw</i> [← multivariateEval_eq hStep6]</span>
+<span id="L511"><a href="#L511" aria-label="Line 511"></a>      <i>exact</i> hArg4</span>
+<span id="L512"><a href="#L512" aria-label="Line 512"></a>    <b>have</b> hEq4 : (polynomialMultivariateValue_2 (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (derivative (toFieldCoefficients BinaryCubeSpace_2)))).natDegree = D :=</span>
+<span id="L513"><a href="#L513" aria-label="Line 513"></a>      Polynomial.natDegree_eq_of_le_of_coeff_ne_zero ((natDegreeTotalDegree_le_2 _).trans hStep6.totalDegree_le) hcF</span>
+<span id="L514"><a href="#L514" aria-label="Line 514"></a>    <b>have</b> hNonzero6 : polynomialMultivariateValue_2 (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (derivative (toFieldCoefficients BinaryCubeSpace_2))) ≠ 0 := <b>by</b></span>
+<span id="L515"><a href="#L515" aria-label="Line 515"></a>      <i>intro</i> h0</span>
+<span id="L516"><a href="#L516" aria-label="Line 516"></a>      <i>rw</i> [h0, Polynomial.coeff_zero] at hcF</span>
+<span id="L517"><a href="#L517" aria-label="Line 517"></a>      <i>exact</i> hcF <i>rfl</i></span>
+<span id="L518"><a href="#L518" aria-label="Line 518"></a>    <b>have</b> hGcdNatDegree_le := gcdNatDegree_le (e := e) hEq4 hNonzero6 ((natDegreeTotalDegree_le_2 _).trans hStep7.totalDegree_le)</span>
+<span id="L519"><a href="#L519" aria-label="Line 519"></a>    <b>have</b> hC := gcdNatDegree_lt hStep6 hStep7 hArg3.R hNonzero6</span>
+<span id="L520"><a href="#L520" aria-label="Line 520"></a>    <b>have</b> hrank := hPart3 (FpBar p) φp hNonzero</span>
+<span id="L521"><a href="#L521" aria-label="Line 521"></a>    <i>rw</i> [hEq3, hAF] at hrank</span>
+<span id="L522"><a href="#L522" aria-label="Line 522"></a>    <i>omega</i></span>
+<span id="L523"><a href="#L523" aria-label="Line 523"></a></span>
+<span id="L524"><a href="#L524" aria-label="Line 524"></a><b>end</b> Main</span>
+<span id="L525"><a href="#L525" aria-label="Line 525"></a></span>
+<span id="L526"><a href="#L526" aria-label="Line 526"></a><b>end</b> Arithmetic.D</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

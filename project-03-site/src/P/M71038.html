@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M71038 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>93 lines</span></div>
+<h1>P.M71038</h1>
+<div class="lean-file"><details class="lean-outline"><summary>6 declarations</summary><ul><li><a href="#L9"><span>9</span>SymmLaws.succValueBound_holds</a></li><li><a href="#L22"><span>22</span>SymmLaws.isSymmPosDefCondition_holds</a></li><li><a href="#L24"><span>24</span>SymmLaws.succValue_le</a></li><li><a href="#L44"><span>44</span>SymmLaws.factorial_le_5</a></li><li><a href="#L59"><span>59</span>isClosed_lemma_7</a></li><li><a href="#L75"><span>75</span>isCompact_le</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M84876.html" title="Open imported module">P.M84876</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>namespace</b> ThetaUniformization</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> PeriodLattices.K Matrix Complex</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>variable</b> {g : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>theorem</b> <a href="../../graph/index.html#61693" title="Show dependencies">SymmLaws.succValueBound_holds</a> (h : SymmLaws Ω) : SuccValueBound (2 * (g + 1).factorial) Ω := <b>by</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>  <i>intro</i> x</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>  <b>have</b> h1 := h.hermite.form x</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  <b>have</b> h2 : ∑ i, x i ^ 2 ≤ 2 * ∑ i, (Ω.map im) i i * x i ^ 2 := <b>by</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    <i>rw</i> [Finset.mul_sum]</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    <i>refine</i> Finset.sum_le_sum <b>fun</b> i _ =&gt; ?_</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    <b>have</b> := h.quotientField_4 i</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    <i>rw</i> [map_apply]</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>nlinarith</i> [sq_nonneg (x i)]</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>rw</i> [succValue]</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  push_cast</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>linarith</i></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>theorem</b> <a href="../../graph/index.html#61694" title="Show dependencies">SymmLaws.isSymmPosDefCondition_holds</a> (h : SymmLaws Ω) : IsSymmPosDefCondition Ω := h.succValueBound_holds.isSymmPosDefCondition_holds h.symm</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>theorem</b> <a href="../../graph/index.html#61695" title="Show dependencies">SymmLaws.succValue_le</a> (h : SymmLaws Ω) {v : Fin g → ℝ} {r : ℝ} (hGiven : ∀ i, |v i| ≤ r) :</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    succValue Ω v ≤ g ^ 2 * r ^ 2 * sumSum Ω := <b>by</b></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> h1 : ∀ i j, v i * ((Ω i j).im * v j) ≤ g * r ^ 2 * (Ω j j).im := <b>fun</b> i j =&gt; <b>by</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <b>have</b> hs : |(Ω i j).im| ≤ g * (Ω j j).im := h.hermite.size i j</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <b>have</b> hr : 0 ≤ r := (abs_nonneg _).trans (hGiven i)</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <i>calc</i> v i * ((Ω i j).im * v j) ≤ |v i| * (|(Ω i j).im| * |v j|) := <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>          <i>rw</i> [← abs_mul, ← abs_mul]; <i>exact</i> le_abs_self _</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>      _ ≤ r * (g * (Ω j j).im * r) := <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>          <b>have</b> := (abs_nonneg _).trans hs</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>          <i>gcongr</i></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>          <i>exacts</i> [hGiven i, hGiven j]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>      _ = _ := <b>by</b> <i>ring</i></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>calc</i> succValue Ω v = ∑ i, ∑ j, v i * ((Ω i j).im * v j) := <b>by</b></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>        <i>simp</i> [succValue, dotProduct, mulVec, Finset.mul_sum]</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    _ ≤ ∑ _i : Fin g, ∑ j, g * r ^ 2 * (Ω j j).im :=</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>        Finset.sum_le_sum <b>fun</b> i _ =&gt; Finset.sum_le_sum <b>fun</b> j _ =&gt; h1 i j</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    _ = _ := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>        <i>rw</i> [← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, sumSum]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>        <i>ring</i></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>theorem</b> <a href="../../graph/index.html#61696" title="Show dependencies">SymmLaws.factorial_le_5</a> (h : SymmLaws Ω) {v : Fin g → ℝ} (hGiven : ∀ i, 1 / 4 ≤ |v i|) :</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    sumSum Ω / (16 * (g + 1).factorial) ≤ succValue Ω v := <b>by</b></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <b>have</b> h1 := h.hermite.form v</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <b>have</b> h2 : sumSum Ω ≤ 16 * ∑ i, (Ω.map im) i i * v i ^ 2 := <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <i>rw</i> [Finset.mul_sum, sumSum]</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <i>refine</i> Finset.sum_le_sum <b>fun</b> i _ =&gt; ?_</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    <b>have</b> h3 := h.quotientField_4 i</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <b>have</b> h4 : (1 / 4 : ℝ) ^ 2 ≤ v i ^ 2 := <b>by</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>      <i>rw</i> [← sq_abs (v i)]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>      <i>exact</i> pow_le_pow_left₀ (<b>by</b> <i>norm_num</i>) (hGiven i) 2</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    <i>rw</i> [map_apply]</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <i>nlinarith</i></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <i>rw</i> [div_le_iff₀ (<b>by</b> <i>positivity</i>), succValue]</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>linarith</i></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a><b>theorem</b> <a href="../../graph/index.html#61697" title="Show dependencies">isClosed_lemma_7</a> (g : ℕ) : IsClosed {Ω : Matrix (Fin g) (Fin g) ℂ | SymmLaws Ω} := <b>by</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> e : {Ω : Matrix (Fin g) (Fin g) ℂ | SymmLaws Ω} = {Ω | Ωᵀ = Ω} ∩ (⋂ i, ⋂ j, {Ω | |(Ω i j).re| ≤ 1 / 2}) ∩</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      (⋂ i, {Ω | 1 / 2 ≤ (Ω i i).im}) ∩ (⋂ i, ⋂ j, {Ω | |(Ω i j).im| ≤ (g : ℝ) * (Ω j j).im}) ∩</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      ⋂ x : Fin g → ℝ, {Ω | ∑ i, (Ω i i).im * x i ^ 2 ≤</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>        (g + 1).factorial * ∑ i, x i * ∑ j, (Ω i j).im * x j} := <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>ext</i> Ω</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <i>simp</i> only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <i>exact</i> ⟨<b>fun</b> h =&gt; ⟨⟨⟨⟨h.symm, h.quotientField⟩, h.quotientField_4⟩, h.hermite.size⟩, h.hermite.form⟩,</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      <b>fun</b> h =&gt; ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩⟩</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <i>rw</i> [e]</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>refine</i> ((((isClosed_eq (<b>by</b> fun_prop) (<b>by</b> fun_prop)).inter ?_).inter ?_).inter ?_).inter ?_</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  · <i>exact</i> isClosed_iInter <b>fun</b> i =&gt; isClosed_iInter <b>fun</b> j =&gt; isClosed_le (<b>by</b> fun_prop) (<b>by</b> fun_prop)</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  · <i>exact</i> isClosed_iInter <b>fun</b> i =&gt; isClosed_le (<b>by</b> fun_prop) (<b>by</b> fun_prop)</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  · <i>exact</i> isClosed_iInter <b>fun</b> i =&gt; isClosed_iInter <b>fun</b> j =&gt; isClosed_le (<b>by</b> fun_prop) (<b>by</b> fun_prop)</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  · <i>exact</i> isClosed_iInter <b>fun</b> x =&gt; isClosed_le (<b>by</b> fun_prop) (<b>by</b> fun_prop)</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a><b>theorem</b> <a href="../../graph/index.html#61698" title="Show dependencies">isCompact_le</a> (g : ℕ) (T : ℝ) :</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    IsCompact {Ω : Matrix (Fin g) (Fin g) ℂ | SymmLaws Ω ∧ sumSum Ω ≤ T} := <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> hK : IsCompact (Set.univ.pi <b>fun</b> _ : Fin g =&gt; Set.univ.pi <b>fun</b> _ : Fin g =&gt;</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>      Metric.closedBall (0 : ℂ) (1 / 2 + g * T)) :=</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    isCompact_univ_pi <b>fun</b> _ =&gt; isCompact_univ_pi <b>fun</b> _ =&gt; isCompact_closedBall _ _</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>refine</i> IsCompact.of_isClosed_subset (s := Set.univ.pi <b>fun</b> _ : Fin g =&gt; Set.univ.pi <b>fun</b> _ : Fin g =&gt;</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    Metric.closedBall (0 : ℂ) (1 / 2 + g * T)) hK ?_ ?_</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  · <b>have</b> hc : IsClosed {Ω : Matrix (Fin g) (Fin g) ℂ | sumSum Ω ≤ T} :=</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>      isClosed_le (<b>by</b> <i>unfold</i> sumSum; fun_prop) continuous_const</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>exact</i> (isClosed_lemma_7 g).inter hc</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  · <i>rintro</i> Ω ⟨h, hT⟩ i - j -</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <b>have</b> h1 : (Ω j j).im ≤ T := (Finset.single_le_sum (f := <b>fun</b> i =&gt; (Ω i i).im)</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>      (<b>fun</b> i _ =&gt; le_trans (<b>by</b> <i>norm_num</i>) (h.quotientField_4 i)) (Finset.mem_univ j)).trans hT</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <b>have</b> hs : |(Ω i j).im| ≤ g * (Ω j j).im := h.hermite.size i j</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>rw</i> [mem_closedBall_zero_iff]</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>refine</i> (norm_le_abs_re_add_abs_im _).trans (add_le_add (h.quotientField i j) (hs.trans ?_))</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>gcongr</i></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a><b>end</b> ThetaUniformization</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

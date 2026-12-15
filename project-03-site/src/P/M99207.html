@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M99207 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>189 lines</span></div>
+<h1>P.M99207</h1>
+<div class="lean-file"><details class="lean-outline"><summary>3 declarations</summary><ul><li><a href="#L13"><span>13</span>approx</a></li><li><a href="#L98"><span>98</span>exists_primeIdealValuation_2</a></li><li><a href="#L167"><span>167</span>deriveSubringMembership_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M65371.html" title="Open imported module">P.M65371</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>namespace</b> Arithmetic.SmoothCurve</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> FunctionFieldModelsAtPrimes</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>namespace</b> deriveSubringMembership_holds</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> IsDedekindDomain IsDedekindDomain.HeightOneSpectrum WithZero</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>theorem</b> <a href="../../graph/index.html#85532" title="Show dependencies">approx</a> {K R : <b>Type</b>} [Field K] [CommRing R] [IsDedekindDomain R] [Algebra R K]</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    [IsFractionRing R K] (s : Finset (HeightOneSpectrum R)) (x : HeightOneSpectrum R → K)</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    {c : K} (hc : c ≠ 0) :</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    ∃ f : K, (∀ v ∈ s, v.valuation K (c * (f - x v)) ≤ 1) ∧</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>      ∀ v ∉ s, v.valuation K f ≤ 1 := <b>by</b></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  classical</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>obtain</i> ⟨⟨d, hd⟩, hdx⟩ :=</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    IsLocalization.exist_integer_multiples_of_finset (nonZeroDivisors R) (s.image x)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <b>have</b> hy : ∀ v ∈ s, ∃ r : R, algebraMap R K r = algebraMap R K d * x v := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    <i>intro</i> v hGiven</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <i>obtain</i> ⟨r, hr⟩ := hdx (x v) (Finset.mem_image_of_mem x hGiven)</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    <i>exact</i> ⟨r, <b>by</b> <i>rw</i> [hr, Algebra.smul_def]⟩</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  choose! y hy using hy</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> hEqzero_65 : d ≠ 0 := nonZeroDivisors.ne_zero hd</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  set D : K := algebraMap R K d <b>with</b> hD</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <b>have</b> hD0 : D ≠ 0 := <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <i>rw</i> [hD]; <i>exact</i> (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hd)</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <b>have</b> hSubmodule_14 : Ideal.span {d} ≠ 0 := <b>by</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <i>rw</i> [Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot]; <i>exact</i> hEqzero_65</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  set T : Finset (HeightOneSpectrum R) := s ∪ (Ideal.finite_factors hSubmodule_14).toFinset <b>with</b> hT</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> hM : ∀ v : HeightOneSpectrum R, ∃ k : ℕ,</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>      exp (-(k : ℤ)) &lt; v.valuation K D * (v.valuation K c)⁻¹ ∧</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>      exp (-(k : ℤ)) &lt; v.valuation K D := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>intro</i> v</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <i>apply</i> exists_exp_neg_natCast_lt_and_lt</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    · <i>exact</i> mul_ne_zero ((Valuation.ne_zero_iff _).2 hD0)</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>        (inv_ne_zero ((Valuation.ne_zero_iff _).2 hc))</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    · <i>exact</i> (Valuation.ne_zero_iff _).2 hD0</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  choose M hM using hM</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  set N : ℕ := ∑ v ∈ T, M v <b>with</b> hN</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>obtain</i> ⟨g, hg⟩ := IsDedekindDomain.exists_forall_sub_mem_ideal (s := T)</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    (<b>fun</b> v =&gt; v.asIdeal) (<b>fun</b> _ =&gt; N) (<b>fun</b> v _ =&gt; v.prime)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    (<b>fun</b> v _ w _ h e =&gt; h (HeightOneSpectrum.ext e))</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    (<b>fun</b> v =&gt; <b>if</b> v.1 ∈ s <b>then</b> y v.1 <b>else</b> 0)</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <b>have</b> hbound : ∀ v ∈ T, ∀ r : R, r ∈ v.asIdeal ^ N →</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>      v.valuation K (algebraMap R K r) ≤ exp (-((M v : ℕ) : ℤ)) := <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <i>intro</i> v hGiven r hr</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    <i>rw</i> [valuation_of_algebraMap]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <i>refine</i> le_trans ((intValuation_le_pow_iff_mem v r N).2 hr) ?_</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>rw</i> [exp_le_exp, neg_le_neg_iff, Int.ofNat_le]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>exact</i> Finset.single_le_sum (<b>fun</b> _ _ =&gt; Nat.zero_le _) hGiven</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>refine</i> ⟨algebraMap R K g / D, <b>fun</b> v hGiven =&gt; ?_, <b>fun</b> v hGiven =&gt; ?_⟩</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  · <b>have</b> hMem : v ∈ T := Finset.mem_union_left _ hGiven</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <b>have</b> hStep := hg v hMem</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    <i>simp</i> only [hGiven, ↓reduceIte] at hStep</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    <b>have</b> key : c * (algebraMap R K g / D - x v) * D = c * algebraMap R K (g - y v) := <b>by</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      <i>rw</i> [map_sub, hy v hGiven]; <i>field_simp</i></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    <b>have</b> hNonzero : v.valuation K c ≠ 0 := (Valuation.ne_zero_iff _).2 hc</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <b>have</b> hNonzero2 : v.valuation K D ≠ 0 := (Valuation.ne_zero_iff _).2 hD0</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <b>have</b> h3 : v.valuation K (c * (algebraMap R K g / D - x v)) * v.valuation K D ≤</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>        v.valuation K D := <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>      <i>rw</i> [← map_mul, key, map_mul]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>      <i>calc</i> v.valuation K c * v.valuation K (algebraMap R K (g - y v))</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>          ≤ v.valuation K c * (v.valuation K D * (v.valuation K c)⁻¹) :=</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>            <b>by</b> <i>gcongr</i>; <i>exact</i> (hbound v hMem _ hStep).trans (hM v).1.le</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>        _ = v.valuation K D := <b>by</b></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>            <i>rw</i> [mul_comm, mul_assoc, inv_mul_cancel₀ hNonzero, mul_one]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    <i>calc</i> v.valuation K (c * (algebraMap R K g / D - x v))</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>        = v.valuation K (c * (algebraMap R K g / D - x v)) * v.valuation K D *</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>            (v.valuation K D)⁻¹ := <b>by</b> <i>rw</i> [mul_assoc, mul_inv_cancel₀ hNonzero2, mul_one]</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      _ ≤ v.valuation K D * (v.valuation K D)⁻¹ := <b>by</b> <i>gcongr</i></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>      _ = 1 := mul_inv_cancel₀ hNonzero2</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  · <b>have</b> hNonzero2 : v.valuation K D ≠ 0 := (Valuation.ne_zero_iff _).2 hD0</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <b>have</b> h3 : v.valuation K (algebraMap R K g) ≤ v.valuation K D := <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>      by_cases hMem : v ∈ T</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>      · <b>have</b> hStep := hg v hMem</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>        <i>simp</i> only [hGiven, ↓reduceIte, sub_zero] at hStep</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>        <i>exact</i> (hbound v hMem g hStep).trans (hM v).2.le</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      · <b>have</b> hNotMem : d ∉ v.asIdeal := <b>by</b></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>          <i>intro</i> hNotMem</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>          <i>apply</i> hMem</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>          <i>rw</i> [hT, Finset.mem_union, Set.Finite.mem_toFinset]</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>          <i>exact</i> Or.inr (Ideal.dvd_span_singleton.2 hNotMem)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>        <i>rw</i> [hD, valuation_of_algebraMap (K := K) v d,</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>          (intValuation_eq_one_iff_mem_primeCompl v d).2 hNotMem]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>        <i>exact</i> valuation_le_one v g</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <b>have</b> key : v.valuation K (algebraMap R K g / D) * v.valuation K D =</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>        v.valuation K (algebraMap R K g) := <b>by</b></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>      <i>rw</i> [← map_mul, div_mul_cancel₀ _ hD0]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>calc</i> v.valuation K (algebraMap R K g / D)</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>        = v.valuation K (algebraMap R K g / D) * v.valuation K D *</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>            (v.valuation K D)⁻¹ := <b>by</b> <i>rw</i> [mul_assoc, mul_inv_cancel₀ hNonzero2, mul_one]</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>      _ ≤ v.valuation K D * (v.valuation K D)⁻¹ := <b>by</b> <i>rw</i> [key]; <i>gcongr</i></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      _ = 1 := mul_inv_cancel₀ hNonzero2</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a><b>theorem</b> <a href="../../graph/index.html#85533" title="Show dependencies">exists_primeIdealValuation_2</a> {K : <b>Type</b>} [Field K] {A : Subring K} [IsDedekindDomain A]</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    [IsFractionRing A K] (W : ValuationSubring K) (hW : (A : Set K) ⊆ W) (htop : W ≠ ⊤) :</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    ∃ v : HeightOneSpectrum A, W = (v.valuation K).valuationSubring := <b>by</b></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  classical</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <b>have</b> hBound : ∀ a : A, W.valuation (a : K) ≤ 1 := <b>fun</b> a =&gt;</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    (W.valuation_le_one_iff _).2 (hW a.2)</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>let</b> p : Ideal A :=</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    { carrier := {a | W.valuation (a : K) &lt; 1}</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      add_mem' := <b>fun</b> {a b} ha hb =&gt; <b>by</b></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>        <b>show</b> W.valuation ((a : K) + b) &lt; 1</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>        <i>exact</i> lt_of_le_of_lt (W.valuation.map_add _ _) (max_lt ha hb)</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>      zero_mem' := <b>by</b> <b>show</b> W.valuation ((0 : A) : K) &lt; 1; <i>simp</i></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      smul_mem' := <b>fun</b> r a ha =&gt; <b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>        <b>show</b> W.valuation ((r : K) * a) &lt; 1</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>        <i>rw</i> [map_mul]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>        <i>exact</i> lt_of_le_of_lt (mul_le_of_le_one_left' (hBound r)) ha }</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <b>have</b> hmem : ∀ a : A, a ∈ p ↔ W.valuation (a : K) &lt; 1 := <b>fun</b> a =&gt; Iff.rfl</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <b>have</b> hp : p.IsPrime := <b>by</b></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <i>refine</i> ⟨?_, ?_⟩</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    · <i>rw</i> [Ne, Ideal.eq_top_iff_one, hmem]; <i>simp</i></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    · <i>intro</i> a b hab</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>      <i>rw</i> [hmem, Subring.coe_mul, map_mul] at hab</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      <i>rw</i> [hmem, hmem]</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>      by_contra h</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      push Not at h</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>      <b>have</b> ha := le_antisymm (hBound a) h.1</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      <b>have</b> hb := le_antisymm (hBound b) h.2</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>      <i>rw</i> [ha, hb, one_mul] at hab</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      <i>exact</i> lt_irrefl _ hab</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>obtain</i> ⟨x, hx⟩ : ∃ x, x ∉ W := <b>by</b></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    by_contra h</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    push Not at h</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>exact</i> htop (top_unique <b>fun</b> y _ =&gt; h y)</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <b>have</b> hx0 : x ≠ 0 := <b>fun</b> h =&gt; hx (h ▸ W.zero_mem)</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <b>have</b> hxv : 1 &lt; W.valuation x := <b>by</b></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    <i>rw</i> [← not_le, W.valuation_le_one_iff]; <i>exact</i> hx</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <i>obtain</i> ⟨n, e, he, hContradiction⟩ := IsFractionRing.div_surjective (A := A) x⁻¹</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <b>have</b> he0 : algebraMap A K e ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors he</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <b>have</b> hn : algebraMap A K n = x⁻¹ * algebraMap A K e := <b>by</b></span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <i>rw</i> [← hContradiction, div_mul_cancel₀ _ he0]</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <b>have</b> hNezero_47 : n ≠ 0 := <b>by</b></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <i>rintro</i> <i>rfl</i></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>rw</i> [map_zero, eq_comm, mul_eq_zero] at hn</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <i>exact</i> hn.elim (inv_ne_zero hx0) he0</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> hnp : n ∈ p := <b>by</b></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>rw</i> [hmem]</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <i>change</i> W.valuation (algebraMap A K n) &lt; 1</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>rw</i> [hn, map_mul, map_inv₀]</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    <i>calc</i> (W.valuation x)⁻¹ * W.valuation (algebraMap A K e) ≤ (W.valuation x)⁻¹ :=</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>          mul_le_of_le_one_right' (hBound e)</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>      _ &lt; 1 := inv_lt_one_of_one_lt₀ hxv</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <b>have</b> hbot : p ≠ ⊥ := <b>by</b></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <i>intro</i> h</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>rw</i> [h, Ideal.mem_bot] at hnp</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <i>exact</i> hNezero_47 hnp</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <b>let</b> v : HeightOneSpectrum A := ⟨p, hp, hbot⟩</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <i>refine</i> ⟨v, ?_⟩</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <b>have</b> hsub : v.valuationSubringAtPrime K ≤ W := <b>by</b></span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <i>rintro</i> y ⟨a, s, hs, <i>rfl</i>⟩</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <b>have</b> hs1 : W.valuation (s : K) = 1 := le_antisymm (hBound s) (not_lt.1 hs)</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    <i>rw</i> [← W.valuation_le_one_iff, map_mul, map_inv₀]</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <i>change</i> W.valuation (a : K) * (W.valuation (s : K))⁻¹ ≤ 1</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <i>rw</i> [hs1, inv_one, mul_one]</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>exact</i> hBound a</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  <i>rw</i> [← valuationSubringAtPrime_eq_valuationSubring]</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <i>exact</i> (ValuationSubring.eq_of_le_of_ne_top _ hsub htop).symm</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a></span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a><b>end</b> deriveSubringMembership_holds</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a></span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a><b>theorem</b> <a href="../../graph/index.html#85534" title="Show dependencies">deriveSubringMembership_holds</a> : DeriveSubringMembership := <b>by</b></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>  <i>intro</i> _ K _ A hA hK S a c hS</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  classical</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  by_cases hc : c = 0</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  · <i>exact</i> ⟨0, <b>fun</b> P _ =&gt; <b>by</b> <i>simp</i> [hc], <b>fun</b> P _ _ =&gt; P.zero_mem⟩</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <b>let</b> s : Finset (IsDedekindDomain.HeightOneSpectrum A) :=</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    S.preimage (<b>fun</b> v =&gt; (v.valuation K).valuationSubring)</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>      (IsDedekindDomain.HeightOneSpectrum.valuationSubring_valuation_injective K).injOn</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <i>obtain</i> ⟨f, h1, h2⟩ :=</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    deriveSubringMembership_holds.approx s (<b>fun</b> v =&gt; a (v.valuation K).valuationSubring) hc</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  <i>refine</i> ⟨f, <b>fun</b> P hP =&gt; ?_, <b>fun</b> P hP hPart =&gt; ?_⟩</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  · by_cases htop : P = ⊤</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    · subst htop; <i>exact</i> ValuationSubring.mem_top _</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <i>obtain</i> ⟨v, <i>rfl</i>⟩ := deriveSubringMembership_holds.exists_primeIdealValuation_2 P (hS P hP) htop</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <b>have</b> hGiven : v ∈ s := <b>by</b> <i>simp</i> only [s, Finset.mem_preimage]; <i>exact</i> hP</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>    <i>exact</i> (Valuation.mem_valuationSubring_iff _ _).2 (h1 v hGiven)</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  · by_cases htop : P = ⊤</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    · subst htop; <i>exact</i> ValuationSubring.mem_top _</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    <i>obtain</i> ⟨v, <i>rfl</i>⟩ := deriveSubringMembership_holds.exists_primeIdealValuation_2 P hPart htop</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    <b>have</b> hGiven : v ∉ s := <b>by</b> <i>simp</i> only [s, Finset.mem_preimage]; <i>exact</i> hP</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    <i>exact</i> (Valuation.mem_valuationSubring_iff _ _).2 (h2 v hGiven)</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a></span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a><b>end</b> Arithmetic.SmoothCurve</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

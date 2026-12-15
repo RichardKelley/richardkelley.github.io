@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M09663 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>136 lines</span></div>
+<h1>P.M09663</h1>
+<div class="lean-file"><details class="lean-outline"><summary>3 declarations</summary><ul><li><a href="#L11"><span>11</span>supportPolynomialSum_3</a></li><li><a href="#L16"><span>16</span>evalComp_eq_5</a></li><li><a href="#L31"><span>31</span>separatingProjectionBound_2_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M40232.html" title="Open imported module">P.M40232</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Arithmetic.AbelianHeights.ThetaHeight.FrobeniusSectionConstruction</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> MvPolynomial Arithmetic.V.QuantitativeBounds</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#8289" title="Show dependencies">supportPolynomialSum_3</a> {R σ τ : <b>Type</b>} [CommRing R] (f : MvPolynomial σ R) (p : σ → Polynomial (MvPolynomial τ R))</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    (Δ : MvPolynomial τ R) (d : ℕ) : Polynomial (MvPolynomial τ R) :=</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  ∑ a ∈ f.support, Polynomial.C (C (f.coeff a)) * (∏ i ∈ a.support, p i ^ a i) *</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    Polynomial.C Δ ^ (d - a.sum <b>fun</b> _ e =&gt; e)</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8290" title="Show dependencies">evalComp_eq_5</a> {R S σ τ : <b>Type</b>} [CommRing R] [CommRing S] (f : MvPolynomial σ R)</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    (p : σ → Polynomial (MvPolynomial τ R)) (Δ : MvPolynomial τ R) {d : ℕ} (hd : f.totalDegree ≤ d)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    (ψ : MvPolynomial τ R →+* S) (y : S) (D : Sˣ) (hD : ψ Δ = D) :</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    (supportPolynomialSum_3 f p Δ d).eval₂ ψ y = D ^ d * eval₂ (ψ.comp C) (<b>fun</b> i =&gt; (D⁻¹ : Sˣ).1 * (p i).eval₂ ψ y) f := <b>by</b></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>rw</i> [supportPolynomialSum_3, Polynomial.eval₂_finset_sum, eval₂_eq, Finset.mul_sum]</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> a ha =&gt; ?_</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <b>have</b> hk : (a.sum <b>fun</b> _ e =&gt; e) ≤ d := (le_totalDegree ha).trans hd</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>obtain</i> ⟨e, he⟩ := Nat.exists_eq_add_of_le hk</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <b>have</b> hu : ((D : S) * (D⁻¹ : Sˣ).1) ^ (a.sum <b>fun</b> _ e =&gt; e) = 1 := <b>by</b> <i>rw</i> [Units.mul_inv, one_pow]</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>simp</i> only [Polynomial.eval₂_mul, Polynomial.eval₂_finset_prod, Polynomial.eval₂_pow, Polynomial.eval₂_C, hD,</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, RingHom.coe_comp, Function.comp_apply]</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>rw</i> [he, Nat.add_sub_cancel_left, pow_add]</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>change</i> _ = _ * (_ * ((D⁻¹ : Sˣ).1 ^ (a.sum <b>fun</b> _ e =&gt; e) * _))</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  linear_combination (-(ψ (C (f.coeff a)) * (∏ i ∈ a.support, (p i).eval₂ ψ y ^ a i) * (D : S) ^ e)) * hu</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>public</b> <b>theorem</b> <a href="../../graph/index.html#8291" title="Show dependencies">separatingProjectionBound_2_holds</a> : SeparatingProjectionBound_2 := <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>intro</i> hArg ι α β γ K _ _ _ _ s ρ n w θ u v π p _ hp G hG</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  classical</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <b>let</b> cast : MvPolynomial (Fin (n + 2)) ℤ →+* MvPolynomial (Fin (n + 2)) (EntropyGeometry.PrimePowerFiltrations.FpBar p) :=</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    MvPolynomial.map (Int.castRingHom _)</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>let</b> auxValue := π.F.map cast</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <b>let</b> auxValue2 := cast π.Δ</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <b>let</b> auxMap : Option ι → Polynomial (MvPolynomial (Fin (n + 2)) (EntropyGeometry.PrimePowerFiltrations.FpBar p)) := <b>fun</b> o =&gt; (π.num o).map cast</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <b>let</b> q := supportPolynomialSum_3 G auxMap auxValue2 G.totalDegree</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <b>have</b> hNonzero : auxValue2 ≠ 0 := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    <i>intro</i> h0</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    <b>have</b> hc : ((π.Δ.coeff (Finsupp.single 0 π.Δ.totalDegree) : ℤ) : EntropyGeometry.PrimePowerFiltrations.FpBar p) = 0 := <b>by</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>      <b>have</b> := congrArg (<b>fun</b> P : MvPolynomial (Fin (n + 2)) (EntropyGeometry.PrimePowerFiltrations.FpBar p) =&gt;</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>        P.coeff (Finsupp.single 0 π.Δ.totalDegree)) h0</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>      <i>simp</i> only [auxValue2, cast, coeff_map, eq_intCast] at this</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>      <i>exact</i> this</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <b>have</b> hm := π.ne_zero.2.2.1</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <b>have</b> hmem : Finsupp.single 0 π.Δ.totalDegree ∈ π.Δ.support := mem_support_iff.mpr hm</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <b>have</b> hle : (π.Δ.coeff (Finsupp.single 0 π.Δ.totalDegree)).natAbs ≤ 2 ^ s :=</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      (Finset.single_le_sum (f := <b>fun</b> a =&gt; (π.Δ.coeff a).natAbs) (<b>fun</b> _ _ =&gt; Nat.zero_le _) hmem).trans</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>        π.size.2.2.1.2</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>rw</i> [CharP.intCast_eq_zero_iff (EntropyGeometry.PrimePowerFiltrations.FpBar p) p] at hc</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <b>have</b> := Nat.le_of_dvd (Int.natAbs_pos.mpr hm) (Int.natCast_dvd.mp hc)</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    <i>omega</i></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> hLocal : auxValue.Monic := π.monic.1.map cast</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> hsep : Polynomial.C auxValue2 ∈ Ideal.span {auxValue, auxValue.derivative} := <b>by</b></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    <b>have</b> := Ideal.mem_map_of_mem (Polynomial.mapRingHom cast) π.separable</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    <i>rw</i> [Ideal.map_span, Set.image_pair] at this</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <i>simpa</i> [auxValue, auxValue2, Polynomial.derivative_map] using this</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> hint : ∀ (S : <b>Type</b>) [Field S] (i : MvPolynomial (Fin (n + 2)) (EntropyGeometry.PrimePowerFiltrations.FpBar p) →+* S)</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      (O : ValuationSubring S) (f : MvPolynomial (Fin (n + 2)) (EntropyGeometry.PrimePowerFiltrations.FpBar p)) (y : S),</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      Function.Injective i → Prime f → f ∣ auxValue2 → (∀ a, i a ∈ O ∧ (O.valuation (i a) &lt; 1 ↔ f ∣ a)) →</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>        auxValue.eval₂ i y = 0 → q.eval₂ i y / i auxValue2 ^ G.totalDegree ∈ O := <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>intro</i> S _ i O f y hi hf hArg2 hO hArg3</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    letI : Algebra (EntropyGeometry.PrimePowerFiltrations.FpBar p) S := (i.comp C).toAlgebra</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <b>let</b> t : Fin (n + 2) → S := <b>fun</b> j =&gt; i (X j)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <b>have</b> hk : (aeval t : MvPolynomial (Fin (n + 2)) (EntropyGeometry.PrimePowerFiltrations.FpBar p) →ₐ[EntropyGeometry.PrimePowerFiltrations.FpBar p] S).toRingHom = i := <b>by</b></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>      <i>apply</i> MvPolynomial.ringHom_ext</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>      · <i>intro</i> c; <i>simp</i> [aeval_C, RingHom.algebraMap_toAlgebra]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>      · <i>intro</i> j; <i>simp</i> [t]</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <b>have</b> integerInterpolation : (aeval t : MvPolynomial (Fin (n + 2)) ℤ →ₐ[ℤ] S).toRingHom = i.comp cast := <b>by</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      <i>apply</i> MvPolynomial.ringHom_ext</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      · <i>intro</i> c; <i>simp</i> [cast]</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>      · <i>intro</i> j; <i>simp</i> [t, cast]</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    <b>have</b> hEq : aeval t π.Δ = i auxValue2 := congrArg (<b>fun</b> φ : _ →+* S =&gt; φ π.Δ) integerInterpolation</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <b>have</b> hLocal2 : AevalInjectiveCriterion π O t y f := <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>      <i>refine</i> ⟨?_, hf, hArg2, <b>fun</b> a =&gt; ?_, ?_⟩</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>      · <i>intro</i> a b hab</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>        <i>apply</i> hi</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>        <i>simpa</i> [← hk] using hab</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      · <b>have</b> : aeval t a = i a := congrArg (<b>fun</b> φ : _ →+* S =&gt; φ a) hk</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>        <i>rw</i> [this]; <i>exact</i> hO a</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>      · <i>rw</i> [integerInterpolation, ← Polynomial.eval₂_map]; <i>exact</i> hArg3</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <b>have</b> hmem := hG S O t y f hLocal2</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <b>have</b> hD : i auxValue2 ≠ 0 := <b>fun</b> h0 =&gt; hNonzero (hi (<b>by</b> <i>rw</i> [h0, map_zero]))</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <b>have</b> hq := evalComp_eq_5 G auxMap auxValue2 le_rfl i y (Units.mk0 _ hD) <i>rfl</i></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <b>have</b> hLocal3 : aeval (aevalNumValue π t y) G =</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>        eval₂ (i.comp C) (<b>fun</b> o =&gt; ((Units.mk0 _ hD)⁻¹ : Sˣ).1 * (auxMap o).eval₂ i y) G := <b>by</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      <i>rw</i> [aeval_def]</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      <i>congr</i> 1</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>      <i>funext</i> o</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      <i>simp</i> only [aevalNumValue, Units.val_inv_eq_inv_val, Units.val_mk0, auxMap, Polynomial.eval₂_map, ← integerInterpolation, hEq]</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>rw</i> [hq, ← hLocal3, Units.val_mk0, mul_div_cancel_left₀ _ (pow_ne_zero _ hD)]</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>exact</i> hmem</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>obtain</i> ⟨P0, hP0⟩ := hArg (MvPolynomial (Fin (n + 2)) (EntropyGeometry.PrimePowerFiltrations.FpBar p)) auxValue q auxValue2 G.totalDegree hLocal hNonzero hsep</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    (<b>fun</b> S _ i O f y hi hf hArg2 hO hArg3 =&gt; hint S i O f y hi hf hArg2 hO hArg3)</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <i>refine</i> ⟨P0.eval₂ (rename (R := EntropyGeometry.PrimePowerFiltrations.FpBar p) (some : Fin (n + 2) → Option (Fin (n + 2)))).toRingHom (X none), ?_⟩</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <i>intro</i> S _ _ t y D hD hArg3</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>let</b> ψ := (aeval t : MvPolynomial (Fin (n + 2)) (EntropyGeometry.PrimePowerFiltrations.FpBar p) →ₐ[EntropyGeometry.PrimePowerFiltrations.FpBar p] S).toRingHom</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <b>have</b> integerInterpolation : (aeval t : MvPolynomial (Fin (n + 2)) ℤ →ₐ[ℤ] S).toRingHom = ψ.comp cast := <b>by</b></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <i>apply</i> MvPolynomial.ringHom_ext</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    · <i>intro</i> c; <i>simp</i> [cast, ψ]</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    · <i>intro</i> j; <i>simp</i> [cast, ψ]</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>have</b> hEq2 : ψ auxValue2 = D := <b>by</b></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>rw</i> [<b>show</b> ψ auxValue2 = (ψ.comp cast) π.Δ <b>from</b> <i>rfl</i>, ← integerInterpolation]; <i>exact</i> hD</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <b>have</b> hP : aeval (<b>fun</b> o : Option (Fin (n + 2)) =&gt; o.elim y t)</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      (P0.eval₂ (rename (R := EntropyGeometry.PrimePowerFiltrations.FpBar p) (some : Fin (n + 2) → Option (Fin (n + 2)))).toRingHom (X none)) = P0.eval₂ ψ y := <b>by</b></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <b>have</b> := Polynomial.hom_eval₂ P0 (rename (R := EntropyGeometry.PrimePowerFiltrations.FpBar p) (some : Fin (n + 2) → Option (Fin (n + 2)))).toRingHom</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>      (aeval (<b>fun</b> o : Option (Fin (n + 2)) =&gt; o.elim y t)).toRingHom (X none)</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <b>have</b> hc : (aeval (<b>fun</b> o : Option (Fin (n + 2)) =&gt; o.elim y t)).toRingHom.comp (rename (R := EntropyGeometry.PrimePowerFiltrations.FpBar p) (some : Fin (n + 2) → Option (Fin (n + 2)))).toRingHom = ψ :=</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      MvPolynomial.ringHom_ext (<b>fun</b> c =&gt; <b>by</b> <i>simp</i> [ψ]) (<b>fun</b> j =&gt; <b>by</b> <i>simp</i> [ψ])</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <b>have</b> hx : (aeval (<b>fun</b> o : Option (Fin (n + 2)) =&gt; o.elim y t)).toRingHom</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>        (X none : MvPolynomial (Option (Fin (n + 2))) (EntropyGeometry.PrimePowerFiltrations.FpBar p)) = y := <b>by</b> <i>simp</i></span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>rw</i> [hc, hx] at this</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <i>exact</i> this</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <b>have</b> hZero : auxValue.eval₂ ψ y = 0 := <b>by</b> <i>rw</i> [Polynomial.eval₂_map, ← integerInterpolation]; <i>exact</i> hArg3</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>have</b> key : ψ auxValue2 ^ G.totalDegree * P0.eval₂ ψ y = auxValue.derivative.eval₂ ψ y * q.eval₂ ψ y := <b>by</b></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <b>have</b> h1 := congrArg (<b>fun</b> P =&gt; P.eval₂ ψ y) (Polynomial.modByMonic_add_div (auxValue.derivative * q) auxValue)</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <i>simp</i> only [Polynomial.eval₂_add, Polynomial.eval₂_mul, hP0, hZero, zero_mul, add_zero, Polynomial.eval₂_pow,</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      Polynomial.eval₂_C, map_pow] at h1</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>exact</i> h1</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> hq := evalComp_eq_5 G auxMap auxValue2 le_rfl ψ y D hEq2</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <b>have</b> hEq3 : auxValue.derivative.eval₂ ψ y = π.F.derivative.eval₂ (aeval t).toRingHom y := <b>by</b></span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <i>rw</i> [Polynomial.derivative_map, Polynomial.eval₂_map, ← integerInterpolation]</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <b>have</b> hG' : eval₂ (ψ.comp C) (<b>fun</b> o =&gt; (D⁻¹ : Sˣ).1 * (auxMap o).eval₂ ψ y) G =</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      aeval (<b>fun</b> o =&gt; D⁻¹.1 * (π.num o).eval₂ (aeval t).toRingHom y) G := <b>by</b></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    <i>rw</i> [aeval_def]</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <i>congr</i> 1</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    · <i>exact</i> RingHom.ext <b>fun</b> c =&gt; aeval_C _ _</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    · <i>funext</i> o; <i>simp</i> only [auxMap, Polynomial.eval₂_map, ← integerInterpolation]</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <i>rw</i> [hP]</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <i>rw</i> [hEq2, hq, hEq3, hG'] at key</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <i>apply</i> (D.isUnit.pow G.totalDegree).mul_left_cancel</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <i>rw</i> [key]; <i>ring</i></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a><b>end</b> Arithmetic.AbelianHeights.ThetaHeight.FrobeniusSectionConstruction</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

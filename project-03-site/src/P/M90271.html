@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M90271 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>69 lines</span></div>
+<h1>P.M90271</h1>
+<div class="lean-file"><details class="lean-outline"><summary>4 declarations</summary><ul><li><a href="#L12"><span>12</span>ComplexityLeData</a></li><li><a href="#L34"><span>34</span>PolynomialSizeRulesIdentity</a></li><li><a href="#L48"><span>48</span>PolynomialSizeRulesIdentity_2</a></li><li><a href="#L60"><span>60</span>PolynomialSizeRulesImplication</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M27645.html" title="Open imported module">P.M27645</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Arithmetic.EffectiveSpecialization.AlgebraicParameters.SpecializationHeights</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> MvPolynomial Arithmetic.V Arithmetic.V.QuantitativeBounds Arithmetic.V.WittHeightTransfer Arithmetic.One</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> Arithmetic.V.ExplicitHeightBounds.PolynomialComplexityBounds (subst)</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> Fintype (card)</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>structure</b> <a href="../../graph/index.html#78285" title="Show dependencies">ComplexityLeData</a> {σ Φ ψ Ξ : <b>Type</b>} [Fintype σ] [DecidableEq σ] {s r r' : ℕ} (𝓛 : NestedEtaleSystem σ r)</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    (𝒩 : PivotSystemPresentation σ s 𝓛.s r r' Φ ψ) (δ g W D l' : ℕ) (x : σ ⊕ Fin r → ℚ) (V : Matrix σ (σ ⊕ Fin r) ℚ)</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) ℚ) (ν : Matrix (Fin r') (σ ⊕ Fin r) ℚ) (q : Φ → ℚ) (nm : Ξ → Φ) : <b>Prop</b> <b>where</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  size : 𝓛.ComplexityLe g</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  degree : ∀ i, (subst 𝓛.c (𝓛.ρ i)).totalDegree ≤ 2 ^ δ</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  point : 𝓛.IsNestedTangentFrame x V A</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  normal : ∀ b, 𝓛.IsTangentVector x (ν b)</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  names : 𝒩.name.map (<b>fun</b> o =&gt; o.elim 0 q) = logarithmicFrame 𝒩.ε x V A ν</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  named : ∀ k φ, inrValue_11 𝒩.name k = some φ → φ ∈ Set.range nm</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  jacobian : ∃ p, q (nm p) = aeval x (dependentJacobianDet <b>fun</b> i =&gt; subst 𝓛.c (𝓛.ρ i))</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  etale : ∃ p, q (nm p) = (Matrix.of <b>fun</b> i j =&gt; <b>if</b> i ∈ Finset.univ.map 𝓛.e <b>then</b> (<b>if</b> i = j <b>then</b> 1 <b>else</b> 0)</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <b>else</b> evalWithParameters 𝓛.c (x ∘ .inl) (pderiv (.inr j) (𝓛.R i))).det</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  span : ∃ p, q (nm p) = (Matrix.of <b>fun</b> i j =&gt; Sum.elim ((logarithmicFrame 𝒩.ε x V A ν).A (.inl i))</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    ((logarithmicFrame 𝒩.ε x V A ν).ν (.inl i)) (𝒩.span j)).det</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  auxField_768 : ∀ f, (𝒩.monomialSubstitution f).IsAdmissible_3 W</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  rowColValue : ∀ f, (∃ p, q (nm p) = (𝒩.monomialSubstitution f).lagrangeResolvent (logarithmicFrame 𝒩.ε x V A ν)) ∧</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    ∀ i, ∃ p, q (nm p) = (𝒩.monomialSubstitution f).leadValue (logarithmicFrame 𝒩.ε x V A ν) i</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  classes : ∀ f, (𝒩.classes.β f).1 ∈ Set.range nm ∧ ∀ i μ, 𝒩.classes.z f i = some μ → μ.1 ∈ Set.range nm</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  auxField_724 : ∀ f, RepresentsLocalRatio q (𝒩.monomialSubstitution f).real (some (𝒩.classes.β f))</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>      ((𝒩.monomialSubstitution f).localWeight (logarithmicFrame 𝒩.ε x V A ν) D W l') ∧</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    ∀ i, RepresentsLocalRatio q (𝒩.monomialSubstitution f).real (𝒩.classes.z f i) ((𝒩.monomialSubstitution f).localCoordinate (logarithmicFrame 𝒩.ε x V A ν) i)</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>def</b> <a href="../../graph/index.html#78286" title="Show dependencies">PolynomialSizeRulesIdentity</a> : <b>Prop</b> := PolynomialSizeRules → ∀ (σ Φ ψ Ξ S : <b>Type</b>) [Fintype σ] [DecidableEq σ] [CommRing S]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  (s r r' δ g W D l' : ℕ) (𝓛 : NestedEtaleSystem σ r) (𝒩 : PivotSystemPresentation σ s 𝓛.s r r' Φ ψ) (x : σ ⊕ Fin r → ℚ) V A</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  (ν : Matrix (Fin r') (σ ⊕ Fin r) ℚ) (q : Φ → ℚ) (nm : Ξ → Φ) (c : 𝓛.γ → S) (T : Fin 𝓛.s → S) (v : Φ → S),</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  ComplexityLeData 𝓛 𝒩 δ g W D l' x V A ν q nm →</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  PolynomialSizeLeAevalCondition (mulValue_22 (card σ + r) g W D l') (Sum.elim 𝓛.c (q ∘ nm)) (Sum.elim c (v ∘ nm)) → (∀ φ, IsUnit (v φ)) →</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  (∀ i, (𝒩.name.map <b>fun</b> o =&gt; o.elim 0 v).x (.inl (𝓛.e i)) = T i) →</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <b>let</b> z := 𝒩.name.map <b>fun</b> o =&gt; o.elim 0 v</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  (∀ l, IsUnit (z.x l)) ∧ (∀ i, z.x (.inl (𝓛.e i)) = T i) ∧</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    (∀ i, evalWithParameters c z.x (𝓛.ρ i) = 0 ∧ (subst c (𝓛.ρ i)).totalDegree ≤ 2 ^ δ) ∧</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    IsUnit (eval z.x (dependentJacobianDet <b>fun</b> i =&gt; subst c (𝓛.ρ i))) ∧</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    (∀ i ∉ Finset.univ.map 𝓛.e, evalWithParameters c (z.x ∘ .inl) (𝓛.R i) = 0) ∧</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    IsUnit (Matrix.of <b>fun</b> i j =&gt; <b>if</b> i ∈ Finset.univ.map 𝓛.e <b>then</b> (<b>if</b> i = j <b>then</b> 1 <b>else</b> 0)</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>      <b>else</b> evalWithParameters c (z.x ∘ .inl) (pderiv (.inr j) (𝓛.R i))).det</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a><b>def</b> <a href="../../graph/index.html#78287" title="Show dependencies">PolynomialSizeRulesIdentity_2</a> : <b>Prop</b> := PolynomialSizeRules → ∀ (σ Φ ψ Ξ S : <b>Type</b>) [Fintype σ] [DecidableEq σ] [CommRing S]</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  (s r r' δ g W D l' : ℕ) (𝓛 : NestedEtaleSystem σ r) (𝒩 : PivotSystemPresentation σ s 𝓛.s r r' Φ ψ) (x : σ ⊕ Fin r → ℚ) V A</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  (ν : Matrix (Fin r') (σ ⊕ Fin r) ℚ) (q : Φ → ℚ) (nm : Ξ → Φ) (c : 𝓛.γ → S) (v : Φ → S),</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  ComplexityLeData 𝓛 𝒩 δ g W D l' x V A ν q nm →</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  PolynomialSizeLeAevalCondition (mulValue_22 (card σ + r) g W D l') (Sum.elim 𝓛.c (q ∘ nm)) (Sum.elim c (v ∘ nm)) → (∀ φ, IsUnit (v φ)) →</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>let</b> z := 𝒩.name.map <b>fun</b> o =&gt; o.elim 0 v</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>let</b> tangent := <b>fun</b> y : σ ⊕ Fin r → S =&gt; ∀ i, ∑ l, evalWithParameters c z.x (pderiv (.inr l) (𝓛.ρ i)) * (z.x l * y l) = 0</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  (∀ a b, z.x (.inl (𝒩.ε b)) * z.V (.inl (𝒩.ε b)) a = <b>if</b> a = b <b>then</b> 1 <b>else</b> 0) ∧ (∀ a, tangent (z.V · a)) ∧</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    (∀ a, tangent (z.A · a)) ∧ (∀ a, tangent (z.ν · a)) ∧ (∀ a, ∀ i ∉ Finset.univ.map 𝓛.e,</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      ∑ l, evalWithParameters c (z.x ∘ .inl) (pderiv (.inr l) (𝓛.R i)) * (z.x (.inl l) * z.A (.inl l) a) = 0) ∧</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    IsUnit (Matrix.of <b>fun</b> i j =&gt; Sum.elim (z.A (.inl i)) (z.ν (.inl i)) (𝒩.span j)).det</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>def</b> <a href="../../graph/index.html#78288" title="Show dependencies">PolynomialSizeRulesImplication</a> : <b>Prop</b> := PolynomialSizeRules → LagrangeResolventIdentity → ∀ (σ Φ ψ Ξ S : <b>Type</b>) [Fintype σ] [DecidableEq σ] [CommRing S]</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  (s r r' δ g W D l' : ℕ) (𝓛 : NestedEtaleSystem σ r) (𝒩 : PivotSystemPresentation σ s 𝓛.s r r' Φ ψ) (x : σ ⊕ Fin r → ℚ) V A</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  (ν : Matrix (Fin r') (σ ⊕ Fin r) ℚ) (q : Φ → ℚ) (nm : Ξ → Φ) (c : 𝓛.γ → S) (v : Φ → S),</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  ComplexityLeData 𝓛 𝒩 δ g W D l' x V A ν q nm →</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  PolynomialSizeLeAevalCondition (mulValue_22 (card σ + r) g W D l') (Sum.elim 𝓛.c (q ∘ nm)) (Sum.elim c (v ∘ nm)) → (∀ φ, IsUnit (v φ)) →</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>let</b> z := 𝒩.name.map <b>fun</b> o =&gt; o.elim 0 v</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  ∀ f, (𝒩.monomialSubstitution f).IsAdmissibleCondition z W ∧ RepresentsLocalRatio v (𝒩.monomialSubstitution f).real (some (𝒩.classes.β f)) ((𝒩.monomialSubstitution f).localWeight z D W l') ∧</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    ∀ i, RepresentsLocalRatio v (𝒩.monomialSubstitution f).real (𝒩.classes.z f i) ((𝒩.monomialSubstitution f).localCoordinate z i)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a><b>end</b> Arithmetic.EffectiveSpecialization.AlgebraicParameters.SpecializationHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

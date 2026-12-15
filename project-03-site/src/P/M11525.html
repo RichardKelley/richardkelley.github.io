@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M11525 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>153 lines</span></div>
+<h1>P.M11525</h1>
+<div class="lean-file"><details class="lean-outline"><summary>6 declarations</summary><ul><li><a href="#L13"><span>13</span>differentiableAt_lemma_7</a></li><li><a href="#L34"><span>34</span>analyticOnNhd_lemma_8</a></li><li><a href="#L110"><span>110</span>normedAddCommGroup_eq</a></li><li><a href="#L129"><span>129</span>analyticOnNhd_lemma_7</a></li><li><a href="#L134"><span>134</span>analyticOnNhd_lemma</a></li><li><a href="#L139"><span>139</span>analyticOnNhd_lemma_4</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> Mathlib</span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>namespace</b> PeriodLattices.K</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> Topology</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>variable</b> {E F : <b>Type</b>} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a>  [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F] {U : Set E}</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>section</b></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> Complex Metric Set</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>theorem</b> <a href="../../graph/index.html#9724" title="Show dependencies">differentiableAt_lemma_7</a> {T : <b>Type</b>} [TopologicalSpace T] [CompactSpace T] {g : ℂ → C(T, F)} {ρ : ℝ}</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    (h0 : 0 &lt; ρ) (hc : ContinuousOn g (closedBall 0 ρ))</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    (hd : ∀ θ, DifferentiableOn ℂ (<b>fun</b> s =&gt; g s θ) (closedBall 0 ρ)) : DifferentiableAt ℂ g 0 := <b>by</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  lift ρ to NNReal using h0.le</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <b>have</b> h1 := (hasFPowerSeriesOn_cauchy_integral</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    ((hc.mono sphere_subset_closedBall).circleIntegrable h0.le) h0).analyticAt.differentiableAt</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>refine</i> h1.congr_of_eventuallyEq (Filter.eventually_of_mem (ball_mem_nhds 0 h0) <b>fun</b> w hw =&gt; ?_)</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <b>have</b> h2 : CircleIntegrable (<b>fun</b> z =&gt; (z - w)⁻¹ • g z) 0 ρ :=</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    (((continuousOn_id.sub continuousOn_const).inv₀ <b>fun</b> z hz e =&gt; <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>      <b>have</b> e' : z = w := sub_eq_zero.1 e</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>      <i>exact</i> (mem_ball.1 hw).ne (e' ▸ mem_sphere.1 hz)).smul</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>      (hc.mono sphere_subset_closedBall)).circleIntegrable h0.le</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>ext</i> θ</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> h3 := (ContinuousMap.evalCLM ℂ θ).intervalIntegral_comp_comm h2.out</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <b>have</b> h4 := (hd θ).circleIntegral_sub_inv_smul hw</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>rw</i> [ContinuousMap.smul_apply]</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>refine</i> Eq.trans ?_ (congrArg _ h3)</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>refine</i> Eq.trans ?_ (congrArg _ h4.symm)</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>rw</i> [inv_smul_smul₀ two_pi_I_ne_zero]</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>omit [FiniteDimensional ℂ E] <b>in</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>theorem</b> <a href="../../graph/index.html#9725" title="Show dependencies">analyticOnNhd_lemma_8</a> {U : Set (E × ℂ)} (hU : IsOpen U) {f : E × ℂ → F} (hc : ContinuousOn f U)</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    (hl : ∀ u ∈ U, ∀ t, DifferentiableAt ℂ (<b>fun</b> s : ℂ =&gt; f (u + s • t)) 0)</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    (ih : ∀ {V : Set E}, IsOpen V → ∀ g : E → C(Icc 0 (2 * Real.pi), F), ContinuousOn g V →</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>      (∀ u ∈ V, ∀ t, DifferentiableAt ℂ (<b>fun</b> s : ℂ =&gt; g (u + s • t)) 0) → AnalyticOnNhd ℂ g V) :</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    AnalyticOnNhd ℂ f U := <b>by</b></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>rintro</i> ⟨a, b⟩ hu</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>obtain</i> ⟨r, hHyp_3102, hr⟩ := nhds_basis_closedBall.mem_iff.1 (hU.mem_nhds hu)</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>rw</i> [← closedBall_prod_same] at hr</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>have</b> line : ∀ (u t : E × ℂ) (s : ℂ), u + s • t ∈ U →</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>      DifferentiableAt ℂ (<b>fun</b> s : ℂ =&gt; f (u + s • t)) s := <b>fun</b> u t s h =&gt; <b>by</b></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    <b>have</b> := DifferentiableAt.comp s (g := <b>fun</b> σ : ℂ =&gt; f (u + s • t + σ • t)) (f := <b>fun</b> z =&gt; z - s)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>      (<b>by</b> <i>simpa</i> using hl _ h t) (<b>by</b> fun_prop)</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <i>rwa</i> [<b>show</b> (<b>fun</b> σ : ℂ =&gt; f (u + s • t + σ • t)) ∘ (<b>fun</b> z =&gt; z - s) = <b>fun</b> z =&gt; f (u + z • t) <b>from</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>      <i>funext</i> <b>fun</b> z =&gt; <b>by</b> <i>simp</i> [sub_smul]] at this</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>have</b> hBound : (0 : ℝ) ≤ 2 * Real.pi := <b>by</b> <i>positivity</i></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <b>let</b> T := Icc 0 (2 * Real.pi)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <b>let</b> γ : C(T, ℂ) := ⟨<b>fun</b> θ =&gt; circleMap b r θ, <b>by</b> fun_prop⟩</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <b>have</b> hMem : ∀ θ, γ θ ∈ sphere b r := <b>fun</b> θ =&gt; circleMap_mem_sphere b hHyp_3102.le _</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>have</b> mem : ∀ x ∈ ball a r, ∀ θ, (x, γ θ) ∈ U := <b>fun</b> x hx θ =&gt;</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    hr ⟨ball_subset_closedBall hx, sphere_subset_closedBall (hMem θ)⟩</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>let</b> Φ : E → C(T, F) := <b>fun</b> x =&gt; ContinuousMap.mkD (<b>fun</b> θ =&gt; f (x, γ θ)) 0</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> hMem2 : ∀ x ∈ ball a r, ∀ θ, Φ x θ = f (x, γ θ) := <b>fun</b> x hx θ =&gt;</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    ContinuousMap.mkD_apply_of_continuous (hc.comp_continuous (<b>by</b> fun_prop) (mem x hx))</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> hLocal : ContinuousOn Φ (ball a r) := ContinuousMap.continuousOn_mkD_of_uncurry _ _</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    (hc.comp (f := <b>fun</b> z : E × T =&gt; (z.1, γ z.2)) (<b>by</b> fun_prop) <b>fun</b> z hz =&gt; mem _ hz.1 _)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>have</b> hStep := ih isOpen_ball Φ hLocal (<b>fun</b> x hx t =&gt; <b>by</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    <i>obtain</i> ⟨ρ, hPart, hρ⟩ := nhds_basis_closedBall.mem_iff.1 ((<b>show</b> Continuous <b>fun</b> s : ℂ =&gt; x + s • t <b>by</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      fun_prop).continuousAt (x := 0).preimage_mem_nhds (isOpen_ball.mem_nhds (<b>by</b> <i>simpa</i> using hx)))</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>refine</i> differentiableAt_lemma_7 hPart (hLocal.comp (<b>by</b> fun_prop) hρ) <b>fun</b> θ =&gt; DifferentiableOn.congr</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      (f := <b>fun</b> s : ℂ =&gt; f ((x, γ θ) + s • (t, 0))) (<b>fun</b> s hs =&gt; (line _ _ s ?_).differentiableWithinAt)</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>      <b>fun</b> s hs =&gt; ?_</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    · <i>simpa</i> using mem _ (hρ hs) θ</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    · <i>simpa</i> using hMem2 _ (hρ hs) θ) a (mem_ball_self hHyp_3102)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <b>have</b> int : ∀ φ : C(T, F), IntervalIntegrable (<b>fun</b> θ =&gt; φ (projIcc _ _ hBound θ))</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>      MeasureTheory.volume 0 (2 * Real.pi) := <b>fun</b> φ =&gt;</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    (φ.continuous.comp continuous_projIcc).intervalIntegrable _ _</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>let</b> L : C(T, F) →L[ℂ] F := LinearMap.mkContinuous</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    ⟨⟨<b>fun</b> φ =&gt; ∫ θ <b>in</b> (0 : ℝ)..2 * Real.pi, φ (projIcc _ _ hBound θ), <b>fun</b> φ ψ =&gt;</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      intervalIntegral.integral_add (int φ) (int ψ)⟩, <b>fun</b> c φ =&gt; intervalIntegral.integral_smul c _⟩</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    |2 * Real.pi - 0| <b>fun</b> φ =&gt; (intervalIntegral.norm_integral_le_of_norm_le_const</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>      <b>fun</b> θ _ =&gt; φ.norm_coe_le_norm _).trans_eq (mul_comm _ _)</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>let</b> δ : C(T, ℂ) := ⟨<b>fun</b> θ =&gt; circleMap 0 r θ * I, <b>by</b> fun_prop⟩</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> un : ∀ s ∈ ball b r, IsUnit (γ - algebraMap ℂ C(T, ℂ) s) := <b>fun</b> s hs =&gt;</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    (ContinuousMap.isUnit_iff_forall_ne_zero _).2 <b>fun</b> θ e =&gt; <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>      <b>have</b> : γ θ = s := <b>by</b> <i>simpa</i> [sub_eq_zero] using e</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>      <i>exact</i> (mem_ball.1 hs).ne (this ▸ mem_sphere.1 (hMem θ))</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> : IsBoundedSMul C(T, ℂ) C(T, F) := IsBoundedSMul.of_norm_smul_le <b>fun</b> k φ =&gt;</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    (ContinuousMap.norm_le _ (<b>by</b> <i>positivity</i>)).2 <b>fun</b> θ =&gt; (norm_smul_le (k θ) (φ θ)).trans</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>      (mul_le_mul (k.norm_coe_le_norm θ) (φ.norm_coe_le_norm θ) (norm_nonneg _) (norm_nonneg _))</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <b>have</b> : IsScalarTower ℂ C(T, ℂ) C(T, F) := ⟨<b>fun</b> c k φ =&gt; ContinuousMap.ext <b>fun</b> θ =&gt;</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    smul_assoc c (k θ) (φ θ)⟩</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> hLocal2 : AnalyticAt ℂ (<b>fun</b> z : E × ℂ =&gt; Ring.inverse (γ - algebraMap ℂ C(T, ℂ) z.2)) (a, b) :=</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    (analyticAt_inverse (un b (mem_ball_self hHyp_3102)).unit).comp_of_eq (analyticAt_const.sub</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>      (((algebraMapCLM ℂ C(T, ℂ)).analyticAt b).comp_of_eq analyticAt_snd <i>rfl</i>)) <i>rfl</i></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <b>have</b> hLocal3 : AnalyticAt ℂ (<b>fun</b> z : E × ℂ =&gt; (2 * Real.pi * I : ℂ)⁻¹ •</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      L ((δ * Ring.inverse (γ - algebraMap ℂ C(T, ℂ) z.2)) • Φ z.1)) (a, b) :=</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    analyticAt_const.smul ((L.analyticAt _).comp</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>      ((analyticAt_const.mul hLocal2).smul (hStep.comp_of_eq analyticAt_fst <i>rfl</i>)))</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>refine</i> hLocal3.congr (Filter.eventually_of_mem (prod_mem_nhds (ball_mem_nhds a hHyp_3102)</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    (ball_mem_nhds b hHyp_3102)) ?_)</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <i>rintro</i> ⟨x, s⟩ ⟨hx, hs⟩</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <b>have</b> h1 : DifferentiableOn ℂ (<b>fun</b> w =&gt; f (x, w)) (closedBall b r) := <b>fun</b> w hw =&gt; <b>by</b></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    <b>have</b> := line (x, 0) (0, 1) w (<b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>      <i>simpa</i> using hr (<b>show</b> (x, w) ∈ _ <b>from</b> ⟨ball_subset_closedBall hx, hw⟩))</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>simpa</i> using this.differentiableWithinAt</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>rw</i> [inv_smul_eq_iff₀ two_pi_I_ne_zero, ← h1.circleIntegral_sub_inv_smul hs]</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>refine</i> intervalIntegral.integral_congr <b>fun</b> θ hθ =&gt; ?_</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>rw</i> [uIcc_of_le hBound] at hθ</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <b>have</b> h2 := DFunLike.congr_fun (Ring.mul_inverse_cancel _ (un s hs)) ⟨θ, hθ⟩</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <i>simp</i> only [projIcc_of_mem hBound hθ, deriv_circleMap]</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>show</b> (δ ⟨θ, hθ⟩ * Ring.inverse (γ - algebraMap ℂ C(T, ℂ) s) ⟨θ, hθ⟩) • Φ x ⟨θ, hθ⟩ = _</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>rw</i> [hMem2 x hx, eq_inv_of_mul_eq_one_right h2, mul_smul]</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <i>simp</i> [γ, δ]</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a><b>end</b></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a><b>theorem</b> <a href="../../graph/index.html#9726" title="Show dependencies">normedAddCommGroup_eq</a> (n : ℕ) : ∀ {E F : <b>Type</b>} [NormedAddCommGroup E] [NormedSpace ℂ E]</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    [FiniteDimensional ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F] {U : Set E},</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    Module.finrank ℂ E = n → IsOpen U → ∀ f : E → F, ContinuousOn f U →</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    (∀ u ∈ U, ∀ t : E, DifferentiableAt ℂ (<b>fun</b> s : ℂ =&gt; f (u + s • t)) 0) →</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    AnalyticOnNhd ℂ f U := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <i>induction</i> n <b>with</b></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  | zero =&gt;</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <i>intro</i> E F _ _ _ _ _ _ U h _ f _ _</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <b>have</b> := Module.finrank_zero_iff.1 h</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <i>rw</i> [<b>show</b> f = <b>fun</b> _ =&gt; f 0 <b>from</b> <i>funext</i> <b>fun</b> x =&gt; congrArg f (Subsingleton.elim _ _)]</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>exact</i> analyticOnNhd_const</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  | succ n ih =&gt;</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <i>intro</i> E F _ _ _ _ _ _ U h hU f hc hl u hu</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <b>let</b> e : ((Fin n → ℂ) × ℂ) ≃L[ℂ] E := ContinuousLinearEquiv.ofFinrankEq (<b>by</b> <i>simp</i> [h])</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <b>have</b> := analyticOnNhd_lemma_8 (hU.preimage e.continuous) (f := f ∘ e)</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>      (hc.comp e.continuous.continuousOn <b>fun</b> _ h =&gt; h) (<b>fun</b> v hGiven t =&gt; <b>by</b> <i>simpa</i> using hl _ hGiven (e t))</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      (<b>fun</b> hV g =&gt; ih (<b>by</b> <i>simp</i>) hV g) (e.symm u) (<b>by</b> <i>simpa</i> using hu)</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    <i>simpa</i> [Function.comp_def] using this.comp (e.symm.analyticAt u)</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a><b>theorem</b> <a href="../../graph/index.html#9727" title="Show dependencies">analyticOnNhd_lemma_7</a> (hU : IsOpen U) {f : E → F} (hc : ContinuousOn f U)</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    (hl : ∀ u ∈ U, ∀ t : E, DifferentiableAt ℂ (<b>fun</b> s : ℂ =&gt; f (u + s • t)) 0) :</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    AnalyticOnNhd ℂ f U := <b>by</b></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <i>exact</i> normedAddCommGroup_eq _ <i>rfl</i> hU f hc hl</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a><b>theorem</b> <a href="../../graph/index.html#9728" title="Show dependencies">analyticOnNhd_lemma</a> (hU : IsOpen U) {f : E → F} (hf : DifferentiableOn ℂ f U) :</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    AnalyticOnNhd ℂ f U := <b>by</b></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <i>refine</i> analyticOnNhd_lemma_7 hU hf.continuousOn <b>fun</b> u hu t =&gt; DifferentiableAt.comp (0 : ℂ) (g := f) ?_ (<b>by</b> fun_prop)</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <i>simpa</i> using hf.differentiableAt (hU.mem_nhds hu)</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a><b>theorem</b> <a href="../../graph/index.html#9729" title="Show dependencies">analyticOnNhd_lemma_4</a> (hU : IsOpen U) {ι : <b>Type</b>} {f : ι → E → F}</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    (hf : ∀ i, DifferentiableOn ℂ (f i) U)</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    (hb : ∀ u ∈ U, ∃ b : ι → ℝ, Summable b ∧ ∀ᶠ x <b>in</b> 𝓝 u, ∀ i, ‖f i x‖ ≤ b i) :</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    AnalyticOnNhd ℂ (<b>fun</b> x =&gt; ∑' i, f i x) U := <b>by</b></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <i>intro</i> u hu</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <i>obtain</i> ⟨b, h1, h2⟩ := hb u hu</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <i>obtain</i> ⟨V, h3, h4, h5⟩ := mem_nhds_iff.1 (h2.and (hU.mem_nhds hu))</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <i>refine</i> analyticOnNhd_lemma_7 h4 (continuousOn_tsum (<b>fun</b> i =&gt; (hf i).continuousOn.mono <b>fun</b> x hx =&gt; (h3 hx).2) h1</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <b>fun</b> i x hx =&gt; (h3 hx).1 i) (<b>fun</b> v hGiven t =&gt; ?_) u h5</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  <b>have</b> hLe_1842 : IsOpen {s : ℂ | v + s • t ∈ V} := h4.preimage (<b>by</b> fun_prop)</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <i>exact</i> (Complex.differentiableOn_tsum_of_summable_norm (F := <b>fun</b> i s =&gt; f i (v + s • t)) h1</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    (<b>fun</b> i =&gt; (hf i).comp (<b>by</b> fun_prop) <b>fun</b> s hs =&gt; (h3 hs).2) hLe_1842</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <b>fun</b> i s hs =&gt; (h3 hs).1 i).differentiableAt (hLe_1842.mem_nhds (<b>by</b> <i>simpa</i> using hGiven))</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a><b>end</b> PeriodLattices.K</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

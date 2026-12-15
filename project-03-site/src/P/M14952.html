@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M14952 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>206 lines</span></div>
+<h1>P.M14952</h1>
+<div class="lean-file"><details class="lean-outline"><summary>4 declarations</summary><ul><li><a href="#L11"><span>11</span>coneNorm_le_56</a></li><li><a href="#L19"><span>19</span>variableFiltrationDist_le_2</a></li><li><a href="#L50"><span>50</span>variableFiltration_lemma_11</a></li><li><a href="#L62"><span>62</span>residueModelIsUniformBound_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M74285.html" title="Open imported module">P.M74285</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M59184.html" title="Open imported module">P.M59184</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>open</b> <b>scoped</b> NNReal BigOperators</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.E.LiftInduction</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> EntropyGeometry EntropyGeometry.PrimePowerFiltrations EntropyGeometry.PrimePowerFiltrations.RenameVariableLemmas MetricCone</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>variable</b> {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueModel p} [W.IsDense]</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12571" title="Show dependencies">coneNorm_le_56</a> {n j : ℕ} {l θ R : ℝ≥0} {t J : ℝ} (hN : ShannonEntropyLaws p n l θ R t J) (hj : j ≤ n)</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    {E : UniversalSampleSpace → ZMod (p ^ j)} (hE : IsUniform E) : coneNorm (variableFiltration W E) ≤ t := <b>by</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  <i>refine</i> (coneNormLog_le variableFiltration_implies_3 variableFiltration_implies_2 hE).trans ?_</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <b>have</b> hp : (0 : ℝ) ≤ Real.log p := Real.log_natCast_nonneg p</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <b>have</b> ht : (0 : ℝ) ≤ t := <b>by</b> <i>linarith</i> [hN.shannonEntropy.2.1]</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>rw</i> [ZMod.card, Nat.cast_pow, Real.log_pow, ← Real.sqrt_sq ht]</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>refine</i> Real.sqrt_le_sqrt ((mul_le_mul_of_nonneg_right (<b>by</b> exact_mod_cast hj) hp).trans hN.shannonEntropy.1)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12572" title="Show dependencies">variableFiltrationDist_le_2</a> {n j Q : ℕ} [NeZero Q] {l θ R : ℝ≥0} {t J : ℝ} (hN : ShannonEntropyLaws p n l θ R t J)</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    (hj : j ≤ n) (hQ : Real.log Q ≤ J) {U U' : UniversalSampleSpace → ZMod (p ^ j) × ZMod Q} (hU : IsUniform U) (hU' : IsUniform U')</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    (hpr : probability_2 (<b>fun</b> ω =&gt; U ω ≠ U' ω) ≤ J⁻¹ ^ 3) : l * dist (variableFiltration W U) (variableFiltration W U') ≤ 1 := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>obtain</i> ⟨hPart, h4, htJ⟩ := hN.shannonEntropy</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <b>have</b> hThreshold : 16 ≤ J := <b>by</b> <i>nlinarith</i></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <b>have</b> hHyp_3383 : 0 &lt; J := <b>by</b> <i>linarith</i></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <b>have</b> hNonneg : 0 ≤ J⁻¹ ^ 3 := <b>by</b> <i>positivity</i></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> hτ : J⁻¹ ^ 3 ≤ 1 / 16 := <b>by</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <b>have</b> : J⁻¹ ≤ 1 / 16 := <b>by</b> <i>rw</i> [inv_eq_one_div]; <i>exact</i> one_div_le_one_div_of_le (<b>by</b> <i>norm_num</i>) hThreshold</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <i>calc</i> J⁻¹ ^ 3 ≤ J⁻¹ := pow_le_of_le_one (<b>by</b> <i>positivity</i>) (this.trans (<b>by</b> <i>norm_num</i>)) (<b>by</b> <i>norm_num</i>)</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>      _ ≤ 1 / 16 := this</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <b>have</b> eqvIsUniformLaws_2_holds := binEntropyDist_le_2 (x := variableFiltration W) variableFiltration_implies (UniversalSampleSpaceLemmas_2.isUniformPairMatrixBound_holds_3 variableFiltration_implies_2) hU hU' hpr (<b>by</b> <i>linarith</i>)</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <b>have</b> hp : (0 : ℝ) ≤ Real.log p := Real.log_natCast_nonneg p</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <b>have</b> card : Real.log (Fintype.card (ZMod (p ^ j) × ZMod Q)) ≤ 2 * J := <b>by</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    <i>rw</i> [Fintype.card_prod, ZMod.card, ZMod.card, Nat.cast_mul, Real.log_mul (<b>by</b> exact_mod_cast pow_ne_zero j (NeZero.ne p)) (<b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>      exact_mod_cast NeZero.ne Q), Nat.cast_pow, Real.log_pow]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <i>nlinarith</i> [mul_le_mul_of_nonneg_right (<b>show</b> (j : ℝ) ≤ n <b>by</b> exact_mod_cast hj) hp]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>have</b> shannonEntropy : Real.binEntropy (J⁻¹ ^ 3) ≤ Real.binEntropy (2 * J⁻¹ ^ 3) :=</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    Real.binEntropy_strictMonoOn.monotoneOn ⟨hNonneg, <b>by</b> <i>linarith</i>⟩ ⟨<b>by</b> <i>linarith</i>, <b>by</b> <i>linarith</i>⟩ (<b>by</b> <i>linarith</i>)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <b>have</b> root : √(Real.binEntropy (J⁻¹ ^ 3) + J⁻¹ ^ 3 * Real.log (Fintype.card (ZMod (p ^ j) × ZMod Q))) ≤</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>      √(Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * J) :=</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    Real.sqrt_le_sqrt (<b>by</b> <i>nlinarith</i> [mul_le_mul_of_nonneg_left card hNonneg])</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <b>have</b> zModField_3 := hN.zModField_3</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>have</b> hl : (0 : ℝ) ≤ l := l.coe_nonneg</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>have</b> hs := Real.sqrt_nonneg (Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * J)</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>calc</i> (l : ℝ) * dist (variableFiltration W U) (variableFiltration W U') ≤ l * (4 * √(Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * J)) := <b>by</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>        <i>refine</i> mul_le_mul_of_nonneg_left (eqvIsUniformLaws_2_holds.trans ?_) hl</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>        <i>simp</i> only [NNReal.coe_one, mul_zero, zero_add, mul_one]</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>        <i>linarith</i></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    _ ≤ 1 := <b>by</b> <i>nlinarith</i></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12573" title="Show dependencies">variableFiltration_lemma_11</a> {j : ℕ} {Δ Γ : <b>Type</b>} {q : ResidueFiltration W j} (hq : EqvIsUniformLaws q) (l : ℝ≥0) {A B : UniversalSampleSpace → ZMod (p ^ j)}</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    {K : UniversalSampleSpace → Δ} {V : UniversalSampleSpace → Γ} (hAB : IsUniform (pairMatrix A B)) (hK : Indep (pairMatrix A B) K) (hV : IsDeterminedBy V K) {a : W.M.F}</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (ha : IsFixedByStabilizer K a) : (q B ⊞₂ l • variableFiltration W (<b>fun</b> ω =&gt; A ω + B ω)) ⊞₂ (a ⊞₂ l • variableFiltration W V) =</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>      (q B ⊞₂ a) ⊞₂ l • variableFiltration W (pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) V) := <b>by</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>obtain</i> ⟨hPart2, hPart3, hPart4⟩ := uniform_pair_iff.1 hAB</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>obtain</i> ⟨uS, hPart5⟩ := UniversalSampleSpaceLemmas_2.shift hPart2 hPart4 (UniversalSampleSpaceLemmas_2.isDeterminedBy_holds_3 B)</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> hK' : Indep (pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) B) K := hK.mono (<b>by</b> finishArithmetic) (UniversalSampleSpaceLemmas_2.isDeterminedBy_holds_3 K)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> hLocal : Loc V := hK.2.1.loc_lemma hV</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>rw</i> [box_comm (q B) (l • variableFiltration W _), box_comm a (l • variableFiltration W V),</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    isFixedByStabilizer_eq_2 hPart5 hK' ((conePairingBound_holds uS.1).smul l) (isFixedByStabilizer_holds_3 (isFixedByStabilizer_holds_2 uS.1) l) (hq.top_and B hPart3) (hq.eqv.isFixedByStabilizer_holds hPart3)</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>      (isFixedByStabilizer_holds_3 ((isFixedByStabilizer_holds_2 hLocal).mono hV) l) ha, ← scalarMul_eq, ← (variableFiltration_eq_zero (hK'.mono (UniversalSampleSpaceLemmas_2.determinedBy_pair_left _ _) hV)).1]</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a><b>theorem</b> <a href="../../graph/index.html#12574" title="Show dependencies">residueModelIsUniformBound_holds</a> : ResidueModelIsUniformBound := <b>by</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>intro</i> p _ _ W _ n j Q _ Δ l θ R ρ t J m d ν Z x a Y q hN hj hS hY hq hρ hLocal2 hm hH hν</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <b>have</b> integerInterpolation : Loc Z := hS.loc</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>obtain</i> ⟨E, hPart6, hPart7⟩ := exists_universalSampleSpace (ZMod (p ^ j)) integerInterpolation</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <i>obtain</i> ⟨U, hPart8, iU⟩ := exists_universalSampleSpace (ZMod (p ^ j) × ZMod (p ^ j)) (hPart6.1.pairMatrix integerInterpolation)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <i>obtain</i> ⟨A, B, <i>rfl</i>⟩ : ∃ A B : UniversalSampleSpace → ZMod (p ^ j), U = pairMatrix A B := ⟨<b>fun</b> ω =&gt; (U ω).1, <b>fun</b> ω =&gt; (U ω).2, <i>rfl</i>⟩</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <i>obtain</i> ⟨hPart2, hPart3, hPart4⟩ := uniform_pair_iff.1 hPart8</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>obtain</i> ⟨hPart9, hPart10⟩ := UniversalSampleSpaceLemmas_2.shift hPart2 hPart4 (UniversalSampleSpaceLemmas_2.isDeterminedBy_holds_3 B)</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>obtain</i> ⟨hPart11, hPart12⟩ := iU.scalarMul_eq_3 hPart7</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> hLocal3 : Indep (pairMatrix A B) Z := iU.mono (UniversalSampleSpaceLemmas_2.isDeterminedBy_holds_3 _) (UniversalSampleSpaceLemmas_2.determinedBy_pair_right E Z)</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>obtain</i> ⟨hPart13, hPart14⟩ := UniversalSampleSpaceLemmas_2.shift (f := A) hPart6 hPart12 (<b>by</b> finishArithmetic)</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <b>have</b> hLocal4 : Indep (pairMatrix A B) (pairMatrix Z <b>fun</b> ω =&gt; E ω + A ω) :=</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    (hPart14.scalarMul_eq_3 hLocal3).2.mono (UniversalSampleSpaceLemmas_2.isDeterminedBy_holds_3 _) (<b>by</b> finishArithmetic)</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>have</b> hLocal5 : Indep (pairMatrix A B) (pairMatrix Z E) := iU.mono (UniversalSampleSpaceLemmas_2.isDeterminedBy_holds_3 _) (<b>by</b> finishArithmetic)</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> hLocal6 : Indep (<b>fun</b> ω =&gt; E ω + A ω) Z := hPart14.mono (UniversalSampleSpaceLemmas_2.isDeterminedBy_holds_3 _) (UniversalSampleSpaceLemmas_2.determinedBy_pair_right _ _)</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> hLocal7 : IsUniform (pairMatrix E A) :=</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    uniform_pair_iff.2 ⟨hPart6, hPart2, (iU.mono (UniversalSampleSpaceLemmas_2.determinedBy_pair_left A B) (UniversalSampleSpaceLemmas_2.determinedBy_pair_left E Z)).symm⟩</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>have</b> hBound : (1 : ℝ) ≤ ρ := <b>by</b> exact_mod_cast hρ</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> ht : (0 : ℝ) ≤ t := <b>by</b> <i>linarith</i> [hN.shannonEntropy.2.1]</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  set auxMap := q B ⊞₂ l • variableFiltration W (<b>fun</b> ω =&gt; A ω + B ω)</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <b>have</b> fx : IsFixedByStabilizer (pairMatrix A B) auxMap :=</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    isFixedByStabilizer_holds_4 ((hq.eqv.isFixedByStabilizer_holds hPart3).mono (UniversalSampleSpaceLemmas_2.determinedBy_pair_right _ _)) (isFixedByStabilizer_holds_3 ((isFixedByStabilizer_holds_2 hPart9.1).mono (<b>by</b> finishArithmetic)) l)</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <b>have</b> hLocal8 : ConePairingBound auxMap :=</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    (projValue_eq hPart10.symm (hq.top_and B hPart3) (hq.eqv.isFixedByStabilizer_holds hPart3) (isFixedByStabilizer_holds_3 (isFixedByStabilizer_holds_2 hPart9.1) l)).2 ((conePairingBound_holds hPart9.1).smul l)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <b>have</b> hD : coneNorm auxMap ≤ 3 * ρ * l * t := <b>by</b></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <b>have</b> h₁ := hLocal2 B hPart3</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <b>have</b> h₂ := coneNorm_le_56 (W := W) hN hj hPart9</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <b>have</b> hl : (0 : ℝ) ≤ l := l.coe_nonneg</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>refine</i> (coneNorm_le_3 _ _).trans ?_</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>rw</i> [coneNorm_smul]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>nlinarith</i> [mul_le_mul_of_nonneg_left h₂ hl, mul_le_mul_of_nonneg_right hBound (mul_nonneg hl ht)]</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> hEq : universalSampleSpaceValue_2 W l q A = stabilizerProjection A auxMap := stabilizerProjection_eq_6 hq.eqv l hPart8</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <b>have</b> key : ∀ {E' : UniversalSampleSpace → ZMod (p ^ j)}, IsUniform E' → Indep E' Z → Indep (pairMatrix A B) (pairMatrix Z E') →</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>      dist (stabilizerProjection (pairMatrix A E') (auxMap ⊞₂ (a ⊞₂ l • variableFiltration W (zModValue_3 (x ∘ Z) (liftResidue E'))))) (universalSampleSpaceValue_2 W l q A ⊞₂ Y E') ≤</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>        √(6 * ρ * l * t * ν) := <b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <i>intro</i> E' u' i' h'</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <b>have</b> hLocal9 : IsDeterminedBy (zModValue_3 (x ∘ Z) (liftResidue E')) (pairMatrix Z E') := <b>by</b> finishArithmetic</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <b>have</b> hy : IsFixedByStabilizer (pairMatrix Z E') (a ⊞₂ l • variableFiltration W (zModValue_3 (x ∘ Z) (liftResidue E'))) :=</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      isFixedByStabilizer_holds_4 (hS.fix.mono (UniversalSampleSpaceLemmas_2.determinedBy_pair_left _ _)) (isFixedByStabilizer_holds_3 ((isFixedByStabilizer_holds_2 ((integerInterpolation.pairMatrix u'.1).loc_lemma hLocal9)).mono hLocal9) l)</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <b>have</b> ye : Y E' = stabilizerProjection E' (a ⊞₂ l • variableFiltration W (zModValue_3 (x ∘ Z) (liftResidue E'))) := <b>by</b></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      <i>rw</i> [hY.2 E' u' i', stabilizerProjectionValue_2, stabilizerProjection_eq (<b>fun</b> ω ω' e =&gt; <b>by</b> <i>simp</i> [liftResidue, e]) (UniversalSampleSpaceLemmas_2.isDeterminedBy_holds_9 E')]</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <b>have</b> := UniversalSampleSpaceLemmas_2.stabilizerProjection_le_6 h' (UniversalSampleSpaceLemmas_2.determinedBy_pair_left A B) (UniversalSampleSpaceLemmas_2.determinedBy_pair_right Z E') fx hy hLocal8 (D := 3 * ρ * l * t) (ν := ν)</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>      (<b>by</b> <i>rw</i> [← hEq]; <i>exact</i> hm.top_and A hPart2) hD (<b>by</b> <i>rw</i> [← ye]; <i>exact</i> hν E' u')</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>rwa</i> [← hEq, ← ye, <b>show</b> 2 * (3 * (ρ : ℝ) * l * t) * ν = 6 * ρ * l * t * ν <b>by</b> <i>ring</i>] at this</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <b>let</b> S : (ZMod (p ^ j) × ZMod (p ^ j)) × ZMod (p ^ j) → ℤ := <b>fun</b> v =&gt;</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    ((v.1.1 + v.1.2).val : ℤ) + (v.2.val : ℤ) - ((v.2 + v.1.1).val : ℤ)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <b>have</b> hBound2 : ∀ ω, |(S ((pairMatrix (pairMatrix A B) E) ω) : ℝ)| ≤ m := <b>fun</b> ω =&gt; <b>by</b></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <b>have</b> h₁ := UniversalSampleSpaceLemmas_2.liftResidue_le_2 (<b>fun</b> ω =&gt; A ω + B ω) ω</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <b>have</b> h₂ := UniversalSampleSpaceLemmas_2.liftResidue_le_2 E ω</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <b>have</b> h₃ := UniversalSampleSpaceLemmas_2.liftResidue_le_2 (<b>fun</b> ω =&gt; E ω + A ω) ω</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <b>have</b> h₄ := UniversalSampleSpaceLemmas_2.liftResidue_le_3 (<b>fun</b> ω =&gt; A ω + B ω) ω</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <b>have</b> h₅ := UniversalSampleSpaceLemmas_2.liftResidue_le_3 E ω</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <b>have</b> h₆ := UniversalSampleSpaceLemmas_2.liftResidue_le_3 (<b>fun</b> ω =&gt; E ω + A ω) ω</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <b>have</b> e : (S ((pairMatrix (pairMatrix A B) E) ω) : ℝ) = liftResidue (<b>fun</b> ω =&gt; A ω + B ω) ω + liftResidue E ω - liftResidue (<b>fun</b> ω =&gt; E ω + A ω) ω := <b>by</b></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>      <i>simp</i> [S, pairMatrix, liftResidue]</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <b>have</b> hm' := hS.size.1</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    push_cast at h₁ h₂ h₃</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <i>rw</i> [e, abs_le]</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>constructor</i> &lt;;&gt; <i>linarith</i></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <b>have</b> hrs : zModValue_2 (p ^ j) (S ∘ (pairMatrix (pairMatrix A B) E)) = B := <i>funext</i> <b>fun</b> ω =&gt; <b>by</b></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <i>simp</i> only [zModValue_2, S, Function.comp_apply]</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    push_cast [ZMod.natCast_val, ZMod.cast_id', id]</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <i>ring</i></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>obtain</i> ⟨g, ⟨hPart15, residueVariableField_2⟩, subValue_8⟩ := hH (pairMatrix (pairMatrix A B) E) S hPart11 hBound2 (<b>by</b> <i>rw</i> [hrs]; <i>exact</i> hPart3)</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <i>rw</i> [hrs] at subValue_8</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> hEq2 : ∀ {Γ' : <b>Type</b>} {V : UniversalSampleSpace → Γ'}, IsDeterminedBy V (pairMatrix (pairMatrix A B) E) → renameVariable g V = V := <b>fun</b> hV =&gt; renameVariable_eq_2 hPart15 hV</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>have</b> hEq3 : renameVariable g A = A := hEq2 (<b>by</b> finishArithmetic)</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>have</b> hEq4 : renameVariable g B = B := hEq2 (<b>by</b> finishArithmetic)</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <b>have</b> hEq5 : renameVariable g E = E := hEq2 (<b>by</b> finishArithmetic)</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <b>have</b> hLocal10 : Indep (x ∘ Z) (pairMatrix (pairMatrix A B) E) := hPart11.symm.mono (<b>fun</b> ω ω' e =&gt; <b>by</b> <i>simp</i> [e]) (UniversalSampleSpaceLemmas_2.isDeterminedBy_holds_3 _)</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <i>obtain</i> ⟨u₁, i₁⟩ := UniversalSampleSpaceLemmas_2.isUniformIndep_and (V := liftResidue <b>fun</b> ω =&gt; E ω + A ω) hS.isUniform_holds hLocal10 (<b>by</b> finishArithmetic)</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <i>obtain</i> ⟨u₃, i₃⟩ :=</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    UniversalSampleSpaceLemmas_2.isUniformIndep_and (V := <b>fun</b> ω =&gt; S ((pairMatrix (pairMatrix A B) E) ω) + liftResidue (<b>fun</b> ω =&gt; E ω + A ω) ω) hS.isUniform_holds hLocal10 (<b>by</b> finishArithmetic)</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <b>have</b> hC : IsDeterminedBy (<b>fun</b> ω =&gt; A ω + B ω) (pairMatrix (pairMatrix A B) E) := <b>by</b> finishArithmetic</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <b>have</b> hLocal11 : IsUniform (pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) (zModValue_3 (x ∘ Z) (liftResidue <b>fun</b> ω =&gt; E ω + A ω))) :=</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    uniform_pair_iff.2 ⟨hPart9, u₁, (i₁.mono (UniversalSampleSpaceLemmas_2.isDeterminedBy_holds_3 _) hC).symm⟩</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <b>have</b> hLocal12 : IsUniform (pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) (zModValue_3 (x ∘ Z) <b>fun</b> ω =&gt; S ((pairMatrix (pairMatrix A B) E) ω) + liftResidue (<b>fun</b> ω =&gt; E ω + A ω) ω)) :=</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    uniform_pair_iff.2 ⟨hPart9, u₃, (i₃.mono (UniversalSampleSpaceLemmas_2.isDeterminedBy_holds_3 _) hC).symm⟩</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>have</b> hg₁ : renameVariable g (pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) (zModValue_3 (x ∘ Z) (liftResidue <b>fun</b> ω =&gt; E ω + A ω))) =</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>      pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) (zModValue_3 (renameVariable g (x ∘ Z)) (liftResidue <b>fun</b> ω =&gt; E ω + A ω)) := <b>by</b></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <b>show</b> pairMatrix (<b>fun</b> ω =&gt; renameVariable g A ω + renameVariable g B ω) (zModValue_3 (renameVariable g (x ∘ Z)) (liftResidue <b>fun</b> ω =&gt; renameVariable g E ω + renameVariable g A ω)) = _</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>rw</i> [hEq3, hEq4, hEq5]</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <b>have</b> tailSubmodule : (l : ℝ) * dist (variableFiltration W (renameVariable g (pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) (zModValue_3 (x ∘ Z) (liftResidue <b>fun</b> ω =&gt; E ω + A ω)))))</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>      (variableFiltration W (pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) (zModValue_3 (x ∘ Z) <b>fun</b> ω =&gt; S ((pairMatrix (pairMatrix A B) E) ω) + liftResidue (<b>fun</b> ω =&gt; E ω + A ω) ω))) ≤ 1 := <b>by</b></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    <i>refine</i> variableFiltrationDist_le_2 hN hj hS.size.2.2 (hLocal11.renameVariable g) hLocal12 ?_</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <i>rw</i> [hg₁]</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>refine</i> (UniversalSampleSpaceLemmas_2.probability_le_2 <b>fun</b> ω hContradiction e =&gt; hContradiction (Prod.ext <i>rfl</i> ?_)).trans residueVariableField_2</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    <b>show</b> renameVariable g (x ∘ Z) ω + _ = (x ∘ Z) ω + _</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <i>rw</i> [e]</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>simp</i> only [zModValue_3, Function.comp_apply]</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    push_cast</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    <i>ring</i></span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>have</b> hV₃ : ∀ ω, zModValue_3 (x ∘ Z) (<b>fun</b> ω =&gt; S ((pairMatrix (pairMatrix A B) E) ω) + liftResidue (<b>fun</b> ω =&gt; E ω + A ω) ω) ω =</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>      zModValue_3 (x ∘ Z) (liftResidue E) ω + (((A ω + B ω).val : ℤ) : ZMod Q) := <b>fun</b> ω =&gt; <b>by</b></span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <i>simp</i> only [zModValue_3, S, pairMatrix, liftResidue]</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    push_cast</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    <i>ring</i></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <b>have</b> hLocal13 : variableFiltration W (pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) (zModValue_3 (x ∘ Z) <b>fun</b> ω =&gt; S ((pairMatrix (pairMatrix A B) E) ω) + liftResidue (<b>fun</b> ω =&gt; E ω + A ω) ω)) =</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      variableFiltration W (pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) (zModValue_3 (x ∘ Z) (liftResidue E))) := <b>by</b></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>refine</i> variableFiltration_eq (<b>fun</b> ω ω' e =&gt; ?_) (<b>fun</b> ω ω' e =&gt; ?_)</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    · <b>have</b> e₁ : A ω + B ω = A ω' + B ω' := congrArg Prod.fst e</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>      <b>have</b> e₂ : zModValue_3 (x ∘ Z) (liftResidue E) ω = zModValue_3 (x ∘ Z) (liftResidue E) ω' := congrArg Prod.snd e</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>      <i>exact</i> Prod.ext e₁ (<b>by</b></span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>        <b>show</b> zModValue_3 (x ∘ Z) (<b>fun</b> ω =&gt; S (pairMatrix (pairMatrix A B) E ω) + liftResidue (<b>fun</b> ω =&gt; E ω + A ω) ω) ω =</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>          zModValue_3 (x ∘ Z) (<b>fun</b> ω =&gt; S (pairMatrix (pairMatrix A B) E ω) + liftResidue (<b>fun</b> ω =&gt; E ω + A ω) ω) ω'</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>        <i>rw</i> [hV₃, hV₃, e₂, e₁])</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    · <b>have</b> e₁ : A ω + B ω = A ω' + B ω' := congrArg Prod.fst e</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>      <b>have</b> e₃ : zModValue_3 (x ∘ Z) (<b>fun</b> ω =&gt; S ((pairMatrix (pairMatrix A B) E) ω) + liftResidue (<b>fun</b> ω =&gt; E ω + A ω) ω) ω =</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>          zModValue_3 (x ∘ Z) (<b>fun</b> ω =&gt; S ((pairMatrix (pairMatrix A B) E) ω) + liftResidue (<b>fun</b> ω =&gt; E ω + A ω) ω) ω' := congrArg Prod.snd e</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>      <i>rw</i> [hV₃, hV₃, e₁] at e₃</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>      <i>exact</i> Prod.ext e₁ (add_right_cancel e₃)</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <b>have</b> hLocal14 : g • ((q B ⊞₂ a) ⊞₂ l • variableFiltration W (pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) (zModValue_3 (x ∘ Z) (liftResidue <b>fun</b> ω =&gt; E ω + A ω)))) =</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>      (q B ⊞₂ g • a) ⊞₂ l • variableFiltration W (renameVariable g (pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) (zModValue_3 (x ∘ Z) (liftResidue <b>fun</b> ω =&gt; E ω + A ω)))) := <b>by</b></span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    <i>rw</i> [scalarMul_eq_2, scalarMul_eq_2, (hq.eqv.isFixedByStabilizer_holds hPart3) g hEq4, smul_comm, variableFiltration_eq_3 g hLocal11.1]</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  <b>have</b> move : dist (g • ((q B ⊞₂ a) ⊞₂ l • variableFiltration W (pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) (zModValue_3 (x ∘ Z) (liftResidue <b>fun</b> ω =&gt; E ω + A ω)))))</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>      ((q B ⊞₂ a) ⊞₂ l • variableFiltration W (pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) (zModValue_3 (x ∘ Z) (liftResidue E)))) ≤ d + 1 := <b>by</b></span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    <i>rw</i> [hLocal14, ← hLocal13]</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    <i>refine</i> (dist_eq_2 _ _ _ _).trans (add_le_add ?_ ?_)</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    · <i>rw</i> [box_comm (q B), box_comm (q B)]</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>      <i>exact</i> subValue_8</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>    · <i>rw</i> [MetricCone.dist_smul_both]</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>      <i>exact</i> tailSubmodule</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>  <b>have</b> k₁ := key hPart13 hLocal6 hLocal4</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>  <b>have</b> k₂ := key hPart6 hPart7 hLocal5</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <i>rw</i> [variableFiltration_lemma_11 hq l hPart8 hLocal4 (<b>by</b> finishArithmetic) (hS.fix.mono (UniversalSampleSpaceLemmas_2.determinedBy_pair_left _ _)),</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    stabilizerProjection_eq (Z' := pairMatrix A E) (<b>fun</b> ω ω' e =&gt; <b>by</b></span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>      <i>simp</i> only [pairMatrix, Prod.mk.injEq] at e ⊢</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>      <i>exact</i> ⟨e.1, <b>by</b> <i>simp</i> [e.1, e.2]⟩) (<b>fun</b> ω ω' e =&gt; <b>by</b></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>      <i>simp</i> only [pairMatrix, Prod.mk.injEq] at e ⊢</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>      <i>exact</i> ⟨e.1, add_right_cancel (<b>by</b> <i>rw</i> [← e.1] at e; <i>exact</i> e.2)⟩)] at k₁</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>  <i>rw</i> [variableFiltration_lemma_11 hq l hPart8 hLocal5 (<b>by</b> finishArithmetic) (hS.fix.mono (UniversalSampleSpaceLemmas_2.determinedBy_pair_left _ _))] at k₂</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  <b>have</b> hStep := isFixedByStabilizer_holds_5 (pairMatrix A E)</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    ((q B ⊞₂ a) ⊞₂ l • variableFiltration W (pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) (zModValue_3 (x ∘ Z) (liftResidue <b>fun</b> ω =&gt; E ω + A ω)))) g (hEq2 (<b>by</b> finishArithmetic))</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  <i>rw</i> [stabilizerProjection_eq_2, hEq2 (<b>by</b> finishArithmetic)] at hStep</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  <b>have</b> mid := (stabilizerProjection_le (pairMatrix A E) _ _).trans move</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <i>rw</i> [hStep] at mid</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <i>refine</i> isUniformPairMatrixBound_holds hY.1 (eqv_lemma_3 hq.eqv l) hLocal7 ?_</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <i>rw</i> [box_comm (Y _), box_comm (Y E)]</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <i>rw</i> [dist_comm] at k₁</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>  <i>linarith</i> [dist_triangle4 (universalSampleSpaceValue_2 W l q A ⊞₂ Y <b>fun</b> ω =&gt; E ω + A ω)</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    (stabilizerProjection (pairMatrix A E) ((q B ⊞₂ a) ⊞₂ l • variableFiltration W (pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) (zModValue_3 (x ∘ Z) (liftResidue <b>fun</b> ω =&gt; E ω + A ω)))))</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    (stabilizerProjection (pairMatrix A E) ((q B ⊞₂ a) ⊞₂ l • variableFiltration W (pairMatrix (<b>fun</b> ω =&gt; A ω + B ω) (zModValue_3 (x ∘ Z) (liftResidue E)))))</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    (universalSampleSpaceValue_2 W l q A ⊞₂ Y E)]</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a></span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a><b>end</b> Arithmetic.E.LiftInduction</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

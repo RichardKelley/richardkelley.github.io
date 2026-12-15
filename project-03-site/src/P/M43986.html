@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M43986 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>172 lines</span></div>
+<h1>P.M43986</h1>
+<div class="lean-file"><details class="lean-outline"><summary>30 declarations</summary><ul><li><a href="#L18"><span>18</span>lead</a></li><li><a href="#L20"><span>20</span>leadUpdateValue</a></li><li><a href="#L23"><span>23</span>MaximalPivotOrder</a></li><li><a href="#L29"><span>29</span>LeadingMinorColumnOperation</a></li><li><a href="#L33"><span>33</span>LogarithmicFrameData</a></li><li><a href="#L39"><span>39</span>LogarithmicFrameData.map</a></li><li><a href="#L42"><span>42</span>logarithmicFrame</a></li><li><a href="#L46"><span>46</span>LocalPivotChoice</a></li><li><a href="#L58"><span>58</span>IsAdmissible_3</a></li><li><a href="#L60"><span>60</span>natAbsKindValue</a></li><li><a href="#L62"><span>62</span>forms</a></li><li><a href="#L66"><span>66</span>leadValue</a></li><li><a href="#L68"><span>68</span>lagrangeResolvent</a></li><li><a href="#L70"><span>70</span>kindSymmValue</a></li><li><a href="#L72"><span>72</span>localCoordinate</a></li><li><a href="#L88"><span>88</span>localWeight</a></li><li><a href="#L92"><span>92</span>IsAdmissibleCondition</a></li><li><a href="#L95"><span>95</span>scaledLocalRatio</a></li><li><a href="#L98"><span>98</span>LocalSystemsFromObstruction</a></li><li><a href="#L109"><span>109</span>PivotSystemPresentation</a></li><li><a href="#L116"><span>116</span>RepresentsLocalRatio</a></li><li><a href="#L120"><span>120</span>PivotSystemPresentation.EvalWithParametersNameIdentity</a></li><li><a href="#L137"><span>137</span>CommonWittValueFromPivots</a></li><li><a href="#L146"><span>146</span>PivotPresentationDichotomy</a></li><li><a href="#L161"><span>161</span>ClearRelationDenominators</a></li><li><a href="#L164"><span>164</span>LocalSystemsFromPivots</a></li><li><a href="#L165"><span>165</span>GenericValueFromAuxiliaryBounds</a></li><li><a href="#L167"><span>167</span>PivotPresentationFromModel</a></li><li><a href="#L168"><span>168</span>RelationFromLocalSystems</a></li><li><a href="#L170"><span>170</span>RationalCriterionFromFrames</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M93015.html" title="Open imported module">P.M93015</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>open</b> <b>scoped</b> BigOperators</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> Arithmetic.One</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> MvPolynomial NumberField EntropyGeometry EntropyGeometry.WittVanishing.TruncatedWittPolynomials Arithmetic.V Arithmetic.V.WittHeightTransfer Arithmetic.V.QuantitativeBounds</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> Arithmetic.V.ExplicitHeightBounds.PolynomialComplexityBounds (subst)</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> Fintype (card)</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>open</b> Arithmetic.V.WittTaylorExpansion (IsModelPoint)</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>open</b> Arithmetic.AbcDescent.Core (AlgebraicCoordinateTree)</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>section</b> LocalProofs</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>variable</b> {ι S : <b>Type</b>} [CommRing S] {n : ℕ} (M : Matrix ι (Fin n) S) (τ : Fin n → ι)</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>def</b> <a href="../../graph/index.html#37558" title="Show dependencies">lead</a> (i : Fin (n + 1)) : S := (M.submatrix (τ ∘ Fin.castLE i.is_le) (Fin.castLE i.is_le)).det</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>def</b> <a href="../../graph/index.html#37559" title="Show dependencies">leadUpdateValue</a> (i : Fin n) (l : ι) : S := lead M (Function.update τ i l) i.succ</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a><b>end</b> LocalProofs</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>def</b> <a href="../../graph/index.html#37560" title="Show dependencies">MaximalPivotOrder</a> : <b>Prop</b> := ∀ (L ι : <b>Type</b>) [Field L] (w : AbsoluteValue L ℝ) (n : ℕ) (M : Matrix ι (Fin n) L) (τ₀ : Fin n ≃ ι),</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  lead M τ₀ (Fin.last n) ≠ 0 → ∃ τ : Fin n ≃ ι, (∀ i, lead M τ i ≠ 0) ∧ ∀ i : Fin n,</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    (∀ l, w (leadUpdateValue M τ i l) ≤ w (lead M τ i.succ)) ∧ ∀ B : ℝ, (∀ l, w (M l i) ≤ B) →</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>      w (lead M τ i.succ) ≤ 2 ^ n * B * w (lead M τ i.castSucc) ∧</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>        (IsNonarchimedean w → w (lead M τ i.succ) ≤ B * w (lead M τ i.castSucc))</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>def</b> <a href="../../graph/index.html#37561" title="Show dependencies">LeadingMinorColumnOperation</a> : <b>Prop</b> := ∀ (L ι : <b>Type</b>) [Field L] (n : ℕ) (M : Matrix ι (Fin n) L) (τ : Fin n → ι) (i : Fin n),</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  lead M τ i.castSucc ≠ 0 → ∃ c : Fin n → L, c i = 1 ∧ (∀ j, i &lt; j → c j = 0) ∧</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    ∀ l, leadUpdateValue M τ i l = lead M τ i.castSucc * ∑ j, M l j * c j</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>structure</b> <a href="../../graph/index.html#37562" title="Show dependencies">LogarithmicFrameData</a> (ι : <b>Type</b>) (s s' r' : ℕ) (S : <b>Type</b>) <b>where</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  x : ι → S</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  V : ι → Fin s → S</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  A : ι → Fin s' → S</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  ν : ι → Fin r' → S</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>def</b> <a href="../../graph/index.html#37563" title="Show dependencies">LogarithmicFrameData.map</a> {ι S S' : <b>Type</b>} {s s' r' : ℕ} (f : S → S') (z : LogarithmicFrameData ι s s' r' S) : LogarithmicFrameData ι s s' r' S' :=</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  ⟨<b>fun</b> l =&gt; f (z.x l), <b>fun</b> l a =&gt; f (z.V l a), <b>fun</b> l a =&gt; f (z.A l a), <b>fun</b> l a =&gt; f (z.ν l a)⟩</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>def</b> <a href="../../graph/index.html#37564" title="Show dependencies">logarithmicFrame</a> {σ ι : <b>Type</b>} {s s' r' : ℕ} (ε : Fin s → σ) (x : ι → ℚ) (V : Matrix σ ι ℚ) (A : Matrix (Fin s') ι ℚ)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    (ν : Matrix (Fin r') ι ℚ) : LogarithmicFrameData ι s s' r' ℚ :=</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  ⟨x, <b>fun</b> l a =&gt; V (ε a) l / x l, <b>fun</b> l a =&gt; A a l / x l, <b>fun</b> l a =&gt; ν a l / x l⟩</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a><b>structure</b> <a href="../../graph/index.html#37565" title="Show dependencies">LocalPivotChoice</a> (σ : <b>Type</b>) (s s' r : ℕ) <b>where</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  kind : Fin 3</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  real : Bool</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  e : σ ⊕ Fin r → ℤ</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  i₀ : σ ⊕ Fin r</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  τ : Fin (s + r) ≃ σ ⊕ Fin r</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  B : Fin s' → σ ⊕ Fin r</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a><b>namespace</b> LocalPivotChoice</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a><b>variable</b> {σ : <b>Type</b>} [Fintype σ] [DecidableEq σ] {s s' r r' : ℕ} (κ : LocalPivotChoice σ s s' r) {S : <b>Type</b>} [CommRing S]</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  (z : LogarithmicFrameData (σ ⊕ Fin r) s s' r' S)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a><b>def</b> <a href="../../graph/index.html#37566" title="Show dependencies">IsAdmissible_3</a> (W : ℕ) : <b>Prop</b> := (∀ l, (κ.e l).natAbs ≤ W) ∧ (κ.kind = 0 → κ.e = 0) ∧ (κ.kind = 1 → κ.e κ.i₀ ≠ 0)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>def</b> <a href="../../graph/index.html#37567" title="Show dependencies">natAbsKindValue</a> (D W : ℕ) : ℕ := ![0, D + 2 * ∑ l, (κ.e l).natAbs, W + ∑ l, (κ.e l).natAbs] κ.kind</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a><b>def</b> <a href="../../graph/index.html#37568" title="Show dependencies">forms</a> : Matrix (σ ⊕ Fin r) (Fin (s + r)) S := <b>fun</b> l c =&gt;</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>let</b> col := <b>fun</b> l =&gt; Fin.append (z.V l) (<b>fun</b> j =&gt; <b>if</b> l = .inr j <b>then</b> (1 : S) <b>else</b> 0) c</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <b>if</b> κ.kind = 1 ∧ l ≠ κ.i₀ <b>then</b> κ.e κ.i₀ * col l - κ.e l * col κ.i₀ <b>else</b> col l</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a><b>def</b> <a href="../../graph/index.html#37569" title="Show dependencies">leadValue</a> (i : Fin (s + r + 1)) : S := lead (κ.forms z) κ.τ i</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a><b>def</b> <a href="../../graph/index.html#37570" title="Show dependencies">lagrangeResolvent</a> : S := (Matrix.of <b>fun</b> i j =&gt; z.A (κ.B i) j).det</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a><b>def</b> <a href="../../graph/index.html#37571" title="Show dependencies">kindSymmValue</a> (i : ℕ) : ℤ := <b>if</b> κ.kind = 1 ∧ (κ.τ.symm κ.i₀ : ℕ) &lt; i <b>then</b> 1 <b>else</b> 0</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a><b>def</b> <a href="../../graph/index.html#37572" title="Show dependencies">localCoordinate</a> : PrimeSpace (σ ⊕ Fin r) r' r → S × S × ℤ × ℤ</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  | .inl (.inl (.inl none)) =&gt; (1, 1, 1, 0)</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  | .inl (.inl (.inl (some l))) =&gt; (z.x l, 1, -κ.e l, 0)</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  | .inl (.inl (.inr l)) =&gt; (1, z.x l, κ.e l + <b>if</b> κ.kind = 2 <b>then</b> 1 <b>else</b> 0, 0)</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  | .inl (.inr (none, .inl _)) =&gt; (0, 1, 0, 0)</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  | .inl (.inr (some l, .inl a)) =&gt; ((<b>if</b> κ.kind = 1 <b>then</b> (κ.e κ.i₀ : S) <b>else</b> 1) *</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>      lead (Matrix.of <b>fun</b> l' =&gt; Fin.snoc (α := <b>fun</b> _ =&gt; S) (z.A l') (z.ν l' a))</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>        (Fin.snoc (α := <b>fun</b> _ =&gt; σ ⊕ Fin r) κ.B l) (Fin.last _), κ.lagrangeResolvent z, 0, 1)</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  | .inl (.inr (none, .inr j)) =&gt; (<b>if</b> κ.kind = 1 <b>then</b> leadUpdateValue (κ.forms z) κ.τ (j.natAdd s) κ.i₀ <b>else</b> 0,</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      κ.leadValue z (j.natAdd s).succ, 1 - κ.kindSymmValue (s + j + 1), 0)</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  | .inl (.inr (some l, .inr j)) =&gt; (<b>if</b> κ.kind = 1 ∧ l = κ.i₀ <b>then</b> 0 <b>else</b> leadUpdateValue (κ.forms z) κ.τ (j.natAdd s) l,</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>      κ.leadValue z (j.natAdd s).succ, κ.kindSymmValue (s + j) - κ.kindSymmValue (s + j + 1), 0)</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  | .inr none =&gt; (1, 1, 0, 1)</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  | .inr (some j) =&gt; (κ.leadValue z (j.natAdd s).succ, (<b>if</b> κ.real <b>then</b> 2 ^ (s + r) <b>else</b> 1) * κ.leadValue z (j.natAdd s).castSucc,</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>      κ.kindSymmValue (s + j + 1) - κ.kindSymmValue (s + j), 0)</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a><b>def</b> <a href="../../graph/index.html#37573" title="Show dependencies">localWeight</a> (D W l' : ℕ) : S × S × ℤ × ℤ :=</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  ((∏ l, z.x l) ^ D * κ.leadValue z (Fin.last _) ^ l', κ.leadValue z ⟨s, <b>by</b> <i>omega</i>⟩ ^ l',</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    l' * (κ.kindSymmValue (s + r) - κ.kindSymmValue s) - κ.natAbsKindValue D W, -(card (σ ⊕ Fin r) * (D + 1) : ℕ))</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a><b>def</b> <a href="../../graph/index.html#37574" title="Show dependencies">IsAdmissibleCondition</a> (W : ℕ) : <b>Prop</b> := κ.IsAdmissible_3 W ∧ IsUnit (κ.lagrangeResolvent z) ∧ ∀ i, IsUnit (κ.leadValue z i)</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a><b>end</b> LocalPivotChoice</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a><b>def</b> <a href="../../graph/index.html#37575" title="Show dependencies">scaledLocalRatio</a> (u : Bool × Bool → ℚˣ) (b : Bool) (y : ℚ × ℚ × ℤ × ℤ) : ℚ :=</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  y.1 / y.2.1 * (u (false, b) : ℚ) ^ y.2.2.1 * (u (true, b) : ℚ) ^ y.2.2.2</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a><b>def</b> <a href="../../graph/index.html#37576" title="Show dependencies">LocalSystemsFromObstruction</a> : <b>Prop</b> := ∀ (σ : <b>Type</b>) [Fintype σ] [DecidableEq σ] (r r' s K k D W l' : ℕ) (𝓛 : NestedEtaleSystem σ r) (ε : Fin s ≃ σ)</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  (x : σ ⊕ Fin r → ℚ) (V : Matrix σ (σ ⊕ Fin r) ℚ) (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) ℚ) (ν : Matrix (Fin r') (σ ⊕ Fin r) ℚ)</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  (J Λ : ℝ), 0 &lt; r → s + r ≤ K → 0 &lt; k → l' ≤ D → D ≤ W → 2 * k * (K * (D - l') + 4 * (K + 1) ^ 2) ≤ l' → 𝓛.IsNestedTangentFrame x V A →</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  𝓛.IsBoundedComplement x A ν Λ → (8 * (K + 1) * (W + 1) ^ 2 : ℕ) * (1 + Λ) ≤ J → ∑ l, Height.logHeight₁ (x l) ≤ K * J →</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  HasTangentVolumeObstruction x V (J / k) → <b>let</b> z := logarithmicFrame ε x V A ν</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  ∃ (u : Bool × Bool → ℚˣ) (hHyp_3056 : InfinitePlace ℚ → LocalPivotChoice σ s 𝓛.s r) (κ₁ : FinitePlace ℚ → LocalPivotChoice σ s 𝓛.s r),</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    (∀ b, AbcStatement.ht (u b : ℚ) ≤ (4 * K + 1) * J) ∧ (∀ κ ∈ Set.range hHyp_3056 ∪ Set.range κ₁, κ.IsAdmissibleCondition z W) ∧</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    (∀ (w : InfinitePlace ℚ) i, w (scaledLocalRatio u (hHyp_3056 w).real ((hHyp_3056 w).localCoordinate z i)) ≤ 1) ∧</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    (∀ (w : FinitePlace ℚ) i, w (scaledLocalRatio u (κ₁ w).real ((κ₁ w).localCoordinate z i)) ≤ 1) ∧</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    J ≤ negativeLocalLogSum (<b>fun</b> κ : LocalPivotChoice σ s 𝓛.s r =&gt; scaledLocalRatio u κ.real (κ.localWeight z D W l')) hHyp_3056 κ₁</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a><b>structure</b> <a href="../../graph/index.html#37577" title="Show dependencies">PivotSystemPresentation</a> (σ : <b>Type</b>) (s s' r r' : ℕ) (Φ ψ : <b>Type</b>) <b>where</b></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  ε : Fin s ≃ σ</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  name : LogarithmicFrameData (σ ⊕ Fin r) s s' r' (Option Φ)</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  span : σ → Fin s' ⊕ Fin r'</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  monomialSubstitution : ψ → LocalPivotChoice σ s s' r</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  classes : LocalMonomialSystems Φ (Bool × Bool) ψ (PrimeSpace (σ ⊕ Fin r) r' r)</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a><b>def</b> <a href="../../graph/index.html#37578" title="Show dependencies">RepresentsLocalRatio</a> {Φ S : <b>Type</b>} [CommRing S] (v : Φ → S) (b : Bool) (μ : Option (Φ × (Bool × Bool → ℤ))) (y : S × S × ℤ × ℤ) :</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <b>Prop</b> := μ.elim (y.1 = 0) <b>fun</b> μ =&gt;</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  y.2.1 * v μ.1 = y.1 ∧ μ.2 = Pi.single (false, b) y.2.2.1 + Pi.single (true, b) y.2.2.2</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a><b>def</b> <a href="../../graph/index.html#37579" title="Show dependencies">PivotSystemPresentation.EvalWithParametersNameIdentity</a> {σ Φ ψ S : <b>Type</b>} [Fintype σ] [DecidableEq σ] [CommRing S] {s r r' : ℕ} (𝓛 : NestedEtaleSystem σ r)</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    (𝒩 : PivotSystemPresentation σ s 𝓛.s r r' Φ ψ) (δ D W l' : ℕ) (c : 𝓛.γ → S) (T : Fin 𝓛.s → S) (v : Φ → S) : <b>Prop</b> :=</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>let</b> z := 𝒩.name.map <b>fun</b> o =&gt; o.elim 0 v</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <b>let</b> tangent := <b>fun</b> y : σ ⊕ Fin r → S =&gt; ∀ i, ∑ l, evalWithParameters c z.x (pderiv (.inr l) (𝓛.ρ i)) * (z.x l * y l) = 0</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  ((∀ l, IsUnit (z.x l)) ∧ (∀ i, z.x (.inl (𝓛.e i)) = T i) ∧</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    (∀ i, evalWithParameters c z.x (𝓛.ρ i) = 0 ∧ (subst c (𝓛.ρ i)).totalDegree ≤ 2 ^ δ) ∧</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    IsUnit (eval z.x (dependentJacobianDet <b>fun</b> i =&gt; subst c (𝓛.ρ i))) ∧</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    (∀ i ∉ Finset.univ.map 𝓛.e, evalWithParameters c (z.x ∘ .inl) (𝓛.R i) = 0) ∧</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    IsUnit (Matrix.of <b>fun</b> i j =&gt; <b>if</b> i ∈ Finset.univ.map 𝓛.e <b>then</b> (<b>if</b> i = j <b>then</b> 1 <b>else</b> 0)</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>      <b>else</b> evalWithParameters c (z.x ∘ .inl) (pderiv (.inr j) (𝓛.R i))).det) ∧</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  ((∀ a b, z.x (.inl (𝒩.ε b)) * z.V (.inl (𝒩.ε b)) a = <b>if</b> a = b <b>then</b> 1 <b>else</b> 0) ∧ (∀ a, tangent (z.V · a)) ∧</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    (∀ a, tangent (z.A · a)) ∧ (∀ a, tangent (z.ν · a)) ∧ (∀ a, ∀ i ∉ Finset.univ.map 𝓛.e,</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>      ∑ l, evalWithParameters c (z.x ∘ .inl) (pderiv (.inr l) (𝓛.R i)) * (z.x (.inl l) * z.A (.inl l) a) = 0) ∧</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    IsUnit (Matrix.of <b>fun</b> i j =&gt; Sum.elim (z.A (.inl i)) (z.ν (.inl i)) (𝒩.span j)).det) ∧</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  ∀ f, (𝒩.monomialSubstitution f).IsAdmissibleCondition z W ∧ RepresentsLocalRatio v (𝒩.monomialSubstitution f).real (some (𝒩.classes.β f)) ((𝒩.monomialSubstitution f).localWeight z D W l') ∧</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    ∀ i, RepresentsLocalRatio v (𝒩.monomialSubstitution f).real (𝒩.classes.z f i) ((𝒩.monomialSubstitution f).localCoordinate z i)</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a></span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a><b>def</b> <a href="../../graph/index.html#37580" title="Show dependencies">CommonWittValueFromPivots</a> : <b>Prop</b> := ∀ (σ γ Φ ψ : <b>Type</b>) [Fintype σ] [DecidableEq σ] (s r r' K δ l y l' : ℕ) (𝓛 : NestedEtaleSystem σ r)</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  (𝓜 : AlgebraicCoordinateTree γ 𝓛.s Φ Unit) (𝒩 : PivotSystemPresentation σ s 𝓛.s r r' Φ ψ) (j : 𝓛.γ → γ) (I : Ideal (MvPolynomial γ ℤ)),</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <b>let</b> D := l + 10 * K + 10</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>let</b> W := K * 2 ^ l * D</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  0 &lt; r → s + r ≤ K → (K + 1) * (2 * l + δ + 10 * K + 20) ≤ 2 ^ y → l' + (r - 1) * (D + 1) = r * (l - y - 4) →</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  (∀ (S : <b>Type</b>) [CommRing S] (c : γ → S) T Θ (v : Φ → S), VanishesOnIdeal I c → IsModelPoint 𝓜 c T Θ v →</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    𝒩.EvalWithParametersNameIdentity 𝓛 δ D W l' (c ∘ j) T v) →</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  ∀ (p : ℕ) [Fact p.Prime], W &lt; p → ∀ c, VanishesOnIdeal I c → CommonGenericWittValue 𝓜 𝒩.classes p (2 ^ l + 1) c (20 * K * W)</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a><b>def</b> <a href="../../graph/index.html#37581" title="Show dependencies">PivotPresentationDichotomy</a> (a : ℕ) (G : ℕ → ℕ) : <b>Prop</b> := ∀ (σ γ' : <b>Type</b>) [Fintype σ] [DecidableEq σ] [Fintype γ'] (s r r' δ g D W l' : ℕ)</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  (𝓛 : NestedEtaleSystem σ r) (ε : Fin s ≃ σ) (c' : γ' → ℚ) (x : σ ⊕ Fin r → ℚ) V A (ν : Matrix (Fin r') (σ ⊕ Fin r) ℚ) (Λ : ℝ),</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  0 &lt; 𝓛.s → s + r ≤ a → r' ≤ s → l' ≤ D → D ≤ W → W ≤ a ^ 3 → 𝓛.ComplexityLe g → card γ' ≤ g → (∀ k, AbcStatement.ht (c' k) ≤ Λ) →</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  (∀ i, (subst 𝓛.c (𝓛.ρ i)).totalDegree ≤ 2 ^ δ) → 𝓛.IsNestedTangentFrame x V A → 𝓛.IsBoundedComplement x A ν Λ →</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  (∀ b l, HasSmallRationalExpression g (Sum.elim c' x) (ν b l)) →</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  (HasBoundedRelation (G g) (G g * (𝓛.parameterHeight + Λ)) <b>fun</b> i =&gt; x (.inl (𝓛.e i))) ∨</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  ∃ (γ Φ ψ : <b>Type</b>) (_ : Fintype γ) (_ : Fintype Φ) (_ : Fintype ψ) (𝓜 : AlgebraicCoordinateTree γ 𝓛.s Φ Unit) (I : Ideal (MvPolynomial γ ℤ))</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    (c : γ → ℚ) (j : 𝓛.γ → γ) (𝒩 : PivotSystemPresentation σ s 𝓛.s r r' Φ ψ) (ϑ : ℚ) (v : Φ → ℚ), ValidWittModel (G g) 𝓜 I ∧ 𝒩.classes.ComplexityLe (G g) ∧</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    VanishesOnIdeal I c ∧ (∀ k, AbcStatement.ht (c k) ≤ G g * (𝓛.parameterHeight + Λ)) ∧</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    (∀ (S : <b>Type</b>) [CommRing S] (c'' : γ → S) T Θ (v' : Φ → S), VanishesOnIdeal I c'' → IsModelPoint 𝓜 c'' T Θ v' →</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>      𝒩.EvalWithParametersNameIdentity 𝓛 δ D W l' (c'' ∘ j) T v') ∧</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    IsModelPoint 𝓜 c (<b>fun</b> i =&gt; x (.inl (𝓛.e i))) ϑ v ∧ (∀ f, AbcStatement.ht (v f) ≤ G g * (𝓛.parameterHeight + Λ + ∑ l, AbcStatement.ht (x l))) ∧</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    (𝒩.name.map <b>fun</b> o =&gt; o.elim 0 v) = logarithmicFrame ε x V A ν ∧</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    ∀ κ : LocalPivotChoice σ s 𝓛.s r, κ.IsAdmissibleCondition (logarithmicFrame ε x V A ν) W → κ ∈ Set.range 𝒩.monomialSubstitution</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a><b>def</b> <a href="../../graph/index.html#37582" title="Show dependencies">ClearRelationDenominators</a> : <b>Prop</b> := ∀ (s e m : ℕ) (J : ℝ) (t : Fin s → ℚ), 0 ≤ J →</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  HasBoundedRelation e (J / ((m * (e + 1) ^ s : ℕ) + 1)) t → AbcDescent.Core.HasSmallRelation_2 e m J t</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a><b>def</b> <a href="../../graph/index.html#37583" title="Show dependencies">LocalSystemsFromPivots</a> : <b>Prop</b> := MaximalPivotOrder → LeadingMinorColumnOperation → LocalSystemsFromObstruction</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a><b>def</b> <a href="../../graph/index.html#37584" title="Show dependencies">GenericValueFromAuxiliaryBounds</a> : <b>Prop</b> :=</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  AlgebraicCover.PrimeCharPBound → LeadingMinorColumnOperation → PrimeCharPBound_2 → AgreeBelowPrimeIdentity → EvalWittHomIdentity → CommonWittValueFromPivots</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a><b>def</b> <a href="../../graph/index.html#37585" title="Show dependencies">PivotPresentationFromModel</a> : <b>Prop</b> := PolynomialSizeRules → QuantitativeGrowth → ∀ a G G', WittHeightTransfer.IsGrowthStepLift a G G' → PolynomialSizeLeNumCondition a G → PivotPresentationDichotomy a G'</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a><b>def</b> <a href="../../graph/index.html#37586" title="Show dependencies">RelationFromLocalSystems</a> : <b>Prop</b> := QuantitativeGrowth → LocalSystemsFromObstruction → CommonWittValueFromPivots → ∀ a G G', WittHeightTransfer.IsGrowthStepLift a G G' → PivotPresentationDichotomy a G →</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  LocalSystemHeightDichotomy a G → SmallRelationFromTangentObstruction a G'</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a><b>def</b> <a href="../../graph/index.html#37587" title="Show dependencies">RationalCriterionFromFrames</a> : <b>Prop</b> := QuantitativeGrowth → ClearRelationDenominators → (∀ a, SmallRelationFromTangentObstruction a (growthStep a)^[9 ^ 8]) → RationalTangentCriterion</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a><b>end</b> Arithmetic.One</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

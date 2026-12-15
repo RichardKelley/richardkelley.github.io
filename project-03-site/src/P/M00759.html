@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M00759 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>364 lines</span></div>
+<h1>P.M00759</h1>
+<div class="lean-file"><details class="lean-outline"><summary>14 declarations</summary><ul><li><a href="#L10"><span>10</span>inlValue_111</a></li><li><a href="#L13"><span>13</span>inrInlValue_37</a></li><li><a href="#L17"><span>17</span>inrMultivariateValue_2</a></li><li><a href="#L21"><span>21</span>fpBarMultivariate_lemma</a></li><li><a href="#L28"><span>28</span>fpBar_eq_14</a></li><li><a href="#L35"><span>35</span>fpBarArithmetic_lemma</a></li><li><a href="#L42"><span>42</span>exists_fpBarWittTuple</a></li><li><a href="#L266"><span>266</span>wittCoverIdentities_holds</a></li><li><a href="#L307"><span>307</span>coeff_eq_11</a></li><li><a href="#L314"><span>314</span>DominatesGrowthStep.add_le_2</a></li><li><a href="#L320"><span>320</span>DominatesGrowthStep.mul_le_181</a></li><li><a href="#L329"><span>329</span>DominatesGrowthStep.power_lemma_8</a></li><li><a href="#L335"><span>335</span>IsGrowthStepLift.add_le_14</a></li><li><a href="#L347"><span>347</span>coverDescentFromTrace</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M46906.html" title="Open imported module">P.M46906</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M42313.html" title="Open imported module">P.M42313</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> <a href="M79905.html" title="Open imported module">P.M79905</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.V.WittHeightTransfer</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> EntropyGeometry EntropyGeometry.WittVanishing.TruncatedWittPolynomials Polynomial Arithmetic.V Arithmetic.V.AlgebraicCover</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> EntropyGeometry.PrimePowerFiltrations (FpBar)</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#700" title="Show dependencies">inlValue_111</a> {σ ι ψ : <b>Type</b>} (n : ℕ) (v : WittCoordinate <b>fun</b> _ : σ =&gt; n) : WittCoordinate <b>fun</b> _ : (σ ⊕ ι) ⊕ ψ =&gt; n :=</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>  ⟨(.inl (.inl v.1.1), v.1.2), v.2⟩</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#701" title="Show dependencies">inrInlValue_37</a> {ι φ ζ : <b>Type</b>} (n : ℕ) (f : φ) (v : WittCoordinate <b>fun</b> _ : ζ =&gt; n) :</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    WittCoordinate <b>fun</b> _ : ι ⊕ (φ × ζ ⊕ φ) =&gt; n :=</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  ⟨(.inr (.inl (f, v.1.1)), v.1.2), v.2⟩</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#702" title="Show dependencies">inrMultivariateValue_2</a> {ι φ ζ : <b>Type</b>} (p : ℕ) [Fact p.Prime] {n : ℕ} (hn : 0 &lt; n) (f : φ)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    (R : WittPolynomialRing (FpBar p) <b>fun</b> _ : ζ =&gt; n) : WittPolynomialRing (FpBar p) <b>fun</b> _ : ι ⊕ (φ × ζ ⊕ φ) =&gt; n :=</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  MvPolynomial.X ⟨(.inr (.inr f), 0), hn⟩ ^ p ^ (n - 1) * MvPolynomial.rename (inrInlValue_37 n f) R</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#703" title="Show dependencies">fpBarMultivariate_lemma</a> {ι κ S : <b>Type</b>} {p : ℕ} [Fact p.Prime] [CommRing S] [Algebra (FpBar p) S]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    {n : ℕ} (z : WittTuple p κ S) (g : WittCoordinate (<b>fun</b> _ : ι =&gt; n) → WittCoordinate <b>fun</b> _ : κ =&gt; n)</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    (Q : WittPolynomialRing (FpBar p) <b>fun</b> _ : ι =&gt; n) :</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    ev (FpBar p) _ z (MvPolynomial.rename g Q) =</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>      MvPolynomial.aeval (<b>fun</b> v =&gt; (z (g v).1.1).coeff (g v).1.2) Q :=</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  MvPolynomial.aeval_rename _ _ _</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#704" title="Show dependencies">fpBar_eq_14</a> {ι φ ζ S : <b>Type</b>} {p : ℕ} [Fact p.Prime] [CommRing S] [Algebra (FpBar p) S]</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    {n : ℕ} (hn : 0 &lt; n) (x : WittTuple p ι S) (Z : φ → WittTuple p ζ S) (β : φ → WittVector p S) (f : φ)</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    (R : WittPolynomialRing (FpBar p) <b>fun</b> _ : ζ =&gt; n) :</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    ev (FpBar p) _ (Arithmetic.MultivariateSpace_2.wittTupleValue_5 x Z β) (inrMultivariateValue_2 p hn f R) = weightedWittEvaluation (β f) R (Z f) := <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>rw</i> [inrMultivariateValue_2, map_mul, map_pow, fpBarMultivariate_lemma]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>exact</i> congrArg₂ (· * ·) (congrArg (· ^ p ^ (n - 1)) (MvPolynomial.aeval_X _ _)) <i>rfl</i></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#705" title="Show dependencies">fpBarArithmetic_lemma</a> {σ ι φ ζ S : <b>Type</b>} {p : ℕ} [Fact p.Prime] [CommRing S] [Algebra (FpBar p) S]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    {n : ℕ} (x : WittTuple p (σ ⊕ ι) S) (Z : φ → WittTuple p ζ S) (β : φ → WittVector p S)</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    (Q : WittPolynomialRing (FpBar p) <b>fun</b> _ : σ =&gt; n) :</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    ev (FpBar p) _ (Arithmetic.MultivariateSpace_2.wittTupleValue_5 x Z β) (MvPolynomial.rename (inlValue_111 n) Q) =</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>      ev (FpBar p) _ (<b>fun</b> l =&gt; x (.inl l)) Q :=</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  fpBarMultivariate_lemma _ _ _</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#706" title="Show dependencies">exists_fpBarWittTuple</a> {γ σ ν ζ φ : <b>Type</b>} [Nonempty φ] {𝒜 : AlgebraicCover γ (σ ⊕ ν) ζ φ}</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    {I : Ideal (MvPolynomial γ ℤ)} {M E n k k' : ℕ} {τ : MvPolynomial (Fin 𝒜.W.natDegree) ℤ}</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    {ℬ : AlgebraicCover γ (σ ⊕ Option ν) (Base 𝒜.W.natDegree M ζ) φ} (hn : 0 &lt; n)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    (hM : ∀ f, (𝒜.β f).natDegree ≤ M ∧ ∀ i, (𝒜.z f i).natDegree ≤ M) (toSubmoduleSystemValue : 𝒜.EvalCoverPolynomialCondition_2 I)</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    (hτ : MultivariateAevalIdentity_3 E τ) (hℬ : EvalWithParametersLaws 𝒜 M τ ℬ)</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    (tr : ∀ (p : ℕ) [Fact p.Prime] (K : <b>Type</b>) [Field K] [CharP K p] (η ζ Ω : <b>Type</b>) [Field Ω]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>      [Algebra K Ω] (x : η → WittVector p Ω) (ε : Fin 𝒜.W.natDegree → WittVector p Ω)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      (Z : Fin 𝒜.W.natDegree → ζ → WittVector p Ω) (a : ζ → Fin (M + 1) → η)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      (R : WittPolynomialRing K <b>fun</b> _ : ζ =&gt; n), (∀ i, (derivativeEvalValue ε i).coeff 0 ≠ 0) →</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>      (∀ j &lt; 𝒜.W.natDegree, ∃ l, (∏ i, (X - C (ε i))).coeff j = x l) →</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>      (∀ i w, ε i ^ M * Z i w = ∑ j, x (a w j) * ε i ^ (M - j)) →</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>      R ∈ weightLE p _ K 1 ((k + 1 : ℕ) : ℝ) →</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>      ∑ i, (derivativeEvalValue ε i).coeff 0 ^ (E * p ^ (n - 1)) * ev K _ (Z i) R ∈ weightLEToLinearMapValue p K n x k')</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    {p : ℕ} [Fact p.Prime] {c : γ → WittVector p (FpBar p)} (hc : VanishesOnIdeal I c) {m : ℕ}</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    (A : Fin m → WittPolynomialRing (FpBar p) <b>fun</b> _ : σ =&gt; n) (R : Fin m → φ → WittPolynomialRing (FpBar p) <b>fun</b> _ : ζ =&gt; n)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    (hR : ∀ i f, R i f ∈ weightLE p _ _ 1 k) (hh : MvPolynomial σ (FpBar p))</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    (H : ∀ (S : <b>Type</b>) [Field S] [IsAlgClosed S] [Algebra (FpBar p) S] (x : WittTuple p (σ ⊕ ν) S)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      (Θ : WittVector p S) (β : φ → WittVector p S) (Z : φ → WittTuple p ζ S),</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>      <b>let</b> c' := <b>fun</b> g =&gt; WittVector.map (algebraMap (FpBar p) S) (c g)</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      (evalWithParameters c' x 𝒜.D).coeff 0 ≠ 0 → evalCoverPolynomial c' x Θ 𝒜.W = 0 →</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      (∀ f i, evalWithParameters c' x 𝒜.D * Z f i = evalCoverPolynomial c' x Θ (𝒜.z f i)) →</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      (∀ f, evalWithParameters c' x 𝒜.D * β f = evalCoverPolynomial c' x Θ (𝒜.β f)) →</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>      ∃ q : Fin m → S, (∀ i f, q i = weightedWittEvaluation (β f) (R i f) (Z f)) ∧</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>        ev (FpBar p) _ (<b>fun</b> l =&gt; x (.inl l)) (frobeniusLiftVariables p (<b>fun</b> _ : σ =&gt; n) _ hh) =</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>          ∑ i, ev (FpBar p) _ (<b>fun</b> l =&gt; x (.inl l)) (A i) * q i)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    (Ω : <b>Type</b>) [Field Ω] [IsAlgClosed Ω] [Algebra (FpBar p) Ω] (x : WittTuple p (σ ⊕ Option ν) Ω)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    (hinj : Function.Injective (ev (FpBar p) (<b>fun</b> _ : σ ⊕ Option ν =&gt; n) x))</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    (hD : (evalWithParameters (<b>fun</b> g =&gt; WittVector.map (algebraMap (FpBar p) Ω) (c g)) x ℬ.D).coeff 0 ≠ 0) :</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    ∃ q : Fin m → Ω, (∀ i f (AlgebraicNumbersSpace_2 : WittTuple p (Base 𝒜.W.natDegree M ζ) Ω) (β : WittVector p Ω),</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>      (∀ w, evalWithParameters (<b>fun</b> g =&gt; WittVector.map (algebraMap (FpBar p) Ω) (c g)) x ℬ.D * AlgebraicNumbersSpace_2 w =</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>        evalCoverPolynomial (<b>fun</b> g =&gt; WittVector.map (algebraMap (FpBar p) Ω) (c g)) x 0 (ℬ.z f w)) →</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      evalWithParameters (<b>fun</b> g =&gt; WittVector.map (algebraMap (FpBar p) Ω) (c g)) x ℬ.D * β =</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>        evalCoverPolynomial (<b>fun</b> g =&gt; WittVector.map (algebraMap (FpBar p) Ω) (c g)) x 0 (ℬ.β f) →</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      ∃ P ∈ weightLE p (<b>fun</b> _ : Base 𝒜.W.natDegree M ζ =&gt; n) (FpBar p) 1 ((k' + 1 : ℕ) : ℝ),</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>        q i = weightedWittEvaluation β P AlgebraicNumbersSpace_2) ∧</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>      ev (FpBar p) _ (<b>fun</b> l =&gt; x (.inl l)) (frobeniusLiftVariables p (<b>fun</b> _ : σ =&gt; n) _ hh) =</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>        ∑ i, ev (FpBar p) _ (<b>fun</b> l =&gt; x (.inl l)) (A i) * q i := <b>by</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  classical</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> : CharP Ω p := charP_of_injective_algebraMap (algebraMap (FpBar p) Ω).injective p</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  set c' : γ → WittVector p Ω := <b>fun</b> g =&gt; WittVector.map (algebraMap (FpBar p) Ω) (c g) <b>with</b> hc'</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <b>have</b> hunit : IsUnit (evalWithParameters c' x ℬ.D) := WittVector.isUnit_of_coeff_zero_ne_zero _ hD</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <i>obtain</i> ⟨u, hu, hPart, hf⟩ := hℬ.values (WittVector p Ω) c' x hunit</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  set cc : WittVector p Ω →+* Ω := WittVector.constantCoeff <b>with</b> hcc</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  set x' : WittTuple p (σ ⊕ ν) Ω := x ∘ Sum.map id some <b>with</b> hx'</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  set χ := evalWithParameters c' x' <b>with</b> hχ</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  set ϑ := x (.inr none) <b>with</b> hNonneg_84</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <b>have</b> hEq : cc.comp χ = evalWithParameters (cc ∘ c') (cc ∘ x') := evalWithParametersComp_eq cc c' x'</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <b>have</b> hc0 : VanishesOnIdeal I (cc ∘ c') :=</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    vanishesOnIdeal_holds (cc.comp (WittVector.map (algebraMap (PrimePowerFiltrations.FpBar p) Ω))) hc</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <b>have</b> hD0 : cc (χ 𝒜.D) ≠ 0 := (hPart.map cc).ne_zero</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <b>have</b> hsep : ((𝒜.W.map χ).map cc).Separable := <b>by</b></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>rw</i> [Polynomial.map_map, hEq, Polynomial.separable_def]</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>refine</i> (isCoprime_iff_aeval_ne_zero_of_isAlgClosed Ω Ω _ _).2 <b>fun</b> a =&gt; ?_</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>rw</i> [Polynomial.coe_aeval_eq_eval, Polynomial.derivative_map, Polynomial.eval_map,</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      Polynomial.eval_map]</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    by_contra! h</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <b>have</b> hNonzero : evalWithParameters (cc ∘ c') (cc ∘ x') 𝒜.D ≠ 0 := <b>by</b> <i>rw</i> [← hEq]; <i>exact</i> hD0</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <i>exact</i> toSubmoduleSystemValue Ω (cc ∘ c') (cc ∘ x') a hc0 hNonzero h.1 h.2</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>obtain</i> ⟨hPart2, hPart3, hPart4⟩ := wittVectorPrimeIdentity_holds p Ω (𝒜.W.map χ) (𝒜.monic.map χ) hsep</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <b>have</b> hBound : (𝒜.W.map χ).natDegree = 𝒜.W.natDegree := 𝒜.monic.natDegree_map χ</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  set Θ : Fin 𝒜.W.natDegree → WittVector p Ω := <b>fun</b> i =&gt; hPart2 (finCongr hBound.symm i) <b>with</b> hΘ</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <b>have</b> hW : 𝒜.W.map χ = ∏ i, (X - C (Θ i)) :=</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    hPart3.trans (Fintype.prod_equiv (finCongr hBound) _ _ <b>fun</b> i =&gt; <i>rfl</i>)</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>have</b> hLocal : Function.Injective <b>fun</b> i =&gt; cc (Θ i) := hPart4.comp (finCongr hBound.symm).injective</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <b>have</b> hu0 : cc u ≠ 0 := <b>fun</b> h0 =&gt; <b>by</b></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <b>have</b> := congrArg cc hu</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>rw</i> [map_mul, h0, zero_mul, map_one] at this</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <i>exact</i> zero_ne_one this</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <b>have</b> hNonzero2 : cc ((𝒜.W.map χ).eval ϑ) ≠ 0 := <b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>rw</i> [Polynomial.eval_map, Polynomial.hom_eval₂, hEq]</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <b>have</b> e1 : cc ∘ c' = algebraMap (PrimePowerFiltrations.FpBar p) Ω ∘ <b>fun</b> g =&gt; (c g).coeff 0 :=</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>      <i>funext</i> <b>fun</b> g =&gt; WittVector.map_coeff _ _ _</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>rw</i> [e1]</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <i>exact</i> evalWithParameters_ne_zero p (PrimePowerFiltrations.FpBar p) hn x hinj (Sum.map id some) (.inr none)</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>      (<b>by</b> <i>rintro</i> (l | l) &lt;;&gt; <i>simp</i>) (<b>fun</b> g =&gt; (c g).coeff 0) 𝒜.W 𝒜.monic</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>have</b> hNonzero3 : cc ((∏ i, (X - C (Θ i))).eval ϑ * u) ≠ 0 := <b>by</b></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <i>rw</i> [← hW, map_mul]</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <i>exact</i> mul_ne_zero hNonzero2 hu0</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <b>have</b> hu' : u * (derivative (∏ i, (X - C (Θ i)))).eval ϑ = 1 := <b>by</b> <i>rw</i> [← hW]; <i>exact</i> hu</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <i>obtain</i> ⟨hε, hPart5, hPart6⟩ := evalUnivIdentity_holds (WittVector p Ω) 𝒜.W.natDegree Θ ϑ u hu'</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <b>fun</b> h0 =&gt; hNonzero3 (<b>by</b> <i>rw</i> [h0, map_zero])</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  set ε : Fin 𝒜.W.natDegree → WittVector p Ω :=</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <b>fun</b> i =&gt; (∏ j ∈ Finset.univ.erase i, (ϑ - Θ j)) * u <b>with</b> hLocal2</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <b>have</b> hε0 : ∀ i, cc (ε i) ≠ 0 := <b>fun</b> i h0 =&gt; hNonzero3 (<b>by</b> <i>rw</i> [← hε i, map_mul, h0, zero_mul])</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <b>have</b> hLocal3 : Function.Injective <b>fun</b> i =&gt; cc (ε i) := <b>by</b></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    <i>intro</i> i j hij</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <b>have</b> hi := congrArg cc (hε i)</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <b>have</b> hj := congrArg cc (hε j)</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>rw</i> [map_mul, map_sub] at hi hj</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    dsimp only at hij</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    <b>have</b> : cc ϑ - cc (Θ i) = cc ϑ - cc (Θ j) := mul_left_cancel₀ (hε0 i) (<b>by</b> <i>rw</i> [hi, hij, hj])</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    <i>exact</i> hLocal (sub_right_inj.1 this)</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <b>have</b> hwt : ∀ i, (derivativeEvalValue ε i).coeff 0 ≠ 0 := coeff_ne_zero_5 p ε hε0 hLocal3</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <b>have</b> hNonzero4 : (evalWithParameters c' x' 𝒜.D).coeff 0 ≠ 0 := hD0</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  set WeilDivisor := hPart.unit <b>with</b> hDef</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <b>have</b> hEq2 : (WeilDivisor : WittVector p Ω) = χ 𝒜.D := hPart.unit_spec</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <b>have</b> hZero : ∀ i, evalCoverPolynomial c' x' (Θ i) 𝒜.W = 0 := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <i>rw</i> [evalCoverPolynomial, ← Polynomial.eval_map, hW, Polynomial.eval_prod]</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>exact</i> Finset.prod_eq_zero (Finset.mem_univ i) (<b>by</b> <i>simp</i>)</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <b>have</b> hAll : ∀ j f w,</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>      χ 𝒜.D * (↑WeilDivisor⁻¹ * ((𝒜.z f w).map χ).eval (Θ j)) = evalCoverPolynomial c' x' (Θ j) (𝒜.z f w) :=</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <b>fun</b> j f w =&gt; <b>by</b> <i>rw</i> [← hEq2, Units.mul_inv_cancel_left, Polynomial.eval_map]; <i>rfl</i></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <b>have</b> hEq3 : ∀ j f, χ 𝒜.D * (↑WeilDivisor⁻¹ * ((𝒜.β f).map χ).eval (Θ j)) = evalCoverPolynomial c' x' (Θ j) (𝒜.β f) :=</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <b>fun</b> j f =&gt; <b>by</b> <i>rw</i> [← hEq2, Units.mul_inv_cancel_left, Polynomial.eval_map]; <i>rfl</i></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <b>have</b> H1 := <b>fun</b> j =&gt; H Ω x' (Θ j) (<b>fun</b> f =&gt; ↑WeilDivisor⁻¹ * ((𝒜.β f).map χ).eval (Θ j))</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    (<b>fun</b> f w =&gt; ↑WeilDivisor⁻¹ * ((𝒜.z f w).map χ).eval (Θ j)) hNonzero4 (hZero j)</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  <b>have</b> H2 : ∀ j, _ := <b>fun</b> j =&gt; H1 j (<b>fun</b> f w =&gt; hAll j f w) (<b>fun</b> f =&gt; hEq3 j f)</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  choose hLocal4 hLocal5 hLocal6 using H2</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> hAll2 : ∀ (AlgebraicNumbersSpace_2 : WittTuple p (Base 𝒜.W.natDegree M ζ) Ω) f, (∀ w, evalWithParameters c' x ℬ.D * AlgebraicNumbersSpace_2 w =</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>      evalCoverPolynomial c' x 0 (ℬ.z f w)) →</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>      ∀ j : Fin 𝒜.W.natDegree, (∏ i, (X - C (ε i))).coeff j = AlgebraicNumbersSpace_2 (.inl j) := <b>by</b></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    <i>intro</i> AlgebraicNumbersSpace_2 f hArg j</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    <i>obtain</i> ⟨-, -, hPart7⟩ := hf f</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    <i>obtain</i> ⟨hPart8, -, -, -⟩ := hPart7 AlgebraicNumbersSpace_2 hArg</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <i>rw</i> [hW] at hPart8</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <i>exact</i> (hPart5 j j.2).trans (hPart8 j).symm</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <b>have</b> hTU : ∀ (AlgebraicNumbersSpace_2 : WittTuple p (Base 𝒜.W.natDegree M ζ) Ω) f, (∀ w, evalWithParameters c' x ℬ.D * AlgebraicNumbersSpace_2 w =</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>      evalCoverPolynomial c' x 0 (ℬ.z f w)) → cc (∑ i, derivativeEvalValue ε i ^ E) * cc (AlgebraicNumbersSpace_2 (.inr (.inr ()))) = 1 := <b>by</b></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <i>intro</i> AlgebraicNumbersSpace_2 f hArg</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>obtain</i> ⟨-, -, hPart7⟩ := hf f</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <i>obtain</i> ⟨-, -, -, hPart9⟩ := hPart7 AlgebraicNumbersSpace_2 hArg</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    <i>rw</i> [← map_mul, ← hτ (WittVector p Ω) ε, <i>funext</i> (hAll2 AlgebraicNumbersSpace_2 f hArg), hPart9, map_one]</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  <i>obtain</i> ⟨f₀⟩ := ‹Nonempty φ›</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <i>obtain</i> ⟨hPart10, hPart11⟩ := hunit</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <b>have</b> hAll3 : ∀ w, evalWithParameters c' x ℬ.D * ((↑hPart10⁻¹ : WittVector p Ω) * evalCoverPolynomial c' x 0 (ℬ.z f₀ w)) =</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      evalCoverPolynomial c' x 0 (ℬ.z f₀ w) := <b>fun</b> w =&gt; <b>by</b> <i>rw</i> [← hPart11, Units.mul_inv_cancel_left]</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>  <b>have</b> hNonzero5 : cc (∑ i, derivativeEvalValue ε i ^ E) ≠ 0 := <b>fun</b> h0 =&gt; <b>by</b></span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <b>have</b> := hTU _ f₀ hAll3</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <i>rw</i> [h0, zero_mul] at this</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>exact</i> zero_ne_one this</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <b>have</b> hLocal7 : cc (∑ i, derivativeEvalValue ε i ^ E) ^ p ^ (n - 1) =</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>      ∑ j, (derivativeEvalValue ε j).coeff 0 ^ (E * p ^ (n - 1)) := <b>by</b></span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    <i>rw</i> [map_sum, sum_pow_char_pow]</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> j _ =&gt; ?_</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    <i>rw</i> [map_pow, pow_mul]</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>rfl</i></span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  <i>refine</i> ⟨<b>fun</b> i =&gt; (cc (∑ i, derivativeEvalValue ε i ^ E) ^ p ^ (n - 1))⁻¹ *</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    ∑ j, (derivativeEvalValue ε j).coeff 0 ^ (E * p ^ (n - 1)) * hLocal4 j i, ?_, ?_⟩</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  · <i>intro</i> i f AlgebraicNumbersSpace_2 β hArg hβ</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <i>obtain</i> ⟨hPart12, hPart13, hPart7⟩ := hf f</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>    <i>obtain</i> ⟨hPart8, hPart14, hPart15, -⟩ := hPart7 AlgebraicNumbersSpace_2 hArg</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    <i>rw</i> [hW] at hPart8 hPart14 hPart15</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    set auxValue := hPart12.unit <b>with</b> hDef2</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    <b>have</b> hEq4 : (auxValue : WittVector p Ω) = ((𝒜.β f).map χ).eval ϑ := hPart12.unit_spec</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    set Z' : Fin 𝒜.W.natDegree → Option ζ → WittVector p Ω := <b>fun</b> j o =&gt; o.elim</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>      (↑auxValue⁻¹ * ((𝒜.β f).map χ).eval (Θ j)) <b>fun</b> w =&gt; ↑WeilDivisor⁻¹ * ((𝒜.z f w).map χ).eval (Θ j) <b>with</b> hLocal8</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    <b>have</b> hβ' : β = ↑WeilDivisor⁻¹ * ↑auxValue := <b>by</b></span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>      <b>have</b> := hPart13 β hβ</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>      <i>rw</i> [← hEq2, ← hEq4] at this</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>      <i>rw</i> [← this, Units.inv_mul_cancel_left]</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    <b>have</b> hAll4 : ∀ j, (↑WeilDivisor⁻¹ * ((𝒜.β f).map χ).eval (Θ j) : WittVector p Ω).coeff 0 =</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>        (Z' j none).coeff 0 * β.coeff 0 := <b>fun</b> j =&gt; <b>by</b></span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>      <b>have</b> e : (↑WeilDivisor⁻¹ * ((𝒜.β f).map χ).eval (Θ j) : WittVector p Ω) = Z' j none * β := <b>by</b></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>        <i>simp</i> only [hβ', hLocal8, Option.elim]</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>        <i>calc</i> (↑WeilDivisor⁻¹ * ((𝒜.β f).map χ).eval (Θ j) : WittVector p Ω)</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>            = ↑WeilDivisor⁻¹ * ((𝒜.β f).map χ).eval (Θ j) * (↑auxValue⁻¹ * ↑auxValue) := <b>by</b> <i>rw</i> [Units.inv_mul, mul_one]</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>          _ = _ := <b>by</b> <i>ring</i></span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>      <i>rw</i> [e, WittVector.mul_coeff_zero]</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    set R' : WittPolynomialRing (FpBar p) (<b>fun</b> _ : Option ζ =&gt; n) :=</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>      MvPolynomial.rename (someValue_19 n) (R i f) * MvPolynomial.X ⟨(none, 0), hn⟩ ^ p ^ (n - 1)</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>      <b>with</b> hR'</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    <b>have</b> hMem : R' ∈ weightLE p _ (FpBar p) 1 ((k + 1 : ℕ) : ℝ) := <b>by</b></span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>      push_cast</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>      <i>exact</i> mul_mem_weightLE (weightLERename_mem_2 p _ (hR i f)) (wittPolynomialRing_mem_8 p _ hn none)</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    <b>have</b> hy : ∀ j, hLocal4 j i = β.coeff 0 ^ p ^ (n - 1) * ev (FpBar p) (<b>fun</b> _ : Option ζ =&gt; n) (Z' j) R' :=</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>        <b>fun</b> j =&gt; <b>by</b></span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>      <b>have</b> e1 : ev (FpBar p) (<b>fun</b> _ : Option ζ =&gt; n) (Z' j) R' =</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>          ev (FpBar p) (<b>fun</b> _ : ζ =&gt; n) (<b>fun</b> w =&gt; (↑WeilDivisor⁻¹ : WittVector p Ω) *</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>          ((𝒜.z f w).map χ).eval (Θ j)) (R i f) * (Z' j none).coeff 0 ^ p ^ (n - 1) := <b>by</b></span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>        <i>rw</i> [hR', map_mul, map_pow]</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>        <i>congr</i> 1</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>        · <i>exact</i> MvPolynomial.aeval_rename _ _ _</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>        · <i>exact</i> congrArg (· ^ p ^ (n - 1)) (MvPolynomial.aeval_X _ _)</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>      <i>rw</i> [hLocal5 j i f, weightedWittEvaluation, hAll4 j, e1, mul_pow]</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>      <i>ring</i></span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>    <b>have</b> hEq5 : ∀ j w, ε j ^ M * Z' j w = ∑ l, AlgebraicNumbersSpace_2 (.inr (.inl (w, l))) * ε j ^ (M - l) := <b>by</b></span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>      <i>intro</i> j w</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>      <i>cases</i> w <b>with</b></span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>      | none =&gt;</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>        <i>exact</i> sum_eq_26 auxValue (ε j) _ _ _</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>          (hPart6 M ((𝒜.β f).map χ) j (Polynomial.natDegree_map_le.trans (hM f).1)) hPart15</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>      | some w =&gt;</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>        <i>exact</i> sum_eq_26 WeilDivisor (ε j) _ _ _</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>          (hPart6 M ((𝒜.z f w).map χ) j (Polynomial.natDegree_map_le.trans ((hM f).2 w))) (hPart14 w)</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>    <b>have</b> key := tr p (FpBar p) (Base 𝒜.W.natDegree M ζ) (Option ζ) Ω AlgebraicNumbersSpace_2 ε Z'</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>      (<b>fun</b> w j =&gt; .inr (.inl (w, j)))</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>      R' hwt (<b>fun</b> j hj =&gt; ⟨.inl ⟨j, hj⟩, hAll2 AlgebraicNumbersSpace_2 f hArg ⟨j, hj⟩⟩) hEq5 hMem</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>    <i>obtain</i> ⟨P₁, hP₁, hPart16⟩ := Submodule.mem_map.1 key</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>    <i>refine</i> ⟨MvPolynomial.X ⟨(.inr (.inr ()), 0), hn⟩ ^ p ^ (n - 1) * P₁, ?_, ?_⟩</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>    · <b>have</b> := mul_mem_weightLE (wittPolynomialRing_mem_8 p (FpBar p) hn (.inr (.inr ()) : Base 𝒜.W.natDegree M ζ)) hP₁</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>      convert this using 2</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>      push_cast</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>      <i>ring</i></span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    · <b>have</b> hX : ev (FpBar p) (<b>fun</b> _ : Base 𝒜.W.natDegree M ζ =&gt; n) AlgebraicNumbersSpace_2</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>          (MvPolynomial.X ⟨(.inr (.inr ()), 0), hn⟩) = (AlgebraicNumbersSpace_2 (.inr (.inr ()))).coeff 0 :=</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>        MvPolynomial.aeval_X _ _</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>      <b>have</b> ht : (AlgebraicNumbersSpace_2 (.inr (.inr ()))).coeff 0 ^ p ^ (n - 1) =</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>          (cc (∑ i, derivativeEvalValue ε i ^ E) ^ p ^ (n - 1))⁻¹ := <b>by</b></span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>        <i>rw</i> [← inv_pow, ← eq_inv_of_mul_eq_one_right (hTU AlgebraicNumbersSpace_2 f hArg)]</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>        <i>rfl</i></span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>      <i>rw</i> [weightedWittEvaluation, map_mul, map_pow, hX, ht]</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>      erw [hPart16]</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>      <i>simp</i> only [hy, Finset.mul_sum]</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>      <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> j _ =&gt; ?_</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>      <i>ring</i></span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>  · <b>have</b> e : ∀ j, ev (FpBar p) _ (<b>fun</b> l =&gt; x (.inl l)) (frobeniusLiftVariables p (<b>fun</b> _ : σ =&gt; n) _ hh) =</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>        ∑ i, ev (FpBar p) _ (<b>fun</b> l =&gt; x (.inl l)) (A i) * hLocal4 j i := hLocal6</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    symm</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>    <i>calc</i> ∑ i, ev (FpBar p) _ (<b>fun</b> l =&gt; x (.inl l)) (A i) *</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>          ((cc (∑ i, derivativeEvalValue ε i ^ E) ^ p ^ (n - 1))⁻¹ *</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>          ∑ j, (derivativeEvalValue ε j).coeff 0 ^ (E * p ^ (n - 1)) * hLocal4 j i)</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>        = (cc (∑ i, derivativeEvalValue ε i ^ E) ^ p ^ (n - 1))⁻¹ *</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>          ∑ j, (derivativeEvalValue ε j).coeff 0 ^ (E * p ^ (n - 1)) *</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>          ∑ i, ev (FpBar p) _ (<b>fun</b> l =&gt; x (.inl l)) (A i) * hLocal4 j i := <b>by</b></span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>          <i>simp</i> only [Finset.mul_sum]</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>          <i>rw</i> [Finset.sum_comm]</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>          <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> j _ =&gt; Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; <b>by</b> <i>ring</i></span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>      _ = (cc (∑ i, derivativeEvalValue ε i ^ E) ^ p ^ (n - 1))⁻¹ *</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>          ∑ j, (derivativeEvalValue ε j).coeff 0 ^ (E * p ^ (n - 1)) *</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>          ev (FpBar p) _ (<b>fun</b> l =&gt; x (.inl l)) (frobeniusLiftVariables p (<b>fun</b> _ : σ =&gt; n) _ hh) := <b>by</b></span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>          <i>simp</i> only [← e]</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>      _ = _ := <b>by</b></span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>          <i>rw</i> [← Finset.sum_mul, ← hLocal7, ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ hNonzero5), one_mul]</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a></span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#707" title="Show dependencies">wittCoverIdentities_holds</a> {γ σ ν ζ φ : <b>Type</b>} [Nonempty φ] {𝒜 : AlgebraicCover γ (σ ⊕ ν) ζ φ}</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>    {I : Ideal (MvPolynomial γ ℤ)} {M E n k k' kt e : ℕ} {τ : MvPolynomial (Fin 𝒜.W.natDegree) ℤ}</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>    {ℬ : AlgebraicCover γ (σ ⊕ Option ν) (Base 𝒜.W.natDegree M ζ) φ} (hn : 0 &lt; n) (hk : k ≤ kt)</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>    (hk' : k' + 1 ≤ kt)</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>    (hM : ∀ f, (𝒜.β f).natDegree ≤ M ∧ ∀ i, (𝒜.z f i).natDegree ≤ M) (toSubmoduleSystemValue : 𝒜.EvalCoverPolynomialCondition_2 I)</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>    (hτ : MultivariateAevalIdentity_3 E τ) (hℬ : EvalWithParametersLaws 𝒜 M τ ℬ)</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>    (tr : ∀ (p : ℕ) [Fact p.Prime] (K : <b>Type</b>) [Field K] [CharP K p] (η ζ Ω : <b>Type</b>) [Field Ω]</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>      [Algebra K Ω] (x : η → WittVector p Ω) (ε : Fin 𝒜.W.natDegree → WittVector p Ω)</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>      (Z : Fin 𝒜.W.natDegree → ζ → WittVector p Ω) (a : ζ → Fin (M + 1) → η)</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>      (R : WittPolynomialRing K <b>fun</b> _ : ζ =&gt; n), (∀ i, (derivativeEvalValue ε i).coeff 0 ≠ 0) →</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>      (∀ j &lt; 𝒜.W.natDegree, ∃ l, (∏ i, (X - C (ε i))).coeff j = x l) →</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>      (∀ i w, ε i ^ M * Z i w = ∑ j, x (a w j) * ε i ^ (M - j)) →</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>      R ∈ weightLE p _ K 1 ((k + 1 : ℕ) : ℝ) →</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>      ∑ i, (derivativeEvalValue ε i).coeff 0 ^ (E * p ^ (n - 1)) * ev K _ (Z i) R ∈ weightLEToLinearMapValue p K n x k')</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>    {p : ℕ} [Fact p.Prime] {c : γ → WittVector p (FpBar p)} (hc : VanishesOnIdeal I c)</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>    (imp : WittCoverIdentities 𝒜 p n k e c) : WittCoverIdentities ℬ p n kt e c := <b>by</b></span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>  <i>obtain</i> ⟨m, A, R, hh, h0, he, hPart17, H⟩ := imp</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>  <b>have</b> hA : ∀ i, A i ∈ weightLE p _ (FpBar p) 1 ((kt : ℕ) : ℝ) := <b>fun</b> i =&gt;</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>    mem_weightLE.2 <b>fun</b> a ha =&gt; (mem_weightLE.1 (hPart17 i).1 a ha).trans (Nat.cast_le.2 hk)</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>  <i>rcases</i> Arithmetic.MultivariateSpace_2.primePowerFiltrations_eq_8 ℬ hℬ.trivial p n hn c <b>with</b></span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>    unfold_eq_zero | ⟨Ω, _, _, _, x₀, Z₀, β₀, hinj, hPart18, hPart19, hβ₀, hG⟩</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>  · <i>refine</i> ⟨m, A, <b>fun</b> _ _ =&gt; 0, hh, h0, he, <b>fun</b> i =&gt; ⟨hA i, <b>fun</b> _ =&gt; Submodule.zero_mem _⟩, ?_⟩</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>    <i>intro</i> S _ _ _ x Θ β Z _ hD</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>    <i>exact</i> absurd (unfold_eq_zero S x) hD</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>  <i>obtain</i> ⟨q₀, hq₀, hPart20⟩ :=</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>    exists_fpBarWittTuple hn hM toSubmoduleSystemValue hτ hℬ tr hc A R (<b>fun</b> i f =&gt; (hPart17 i).2 f) hh H Ω x₀ hinj hPart18</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>  choose P hP hLocal9 using <b>fun</b> i f =&gt; hq₀ i f (Z₀ f) (β₀ f) (hPart19 f) (hβ₀ f)</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>  <i>obtain</i> ⟨f₀⟩ := ‹Nonempty φ›</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>  <i>refine</i> ⟨m, A, P, hh, h0, he, <b>fun</b> i =&gt; ⟨hA i, <b>fun</b> f =&gt;</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>    mem_weightLE.2 <b>fun</b> a ha =&gt; (mem_weightLE.1 (hP i f) a ha).trans (Nat.cast_le.2 hk')⟩, ?_⟩</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>  <i>intro</i> S _ _ _ x Θ β Z _ hD hΘ integerInterpolation hβ</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>  <b>have</b> key := <b>fun</b> G hG₀ =&gt; hG G hG₀ S x Θ Z β hD hΘ integerInterpolation hβ</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>  <i>refine</i> ⟨<b>fun</b> i =&gt; weightedWittEvaluation (β f₀) (P i f₀) (Z f₀), <b>fun</b> i f =&gt; ?_, ?_⟩</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>  · <b>have</b> := key (inrMultivariateValue_2 p hn f₀ (P i f₀) - inrMultivariateValue_2 p hn f (P i f))</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>      (<b>by</b> <i>rw</i> [map_sub, fpBar_eq_14, fpBar_eq_14, ← hLocal9, ← hLocal9, sub_self])</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>    <i>rwa</i> [map_sub, fpBar_eq_14, fpBar_eq_14, sub_eq_zero] at this</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>  · <b>have</b> := key (MvPolynomial.rename (inlValue_111 n) (frobeniusLiftVariables p _ _ hh) -</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>        ∑ i, MvPolynomial.rename (inlValue_111 n) (A i) * inrMultivariateValue_2 p hn f₀ (P i f₀))</span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>      (<b>by</b> <i>simp</i> only [map_sub, map_sum, map_mul, fpBarArithmetic_lemma, fpBar_eq_14, ← hLocal9]; <i>rw</i> [hPart20, sub_self])</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>    <i>simpa</i> only [map_sub, map_sum, map_mul, fpBarArithmetic_lemma, fpBar_eq_14, sub_eq_zero] using this</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a></span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#708" title="Show dependencies">coeff_eq_11</a> {p : ℕ} [Fact p.Prime] {S : <b>Type</b>} [CommRing S] (w : WittVector p S)</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>    (m : ℕ) :</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>    (w ^ m).coeff 0 = w.coeff 0 ^ m := <b>by</b></span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>  <i>induction</i> m <b>with</b></span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>  | zero =&gt; <i>simp</i></span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>  | succ m ih =&gt; <i>rw</i> [pow_succ, WittVector.mul_coeff_zero, ih, pow_succ]</span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a></span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#709" title="Show dependencies">DominatesGrowthStep.add_le_2</a> {a : ℕ} {G : ℕ → ℕ} (hG : DominatesGrowthStep a G) (b : ℕ) : b + 2 ≤ G b := <b>by</b></span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>  <b>have</b> h1 : a + b + 2 ≤ (a + b + 2) ^ (a + 10) ^ 2 := Nat.le_self_pow (<b>by</b> <i>positivity</i>) _</span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>  <b>have</b> h2 := hG.2 b</span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>  <i>unfold</i> growthStep at h2</span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>  <i>omega</i></span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a></span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#710" title="Show dependencies">DominatesGrowthStep.mul_le_181</a> {a : ℕ} {G : ℕ → ℕ} (hG : DominatesGrowthStep a G) (b : ℕ) : 2 * b + 4 ≤ G b := <b>by</b></span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a>  <b>have</b> h0 : 2 * b + 4 ≤ (b + 2) ^ 2 := <b>by</b> <i>nlinarith</i></span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a>  <b>have</b> h1 : (b + 2) ^ 2 ≤ (a + b + 2) ^ 2 := Nat.pow_le_pow_left (<b>by</b> <i>omega</i>) 2</span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>  <b>have</b> he : 2 ≤ (a + 10) ^ 2 :=</span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>    le_trans (<b>by</b> <i>norm_num</i>) (Nat.pow_le_pow_left (<b>show</b> 10 ≤ a + 10 <b>by</b> <i>omega</i>) 2)</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a>  <b>have</b> h2 : (a + b + 2) ^ 2 ≤ (a + b + 2) ^ (a + 10) ^ 2 := Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) he</span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a>  <b>have</b> h3 : (a + b + 2) ^ (a + 10) ^ 2 ≤ G b := hG.2 b</span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>  <i>exact</i> h0.trans (h1.trans (h2.trans h3))</span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a></span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#711" title="Show dependencies">DominatesGrowthStep.power_lemma_8</a> {a : ℕ} {G : ℕ → ℕ} (hG : DominatesGrowthStep a G) (b : ℕ) :</span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>    Monotone <b>fun</b> i =&gt; G^[i] b := <b>by</b></span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>  <i>refine</i> monotone_nat_of_le_succ <b>fun</b> i =&gt; ?_</span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a>  <i>rw</i> [Function.iterate_succ_apply']</span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a>  <i>exact</i> (Nat.le_add_right _ 2).trans (hG.add_le_2 _)</span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a></span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#712" title="Show dependencies">IsGrowthStepLift.add_le_14</a> {a : ℕ} {G G' : ℕ → ℕ} (h : IsGrowthStepLift a G G') (b : ℕ) :</span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>    G (b + 1) + b + 1 ≤ G' b := <b>by</b></span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>  <b>have</b> hG := h.1</span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a>  <b>have</b> hEq6 : G^[3] b = G (G (G b)) := <i>rfl</i></span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a>  <b>have</b> h3 : G^[3] b ≤ G^[9] b := hG.power_lemma_8 b (<b>by</b> <i>norm_num</i>)</span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>  <b>have</b> hb1 : G (b + 1) ≤ G (G b) := hG.1 ((Nat.le_add_right _ 1).trans (hG.add_le_2 b))</span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a>  <b>have</b> hy : G b + 2 ≤ G (G b) := hG.add_le_2 _</span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>  <b>have</b> hb : b + 2 ≤ G b := hG.add_le_2 b</span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>  <b>have</b> hd := hG.mul_le_181 (G (G b))</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a>  <b>have</b> := h.2 b</span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a>  <i>omega</i></span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a></span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a><b>theorem</b> <a href="../../graph/index.html#713" title="Show dependencies">coverDescentFromTrace</a> : DescentFromTrace := <b>by</b></span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a>  <i>intro</i> a G G' hArg2 hArg3 N M n k hna hn</span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a>  <i>obtain</i> ⟨E, k₀, hPart21, hE, tr⟩ := hArg3 N M n (k + 1) hna hn</span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a>  <i>refine</i> ⟨E, k + k₀ + 1, ?_, hE, <b>by</b> <i>omega</i>, ?_⟩</span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a>  · <b>have</b> := hArg2.add_le_14 (N + M + k)</span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>    <b>have</b> e : N + M + (k + 1) = N + M + k + 1 := <b>by</b> <i>omega</i></span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a>    <i>rw</i> [e] at hPart21</span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a>    <i>omega</i></span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a>  <i>intro</i> γ σ ν ζ φ _ _ 𝒜 I τ ℬ hN hM toSubmoduleSystemValue hτ hℬ p _ c e hc imp</span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a>  subst hN</span>
+<span id="L357"><a href="#L357" aria-label="Line 357"></a>  <i>refine</i> wittCoverIdentities_holds (k' := k₀) (kt := k + k₀ + 1) hn (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>) hM toSubmoduleSystemValue hτ hℬ ?_</span>
+<span id="L358"><a href="#L358" aria-label="Line 358"></a>    hc imp</span>
+<span id="L359"><a href="#L359" aria-label="Line 359"></a>  <i>intro</i> p _ K _ _ η ζ' Ω _ _ x ε Z b R hw hPart5 hPart6 hR</span>
+<span id="L360"><a href="#L360" aria-label="Line 360"></a>  <b>have</b> key := tr p K η ζ' Ω x ε Z b R hw hPart5 hPart6 hR</span>
+<span id="L361"><a href="#L361" aria-label="Line 361"></a>  convert key using 2 <b>with</b> i</span>
+<span id="L362"><a href="#L362" aria-label="Line 362"></a>  <i>rw</i> [coeff_eq_11, pow_mul]</span>
+<span id="L363"><a href="#L363" aria-label="Line 363"></a></span>
+<span id="L364"><a href="#L364" aria-label="Line 364"></a><b>end</b> Arithmetic.V.WittHeightTransfer</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M72754 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>497 lines</span></div>
+<h1>P.M72754</h1>
+<div class="lean-file"><details class="lean-outline"><summary>30 declarations</summary><ul><li><a href="#L15"><span>15</span>DegreeLeCondition</a></li><li><a href="#L18"><span>18</span>DegreeLeCondition.mono</a></li><li><a href="#L23"><span>23</span>powerSeriesSubmoduleValue</a></li><li><a href="#L27"><span>27</span>powerSeries_mem_4</a></li><li><a href="#L43"><span>43</span>degreeLeCondition_holds_4</a></li><li><a href="#L98"><span>98</span>powerSeriesSubmoduleValue_mem</a></li><li><a href="#L113"><span>113</span>powerSeries_mem</a></li><li><a href="#L128"><span>128</span>range_eq_34</a></li><li><a href="#L169"><span>169</span>rangeImageValue_2</a></li><li><a href="#L172"><span>172</span>exists_powerSeries_7</a></li><li><a href="#L206"><span>206</span>powerBound_127</a></li><li><a href="#L209"><span>209</span>powerSeriesSubmoduleValue_mem_2</a></li><li><a href="#L222"><span>222</span>product_le_13</a></li><li><a href="#L227"><span>227</span>multivariateValue_44</a></li><li><a href="#L230"><span>230</span>multivariateTotalDegree_iff</a></li><li><a href="#L236"><span>236</span>powerSeriesMultivariate_lemma_2</a></li><li><a href="#L251"><span>251</span>degreeLeCondition_holds_2</a></li><li><a href="#L302"><span>302</span>powerSeries_eq_zero</a></li><li><a href="#L310"><span>310</span>natTrailingDegree_eq_zero</a></li><li><a href="#L326"><span>326</span>evalMultivariateValue_3</a></li><li><a href="#L329"><span>329</span>multivariatePowerSeries_eq</a></li><li><a href="#L339"><span>339</span>totalDegree_le_49</a></li><li><a href="#L355"><span>355</span>derivative_mem_5</a></li><li><a href="#L378"><span>378</span>degreeLeCondition_holds_3</a></li><li><a href="#L387"><span>387</span>degreeLeCondition_holds</a></li><li><a href="#L440"><span>440</span>power_le_564</a></li><li><a href="#L445"><span>445</span>omega_le_10</a></li><li><a href="#L460"><span>460</span>power_le_589</a></li><li><a href="#L470"><span>470</span>powerBound127_le</a></li><li><a href="#L491"><span>491</span>boundAlgebraicPowerSeries_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M09629.html" title="Open imported module">P.M09629</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Corollaries.Curves</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> Polynomial Arithmetic.V.QuantitativeBounds</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> <b>scoped</b> Pointwise</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>variable</b> {L : <b>Type</b>} [Field L]</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>private</b> <b>noncomputable</b> <b>instance</b> : DecidableEq (PowerSeries L) := Classical.decEq _</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#63052" title="Show dependencies">DegreeLeCondition</a> (n : ℕ) (f : PowerSeries L) : <b>Prop</b> :=</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  ∃ W : L[X][X], W ≠ 0 ∧ DegreeLe W n ∧ W.eval₂ Polynomial.coeToPowerSeries.ringHom f = 0</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63053" title="Show dependencies">DegreeLeCondition.mono</a> {n n' : ℕ} {f : PowerSeries L} (h : DegreeLeCondition n f) (hn : n ≤ n') :</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    DegreeLeCondition n' f := <b>by</b></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>obtain</i> ⟨W, hW, ⟨h1, h2⟩, h3⟩ := h</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>exact</i> ⟨W, hW, ⟨h1.trans hn, <b>fun</b> i =&gt; (h2 i).trans hn⟩, h3⟩</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#63054" title="Show dependencies">powerSeriesSubmoduleValue</a> (T : Finset (PowerSeries L)) (D : ℕ) : Submodule L (PowerSeries L) :=</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  Submodule.span L ((Finset.image (<b>fun</b> p : ℕ × PowerSeries L =&gt; PowerSeries.X ^ p.1 * p.2)</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    (Finset.range (D + 1) ×ˢ T) : Finset (PowerSeries L)) : Set (PowerSeries L))</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63055" title="Show dependencies">powerSeries_mem_4</a> {T : Finset (PowerSeries L)} {D D' : ℕ} (i : ℕ) (hD : D + i ≤ D')</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    {y : PowerSeries L} (hy : y ∈ powerSeriesSubmoduleValue T D) : PowerSeries.X ^ i * y ∈ powerSeriesSubmoduleValue T D' := <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>unfold</i> powerSeriesSubmoduleValue at *</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>induction</i> hy using Submodule.span_induction <b>with</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  | mem z hz =&gt;</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <i>simp</i> only [Finset.coe_image, Set.mem_image, Finset.mem_coe, Finset.mem_product,</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>      Finset.mem_range] at hz</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>obtain</i> ⟨⟨k, t⟩, ⟨hk, ht⟩, <i>rfl</i>⟩ := hz</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <i>apply</i> Submodule.subset_span</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>simp</i> only [Finset.coe_image, Set.mem_image, Finset.mem_coe, Finset.mem_product,</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>      Finset.mem_range]</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <i>exact</i> ⟨(i + k, t), ⟨<b>by</b> <i>omega</i>, ht⟩, <b>by</b> <i>simp</i> [pow_add, mul_assoc]⟩</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  | zero =&gt; <i>simp</i></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  | add a b _ _ ha hb =&gt; <i>simpa</i> only [mul_add] using add_mem ha hb</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  | smul a b _ hb =&gt; <i>simpa</i> only [mul_smul_comm] using Submodule.smul_mem _ a hb</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63056" title="Show dependencies">degreeLeCondition_holds_4</a> {T : Finset (PowerSeries L)} {D : ℕ} {δ x : PowerSeries L}</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    (hδ : δ ≠ 0) (h : ∀ j ≤ T.card, δ * x ^ j ∈ powerSeriesSubmoduleValue T D) :</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    DegreeLeCondition (T.card * D + T.card) x := <b>by</b></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  set M := T.card</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  set N := M * D</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  set v : Fin (N + 1) × Fin (M + 1) → PowerSeries L :=</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <b>fun</b> p =&gt; δ * (PowerSeries.X ^ (p.1 : ℕ) * x ^ (p.2 : ℕ))</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <b>have</b> hmem (p : Fin (N + 1) × Fin (M + 1)) : v p ∈ powerSeriesSubmoduleValue T (N + D) := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <b>have</b> := p.1.2</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>simpa</i> only [v, mul_left_comm] using powerSeries_mem_4 (D' := N + D) (p.1 : ℕ) (<b>by</b> <i>omega</i>)</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>      (h p.2 (Nat.lt_succ_iff.mp p.2.2))</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>have</b> hLocal : ¬ LinearIndependent L v := <b>by</b></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <i>intro</i> hli</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <b>have</b> : FiniteDimensional L (powerSeriesSubmoduleValue T (N + D)) := <b>by</b></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      <i>unfold</i> powerSeriesSubmoduleValue</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>      <i>exact</i> FiniteDimensional.span_finset L _</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <b>have</b> hc := (LinearIndependent.of_comp (powerSeriesSubmoduleValue T (N + D)).subtype</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>      (v := <b>fun</b> p =&gt; (⟨v p, hmem p⟩ : powerSeriesSubmoduleValue T (N + D))) hli).fintype_card_le_finrank</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <b>have</b> hr : Module.finrank L (powerSeriesSubmoduleValue T (N + D)) ≤ (N + D + 1) * M :=</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      (finrank_span_finset_le_card _).trans (Finset.card_image_le.trans (<b>by</b> <i>simp</i> [M]))</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    <i>simp</i> only [Fintype.card_prod, Fintype.card_fin] at hc</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <b>have</b> : (N + D + 1) * M &lt; (N + 1) * (M + 1) := <b>by</b></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>      <i>simp</i> only [N]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      <i>nlinarith</i></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>omega</i></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <i>obtain</i> ⟨c, hc, p₀, hp₀⟩ := Fintype.not_linearIndependent_iff.mp hLocal</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>refine</i> ⟨∑ p, C (C (c p) * X ^ (p.1 : ℕ)) * X ^ (p.2 : ℕ), <b>fun</b> hW =&gt; hp₀ ?_, ⟨?_, <b>fun</b> j =&gt; ?_⟩, ?_⟩</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  · <b>have</b> h0 := congrArg (<b>fun</b> W : L[X][X] =&gt; (W.coeff (p₀.2 : ℕ)).coeff (p₀.1 : ℕ)) hW</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <i>simp</i> only [finsetSum_coeff, coeff_C_mul_X_pow, coeff_zero] at h0</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    <i>rw</i> [Finset.sum_eq_single p₀ (<b>fun</b> p _ hp =&gt; ?_) (<b>by</b> <i>simp</i>)] at h0</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    · <i>simpa</i> using h0</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    split_ifs <b>with</b> h2</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    · <i>rw</i> [coeff_C_mul_X_pow, ite_eq_right_iff]</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>      <i>exact</i> <b>fun</b> h1 =&gt; absurd (Prod.ext (Fin.ext h1.symm) (Fin.ext h2.symm)) hp</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    · <i>exact</i> coeff_zero _</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  · <i>refine</i> natDegree_sum_le_of_forall_le _ _ <b>fun</b> p _ =&gt; (natDegree_C_mul_le _ _).trans ?_</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>rw</i> [natDegree_X_pow]</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>exact</i> (Nat.lt_succ_iff.mp p.2.2).trans (Nat.le_add_left _ _)</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  · <i>rw</i> [finsetSum_coeff]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>refine</i> natDegree_sum_le_of_forall_le _ _ <b>fun</b> p _ =&gt; ?_</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>rw</i> [coeff_C_mul_X_pow]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    split_ifs</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    · <i>refine</i> (natDegree_C_mul_le _ _).trans ?_</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>      <i>rw</i> [natDegree_X_pow]</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>      <i>exact</i> (Nat.lt_succ_iff.mp p.1.2).trans (Nat.le_add_right _ _)</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    · <i>simp</i></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  · <b>have</b> hsum : δ * ∑ p, c p • (PowerSeries.X ^ (p.1 : ℕ) * x ^ (p.2 : ℕ)) = 0 := <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      <i>rw</i> [Finset.mul_sum]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>      <i>simpa</i> only [v, mul_smul_comm] using hc</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>rw</i> [← (mul_eq_zero.mp hsum).resolve_left hδ, eval₂_finsetSum]</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> p _ =&gt; ?_</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>rw</i> [eval₂_mul, eval₂_C, eval₂_X_pow, coeToPowerSeries.ringHom_apply]</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>simp</i> only [Polynomial.coe_mul, Polynomial.coe_C, Polynomial.coe_pow, Polynomial.coe_X,</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      PowerSeries.smul_eq_C_mul, mul_assoc]</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63057" title="Show dependencies">powerSeriesSubmoduleValue_mem</a> {T T' : Finset (PowerSeries L)} {D D' : ℕ} {y z : PowerSeries L}</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    (hy : y ∈ powerSeriesSubmoduleValue T D) (hz : z ∈ powerSeriesSubmoduleValue T' D') : y * z ∈ powerSeriesSubmoduleValue (T * T') (D + D') := <b>by</b></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <b>have</b> hyz : y * z ∈ powerSeriesSubmoduleValue T D * powerSeriesSubmoduleValue T' D' := Submodule.mul_mem_mul hy hz</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>unfold</i> powerSeriesSubmoduleValue at hyz ⊢</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <i>rw</i> [Submodule.span_mul_span] at hyz</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <i>refine</i> Submodule.span_mono ?_ hyz</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <i>rintro</i> _ ⟨a, ha, b, hb, <i>rfl</i>⟩</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>simp</i> only [Finset.coe_image, Set.mem_image, Finset.mem_coe, Finset.mem_product,</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    Finset.mem_range] at ha hb ⊢</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <i>obtain</i> ⟨⟨i, t⟩, ⟨hi, ht⟩, <i>rfl</i>⟩ := ha</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>obtain</i> ⟨⟨j, t'⟩, ⟨hj, ht'⟩, <i>rfl</i>⟩ := hb</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <i>refine</i> ⟨⟨i + j, t * t'⟩, ⟨<b>by</b> <i>omega</i>, Finset.mul_mem_mul ht ht'⟩, ?_⟩</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <i>simp</i> only</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <i>ring</i></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63058" title="Show dependencies">powerSeries_mem</a> {T : Finset (PowerSeries L)} {D : ℕ} {p : L[X]} {t : PowerSeries L}</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    (hp : p.natDegree ≤ D) (ht : t ∈ T) : (p : PowerSeries L) * t ∈ powerSeriesSubmoduleValue T D := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <i>rw</i> [p.as_sum_range' (D + 1) (<b>by</b> <i>omega</i>)]</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <i>rw</i> [← Polynomial.coeToPowerSeries.ringHom_apply, map_sum, Finset.sum_mul]</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <i>refine</i> Submodule.sum_mem _ <b>fun</b> i hi =&gt; ?_</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <b>have</b> hmem : PowerSeries.X ^ i * t ∈ powerSeriesSubmoduleValue T D :=</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    Submodule.subset_span (Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨⟨i, t⟩,</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      Finset.mem_product.mpr ⟨hi, ht⟩, <i>rfl</i>⟩))</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <b>have</b> heq : ((C (p.coeff i) * X ^ i : L[X]) : PowerSeries L) * t =</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      p.coeff i • (PowerSeries.X ^ i * t) := <b>by</b></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>rw</i> [Polynomial.coe_mul, Polynomial.coe_C, Polynomial.coe_pow, Polynomial.coe_X,</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      PowerSeries.smul_eq_C_mul]</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <i>ring</i></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <i>rw</i> [Polynomial.coeToPowerSeries.ringHom_apply, ← Polynomial.C_mul_X_pow_eq_monomial, heq]</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>exact</i> Submodule.smul_mem _ _ hmem</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63059" title="Show dependencies">range_eq_34</a> {K : <b>Type</b>} [CommRing K] [Algebra L K] (F : ℕ → Submodule L K)</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    (unfold_le : (1 : K) ∈ F 0) (hmul : ∀ i j x y, x ∈ F i → y ∈ F j → x * y ∈ F (i + j))</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    {v y : K} {d : ℕ} (hd : 0 &lt; d) (c : ℕ → K) (hGiven : v ∈ F 1) (hc : ∀ r, c r ∈ F 1)</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    (hrel : v * y ^ d = ∑ r ∈ Finset.range d, c r * y ^ r) :</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    ∀ J m, m ≤ J → ∃ c' : ℕ → K, (∀ r, c' r ∈ F J) ∧</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>      v ^ J * y ^ m = ∑ r ∈ Finset.range d, c' r * y ^ r := <b>by</b></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <b>have</b> hMem : ∀ k, v ^ k ∈ F k := <b>fun</b> k =&gt; <b>by</b></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    <i>induction</i> k <b>with</b></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    | zero =&gt; <i>simpa</i> using unfold_le</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    | succ k ih =&gt; <i>rw</i> [pow_succ]; <i>exact</i> hmul k 1 _ _ ih hGiven</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <b>have</b> hMem2 : ∀ J m, m &lt; d → ∃ c' : ℕ → K, (∀ r, c' r ∈ F J) ∧</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>      v ^ J * y ^ m = ∑ r ∈ Finset.range d, c' r * y ^ r := <b>fun</b> J m hLocal2 =&gt;</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    ⟨<b>fun</b> r =&gt; <b>if</b> r = m <b>then</b> v ^ J <b>else</b> 0, <b>fun</b> r =&gt; <b>by</b></span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>      dsimp only; split_ifs; <i>exacts</i> [hMem J, zero_mem _],</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>      <b>by</b> <i>simp</i> [ite_mul, Finset.sum_ite_eq', hLocal2]⟩</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <i>intro</i> J</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <i>induction</i> J <b>with</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  | zero =&gt; <i>exact</i> <b>fun</b> m hm =&gt; hMem2 0 m (<b>by</b> <i>omega</i>)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  | succ J ih =&gt;</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <i>intro</i> m hm</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    by_cases hLocal2 : m &lt; d</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    · <i>exact</i> hMem2 _ m hLocal2</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <i>obtain</i> ⟨k, <i>rfl</i>⟩ : ∃ k, m = k + d := ⟨m - d, <b>by</b> <i>omega</i>⟩</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    choose C hC hE using <b>fun</b> r =&gt; ih (k + min r (d - 1)) (<b>by</b> <i>omega</i>)</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <i>refine</i> ⟨<b>fun</b> s =&gt; ∑ r ∈ Finset.range d, c r * C r s,</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>      <b>fun</b> s =&gt; Submodule.sum_mem _ <b>fun</b> r _ =&gt; ?_, ?_⟩</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    · <i>rw</i> [add_comm J 1]</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>      <i>exact</i> hmul 1 J _ _ (hc r) (hC r s)</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <i>calc</i> v ^ (J + 1) * y ^ (k + d)</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>        = ∑ r ∈ Finset.range d, c r * (v ^ J * y ^ (k + min r (d - 1))) := <b>by</b></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>          <i>rw</i> [<b>show</b> v ^ (J + 1) * y ^ (k + d) = v ^ J * y ^ k * (v * y ^ d) <b>by</b> <i>ring</i>, hrel,</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>            Finset.mul_sum]</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>          <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> r hr =&gt; ?_</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>          <b>have</b> := Finset.mem_range.1 hr</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>          <i>rw</i> [min_eq_left (<b>by</b> <i>omega</i>), pow_add]</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>          <i>ring</i></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>      _ = _ := <b>by</b></span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>          simp_rw [hE, Finset.mul_sum, Finset.sum_mul]</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>          <i>rw</i> [Finset.sum_comm]</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>          simp_rw [mul_assoc]</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a></span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#63060" title="Show dependencies">rangeImageValue_2</a> (a : PowerSeries L) (g : ℕ) : Finset (PowerSeries L) :=</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  (Finset.range (g + 1)).image (a ^ ·)</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63061" title="Show dependencies">exists_powerSeries_7</a> {g : ℕ} {a : PowerSeries L} (h : DegreeLeCondition g a) :</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    ∃ ℓ : L[X], ℓ ≠ 0 ∧ ∀ e m, m ≤ e →</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>      (ℓ : PowerSeries L) ^ e * a ^ m ∈ powerSeriesSubmoduleValue (rangeImageValue_2 a g) (g * e) := <b>by</b></span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <i>obtain</i> ⟨W, hW, ⟨hd, hc⟩, hNotZero⟩ := h</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  <b>have</b> hEqzero_65 : 0 &lt; W.natDegree := Nat.pos_of_ne_zero <b>fun</b> h0 =&gt; hW &lt;| <b>by</b></span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>rw</i> [Polynomial.eq_C_of_natDegree_eq_zero h0, Polynomial.eval₂_C,</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>      Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coe_eq_zero_iff] at hNotZero</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    <i>rw</i> [Polynomial.eq_C_of_natDegree_eq_zero h0, hNotZero, map_zero]</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  <b>have</b> hz : ∀ {T : Finset (PowerSeries L)} {t}, t ∈ T → t ∈ powerSeriesSubmoduleValue T 0 := <b>fun</b> ht =&gt;</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    Submodule.subset_span (Finset.mem_coe.2 (Finset.mem_image.2</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>      ⟨(0, _), Finset.mem_product.2 ⟨<b>by</b> <i>simp</i>, ht⟩, <b>by</b> <i>simp</i>⟩))</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  <b>have</b> unfold_le : (1 : PowerSeries L) ∈ powerSeriesSubmoduleValue {1} (g * 0) := <b>by</b></span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <i>simpa</i> using hz (Finset.mem_singleton_self (1 : PowerSeries L))</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>  <b>have</b> hmul : ∀ i j (x y : PowerSeries L), x ∈ powerSeriesSubmoduleValue {1} (g * i) → y ∈ powerSeriesSubmoduleValue {1} (g * j) →</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>      x * y ∈ powerSeriesSubmoduleValue {1} (g * (i + j)) := <b>fun</b> i j x y hx hy =&gt; <b>by</b></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    <i>simpa</i> [mul_add] using powerSeriesSubmoduleValue_mem hx hy</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>  <b>have</b> hcoe : ∀ p : L[X], p.natDegree ≤ g → (p : PowerSeries L) ∈ powerSeriesSubmoduleValue {1} (g * 1) :=</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    <b>fun</b> p hp =&gt; <b>by</b> <i>simpa</i> using powerSeries_mem hp (Finset.mem_singleton_self (1 : PowerSeries L))</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>  <b>have</b> hrel : (W.leadingCoeff : PowerSeries L) * a ^ W.natDegree =</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>      ∑ r ∈ Finset.range W.natDegree, (-(W.coeff r : PowerSeries L)) * a ^ r := <b>by</b></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    <i>rw</i> [Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ] at hNotZero</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    <i>simp</i> only [Polynomial.coeToPowerSeries.ringHom_apply] at hNotZero</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    <i>simp</i> only [neg_mul, Finset.sum_neg_distrib, Polynomial.leadingCoeff]</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    linear_combination hNotZero</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  <i>refine</i> ⟨W.leadingCoeff, leadingCoeff_ne_zero.mpr hW, <b>fun</b> e m hm =&gt; ?_⟩</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <i>obtain</i> ⟨c', hc', heq⟩ := range_eq_34 (<b>fun</b> i =&gt; powerSeriesSubmoduleValue {1} (g * i)) unfold_le hmul hEqzero_65</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    (<b>fun</b> r =&gt; -(W.coeff r : PowerSeries L)) (hcoe _ (hc _)) (<b>fun</b> r =&gt; neg_mem (hcoe _ (hc r)))</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    hrel e m hm</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <i>rw</i> [heq]</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>  <i>refine</i> Submodule.sum_mem _ <b>fun</b> r hr =&gt; ?_</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>  <b>have</b> hr' : a ^ r ∈ rangeImageValue_2 a g := Finset.mem_image.mpr</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    ⟨r, Finset.mem_range.mpr (<b>by</b> <b>have</b> := Finset.mem_range.1 hr; <i>omega</i>), <i>rfl</i>⟩</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>  <b>have</b> h1 := powerSeriesSubmoduleValue_mem (hc' r) (hz hr')</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  <i>rwa</i> [add_zero, Finset.singleton_mul, one_smul] at h1</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#63062" title="Show dependencies">powerBound_127</a> (n g e : ℕ) : ℕ :=</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>  ((g + 1) ^ n * (e + 1)) ^ 2 * (n * g * e) + (g + 1) ^ n * (e + 1)</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a></span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63063" title="Show dependencies">powerSeriesSubmoduleValue_mem_2</a> {ι : <b>Type</b>} (s : Finset ι) (T : ι → Finset (PowerSeries L)) (D : ι → ℕ)</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    (y : ι → PowerSeries L) (h : ∀ k ∈ s, y k ∈ powerSeriesSubmoduleValue (T k) (D k)) :</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    ∏ k ∈ s, y k ∈ powerSeriesSubmoduleValue (∏ k ∈ s, T k) (∑ k ∈ s, D k) := <b>by</b></span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  classical</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  | empty =&gt;</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    <i>simp</i> only [Finset.prod_empty, Finset.sum_empty]</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    <i>exact</i> Submodule.subset_span (Finset.mem_coe.2 (Finset.mem_image.2 ⟨(0, 1), <b>by</b> <i>simp</i>, <b>by</b> <i>simp</i>⟩))</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  | insert k s hk ih =&gt;</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    <i>rw</i> [Finset.prod_insert hk, Finset.prod_insert hk, Finset.sum_insert hk]</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    <i>exact</i> powerSeriesSubmoduleValue_mem (h k (Finset.mem_insert_self k s))</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>      (ih <b>fun</b> j hj =&gt; h j (Finset.mem_insert_of_mem hj))</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a></span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63064" title="Show dependencies">product_le_13</a> {ι : <b>Type</b>} (s : Finset ι) (T : ι → Finset (PowerSeries L)) :</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>    (∏ k ∈ s, T k).card ≤ ∏ k ∈ s, (T k).card :=</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  Finset.le_prod_of_submultiplicative Finset.card Finset.card_one.le (<b>fun</b> _ _ =&gt; Finset.card_mul_le)</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>    s T</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a></span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#63065" title="Show dependencies">multivariateValue_44</a> {n : ℕ} (a : Fin n → PowerSeries L) (E : ℕ) : Submodule L (PowerSeries L) :=</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>  (MvPolynomial.restrictTotalDegree (Fin n) L E).map (MvPolynomial.aeval a).toLinearMap</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a></span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63066" title="Show dependencies">multivariateTotalDegree_iff</a> {n : ℕ} {a : Fin n → PowerSeries L} {E : ℕ} {x : PowerSeries L} :</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>    x ∈ multivariateValue_44 a E ↔</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>      ∃ Q, MvPolynomial.totalDegree (R := L) Q ≤ E ∧ MvPolynomial.aeval a Q = x := <b>by</b></span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  <i>simp</i> only [multivariateValue_44, Submodule.mem_map, MvPolynomial.mem_restrictTotalDegree]</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  <i>rfl</i></span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a></span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63067" title="Show dependencies">powerSeriesMultivariate_lemma_2</a> {n g : ℕ} (a : Fin n → PowerSeries L) (ℓ : Fin n → L[X])</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    (hℓ : ∀ k e m, m ≤ e → (ℓ k : PowerSeries L) ^ e * a k ^ m ∈ powerSeriesSubmoduleValue (rangeImageValue_2 (a k) g) (g * e))</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    (E : ℕ) (Q : MvPolynomial (Fin n) L) (hQ : Q.totalDegree ≤ E) :</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    (∏ k, (ℓ k : PowerSeries L) ^ E) * MvPolynomial.aeval a Q ∈</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>      powerSeriesSubmoduleValue (∏ k, rangeImageValue_2 (a k) g) (n * (g * E)) := <b>by</b></span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>  <i>rw</i> [Q.as_sum, map_sum, Finset.mul_sum]</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  <i>refine</i> Submodule.sum_mem _ <b>fun</b> s hs =&gt; ?_</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>  <i>rw</i> [MvPolynomial.aeval_monomial, Finsupp.prod_fintype _ _ <b>fun</b> _ =&gt; pow_zero _, </span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>    mul_left_comm (∏ k, (ℓ k : PowerSeries L) ^ E), ← Finset.prod_mul_distrib, ← Algebra.smul_def]</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  <i>refine</i> Submodule.smul_mem _ _ ?_</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>  <i>simpa</i> only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] using</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>    powerSeriesSubmoduleValue_mem_2 Finset.univ (<b>fun</b> k =&gt; rangeImageValue_2 (a k) g) (<b>fun</b> _ =&gt; g * E) _ <b>fun</b> k _ =&gt;</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>      hℓ k E (s k) ((MvPolynomial.monomial_le_degreeOf k hs).trans</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>        ((MvPolynomial.degreeOf_le_totalDegree Q k).trans hQ))</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a></span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63068" title="Show dependencies">degreeLeCondition_holds_2</a> {n g e : ℕ} (a : Fin n → PowerSeries L)</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>    (ha : ∀ i, DegreeLeCondition g (a i)) (W : Polynomial (MvPolynomial (Fin n) L)) (f : PowerSeries L)</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>    (hBound2 : W.natDegree ≤ e) (hBound3 : ∀ j, (W.coeff j).totalDegree ≤ e)</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>    (hContradiction : W.map (MvPolynomial.aeval (R := L) a).toRingHom ≠ 0)</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>    (hf : W.eval₂ (MvPolynomial.aeval (R := L) a).toRingHom f = 0) :</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>    DegreeLeCondition (powerBound_127 n g e) f := <b>by</b></span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>  set V := W.map (MvPolynomial.aeval (R := L) a).toRingHom <b>with</b> hV</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>  <b>have</b> hZero : V.eval f = 0 := <b>by</b> <i>rw</i> [hV, Polynomial.eval_map]; <i>exact</i> hf</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>  <b>have</b> hBound4 : V.natDegree ≤ e := Polynomial.natDegree_map_le.trans hBound2</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>  <b>have</b> hGiven : V.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.2 hContradiction</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>  <b>have</b> hd : 0 &lt; V.natDegree := Nat.pos_of_ne_zero <b>fun</b> h0 =&gt; hGiven (<b>by</b></span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>    <i>rwa</i> [Polynomial.eq_C_of_natDegree_eq_zero h0, Polynomial.eval_C, ← h0] at hZero)</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>  <b>have</b> hrel : V.leadingCoeff * f ^ V.natDegree =</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>      ∑ r ∈ Finset.range V.natDegree, (-V.coeff r) * f ^ r := <b>by</b></span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>    <i>rw</i> [Polynomial.eval_eq_sum_range, Finset.sum_range_succ] at hZero</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>    <i>simp</i> only [neg_mul, Finset.sum_neg_distrib, Polynomial.leadingCoeff]</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>    linear_combination hZero</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>  <b>have</b> hcoeff : ∀ r, V.coeff r ∈ multivariateValue_44 a (e * 1) := <b>fun</b> r =&gt;</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>    multivariateTotalDegree_iff.2 ⟨W.coeff r, <b>by</b> <i>simpa</i> using hBound3 r, <b>by</b> <i>rw</i> [hV, Polynomial.coeff_map]; <i>rfl</i>⟩</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>  <b>have</b> hmul : ∀ i j x y, x ∈ multivariateValue_44 a (e * i) → y ∈ multivariateValue_44 a (e * j) →</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>      x * y ∈ multivariateValue_44 a (e * (i + j)) := <b>by</b></span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>    <i>intro</i> i j x y hx hy</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>    <i>obtain</i> ⟨⟨P, hP, <i>rfl</i>⟩, ⟨Q, hQ, <i>rfl</i>⟩⟩ := And.intro (multivariateTotalDegree_iff.1 hx) (multivariateTotalDegree_iff.1 hy)</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>    <i>exact</i> multivariateTotalDegree_iff.2 ⟨P * Q, (P.totalDegree_mul Q).trans (<b>by</b> <i>linarith</i>), map_mul ..⟩</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>  <b>have</b> red := range_eq_34 (<b>fun</b> J =&gt; multivariateValue_44 a (e * J)) (multivariateTotalDegree_iff.2 ⟨1, <b>by</b> <i>simp</i>, map_one _⟩)</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>    hmul hd (<b>fun</b> r =&gt; -V.coeff r) (hcoeff _) (<b>fun</b> r =&gt; neg_mem (hcoeff r)) hrel</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>  choose ℓ hLocal3 hℓ using <b>fun</b> k =&gt; exists_powerSeries_7 (ha k)</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>  set T := (∏ k, rangeImageValue_2 (a k) g) * rangeImageValue_2 f e</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>  set M := T.card</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>  <b>have</b> hδ : (∏ k, (ℓ k : PowerSeries L) ^ (e * M)) * V.leadingCoeff ^ M ≠ 0 :=</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>    mul_ne_zero (Finset.prod_ne_zero_iff.2 <b>fun</b> k _ =&gt; pow_ne_zero _</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>      (<b>by</b> <i>rw</i> [Ne, Polynomial.coe_eq_zero_iff]; <i>exact</i> hLocal3 k)) (pow_ne_zero _ hGiven)</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>  <b>have</b> key : ∀ j ≤ M, (∏ k, (ℓ k : PowerSeries L) ^ (e * M)) * V.leadingCoeff ^ M * f ^ j ∈</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>      powerSeriesSubmoduleValue T (n * (g * (e * M))) := <b>fun</b> j hj =&gt; <b>by</b></span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>    <i>obtain</i> ⟨c', hc', hPart⟩ := red M j hj</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>    <i>rw</i> [mul_assoc, Polynomial.leadingCoeff, hPart, Finset.mul_sum]</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>    <i>refine</i> Submodule.sum_mem _ <b>fun</b> r hr =&gt; ?_</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>    <i>obtain</i> ⟨Q, hQ, hPart2⟩ := multivariateTotalDegree_iff.1 (hc' r)</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>    <b>have</b> h1 := hPart2 ▸ powerSeriesMultivariate_lemma_2 a ℓ hℓ (e * M) Q hQ</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>    <b>have</b> h2 : f ^ r ∈ powerSeriesSubmoduleValue (rangeImageValue_2 f e) 0 := Submodule.subset_span &lt;| Finset.mem_coe.2 &lt;|</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>      Finset.mem_image.2 ⟨(0, f ^ r), Finset.mem_product.2 ⟨<b>by</b> <i>simp</i>, Finset.mem_image_of_mem _</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>        (Finset.mem_range.2 (<b>by</b> <b>have</b> := Finset.mem_range.1 hr; <i>omega</i>))⟩, <b>by</b> <i>simp</i>⟩</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>    <i>simpa</i> only [mul_assoc, Nat.add_zero] using powerSeriesSubmoduleValue_mem h1 h2</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>  <i>refine</i> (degreeLeCondition_holds_4 hδ key).mono ?_</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>  <b>have</b> hc : ∀ (b : PowerSeries L) m, (rangeImageValue_2 b m).card ≤ m + 1 :=</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>    <b>fun</b> b m =&gt; Finset.card_image_le.trans (Finset.card_range _).le</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>  <b>have</b> hBound5 : M ≤ (g + 1) ^ n * (e + 1) := Finset.card_mul_le.trans (Nat.mul_le_mul</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>    ((product_le_13 _ _).trans ((Finset.prod_le_pow_card _ _ _ <b>fun</b> k _ =&gt; hc _ _).trans (<b>by</b> <i>simp</i>)))</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>    (hc f e))</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>  <i>rw</i> [<b>show</b> M * (n * (g * (e * M))) = M ^ 2 * (n * g * e) <b>by</b> <i>ring</i>, powerBound_127]</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>  <i>exact</i> Nat.add_le_add (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hBound5 2)) hBound5</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63069" title="Show dependencies">powerSeries_eq_zero</a> {g : ℕ} {p : L[X]} (hp : p.natDegree ≤ g)</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>    (hX : PowerSeries.X ^ (g + 1) ∣ (p : PowerSeries L)) : p = 0 := <b>by</b></span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>  <i>rw</i> [PowerSeries.X_pow_dvd_iff] at hX</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>  <i>ext</i> i</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>  by_cases hi : i &lt; g + 1</span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>  · <i>simpa</i> [coeff_coe] using hX i hi</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>  · <i>exact</i> (coeff_eq_zero_of_natDegree_lt (<b>by</b> <i>omega</i>)).trans (coeff_zero i).symm</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a></span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63070" title="Show dependencies">natTrailingDegree_eq_zero</a> {g : ℕ} {f : PowerSeries L} (h : DegreeLeCondition g f)</span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>    (hX : PowerSeries.X ^ (g + 1) ∣ f) : f = 0 := <b>by</b></span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>  <i>obtain</i> ⟨W, hW, ⟨-, hc⟩, hf⟩ := h</span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a>  by_contra hHyp_141</span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a>  <i>obtain</i> ⟨Q, hQ⟩ : X ^ W.natTrailingDegree ∣ W :=</span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>    X_pow_dvd_iff.2 <b>fun</b> d hd =&gt; coeff_eq_zero_of_lt_natTrailingDegree hd</span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>  <b>have</b> hNezero_56 : Q.coeff 0 = W.coeff W.natTrailingDegree := <b>by</b></span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>    <i>rw</i> [← coeff_X_pow_mul Q W.natTrailingDegree 0, zero_add, ← hQ]</span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>  <b>have</b> hk : W.coeff W.natTrailingDegree ≠ 0 := mt trailingCoeff_eq_zero.1 hW</span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a>  <i>rw</i> [hQ, eval₂_mul, eval₂_X_pow] at hf</span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a>  <b>have</b> hQf := (mul_eq_zero.1 hf).resolve_left (pow_ne_zero _ hHyp_141)</span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a>  <i>rw</i> [← divX_mul_X_add Q, eval₂_add, eval₂_mul, eval₂_X, eval₂_C,</span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a>    coeToPowerSeries.ringHom_apply] at hQf</span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>  <i>exact</i> hk (hNezero_56 ▸ powerSeries_eq_zero (hNezero_56 ▸ hc _) (<b>by</b></span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>    <i>rw</i> [eq_neg_of_add_eq_zero_right hQf]; <i>exact</i> (hX.mul_left _).neg_right))</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a></span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#63071" title="Show dependencies">evalMultivariateValue_3</a> (W : L[X][X]) : MvPolynomial (Fin 2) L :=</span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>  W.eval₂ (eval₂RingHom MvPolynomial.C (MvPolynomial.X 0)) (MvPolynomial.X 1)</span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a></span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63072" title="Show dependencies">multivariatePowerSeries_eq</a> (W : L[X][X]) (f : PowerSeries L) :</span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>    MvPolynomial.aeval ![PowerSeries.X, f] (evalMultivariateValue_3 W) = W.eval₂ coeToPowerSeries.ringHom f := <b>by</b></span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>  <b>have</b> h := hom_eval₂ W (eval₂RingHom MvPolynomial.C (MvPolynomial.X 0))</span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a>    (MvPolynomial.aeval (R := L) ![PowerSeries.X, f]).toRingHom (MvPolynomial.X 1)</span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a>  <b>have</b> hφ : (MvPolynomial.aeval (R := L) ![PowerSeries.X, f]).toRingHom.comp</span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a>      (eval₂RingHom MvPolynomial.C (MvPolynomial.X 0)) = coeToPowerSeries.ringHom := <b>by</b></span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a>    <i>ext</i> c &lt;;&gt; <i>simp</i> [coeToPowerSeries.ringHom_apply, coe_C, coe_X]</span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>  <i>rw</i> [hφ] at h</span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>  <i>simpa</i> [evalMultivariateValue_3] using h</span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a></span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63073" title="Show dependencies">totalDegree_le_49</a> {W : L[X][X]} {n₁ n₂ : ℕ} (hd : W.natDegree ≤ n₁)</span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>    (hc : ∀ j, (W.coeff j).natDegree ≤ n₂) : (evalMultivariateValue_3 W).totalDegree ≤ n₂ + n₁ := <b>by</b></span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a>  <b>have</b> hτ : ∀ p : L[X], p.natDegree ≤ n₂ →</span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>      (eval₂RingHom (MvPolynomial.C (σ := Fin 2)) (MvPolynomial.X 0) p).totalDegree ≤ n₂ := <b>by</b></span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>    <i>intro</i> p hp</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a>    <i>rw</i> [coe_eval₂RingHom, eval₂_eq_sum_range' _ (Nat.lt_succ_of_le hp)]</span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a>    <i>refine</i> (MvPolynomial.totalDegree_finsetSum _ _).trans (Finset.sup_le <b>fun</b> i hi =&gt; ?_)</span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a>    <i>refine</i> (MvPolynomial.totalDegree_mul _ _).trans ?_</span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a>    <i>rw</i> [MvPolynomial.totalDegree_C, MvPolynomial.totalDegree_X_pow, zero_add]</span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a>    <i>exact</i> Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)</span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a>  <i>rw</i> [evalMultivariateValue_3, eval₂_eq_sum_range' _ (Nat.lt_succ_of_le hd)]</span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a>  <i>refine</i> (MvPolynomial.totalDegree_finsetSum _ _).trans (Finset.sup_le <b>fun</b> j hj =&gt; ?_)</span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a>  <i>refine</i> (MvPolynomial.totalDegree_mul _ _).trans ?_</span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>  <i>rw</i> [MvPolynomial.totalDegree_X_pow]</span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a>  <i>exact</i> Nat.add_le_add (hτ _ (hc j)) (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))</span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a></span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63074" title="Show dependencies">derivative_mem_5</a> (W : L[X][X]) (f : PowerSeries L) {N : ℕ}</span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a>    (hN : W.natDegree ≤ N + 1) :</span>
+<span id="L357"><a href="#L357" aria-label="Line 357"></a>    PowerSeries.derivative (W.eval₂ coeToPowerSeries.ringHom f) =</span>
+<span id="L358"><a href="#L358" aria-label="Line 358"></a>      (∑ j ∈ Finset.range (N + 2), C (derivative (W.coeff j)) * X ^ j).eval₂</span>
+<span id="L359"><a href="#L359" aria-label="Line 359"></a>        coeToPowerSeries.ringHom f +</span>
+<span id="L360"><a href="#L360" aria-label="Line 360"></a>      (derivative W).eval₂ coeToPowerSeries.ringHom f * PowerSeries.derivative f := <b>by</b></span>
+<span id="L361"><a href="#L361" aria-label="Line 361"></a>  <i>rw</i> [eval₂_eq_sum_range' _ (Nat.lt_succ_of_le hN), eval₂_eq_sum_range' _</span>
+<span id="L362"><a href="#L362" aria-label="Line 362"></a>    ((natDegree_derivative_le W).trans_lt (<b>by</b> <i>omega</i> : W.natDegree - 1 &lt; N + 1)), eval₂_finsetSum,</span>
+<span id="L363"><a href="#L363" aria-label="Line 363"></a>    map_sum]</span>
+<span id="L364"><a href="#L364" aria-label="Line 364"></a>  <i>simp</i> only [eval₂_mul, eval₂_C, eval₂_X_pow, Derivation.leibniz, Derivation.leibniz_pow,</span>
+<span id="L365"><a href="#L365" aria-label="Line 365"></a>    coeToPowerSeries.ringHom_apply, PowerSeries.derivative_coe, coeff_derivative, smul_eq_mul,</span>
+<span id="L366"><a href="#L366" aria-label="Line 366"></a>    nsmul_eq_mul, Finset.sum_add_distrib, Finset.sum_mul]</span>
+<span id="L367"><a href="#L367" aria-label="Line 367"></a>  <i>rw</i> [add_comm]</span>
+<span id="L368"><a href="#L368" aria-label="Line 368"></a>  <i>congr</i> 1</span>
+<span id="L369"><a href="#L369" aria-label="Line 369"></a>  · <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> j _ =&gt; mul_comm _ _</span>
+<span id="L370"><a href="#L370" aria-label="Line 370"></a>  · <i>rw</i> [Finset.sum_range_succ']</span>
+<span id="L371"><a href="#L371" aria-label="Line 371"></a>    <i>simp</i> only [Nat.cast_zero, zero_mul, mul_zero, add_zero, Nat.add_sub_cancel]</span>
+<span id="L372"><a href="#L372" aria-label="Line 372"></a>    <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> j _ =&gt; ?_</span>
+<span id="L373"><a href="#L373" aria-label="Line 373"></a>    <b>have</b> hj : ((j : L[X]) : PowerSeries L) = j := map_natCast (coeToPowerSeries.ringHom (R := L)) j</span>
+<span id="L374"><a href="#L374" aria-label="Line 374"></a>    push_cast</span>
+<span id="L375"><a href="#L375" aria-label="Line 375"></a>    <i>rw</i> [hj]</span>
+<span id="L376"><a href="#L376" aria-label="Line 376"></a>    <i>ring</i></span>
+<span id="L377"><a href="#L377" aria-label="Line 377"></a></span>
+<span id="L378"><a href="#L378" aria-label="Line 378"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63075" title="Show dependencies">degreeLeCondition_holds_3</a> : DegreeLeCondition 1 (PowerSeries.X : PowerSeries L) := <b>by</b></span>
+<span id="L379"><a href="#L379" aria-label="Line 379"></a>  <i>refine</i> ⟨X - C X, X_sub_C_ne_zero _, ⟨?_, <b>fun</b> j =&gt; ?_⟩, ?_⟩</span>
+<span id="L380"><a href="#L380" aria-label="Line 380"></a>  · <i>rw</i> [natDegree_X_sub_C]</span>
+<span id="L381"><a href="#L381" aria-label="Line 381"></a>  · <i>rw</i> [coeff_sub, coeff_X, coeff_C]</span>
+<span id="L382"><a href="#L382" aria-label="Line 382"></a>    split_ifs &lt;;&gt; <i>refine</i> (natDegree_sub_le _ _).trans ?_ &lt;;&gt; <i>simp</i></span>
+<span id="L383"><a href="#L383" aria-label="Line 383"></a>  · <i>simp</i> [coeToPowerSeries.ringHom_apply, coe_X]</span>
+<span id="L384"><a href="#L384" aria-label="Line 384"></a></span>
+<span id="L385"><a href="#L385" aria-label="Line 385"></a><b>variable</b> [CharZero L]</span>
+<span id="L386"><a href="#L386" aria-label="Line 386"></a></span>
+<span id="L387"><a href="#L387" aria-label="Line 387"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63076" title="Show dependencies">degreeLeCondition_holds</a> {g : ℕ} {f : PowerSeries L} (h : DegreeLeCondition g f) :</span>
+<span id="L388"><a href="#L388" aria-label="Line 388"></a>    DegreeLeCondition (powerBound_127 2 (g + 1) (2 * g + 1)) (PowerSeries.derivative f) := <b>by</b></span>
+<span id="L389"><a href="#L389" aria-label="Line 389"></a>  classical</span>
+<span id="L390"><a href="#L390" aria-label="Line 390"></a>  <b>have</b> hex : ∃ k, ∃ W : L[X][X], W ≠ 0 ∧ DegreeLe W g ∧</span>
+<span id="L391"><a href="#L391" aria-label="Line 391"></a>      W.eval₂ coeToPowerSeries.ringHom f = 0 ∧ W.natDegree = k := <b>by</b></span>
+<span id="L392"><a href="#L392" aria-label="Line 392"></a>    <i>obtain</i> ⟨W, h1, h2, h3⟩ := h; <i>exact</i> ⟨_, W, h1, h2, h3, <i>rfl</i>⟩</span>
+<span id="L393"><a href="#L393" aria-label="Line 393"></a>  <i>obtain</i> ⟨W, hPart3, hBound2, hPart4, hPart5⟩ := Nat.find_spec hex</span>
+<span id="L394"><a href="#L394" aria-label="Line 394"></a>  <b>have</b> hBound : W.natDegree ≠ 0 := <b>by</b></span>
+<span id="L395"><a href="#L395" aria-label="Line 395"></a>    <i>intro</i> h0</span>
+<span id="L396"><a href="#L396" aria-label="Line 396"></a>    <i>rw</i> [eq_C_of_natDegree_eq_zero h0, eval₂_C, coeToPowerSeries.ringHom_apply,</span>
+<span id="L397"><a href="#L397" aria-label="Line 397"></a>      coe_eq_zero_iff] at hPart4</span>
+<span id="L398"><a href="#L398" aria-label="Line 398"></a>    <i>exact</i> hPart3 (<b>by</b> <i>rw</i> [eq_C_of_natDegree_eq_zero h0, hPart4, map_zero])</span>
+<span id="L399"><a href="#L399" aria-label="Line 399"></a>  <b>have</b> hLocal4 : DegreeLe (derivative W) g := <b>by</b></span>
+<span id="L400"><a href="#L400" aria-label="Line 400"></a>    <i>refine</i> ⟨(natDegree_derivative_le W).trans ((Nat.sub_le _ _).trans hBound2.1), <b>fun</b> j =&gt; ?_⟩</span>
+<span id="L401"><a href="#L401" aria-label="Line 401"></a>    <i>rw</i> [coeff_derivative]</span>
+<span id="L402"><a href="#L402" aria-label="Line 402"></a>    <i>refine</i> natDegree_mul_le.trans ?_</span>
+<span id="L403"><a href="#L403" aria-label="Line 403"></a>    <i>rw</i> [← Nat.cast_succ, natDegree_natCast, add_zero]</span>
+<span id="L404"><a href="#L404" aria-label="Line 404"></a>    <i>exact</i> hBound2.2 _</span>
+<span id="L405"><a href="#L405" aria-label="Line 405"></a>  <b>have</b> hNonzero : (derivative W).eval₂ coeToPowerSeries.ringHom f ≠ 0 := <b>fun</b> h0 =&gt; <b>by</b></span>
+<span id="L406"><a href="#L406" aria-label="Line 406"></a>    <b>have</b> := Nat.find_min' hex ⟨_, derivative_ne_zero.2 hBound, hLocal4, h0, <i>rfl</i>⟩</span>
+<span id="L407"><a href="#L407" aria-label="Line 407"></a>    <i>exact</i> absurd (hPart5 ▸ this) (not_le.2 (natDegree_derivative_lt hBound))</span>
+<span id="L408"><a href="#L408" aria-label="Line 408"></a>  <b>have</b> weightedPlanarTensorValue := derivative_mem_5 W f (N := g) (hBound2.1.trans (Nat.le_succ g))</span>
+<span id="L409"><a href="#L409" aria-label="Line 409"></a>  <i>rw</i> [hPart4, map_zero] at weightedPlanarTensorValue</span>
+<span id="L410"><a href="#L410" aria-label="Line 410"></a>  set indexSet : L[X][X] := ∑ j ∈ Finset.range (g + 2), C (derivative (W.coeff j)) * X ^ j <b>with</b> hLocal5</span>
+<span id="L411"><a href="#L411" aria-label="Line 411"></a>  <b>have</b> hBound6 : indexSet.natDegree ≤ g + 1 := natDegree_sum_le_of_forall_le _ _ <b>fun</b> j hj =&gt;</span>
+<span id="L412"><a href="#L412" aria-label="Line 412"></a>    (natDegree_C_mul_le _ _).trans</span>
+<span id="L413"><a href="#L413" aria-label="Line 413"></a>      ((natDegree_X_pow_le j).trans (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)))</span>
+<span id="L414"><a href="#L414" aria-label="Line 414"></a>  <b>have</b> hBound7 : ∀ j, (indexSet.coeff j).natDegree ≤ g := <b>fun</b> j =&gt; <b>by</b></span>
+<span id="L415"><a href="#L415" aria-label="Line 415"></a>    <i>rw</i> [hLocal5, finsetSum_coeff]</span>
+<span id="L416"><a href="#L416" aria-label="Line 416"></a>    <i>simp</i> only [coeff_C_mul_X_pow, Finset.sum_ite_eq]</span>
+<span id="L417"><a href="#L417" aria-label="Line 417"></a>    split_ifs</span>
+<span id="L418"><a href="#L418" aria-label="Line 418"></a>    · <i>exact</i> (natDegree_derivative_le _).trans ((Nat.sub_le _ _).trans (hBound2.2 j))</span>
+<span id="L419"><a href="#L419" aria-label="Line 419"></a>    · <i>simp</i></span>
+<span id="L420"><a href="#L420" aria-label="Line 420"></a>  <i>refine</i> degreeLeCondition_holds_2 ![PowerSeries.X, f] ?_</span>
+<span id="L421"><a href="#L421" aria-label="Line 421"></a>    (C (evalMultivariateValue_3 (derivative W)) * X + C (evalMultivariateValue_3 indexSet)) _ ?_ ?_ ?_ ?_</span>
+<span id="L422"><a href="#L422" aria-label="Line 422"></a>  · <i>exact</i> Fin.forall_fin_two.2 ⟨degreeLeCondition_holds_3.mono (<b>by</b> <i>omega</i>), h.mono (<b>by</b> <i>omega</i>)⟩</span>
+<span id="L423"><a href="#L423" aria-label="Line 423"></a>  · <i>exact</i> (natDegree_add_le _ _).trans (max_le ((natDegree_C_mul_le _ _).trans</span>
+<span id="L424"><a href="#L424" aria-label="Line 424"></a>      (natDegree_X_le.trans (<b>by</b> <i>omega</i>))) (<b>by</b> <i>rw</i> [natDegree_C]; <i>omega</i>))</span>
+<span id="L425"><a href="#L425" aria-label="Line 425"></a>  · <i>intro</i> j</span>
+<span id="L426"><a href="#L426" aria-label="Line 426"></a>    <b>have</b> h1 := totalDegree_le_49 hLocal4.1 hLocal4.2</span>
+<span id="L427"><a href="#L427" aria-label="Line 427"></a>    <b>have</b> h2 := totalDegree_le_49 hBound6 hBound7</span>
+<span id="L428"><a href="#L428" aria-label="Line 428"></a>    <i>rw</i> [coeff_add, coeff_C_mul_X, coeff_C]</span>
+<span id="L429"><a href="#L429" aria-label="Line 429"></a>    split_ifs &lt;;&gt; <i>simp</i> &lt;;&gt; <i>omega</i></span>
+<span id="L430"><a href="#L430" aria-label="Line 430"></a>  · <i>intro</i> h0</span>
+<span id="L431"><a href="#L431" aria-label="Line 431"></a>    <b>have</b> h1 := congrArg (<b>fun</b> p =&gt; coeff p 1) h0</span>
+<span id="L432"><a href="#L432" aria-label="Line 432"></a>    <i>simp</i> only [coeff_map, coeff_add, coeff_C_mul_X, coeff_C, ite_true, one_ne_zero, ite_false,</span>
+<span id="L433"><a href="#L433" aria-label="Line 433"></a>      add_zero, coeff_zero, AlgHom.toRingHom_eq_coe, RingHom.coe_coe] at h1</span>
+<span id="L434"><a href="#L434" aria-label="Line 434"></a>    <i>exact</i> hNonzero (<b>by</b> <i>rw</i> [← multivariatePowerSeries_eq]; <i>exact</i> h1)</span>
+<span id="L435"><a href="#L435" aria-label="Line 435"></a>  · <i>simp</i> only [eval₂_add, eval₂_mul, eval₂_C, eval₂_X, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,</span>
+<span id="L436"><a href="#L436" aria-label="Line 436"></a>      multivariatePowerSeries_eq]</span>
+<span id="L437"><a href="#L437" aria-label="Line 437"></a>    <i>rw</i> [weightedPlanarTensorValue]</span>
+<span id="L438"><a href="#L438" aria-label="Line 438"></a>    <i>ring</i></span>
+<span id="L439"><a href="#L439" aria-label="Line 439"></a>omit [CharZero L] <b>in</b></span>
+<span id="L440"><a href="#L440" aria-label="Line 440"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63077" title="Show dependencies">power_le_564</a> {G : ℕ → ℕ} (hG : IsGrowthBound G) (b : ℕ) : b ^ b ≤ G b :=</span>
+<span id="L441"><a href="#L441" aria-label="Line 441"></a>  ((Nat.pow_le_pow_left (<b>by</b> <i>omega</i>) b).trans (Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>))).trans</span>
+<span id="L442"><a href="#L442" aria-label="Line 442"></a>    (hG.2 b)</span>
+<span id="L443"><a href="#L443" aria-label="Line 443"></a></span>
+<span id="L444"><a href="#L444" aria-label="Line 444"></a>omit [CharZero L] <b>in</b></span>
+<span id="L445"><a href="#L445" aria-label="Line 445"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63078" title="Show dependencies">omega_le_10</a> {G G' : ℕ → ℕ} (hG : Lift G G') {g B : ℕ} (hx : 4 ≤ G g)</span>
+<span id="L446"><a href="#L446" aria-label="Line 446"></a>    (hB : B ≤ G g ^ 18) : B ≤ G' g := <b>by</b></span>
+<span id="L447"><a href="#L447" aria-label="Line 447"></a>  <b>have</b> hy : G g ^ 6 ≤ G (G g) := ((Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>)).trans</span>
+<span id="L448"><a href="#L448" aria-label="Line 448"></a>    (Nat.pow_le_pow_left (Nat.le_add_right _ 2) _)).trans (hG.1.2 (G g))</span>
+<span id="L449"><a href="#L449" aria-label="Line 449"></a>  <b>have</b> hBound8 : 4 ≤ G (G g) := le_trans (<b>by</b> <i>nlinarith</i> [Nat.pow_le_pow_left hx 6]) hy</span>
+<span id="L450"><a href="#L450" aria-label="Line 450"></a>  <b>have</b> weightedPlanarTensorValue : id ≤ G := <b>fun</b> b =&gt;</span>
+<span id="L451"><a href="#L451" aria-label="Line 451"></a>    (Nat.le_add_right b 2).trans ((Nat.le_self_pow (<b>by</b> <i>omega</i>) _).trans (hG.1.2 b))</span>
+<span id="L452"><a href="#L452" aria-label="Line 452"></a>  <i>calc</i> B ≤ (G g ^ 6) ^ 3 := <b>by</b> <i>rw</i> [← pow_mul]; <i>exact</i> hB</span>
+<span id="L453"><a href="#L453" aria-label="Line 453"></a>    _ ≤ G (G g) ^ 3 := Nat.pow_le_pow_left hy 3</span>
+<span id="L454"><a href="#L454" aria-label="Line 454"></a>    _ ≤ G (G g) ^ G (G g) := Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>)</span>
+<span id="L455"><a href="#L455" aria-label="Line 455"></a>    _ ≤ G^[3] g := power_le_564      hG.1 _</span>
+<span id="L456"><a href="#L456" aria-label="Line 456"></a>    _ ≤ G^[99] g := Function.monotone_iterate_of_id_le weightedPlanarTensorValue (<b>by</b> <i>norm_num</i>) g</span>
+<span id="L457"><a href="#L457" aria-label="Line 457"></a>    _ ≤ G' g := hG.2 g</span>
+<span id="L458"><a href="#L458" aria-label="Line 458"></a></span>
+<span id="L459"><a href="#L459" aria-label="Line 459"></a>omit [CharZero L] <b>in</b></span>
+<span id="L460"><a href="#L460" aria-label="Line 460"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63079" title="Show dependencies">power_le_589</a> {x P N : ℕ} (hx : 2 ≤ x) (hP : P ≤ x ^ 4) (hN : N ≤ x ^ 4) :</span>
+<span id="L461"><a href="#L461" aria-label="Line 461"></a>    P ^ 2 * N + P ≤ x ^ 18 :=</span>
+<span id="L462"><a href="#L462" aria-label="Line 462"></a>  <i>calc</i> P ^ 2 * N + P ≤ (x ^ 4) ^ 2 * x ^ 4 + x ^ 12 :=</span>
+<span id="L463"><a href="#L463" aria-label="Line 463"></a>        add_le_add (<b>by</b> <i>gcongr</i>) (hP.trans (Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) (<b>by</b> <i>norm_num</i>)))</span>
+<span id="L464"><a href="#L464" aria-label="Line 464"></a>    _ = 2 * x ^ 12 := <b>by</b> <i>ring</i></span>
+<span id="L465"><a href="#L465" aria-label="Line 465"></a>    _ ≤ x * x ^ 12 := Nat.mul_le_mul_right _ hx</span>
+<span id="L466"><a href="#L466" aria-label="Line 466"></a>    _ = x ^ 13 := <b>by</b> <i>ring</i></span>
+<span id="L467"><a href="#L467" aria-label="Line 467"></a>    _ ≤ x ^ 18 := Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) (<b>by</b> <i>norm_num</i>)</span>
+<span id="L468"><a href="#L468" aria-label="Line 468"></a></span>
+<span id="L469"><a href="#L469" aria-label="Line 469"></a>omit [CharZero L] <b>in</b></span>
+<span id="L470"><a href="#L470" aria-label="Line 470"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#63080" title="Show dependencies">powerBound127_le</a> {G G' : ℕ → ℕ} (hG : Lift G G') {n g : ℕ} (hn : n ≤ g) :</span>
+<span id="L471"><a href="#L471" aria-label="Line 471"></a>    powerBound_127 n g g ≤ G' g ∧ powerBound_127 2 (g + 1) (2 * g + 1) ≤ G' g := <b>by</b></span>
+<span id="L472"><a href="#L472" aria-label="Line 472"></a>  <b>have</b> hk : (g + 2) ^ (g + 2) ≤ G g := hG.1.2 g</span>
+<span id="L473"><a href="#L473" aria-label="Line 473"></a>  <b>have</b> hgx : g + 2 ≤ G g := (Nat.le_self_pow (<b>by</b> <i>omega</i>) _).trans hk</span>
+<span id="L474"><a href="#L474" aria-label="Line 474"></a>  <b>have</b> h4 : 4 ≤ (g + 2) ^ 2 := <b>by</b> <i>nlinarith</i></span>
+<span id="L475"><a href="#L475" aria-label="Line 475"></a>  <b>have</b> hx : 4 ≤ G g := h4.trans ((Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>)).trans hk)</span>
+<span id="L476"><a href="#L476" aria-label="Line 476"></a>  <b>have</b> hsq : G g ≤ G g ^ 2 := Nat.le_self_pow (<b>by</b> <i>omega</i>) _</span>
+<span id="L477"><a href="#L477" aria-label="Line 477"></a>  <i>refine</i> ⟨omega_le_10 hG hx (power_le_589 (<b>by</b> <i>omega</i>) ?_ ?_),</span>
+<span id="L478"><a href="#L478" aria-label="Line 478"></a>    omega_le_10 hG hx (power_le_589 (<b>by</b> <i>omega</i>) ?_ ?_)⟩</span>
+<span id="L479"><a href="#L479" aria-label="Line 479"></a>  · <i>calc</i> (g + 1) ^ n * (g + 1) = (g + 1) ^ (n + 1) := <b>by</b> <i>ring</i></span>
+<span id="L480"><a href="#L480" aria-label="Line 480"></a>      _ ≤ (g + 2) ^ (g + 2) := (Nat.pow_le_pow_left (<b>by</b> <i>omega</i>) _).trans</span>
+<span id="L481"><a href="#L481" aria-label="Line 481"></a>          (Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>))</span>
+<span id="L482"><a href="#L482" aria-label="Line 482"></a>      _ ≤ G g ^ 4 := hk.trans (Nat.le_self_pow (<b>by</b> <i>omega</i>) _)</span>
+<span id="L483"><a href="#L483" aria-label="Line 483"></a>  · <i>calc</i> n * g * g ≤ G g * G g * G g := <b>by</b> <i>gcongr</i> &lt;;&gt; <i>omega</i></span>
+<span id="L484"><a href="#L484" aria-label="Line 484"></a>      _ = G g ^ 3 := <b>by</b> <i>ring</i></span>
+<span id="L485"><a href="#L485" aria-label="Line 485"></a>      _ ≤ G g ^ 4 := Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) (<b>by</b> <i>norm_num</i>)</span>
+<span id="L486"><a href="#L486" aria-label="Line 486"></a>  · <i>calc</i> (g + 1 + 1) ^ 2 * (2 * g + 1 + 1) ≤ G g ^ 2 * (G g * G g) := <b>by</b> <i>gcongr</i>; <i>nlinarith</i></span>
+<span id="L487"><a href="#L487" aria-label="Line 487"></a>      _ = G g ^ 4 := <b>by</b> <i>ring</i></span>
+<span id="L488"><a href="#L488" aria-label="Line 488"></a>  · <i>calc</i> 2 * (g + 1) * (2 * g + 1) ≤ G g * G g * (G g * G g) := <b>by</b> <i>gcongr</i> &lt;;&gt; <i>nlinarith</i></span>
+<span id="L489"><a href="#L489" aria-label="Line 489"></a>      _ = G g ^ 4 := <b>by</b> <i>ring</i></span>
+<span id="L490"><a href="#L490" aria-label="Line 490"></a></span>
+<span id="L491"><a href="#L491" aria-label="Line 491"></a><b>theorem</b> <a href="../../graph/index.html#63081" title="Show dependencies">boundAlgebraicPowerSeries_holds</a> : BoundAlgebraicPowerSeries := <b>by</b></span>
+<span id="L492"><a href="#L492" aria-label="Line 492"></a>  <i>intro</i> G G' hG L _ _ g</span>
+<span id="L493"><a href="#L493" aria-label="Line 493"></a>  <i>refine</i> ⟨<b>fun</b> f hf hX =&gt; natTrailingDegree_eq_zero hf hX, <b>fun</b> f hf =&gt; (degreeLeCondition_holds hf).mono</span>
+<span id="L494"><a href="#L494" aria-label="Line 494"></a>    (powerBound127_le hG le_rfl).2, <b>fun</b> n a W f hn ha hBound2 hBound3 hContradiction hf =&gt;</span>
+<span id="L495"><a href="#L495" aria-label="Line 495"></a>    (degreeLeCondition_holds_2 a ha W f hBound2 hBound3 hContradiction hf).mono (powerBound127_le hG hn).1⟩</span>
+<span id="L496"><a href="#L496" aria-label="Line 496"></a></span>
+<span id="L497"><a href="#L497" aria-label="Line 497"></a><b>end</b> Corollaries.Curves</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

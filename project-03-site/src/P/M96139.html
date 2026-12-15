@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M96139 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>251 lines</span></div>
+<h1>P.M96139</h1>
+<div class="lean-file"><details class="lean-outline"><summary>8 declarations</summary><ul><li><a href="#L11"><span>11</span>weighted_sum_le_sum_mul</a></li><li><a href="#L20"><span>20</span>prefix_sum_le_geometric</a></li><li><a href="#L37"><span>37</span>eval_eq_zero_of_congruent</a></li><li><a href="#L43"><span>43</span>length_le_of_congruent</a></li><li><a href="#L51"><span>51</span>stageOrder</a></li><li><a href="#L55"><span>55</span>stageOrder_bounds</a></li><li><a href="#L65"><span>65</span>ruleLength_le_prefix</a></li><li><a href="#L135"><span>135</span>comparisonLength_lt_one</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M67108.html" title="Open imported module">P.M67108</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M60106.html" title="Open imported module">P.M60106</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>open</b> <b>scoped</b> NNReal BigOperators</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.VanishingRules.LengthComparison</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> EntropyGeometry EntropyGeometry.WittVanishing.TruncatedWittPolynomials MvPolynomial QuantitativeVanishing</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> EntropyGeometry.WittVanishing (LatticeTerm)</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> EntropyGeometry.PrimePowerFiltrations (FpBar)</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>theorem</b> <a href="../../graph/index.html#83286" title="Show dependencies">weighted_sum_le_sum_mul</a> {α : <b>Type</b>} (L : List α) (w c : α → ℝ) (D : ℝ) (h : ∀ f ∈ L, 0 ≤ w f ∧ c f ≤ D) :</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    (L.map <b>fun</b> f =&gt; w f * c f).sum ≤ (L.map w).sum * D := <b>by</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  <i>induction</i> L <b>with</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  | nil =&gt; <i>simp</i></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  | cons a t ih =&gt;</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    <i>simp</i> only [List.map_cons, List.sum_cons, add_mul]</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>exact</i> add_le_add (mul_le_mul_of_nonneg_left (h a (<b>by</b> <i>simp</i>)).2 (h a (<b>by</b> <i>simp</i>)).1)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>      (ih <b>fun</b> f hf =&gt; h f (List.mem_cons_of_mem a hf))</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>theorem</b> <a href="../../graph/index.html#83287" title="Show dependencies">prefix_sum_le_geometric</a> {r : ℕ → ℝ} {A B : ℝ} {s : ℕ} (hr : ∀ j, 0 ≤ r j) (hA : 0 ≤ A) (hB : 0 ≤ B)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    (step : ∀ i &lt; s, r i ≤ A * ∑ j ∈ Finset.range i, r j + B) :</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    ∀ j ≤ s, ∑ j' ∈ Finset.range j, r j' + B ≤ (A + 2) ^ j * B := <b>by</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>intro</i> j</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>induction</i> j <b>with</b></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  | zero =&gt; <i>intro</i> _; <i>simp</i></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  | succ j ih =&gt;</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <i>intro</i> hj</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <b>have</b> h' := step j (<b>by</b> <i>omega</i>)</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <b>have</b> hS0 : 0 ≤ ∑ j' ∈ Finset.range j, r j' := Finset.sum_nonneg <b>fun</b> j _ =&gt; hr j</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <b>have</b> h4 := mul_le_mul_of_nonneg_left (ih (<b>by</b> <i>omega</i>)) (<b>by</b> <i>linarith</i> : (0 : ℝ) ≤ A + 2)</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <i>rw</i> [Finset.sum_range_succ, pow_succ]</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <i>nlinarith</i> [mul_nonneg hA hB]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>section</b> LocalProofs</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a><b>variable</b> {ι V : <b>Type</b>} [Fintype ι] [DecidableEq ι] {p : ℕ} [Fact p.Prime] {dep : ι → ℕ}</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a><b>theorem</b> <a href="../../graph/index.html#83288" title="Show dependencies">eval_eq_zero_of_congruent</a> {y y' : ι → ℤ} {T : Finset ι} {x : ℝ} {F : WittPolynomialRing (FpBar p) dep} (hx : 0 ≤ x)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    (exists_mul : ∀ l ∈ T, y l ≡ y' l [ZMOD (p : ℤ) ^ dep l]) (hF : F ∈ vanishingOrderGT dep (FpBar p) (integerWittTuple p (FpBar p) y) (indicatorWeight T) x) :</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    ev (FpBar p) dep (integerWittTuple p (FpBar p) y') F = 0 := <b>by</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <b>have</b> h := mem_vanishingOrderGT_iff.1 (primePowerFiltrationsMembership_holds p dep y y' T T x exists_mul subset_rfl hF) 0 (<b>by</b> <i>simpa</i> [wittWeight] using hx)</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>rwa</i> [truncatedExponentsDep_eq_one, Module.End.one_apply] at h</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a><b>theorem</b> <a href="../../graph/index.html#83289" title="Show dependencies">length_le_of_congruent</a> {N e : ℝ} {k : ℕ} {y : V → ι → ℤ} {len : LatticeTerm (FiltrationAtom ι V) → LatticeTerm (FiltrationAtom ι V) → ℝ}</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    (matrixFunctionalLaws_holds : IsComparisonLength p dep N e k y len) (hN : 0 ≤ N) {z w : V} {T T' : Finset ι} {a c : ℝ} (hT : T.Nonempty)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    (sub : T ⊆ T') (hc : a + 2 * e ≤ c) (exists_mul : ∀ l ∈ T, y w l ≡ y z l [ZMOD (p : ℤ) ^ dep l]) :</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    len (.atom (.t z T' a)) (.atom (.t w T c)) ≤ 1 / k :=</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  matrixFunctionalLaws_holds.upper z w [] T T' a c hT sub <b>fun</b> _ _ h =&gt;</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    eval_eq_zero_of_congruent (mul_nonneg (<b>by</b> <i>linarith</i>) hN) exists_mul (h w List.mem_cons_self)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a><b>end</b> LocalProofs</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a><b>def</b> <a href="../../graph/index.html#83290" title="Show dependencies">stageOrder</a> {ι : <b>Type</b>} {s B : ℕ} (e : ℝ) : UnitSpace ι s B → ℝ</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  | .inr (.inl i) =&gt; (3 + 2 * ((s : ℝ) - (i : ℕ))) * e</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  | _ =&gt; 0</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a><b>theorem</b> <a href="../../graph/index.html#83291" title="Show dependencies">stageOrder_bounds</a> {ι : <b>Type</b>} {s B : ℕ} {e : ℝ} (he : 0 ≤ e) (i : Fin s) :</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    3 * e ≤ stageOrder e (.inr (.inl i) : UnitSpace ι s B) ∧ stageOrder e (.inr (.inl i) : UnitSpace ι s B) ≤ (3 + 2 * s) * e := <b>by</b></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> h₁ : ((i : ℕ) : ℝ) ≤ s := Nat.cast_le.2 i.2.le</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> h₂ : (0 : ℝ) ≤ (i : ℕ) := Nat.cast_nonneg _</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>exact</i> ⟨mul_le_mul_of_nonneg_right (<b>by</b> <i>linarith</i>) he, mul_le_mul_of_nonneg_right (<b>by</b> <i>linarith</i>) he⟩</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a><b>variable</b> [AuxiliaryCoordinateData] {ι κ φ : <b>Type</b>} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} {p : ℕ} [Fact p.Prime]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ} {u : ℕ → φ → MvPolynomial ι ℤ} {N e : ℝ}</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  {y' : UnitSpace ι s (auxiliaryCoordinateValue ι n s k) → AuxiliaryCoordinate ι κ φ s → ℤ} {len : LatticeTerm (FiltrationAtom (AuxiliaryCoordinate ι κ φ s) (UnitSpace ι s (auxiliaryCoordinateValue ι n s k))) → LatticeTerm (FiltrationAtom (AuxiliaryCoordinate ι κ φ s) (UnitSpace ι s (auxiliaryCoordinateValue ι n s k))) → ℝ}</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a><b>theorem</b> <a href="../../graph/index.html#83292" title="Show dependencies">ruleLength_le_prefix</a> (span : DepPrimeBound) (hL : CountCoordinateDepthLaws ι κ φ n s k) (hk : 1 ≤ k) (hn : 0 &lt; n)</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    (hρ : ∀ c, (ρ c).totalDegree ≤ k ∧ (p : ℤ) ^ n ∣ eval z (ρ c)) (hu : ∀ j, j &lt; s → ∀ f, (u j f).totalDegree ≤ k)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    (hp : AuxiliaryCoordinateData.sz k &lt; p) (hN : 0 &lt; N) (hy : PowerCondition_2 p n y' (inrValue (s := s) (k := k) n z ρ u)) (he : 0 ≤ e)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    (matrixFunctionalLaws_holds : IsComparisonLength p (coordinateDepth ι κ φ n s) N e (AuxiliaryCoordinateData.sz k) y' len) (i : Fin s) {a : ℝ} (ha : a + 5 * e ≤ powerValue_2 k s) :</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    len (.atom (.t (.inr (.inl i)) (inrUnivValue κ i) a)) (joinListInrValue κ n i) ≤ 1 / (AuxiliaryCoordinateData.sz k : ℕ) := <b>by</b></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>have</b> hθ := hL.pos</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> hStep := AtomCountLemmas.powerValue2_le (s := s) hk</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> dep : ∀ l, coordinateDepth ι κ φ n s l ≤ n := <b>fun</b> l =&gt; <b>by</b> <i>unfold</i> coordinateDepth; split &lt;;&gt; <i>omega</i></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>obtain</i> ⟨ws, hws, mem⟩ : ∃ ws, (joinListInrValue κ n i : LatticeTerm (FiltrationAtom (AuxiliaryCoordinate ι κ φ s) (UnitSpace ι s (auxiliaryCoordinateValue ι n s k)))) =</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>      jointVanishing (.inr (.inr (i, <b>fun</b> _ =&gt; 0))) ws (inrUnivValue κ i) (2 * powerValue_2 k s) ∧ ∀ g, .inr (.inr (i, castLESuccLeSuccValue g)) ∈ ws := <b>by</b></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    classical</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>refine</i> ⟨(Finset.univ : Finset (ι → Fin (auxiliaryCoordinateDataValue_2 ι n s k + 1))).toList.map <b>fun</b> g =&gt; .inr (.inr (i, castLESuccLeSuccValue g)), ?_,</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>      <b>fun</b> g =&gt; List.mem_map.2 ⟨g, <b>by</b> <i>simp</i>, <i>rfl</i>⟩⟩</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>unfold</i> joinListInrValue jointVanishing</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>rw</i> [List.map_map]</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>rfl</i></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <i>rw</i> [hws]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <i>refine</i> matrixFunctionalLaws_holds.upper _ _ ws _ _ a _ ⟨_, AtomCountLemmas.inrAuxiliaryCoordinate_mem i⟩ subset_rfl <b>fun</b> q hq hind =&gt; ?_</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <b>have</b> hx : (1 + 3 * e) * powerValue_2 k s ≤ 2 * powerValue_2 k s - a - 2 * e := <b>by</b> <i>nlinarith</i></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  generalize 2 * powerValue_2 k s - a - 2 * e = x at hx hind</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> hx0 : 0 &lt; x := lt_of_lt_of_le (<b>by</b> <i>positivity</i>) hx</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <b>have</b> hM : ((k : ℕ) : ℝ) * ((1 + 3 * e) * N) ≤ ((powerValue2Value_2 k s : ℕ) : ℝ) * (x * N) := <b>by</b></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <b>have</b> h0 : (k : ℝ) / powerValue_2 k s ≤ powerValue2Value_2 k s := Nat.le_ceil _</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <i>rw</i> [div_le_iff₀ hθ] at h0</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>calc</i> (k : ℝ) * ((1 + 3 * e) * N) ≤ powerValue2Value_2 k s * powerValue_2 k s * ((1 + 3 * e) * N) :=</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>          mul_le_mul_of_nonneg_right h0 (<b>by</b> <i>positivity</i>)</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>      _ = powerValue2Value_2 k s * ((1 + 3 * e) * powerValue_2 k s * N) := <b>by</b> <i>ring</i></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      _ ≤ _ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hx hN.le) (Nat.cast_nonneg _)</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> hBound : ∀ l, (auxiliaryCoordinateValue_4 (Fintype.equivFin ι) ρ u i l).totalDegree ≤ k := <b>by</b></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>intro</i> l</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>rcases</i> l <b>with</b> m | c | ⟨j, f⟩ | ⟨j, m⟩ | u'</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    · <i>simp</i> only [auxiliaryCoordinateValue_4, totalDegree_X]; <i>exact</i> hk</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    · <i>exact</i> (totalDegree_rename_le _ _).trans (hρ c).1</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    · <i>exact</i> (totalDegree_rename_le _ _).trans (hu j j.2 f)</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    · <i>simp</i> only [auxiliaryCoordinateValue_4]</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      split_ifs</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      · <i>rw</i> [totalDegree_X]; <i>exact</i> hk</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      · <i>simp</i></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    · <i>simp</i> [auxiliaryCoordinateValue_4]</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>have</b> hgr : ∀ ω : Fin (Fintype.card ι) → ℤ, (∀ a, 0 ≤ ω a ∧ ω a ≤ AuxiliaryCoordinateData.auxField_551 (Fintype.card ι) n (powerValue2Value_2 k s)) →</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>      q ∈ vanishingOrderGT (coordinateDepth ι κ φ n s) (FpBar p) (integerWittTuple p (FpBar p) <b>fun</b> l =&gt; eval ω (auxiliaryCoordinateValue_4 (Fintype.equivFin ι) ρ u i l))</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>        (indicatorWeight (inrUnivValue κ i)) (0 + x * N) := <b>by</b></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <i>intro</i> ω hω</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <b>let</b> g₀ : ι → Fin (auxiliaryCoordinateDataValue_2 ι n s k + 1) := <b>fun</b> m =&gt;</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>      ⟨(ω (Fintype.equivFin ι m)).toNat, Nat.lt_succ_of_le (Int.toNat_le.2 (hω _).2)⟩</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <b>let</b> g : ι → Fin (auxiliaryCoordinateValue ι n s k + 1) := castLESuccLeSuccValue g₀</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <b>have</b> hg : ∀ m, (g m : ℤ) = ω (Fintype.equivFin ι m) := <b>fun</b> m =&gt; Int.toNat_of_nonneg (hω _).1</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <b>have</b> hEq : ω = <b>fun</b> a =&gt; (g ((Fintype.equivFin ι).symm a) : ℤ) := <b>by</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>      <i>funext</i> a</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>      <i>rw</i> [hg, Equiv.apply_symm_apply]</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <b>have</b> hAll : ∀ l, eval ω (auxiliaryCoordinateValue_4 (Fintype.equivFin ι) ρ u i l) =</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>        inrValue (s := s) (k := k) n z ρ u (.inr (.inr (i, g))) l := <b>by</b></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>      <i>intro</i> l</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>      <i>rw</i> [inr_eq_5, hEq]</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>      <i>exact</i> evalSymm_eq (Fintype.equivFin ι) ρ u i (<b>fun</b> m =&gt; (g m : ℤ)) l</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>rw</i> [zero_add]</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>refine</i> primePowerFiltrationsMembership_holds p (coordinateDepth ι κ φ n s) (y' (.inr (.inr (i, g)))) _ (inrUnivValue κ i) (inrUnivValue κ i) (x * N) (<b>fun</b> l _ =&gt; ?_) subset_rfl</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      (hind _ (List.mem_cons_of_mem _ (mem g₀)))</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <b>show</b> y' (.inr (.inr (i, g))) l ≡ eval ω (auxiliaryCoordinateValue_4 (Fintype.equivFin ι) ρ u i l) [ZMOD (p : ℤ) ^ coordinateDepth ι κ φ n s l]</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <i>rw</i> [hAll]</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <i>exact</i> (hy _ l).of_dvd (pow_dvd_pow _ (dep l))</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <b>have</b> key := span (Fintype.card ι) n (powerValue2Value_2 k s) p (lt_trans hL.auxField_551 hp) (FpBar p) (AuxiliaryCoordinate ι κ φ s) (coordinateDepth ι κ φ n s)</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    (auxiliaryCoordinateValue_4 (Fintype.equivFin ι) ρ u i) k (inrUnivValue κ i) ((1 + 3 * e) * N) (x * N) 0 q dep hBound (mul_pos hx0 hN) hM</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    (mem_weightLE.2 <b>fun</b> a ha =&gt; (mem_weightLT.1 hq a ha).le) hgr (<b>fun</b> a =&gt; z ((Fintype.equivFin ι).symm a))</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <i>refine</i> eval_eq_zero_of_congruent le_rfl (<b>fun</b> l _ =&gt; ?_) key</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <b>show</b> eval (<b>fun</b> a =&gt; z ((Fintype.equivFin ι).symm a)) (auxiliaryCoordinateValue_4 (Fintype.equivFin ι) ρ u i l) ≡</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    y' (.inr (.inl i)) l [ZMOD (p : ℤ) ^ coordinateDepth ι κ φ n s l]</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <i>rw</i> [evalSymm_eq]</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <i>exact</i> ((inrValue_53_holds (k := k) z ρ u i (<b>fun</b> c =&gt; (hρ c).2) l).trans (hy _ l).symm).of_dvd (pow_dvd_pow _ (dep l))</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a><b>theorem</b> <a href="../../graph/index.html#83293" title="Show dependencies">comparisonLength_lt_one</a> (span : DepPrimeBound) (hL : CountCoordinateDepthLaws ι κ φ n s k) (hk : 1 ≤ k) (hn : 0 &lt; n)</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    (hρ : ∀ c, (ρ c).totalDegree ≤ k ∧ (p : ℤ) ^ n ∣ eval z (ρ c)) (hu : ∀ j, j &lt; s → ∀ f, (u j f).totalDegree ≤ k)</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    (hp : AuxiliaryCoordinateData.sz k &lt; p) (hN : 0 &lt; N) (hy : PowerCondition_2 p n y' (inrValue (s := s) (k := k) n z ρ u)) (he : 0 ≤ e)</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    (filteredMatrixValue : (2 * s + 8) * e ≤ powerValue_2 k s) (unitValue_9 : (8 * (k : ℝ) ^ 4 + 2) ^ s * (32 * k ^ 4 + 1 + 1 / powerValue_2 k s) ≤ AuxiliaryCoordinateData.sz k)</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    (matrixFunctionalLaws_holds : IsComparisonLength p (coordinateDepth ι κ φ n s) N e (AuxiliaryCoordinateData.sz k) y' len) {x : AuxiliaryCoordinateDataSpace ι φ s k}</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    {dp : UnitSpace ι s (auxiliaryCoordinateValue ι n s k) → AuxiliaryCoordinate ι κ φ s → ℝ} {dq : Fin s → φ → ℝ}</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    (hEq2 : ∀ (i : Fin s) (f : φ), dp (.inr (.inl i)) (.inr (.inr (.inl (i, f)))) = dq i f) (hLocal : UnivFilterIdentity x dq)</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    (hR : LengthInequalities (auxiliaryVanishingSystem ι κ φ n s k x) (stageOrder e) len dp (2 * e) (1 / (AuxiliaryCoordinateData.sz k : ℕ))) (i : Fin s) :</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    len (.atom (.t (.inr (.inl i)) (inrUnivValue κ i) (stageOrder e (.inr (.inl i) : UnitSpace ι s (auxiliaryCoordinateValue ι n s k))))) (inlValue_13 κ n x i) &lt; 1 := <b>by</b></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <b>have</b> hθ := hL.pos</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <b>have</b> hBound2 : (1 : ℝ) ≤ k := <b>by</b> exact_mod_cast hk</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <b>have</b> hNonneg_50 : (0 : ℝ) &lt; AuxiliaryCoordinateData.sz k := <b>by</b> exact_mod_cast (<b>show</b> 0 &lt; AuxiliaryCoordinateData.sz k <b>by</b> <b>have</b> := AuxiliaryCoordinateData.auxField_574 k; <i>omega</i>)</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <b>have</b> s0 : (0 : ℝ) ≤ s := Nat.cast_nonneg s</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  <i>obtain</i> ⟨η, hη⟩ : ∃ η : ℝ, η = 1 / (AuxiliaryCoordinateData.sz k : ℕ) := ⟨_, <i>rfl</i>⟩</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <b>have</b> auxField_458 : 0 &lt; η := hη ▸ one_div_pos.2 hNonneg_50</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>let</b> S : Fin s → LatticeTerm (FiltrationAtom (AuxiliaryCoordinate ι κ φ s) (UnitSpace ι s (auxiliaryCoordinateValue ι n s k))) := <b>fun</b> i =&gt;</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    .atom (.t (.inr (.inl i)) (inrUnivValue κ i) (stageOrder e (.inr (.inl i) : UnitSpace ι s (auxiliaryCoordinateValue ι n s k))))</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <b>have</b> top : ∀ i : Fin s, stageOrder e (.inr (.inl i) : UnitSpace ι s (auxiliaryCoordinateValue ι n s k)) + 5 * e ≤ powerValue_2 k s := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    <i>linarith</i> [(stageOrder_bounds (ι := ι) (B := auxiliaryCoordinateValue ι n s k) he i).2]</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>let</b> r : ℕ → ℝ := <b>fun</b> j =&gt; <b>if</b> h : j &lt; s <b>then</b> len (S ⟨j, h⟩) (inlValue_13 κ n x ⟨j, h⟩) + η <b>else</b> 0</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <b>have</b> hrj : ∀ i : Fin s, r i = len (S i) (inlValue_13 κ n x i) + η := <b>fun</b> i =&gt; dif_pos i.2</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>have</b> hr0 : ∀ j, 0 ≤ r j := <b>by</b></span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <i>intro</i> j</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    <i>simp</i> only [r]</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    split_ifs</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    · <i>exact</i> add_nonneg (matrixFunctionalLaws_holds.nonneg _ _) auxField_458.le</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    · <i>exact</i> le_rfl</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  <b>have</b> hBound3 : ∀ i : Fin s, len (S i) (atomInlValue κ n) ≤ η := <b>fun</b> i =&gt; hη ▸</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    length_le_of_congruent matrixFunctionalLaws_holds hN.le ⟨_, AtomCountLemmas.inrAuxiliaryCoordinate_mem_2⟩ (auxiliaryCoordinate_subset_2 i) (<b>by</b> <i>linarith</i> [top i])</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>      <b>fun</b> l hl =&gt; coordinateDepth_lemma hn hy (inlInr_eq_15 z ρ u i l hl)</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <b>have</b> hBound4 : ∀ i j : Fin s, j &lt; i → len (S i) (S j) ≤ η := <b>fun</b> i j h =&gt; <b>by</b></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    <i>rw</i> [hη]</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <i>refine</i> length_le_of_congruent matrixFunctionalLaws_holds hN.le ⟨_, AtomCountLemmas.inrAuxiliaryCoordinate_mem j⟩ (auxiliaryCoordinate_subset h.le) ?_</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>      <b>fun</b> l hl =&gt; coordinateDepth_lemma hn hy (inrInl_eq_3 z ρ u h.le l hl)</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <b>have</b> : ((j : ℕ) : ℝ) + 1 ≤ (i : ℕ) := <b>by</b> exact_mod_cast (<b>show</b> (j : ℕ) + 1 ≤ i <b>from</b> h)</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <b>show</b> (3 + 2 * ((s : ℝ) - (i : ℕ))) * e + 2 * e ≤ (3 + 2 * ((s : ℝ) - (j : ℕ))) * e</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>nlinarith</i></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <b>have</b> hBound5 : ∀ i : Fin s, len (S i) (joinListInrValue κ n i) ≤ η := <b>fun</b> i =&gt; hη ▸</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    ruleLength_le_prefix span hL hk hn hρ hu hp hN hy he matrixFunctionalLaws_holds i (top i)</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <b>have</b> hpre : ∀ (i : Fin s) (j : ℕ), j ≤ i → len (S i) (latticeTermValue_2 κ n x j) ≤ ∑ j' ∈ Finset.range j, r j' + η := <b>by</b></span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    <i>intro</i> i j</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    <i>induction</i> j <b>with</b></span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    | zero =&gt;</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>      <i>intro</i> _</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>      <i>rw</i> [Finset.sum_range_zero, zero_add]</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>      <i>exact</i> hBound3 i</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    | succ j ih =&gt;</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>      <i>intro</i> hj</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>      <b>have</b> hjs : j &lt; s := lt_of_le_of_lt (Nat.le_of_succ_le hj) i.2</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>      <i>rw</i> [latticeTermValue_2, dif_pos hjs, Finset.sum_range_succ]</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>      <i>refine</i> (matrixFunctionalLaws_holds.inf_le _ _ _).trans ?_</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>      <b>have</b> h₁ := matrixFunctionalLaws_holds.triangle (S i) (S ⟨j, hjs⟩) (inlValue_13 κ n x ⟨j, hjs⟩)</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>      <b>have</b> h₂ := hBound4 i ⟨j, hjs⟩ hj</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>      <b>have</b> h₃ : r j = _ := hrj ⟨j, hjs⟩</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>      <b>have</b> h₄ := ih (<b>by</b> <i>omega</i>)</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>      <i>change</i> _ + len (S i) (inlValue_13 κ n x ⟨j, hjs⟩) ≤ _</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>      <i>linarith</i></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>  <b>have</b> hMem : ∀ i : Fin s, r i ≤ 8 * (k : ℝ) ^ 4 * ∑ j ∈ Finset.range i, r j + (32 * k ^ 4 + 1 + 1 / powerValue_2 k s) * η := <b>by</b></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    <i>intro</i> i</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    <i>rw</i> [hrj i]</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    <b>have</b> hNonneg : 0 ≤ ∑ j ∈ Finset.range i, r j := Finset.sum_nonneg <b>fun</b> j _ =&gt; hr0 j</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <b>have</b> hD : len (S i) (latticeTermValue_2 κ n x i ⊓ joinListInrValue κ n i ⊓ atomInlValue κ n) ≤ ∑ j ∈ Finset.range i, r j + 3 * η := <b>by</b></span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>      <i>linarith</i> [matrixFunctionalLaws_holds.inf_le (S i) (latticeTermValue_2 κ n x i ⊓ joinListInrValue κ n i) (atomInlValue κ n), matrixFunctionalLaws_holds.inf_le (S i) (latticeTermValue_2 κ n x i) (joinListInrValue κ n i),</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>        hBound3 i, hBound5 i, hpre i i le_rfl]</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    <b>have</b> hNonneg2 := matrixFunctionalLaws_holds.nonneg (S i) (inlValue_13 κ n x i)</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    <b>have</b> hsum : ((inrInlValue_11 κ n x i (latticeTermValue_2 κ n x i)).pl.map <b>fun</b> f =&gt;</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>        dp (inrInlValue_11 κ n x i (latticeTermValue_2 κ n x i)).z f.ϖ * f.g).sum =</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>        ∑ f ∈ Finset.univ.filter (<b>fun</b> f =&gt; x.2.2.2 i f = true), dq i f * maxValue_2 k s (i + 1) (x.2.2.1 i f) := <b>by</b></span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>      <i>simp</i> only [inrInlValue_11, List.map_map, Function.comp_def, hEq2]</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>      <i>exact</i> univFilter_eq_4 _ _</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>    <b>have</b> hStep2 := (hR _ (List.mem_map.2 ⟨i, List.mem_finRange i, <i>rfl</i>⟩)).trans (add_le_add</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>      (weighted_sum_le_sum_mul _ _ _ (∑ j ∈ Finset.range i, r j + 3 * η + η) <b>fun</b> f hf =&gt; <b>by</b></span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>        <i>obtain</i> ⟨f₀, hf₀, <i>rfl</i>⟩ := List.mem_map.1 hf</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>        <i>refine</i> ⟨mul_nonneg ((hLocal.1 i f₀ (List.mem_filter.1 hf₀).2).trans_eq (hEq2 i f₀).symm) (le_max_left _ _),</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>          add_le_add hD ?_⟩</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>        <i>rw</i> [hη]</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>        <i>exact</i> length_le_of_congruent matrixFunctionalLaws_holds hN.le (Finset.singleton_nonempty _)</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>          (Finset.singleton_subset_iff.2 (auxiliaryCoordinateInr_mem i i f₀))</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>          ((add_le_add le_rfl (<b>by</b> <i>linarith</i> : 2 * e ≤ 5 * e)).trans (top i))</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>          <b>fun</b> l _ =&gt; Int.ModEq.refl _) hη.ge)</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    erw [hsum] at hStep2</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    <i>change</i> (_ - powerValue3ValueValue k s (i + 1) (auxiliaryCoordinateDataValue x i) - 2 * e) * len (S i) (inlValue_13 κ n x i) ≤ _ at hStep2</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>    <b>have</b> hStep3 := hLocal.2.1 i</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    <b>have</b> hStep4 := hLocal.2.2 i</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    <b>have</b> hc1 : powerValue3Value k s 1 * powerValue_3 k = 20 * (k : ℝ) ^ 2 * powerValue_2 k s := <b>by</b> <i>unfold</i> powerValue_2; <i>field_simp</i></span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    <b>have</b> hc : 20 * powerValue_2 k s ≤ powerValue3Value k s (i + 1) * powerValue_3 k :=</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>      <i>calc</i> 20 * powerValue_2 k s ≤ 20 * (k : ℝ) ^ 2 * powerValue_2 k s := mul_le_mul_of_nonneg_right (<b>by</b> <i>nlinarith</i>) hθ.le</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>        _ ≤ _ := hc1 ▸ mul_le_mul_of_nonneg_right (powerValue3Value_le_2 hk (<b>by</b> <i>omega</i>)) (powerValue3_nonneg k)</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>    <b>have</b> hEq3 : powerValue3Value k s (i + 1) * (k : ℝ) ^ 2 / 3 = powerValue3Value k s (i + 1) * powerValue_3 k / 2 * (8 * k ^ 4) := <b>by</b></span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>      <i>unfold</i> powerValue_3; <i>field_simp</i>; <i>ring</i></span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>    <i>rw</i> [hEq3] at hStep4</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>    generalize ∑ f ∈ Finset.univ.filter (<b>fun</b> f =&gt; x.2.2.2 i f = true), dq i f * maxValue_2 k s (i + 1) (x.2.2.1 i f) = S₀</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>      at hStep2 hStep3 hStep4</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>    generalize len (S i) (inlValue_13 κ n x i) = X at hStep2 hNonneg2</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>    generalize ∑ j ∈ Finset.range i, r j = PrimePowerSubmodule at hStep2 hNonneg</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>    generalize powerValue3Value k s (i + 1) * powerValue_3 k = c at hc hStep3 hStep4</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>    <b>have</b> h₁ : c / 2 * X ≤ (S₀ - powerValue3ValueValue k s (i + 1) (auxiliaryCoordinateDataValue x i) - 2 * e) * X :=</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>      mul_le_mul_of_nonneg_right (<b>by</b> <i>nlinarith</i>) hNonneg2</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    <b>have</b> h₂ : S₀ * (PrimePowerSubmodule + 3 * η + η) ≤ c / 2 * (8 * k ^ 4) * (PrimePowerSubmodule + 3 * η + η) :=</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>      mul_le_mul_of_nonneg_right hStep4 (<b>by</b> <i>linarith</i>)</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    <b>have</b> h₃ : η ≤ c / 2 * (1 / powerValue_2 k s * η) := <b>by</b></span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>      <i>rw</i> [← mul_assoc, mul_one_div]</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>      <i>exact</i> le_mul_of_one_le_left auxField_458.le ((one_le_div hθ).2 (<b>by</b> <i>linarith</i>))</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    <b>have</b> h₄ : X ≤ 8 * k ^ 4 * (PrimePowerSubmodule + 3 * η + η) + 1 / powerValue_2 k s * η :=</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>      le_of_mul_le_mul_left (a := c / 2) (<b>by</b> <i>rw</i> [mul_add, ← mul_assoc]; <i>linarith</i>) (<b>by</b> <i>linarith</i>)</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    <i>linarith</i></span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>  <b>have</b> hB : 0 &lt; (32 * (k : ℝ) ^ 4 + 1 + 1 / powerValue_2 k s) * η := <b>by</b> <i>positivity</i></span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  <b>have</b> geodesicPoint := prefix_sum_le_geometric hr0 (<b>by</b> <i>positivity</i>) hB.le (<b>fun</b> j hj =&gt; hMem ⟨j, hj⟩) s le_rfl</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>  <b>have</b> one := Finset.single_le_sum (<b>fun</b> j _ =&gt; hr0 j) (Finset.mem_range.2 i.2)</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  <b>have</b> last : (8 * (k : ℝ) ^ 4 + 2) ^ s * ((32 * k ^ 4 + 1 + 1 / powerValue_2 k s) * η) ≤ 1 := <b>by</b></span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>    <i>rw</i> [← mul_assoc, hη, mul_one_div, div_le_one hNonneg_50]</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>    <i>exact</i> unitValue_9</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>  <b>have</b> := hrj i</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>  <i>change</i> len (S i) (inlValue_13 κ n x i) &lt; 1</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>  <i>linarith</i></span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a></span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a><b>end</b> Arithmetic.VanishingRules.LengthComparison</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q.M85062 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>259 lines</span></div>
+<h1>Q.M85062</h1>
+<div class="lean-file"><details class="lean-outline"><summary>28 declarations</summary><ul><li><a href="#L15"><span>15</span>variableEmbedding</a></li><li><a href="#L19"><span>19</span>extendExponents</a></li><li><a href="#L24"><span>24</span>extendExponents_injective</a></li><li><a href="#L27"><span>27</span>extendExponents_apply</a></li><li><a href="#L30"><span>30</span>weight_extendExponents</a></li><li><a href="#L35"><span>35</span>exists_extendExponents</a></li><li><a href="#L48"><span>48</span>exists_extendExponents_2</a></li><li><a href="#L55"><span>55</span>leadingWeight_eq</a></li><li><a href="#L63"><span>63</span>wittWeight_eq_sum_2</a></li><li><a href="#L69"><span>69</span>hasWeightAtMost_holds_9</a></li><li><a href="#L77"><span>77</span>polynomialOfCoefficients</a></li><li><a href="#L80"><span>80</span>coeff_polynomialOfCoefficients</a></li><li><a href="#L90"><span>90</span>polynomialOfCoefficients_ne_zero</a></li><li><a href="#L97"><span>97</span>polynomialOfCoefficients_supported</a></li><li><a href="#L107"><span>107</span>addMonoidAlgebra_eq_2</a></li><li><a href="#L121"><span>121</span>LowWeightObstruction</a></li><li><a href="#L122"><span>122</span>HighWeightObstruction</a></li><li><a href="#L123"><span>123</span>PoleObstruction</a></li><li><a href="#L125"><span>125</span>Obstruction</a></li><li><a href="#L127"><span>127</span>obstructionWeight</a></li><li><a href="#L132"><span>132</span>constraintMatrix</a></li><li><a href="#L138"><span>138</span>weightGeneratingSeries_eq_2</a></li><li><a href="#L144"><span>144</span>obstructionSeries</a></li><li><a href="#L172"><span>172</span>constraintMatrix_triangular</a></li><li><a href="#L184"><span>184</span>upper_weight_of_kernel</a></li><li><a href="#L195"><span>195</span>lower_weight_of_kernel</a></li><li><a href="#L206"><span>206</span>pole_bound_of_kernel</a></li><li><a href="#L228"><span>228</span>exists_auxiliaryPolynomial</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M28486.html" title="Open imported module">Q.M28486</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M57844.html" title="Open imported module">Q.M57844</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>public</b> <b>import</b> <a href="M49862.html" title="Open imported module">Q.M49862</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>namespace</b> WittPolynomialBounds</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> MvPolynomial</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> <b>scoped</b> Polynomial ENNReal</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>namespace</b> AuxiliaryConstruction</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>def</b> <a href="../../graph/index.html#86756" title="Show dependencies">variableEmbedding</a> (n m : ℕ) : Fin n × Fin (m + 1) ↪ V n :=</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  ⟨<b>fun</b> v =&gt; (v.1, v.2.val), <b>fun</b> x y h =&gt; <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>simp</i> only [Prod.mk.injEq] at h; <i>exact</i> Prod.ext h.1 (Fin.ext h.2)⟩</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>def</b> <a href="../../graph/index.html#86757" title="Show dependencies">extendExponents</a> {n m : ℕ} (a : TruncatedExponents n m) : V n →₀ ℕ :=</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  Finsupp.embDomain (variableEmbedding n m) (Finsupp.equivFunOnFinite.symm a)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>variable</b> {n m : ℕ}</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>theorem</b> <a href="../../graph/index.html#86758" title="Show dependencies">extendExponents_injective</a> : Function.Injective (extendExponents (n := n) (m := m)) := <b>fun</b> _ _ h =&gt;</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  Finsupp.equivFunOnFinite.symm.injective (Finsupp.embDomain_injective _ h)</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>theorem</b> <a href="../../graph/index.html#86759" title="Show dependencies">extendExponents_apply</a> (a : TruncatedExponents n m) (v : Fin n × Fin (m + 1)) : extendExponents a (v.1, v.2.val) = a v :=</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  (Finsupp.embDomain_apply_self (variableEmbedding n m) _ v).trans (<b>by</b> <i>simp</i>)</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>theorem</b> <a href="../../graph/index.html#86760" title="Show dependencies">weight_extendExponents</a> (w : V n → ℕ) (a : TruncatedExponents n m) : Finsupp.weight w (extendExponents a) = a.wt w := <b>by</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>rw</i> [Finsupp.weight_apply, extendExponents, Finsupp.sum_embDomain, Finsupp.sum_fintype _ _ (<b>by</b> <i>simp</i>)]</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>simp</i> [TruncatedExponents.wt, smul_eq_mul]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>rfl</i></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a><b>theorem</b> <a href="../../graph/index.html#86761" title="Show dependencies">exists_extendExponents</a> {d : V n →₀ ℕ} (hd : ∀ v ∈ d.support, v.2 ≤ m) : ∃ a : TruncatedExponents n m, extendExponents a = d := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>refine</i> ⟨<b>fun</b> v =&gt; d (v.1, v.2.val), ?_⟩</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>ext</i> ⟨i, j⟩</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  by_cases hj : j ≤ m</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  · <i>exact</i> extendExponents_apply (<b>fun</b> v =&gt; d (v.1, v.2.val)) (i, ⟨j, Nat.lt_succ_of_le hj⟩)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  · <i>rw</i> [extendExponents, Finsupp.embDomain_of_notMem_range]</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    · by_contra h</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>      <i>exact</i> hj (hd _ (Finsupp.mem_support_iff.2 (Ne.symm h)))</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    · <i>rintro</i> ⟨v, hGiven⟩</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>      <i>apply</i> hj</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>      <b>have</b> h2 : (v.2 : ℕ) = j := congrArg Prod.snd hGiven</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>      <i>rw</i> [← h2]; <i>exact</i> Nat.le_of_lt_succ v.2.2</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a><b>theorem</b> <a href="../../graph/index.html#86762" title="Show dependencies">exists_extendExponents_2</a> {k : <b>Type</b>*} [CommRing k] {Q : MvPolynomial (V n) k}</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    (hQ : Q ∈ supported k {v : V n | v.2 ≤ m}) {d : V n →₀ ℕ} (hd : d ∈ Q.support) :</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    ∃ a : TruncatedExponents n m, extendExponents a = d :=</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  exists_extendExponents <b>fun</b> v hGiven =&gt; <b>by</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>rw</i> [mem_supported] at hQ</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>exact</i> hQ (Finset.mem_coe.2 ((mem_vars_iff_mem_support v).2 ⟨d, hd, hGiven⟩))</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a><b>theorem</b> <a href="../../graph/index.html#86763" title="Show dependencies">leadingWeight_eq</a> (a : TruncatedExponents n m) (i : Fin n) : a.wt (leadingCoordinateWeight i) = a (i, 0) := <b>by</b></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <i>rw</i> [TruncatedExponents.wt, Fintype.sum_eq_single (i, 0)]</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  · <i>simp</i> [leadingCoordinateWeight]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  · <i>intro</i> v hGiven</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <b>have</b> : ((v.1, v.2.val) : V n) ≠ (i, 0) := <b>by</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>      <i>intro</i> h; <i>apply</i> hGiven; <i>simp</i> only [Prod.mk.injEq] at h; <i>exact</i> Prod.ext h.1 (Fin.ext h.2)</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <i>simp</i> [leadingCoordinateWeight, this]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>theorem</b> <a href="../../graph/index.html#86764" title="Show dependencies">wittWeight_eq_sum_2</a> (p : ℕ) (a : TruncatedExponents n m) : a.wt (wittWeight_2 p) = ∑ i, a.wt (coordinateWeight_2 p i) := <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>simp</i> only [TruncatedExponents.wt, wittWeight_2, coordinateWeight_2]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>rw</i> [Finset.sum_comm]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> v _ =&gt; ?_</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <i>simp</i></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a><b>theorem</b> <a href="../../graph/index.html#86765" title="Show dependencies">hasWeightAtMost_holds_9</a> {k : <b>Type</b>*} [CommRing k] (w : V n → ℕ) (a : TruncatedExponents n m) :</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    HasWeightAtMost w (a.wt w) (monomial (extendExponents a) (1 : k)) := <b>by</b></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>intro</i> d hd</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>rw</i> [Finset.mem_singleton.1 (support_monomial_subset hd), weight_extendExponents]</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a><b>section</b> Poly</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a><b>variable</b> {k : <b>Type</b>*} [CommRing k]</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a><b>def</b> <a href="../../graph/index.html#86766" title="Show dependencies">polynomialOfCoefficients</a> (u : TruncatedExponents n m →₀ k) : MvPolynomial (V n) k :=</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  ∑ a ∈ u.support, monomial (extendExponents a) (u a)</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a><b>theorem</b> <a href="../../graph/index.html#86767" title="Show dependencies">coeff_polynomialOfCoefficients</a> (u : TruncatedExponents n m →₀ k) (a : TruncatedExponents n m) : AddMonoidAlgebra.coeff (polynomialOfCoefficients u) (extendExponents a) = u a := <b>by</b></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  classical</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <i>rw</i> [polynomialOfCoefficients, coeff_sum, Finset.sum_eq_single a]</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  · <i>simp</i></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  · <i>intro</i> b _ hb</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>rw</i> [coeff_monomial, if_neg]</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>exact</i> <b>fun</b> h =&gt; hb (extendExponents_injective h)</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  · <i>intro</i> h</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <i>simp</i> [Finsupp.notMem_support_iff.1 h]</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a><b>theorem</b> <a href="../../graph/index.html#86768" title="Show dependencies">polynomialOfCoefficients_ne_zero</a> {u : TruncatedExponents n m →₀ k} (hu : u ≠ 0) : polynomialOfCoefficients u ≠ 0 := <b>by</b></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <i>obtain</i> ⟨a, ha⟩ := DFunLike.ne_iff.1 hu</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>intro</i> h</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <i>apply</i> ha</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <i>rw</i> [← coeff_polynomialOfCoefficients u a, h]</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>simp</i></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a><b>theorem</b> <a href="../../graph/index.html#86769" title="Show dependencies">polynomialOfCoefficients_supported</a> (u : TruncatedExponents n m →₀ k) : polynomialOfCoefficients u ∈ supported k {v : V n | v.2 ≤ m} := <b>by</b></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <i>refine</i> Subalgebra.sum_mem _ <b>fun</b> a _ =&gt; ?_</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>rw</i> [mem_supported]</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>intro</i> v hGiven</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>obtain</i> ⟨d, hd, hGiven⟩ := (mem_vars_iff_mem_support v).1 (Finset.mem_coe.1 hGiven)</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <i>rw</i> [Finset.mem_singleton.1 (support_monomial_subset hd), extendExponents, Finsupp.support_embDomain,</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    Finset.mem_map] at hGiven</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <i>obtain</i> ⟨w, _, <i>rfl</i>⟩ := hGiven</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>exact</i> Nat.le_of_lt_succ w.2.2</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a><b>theorem</b> <a href="../../graph/index.html#86770" title="Show dependencies">addMonoidAlgebra_eq_2</a> (φ : MvPolynomial (V n) k →ₐ[k] MvPolynomial (V n) k) (u : TruncatedExponents n m →₀ k)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    (d : V n →₀ ℕ) :</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    AddMonoidAlgebra.coeff (φ (polynomialOfCoefficients u)) d = u.sum <b>fun</b> a t =&gt; t * AddMonoidAlgebra.coeff (φ (monomial (extendExponents a) 1)) d := <b>by</b></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <i>rw</i> [polynomialOfCoefficients, map_sum, coeff_sum, Finsupp.sum]</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> a _ =&gt; ?_</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <b>have</b> : monomial (extendExponents a) (u a) = u a • monomial (extendExponents a) (1 : k) := <b>by</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <i>rw</i> [smul_monomial, smul_eq_mul, mul_one]</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <i>rw</i> [this, map_smul, coeff_smul, smul_eq_mul]</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a><b>end</b> Poly</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a><b>section</b> Obstruction</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a><b>variable</b> (p n m l c T : ℕ)</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a><b>abbrev</b> <a href="../../graph/index.html#86771" title="Show dependencies">LowWeightObstruction</a> := Σ i : Fin n, {a : TruncatedExponents n m // a.wt (coordinateWeight_2 p i) &lt; l * T}</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a><b>abbrev</b> <a href="../../graph/index.html#86772" title="Show dependencies">HighWeightObstruction</a> := Σ i : Fin n, {a : TruncatedExponents n m // (l + c) * T &lt; a.wt (coordinateWeight_2 p i)}</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a><b>abbrev</b> <a href="../../graph/index.html#86773" title="Show dependencies">PoleObstruction</a> := Σ (e : Fin n → ℕ) (i0 : Fin n),</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  {a : TruncatedExponents n m // (∀ i, l * T ≤ a (i, 0)) ∧ (l + c) * T + 2 * T * ∑ i, e i &lt; a.wt (higherCoordinateWeight p i0)}</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a><b>abbrev</b> <a href="../../graph/index.html#86774" title="Show dependencies">Obstruction</a> := LowWeightObstruction p n m l T ⊕ HighWeightObstruction p n m l c T ⊕ PoleObstruction p n m l c T</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a><b>def</b> <a href="../../graph/index.html#86775" title="Show dependencies">obstructionWeight</a> : Obstruction p n m l c T → ℕ</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  | .inl x =&gt; x.2.1.wt (shiftedLevelWeight p)</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  | .inr (.inl x) =&gt; x.2.1.wt (shiftedLevelWeight p)</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  | .inr (.inr x) =&gt; x.2.2.1.wt (levelWeight p)</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a><b>def</b> <a href="../../graph/index.html#86776" title="Show dependencies">constraintMatrix</a> [Fact p.Prime] {k : <b>Type</b>*} [CommRing k] (hLocal : Matrix (Fin n) (Fin n) (WittVector p k)) :</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    Obstruction p n m l c T → TruncatedExponents n m → k</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  | .inl x, a' =&gt; AddMonoidAlgebra.coeff (ev k (wittMatrixAction hLocal (universalWittTuple p k)) (monomial (extendExponents a') 1)) (extendExponents x.2.1)</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  | .inr (.inl x), a' =&gt; AddMonoidAlgebra.coeff (ev k (wittMatrixAction hLocal (universalWittTuple p k)) (monomial (extendExponents a') 1)) (extendExponents x.2.1)</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  | .inr (.inr x), a' =&gt; AddMonoidAlgebra.coeff (ev k (wittMatrixAction hLocal (monomialSubstitution p x.1 x.2.1 (X : V n → MvPolynomial (V n) k))) (monomial (extendExponents a') 1)) (extendExponents x.2.2.1)</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a><b>theorem</b> <a href="../../graph/index.html#86777" title="Show dependencies">weightGeneratingSeries_eq_2</a> (x : ℝ≥0∞) (w : V n → ℕ) (P : TruncatedExponents n m → <b>Prop</b>) :</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    ∑' a : {a : TruncatedExponents n m // P a}, x ^ a.1.wt w = weightGeneratingSeries x w P := <b>by</b></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <i>rw</i> [weightGeneratingSeries]</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <i>exact</i> (tsum_subtype {a | P a} (<b>fun</b> a =&gt; x ^ a.wt w)).trans</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    (tsum_congr <b>fun</b> _ =&gt; <i>rfl</i>)</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a><b>theorem</b> <a href="../../graph/index.html#86778" title="Show dependencies">obstructionSeries</a> (q : ℕ) (x : ℝ≥0∞) :</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    ∑' cc : Option (Fin q) × Obstruction p n m l c T, x ^ obstructionWeight p n m l c T cc.2 =</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>      ((q + 1 : ℕ) : ℝ≥0∞) *</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>        (∑ i : Fin n, weightGeneratingSeries (m := m) x (shiftedLevelWeight p) (<b>fun</b> a =&gt; a.wt (coordinateWeight_2 p i) &lt; l * T)</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>        + ∑ i : Fin n, weightGeneratingSeries (m := m) x (shiftedLevelWeight p) (<b>fun</b> a =&gt; (l + c) * T &lt; a.wt (coordinateWeight_2 p i))</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>        + ∑' e : Fin n → ℕ, ∑ i0 : Fin n, weightGeneratingSeries (m := m) x (levelWeight p)</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>            (<b>fun</b> a =&gt; (∀ i, l * T ≤ a (i, 0)) ∧ (l + c) * T + 2 * T * ∑ i, e i &lt; a.wt (higherCoordinateWeight p i0))) := <b>by</b></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <i>rw</i> [ENNReal.tsum_prod', tsum_fintype]</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <i>simp</i> only [Finset.sum_const, Finset.card_univ, Fintype.card_option, Fintype.card_fin, nsmul_eq_mul]</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>congr</i> 1</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <i>rw</i> [ENNReal.summable.tsum_sum ENNReal.summable, ENNReal.summable.tsum_sum ENNReal.summable,</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    ← add_assoc]</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <i>congr</i> 1</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  · <i>congr</i> 1</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    · <i>rw</i> [ENNReal.tsum_sigma', tsum_fintype]</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>      <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; weightGeneratingSeries_eq_2 n m x (shiftedLevelWeight p) _</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    · <i>rw</i> [ENNReal.tsum_sigma', tsum_fintype]</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>      <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; weightGeneratingSeries_eq_2 n m x (shiftedLevelWeight p) _</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  · <i>rw</i> [ENNReal.tsum_sigma']</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    <i>refine</i> tsum_congr <b>fun</b> e =&gt; ?_</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <i>rw</i> [ENNReal.tsum_sigma', tsum_fintype]</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; weightGeneratingSeries_eq_2 n m x (levelWeight p) _</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a></span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a><b>end</b> Obstruction</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a></span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a><b>section</b> Main</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a><b>variable</b> {p : ℕ} [Fact p.Prime] {n m l c T : ℕ} {k : <b>Type</b>*} [Field k] [CharP k p]</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a><b>theorem</b> <a href="../../graph/index.html#86779" title="Show dependencies">constraintMatrix_triangular</a> (hLocal : Matrix (Fin n) (Fin n) (WittVector p k)) (cc : Obstruction p n m l c T)</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    (a' : TruncatedExponents n m) (h : constraintMatrix p n m l c T hLocal cc a' ≠ 0) : obstructionWeight p n m l c T cc ≤ a'.wt (shiftedLevelWeight p) := <b>by</b></span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <i>rcases</i> cc <b>with</b> x | x | x</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  · <b>have</b> := hasWeightAtMost_holds_2 hLocal (hasWeightAtMost_holds_9 (k := k) (shiftedLevelWeight p) a') _ (mem_support_iff.2 h)</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    <i>rwa</i> [weight_extendExponents] at this</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  · <b>have</b> := hasWeightAtMost_holds_2 hLocal (hasWeightAtMost_holds_9 (k := k) (shiftedLevelWeight p) a') _ (mem_support_iff.2 h)</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    <i>rwa</i> [weight_extendExponents] at this</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  · <b>have</b> := hasWeightAtMost_implies hLocal x.1 x.2.1 (hasWeightAtMost_holds_9 (k := k) (shiftedLevelWeight p) a') _ (mem_support_iff.2 h)</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <i>rwa</i> [weight_extendExponents] at this</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a></span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a><b>variable</b> {hLocal : Matrix (Fin n) (Fin n) (WittVector p k)} {u : TruncatedExponents n m →₀ k}</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a></span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a><b>theorem</b> <a href="../../graph/index.html#86780" title="Show dependencies">upper_weight_of_kernel</a> (hu : ∀ cc, (u.sum <b>fun</b> a t =&gt; t * constraintMatrix p n m l c T hLocal cc a) = 0) (i : Fin n) :</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    HasWeightAtMost (coordinateWeight_2 p i) ((l + c) * T) (ev k (wittMatrixAction hLocal (universalWittTuple p k)) (polynomialOfCoefficients u)) := <b>by</b></span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <i>intro</i> d hd</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  <i>obtain</i> ⟨a, <i>rfl</i>⟩ := exists_extendExponents_2 (wittMatrixAction_le (universalWittTuple_le m) hLocal (polynomialOfCoefficients_supported u)) hd</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>  <i>rw</i> [weight_extendExponents]</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>  by_contra h</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>  push Not at h</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>  <i>apply</i> mem_support_iff.1 hd</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>  <i>rw</i> [addMonoidAlgebra_eq_2]</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  <i>exact</i> hu (.inr (.inl ⟨i, a, h⟩))</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a><b>theorem</b> <a href="../../graph/index.html#86781" title="Show dependencies">lower_weight_of_kernel</a> (hu : ∀ cc, (u.sum <b>fun</b> a t =&gt; t * constraintMatrix p n m l c T hLocal cc a) = 0) (i : Fin n) :</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    HasWeightAtLeast (coordinateWeight_2 p i) (l * T) (ev k (wittMatrixAction hLocal (universalWittTuple p k)) (polynomialOfCoefficients u)) := <b>by</b></span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <i>intro</i> d hd</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <i>obtain</i> ⟨a, <i>rfl</i>⟩ := exists_extendExponents_2 (wittMatrixAction_le (universalWittTuple_le m) hLocal (polynomialOfCoefficients_supported u)) hd</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <i>rw</i> [weight_extendExponents]</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  by_contra h</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>  push Not at h</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>  <i>apply</i> mem_support_iff.1 hd</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>  <i>rw</i> [addMonoidAlgebra_eq_2]</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>  <i>exact</i> hu (.inl ⟨i, a, h⟩)</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a></span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a><b>theorem</b> <a href="../../graph/index.html#86782" title="Show dependencies">pole_bound_of_kernel</a> (hu : ∀ cc, (u.sum <b>fun</b> a t =&gt; t * constraintMatrix p n m l c T hLocal cc a) = 0)</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    (e : Fin n → ℕ) (i0 : Fin n) :</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    HasWeightAtMost (higherCoordinateWeight p i0) ((l + c) * T + 2 * T * ∑ i, e i)</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>      (ev k (wittMatrixAction hLocal (monomialSubstitution p e i0 (X : V n → MvPolynomial (V n) k))) (polynomialOfCoefficients u)) := <b>by</b></span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  <i>intro</i> d hd</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  <i>obtain</i> ⟨a, <i>rfl</i>⟩ :=</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>    exists_extendExponents_2 (wittMatrixAction_le (monomialSubstitution_le m e i0) hLocal (polynomialOfCoefficients_supported u)) hd</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  <b>have</b> hlo : ∀ i, l * T ≤ a (i, 0) := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>    <b>have</b> := hasWeightAtLeast_implies hLocal e i0 i (lower_weight_of_kernel hu i) _ hd</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    <i>rwa</i> [weight_extendExponents, leadingWeight_eq] at this</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>  <i>rw</i> [weight_extendExponents]</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  by_contra h</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>  push Not at h</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>  <i>apply</i> mem_support_iff.1 hd</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>  <i>rw</i> [addMonoidAlgebra_eq_2]</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>  <i>exact</i> hu (.inr (.inr ⟨e, i0, a, hlo, h⟩))</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a></span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a><b>end</b> Main</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a></span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a><b>end</b> AuxiliaryConstruction</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a></span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a><b>open</b> AuxiliaryConstruction <b>in</b></span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a><b>theorem</b> <a href="../../graph/index.html#86783" title="Show dependencies">exists_auxiliaryPolynomial</a> (n q : ℕ) : ∃ c : ℕ, ∀ l : ℕ, ∃ m : ℕ, ∀ (p : ℕ) [Fact p.Prime] (T : ℕ),</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>    (m + 1) * (m + 2) * p ^ m ≤ T → ∀ (k : <b>Type</b>) [Field k] [CharP k p]</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>      (B' : Fin q → Matrix (Fin n) (Fin n) (WittVector p k)),</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>      ∃ P, AuxiliaryPolynomial B' m (l * T) ((l + c) * T) T P := <b>by</b></span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>  classical</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  <i>obtain</i> ⟨c, hc⟩ := generatingSeries_gap n (q + 1)</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  <i>refine</i> ⟨c, <b>fun</b> l =&gt; ?_⟩</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>  <i>obtain</i> ⟨m, hm⟩ := hc l</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>  <i>refine</i> ⟨m, <b>fun</b> p _ T hT k _ _ B' =&gt; ?_⟩</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>  <i>obtain</i> ⟨x, hx0, hx1, hx⟩ := hm p (Fact.out : p.Prime).pos T hT</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>  <i>obtain</i> ⟨u, hu0, hu⟩ := exists_kernel_of_weighted_count (A := TruncatedExponents n m) (C := Option (Fin q) × Obstruction p n m l c T)</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    (k := k) (<b>fun</b> a =&gt; a.wt (shiftedLevelWeight p)) (<b>fun</b> cc =&gt; obstructionWeight p n m l c T cc.2) hx0 hx1</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    (<b>by</b> <i>rw</i> [obstructionSeries]; <i>simpa</i> [weightGeneratingSeries] using hx)</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>    (<b>fun</b> cc a' =&gt; constraintMatrix p n m l c T (cc.1.elim 1 B') cc.2 a')</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>    (<b>fun</b> cc a' h =&gt; constraintMatrix_triangular _ cc.2 a' h)</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>  <b>have</b> hnone : ∀ cc, (u.sum <b>fun</b> a t =&gt; t * constraintMatrix p n m l c T (1 : Matrix (Fin n) (Fin n)</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>      (WittVector p k)) cc a) = 0 := <b>fun</b> cc =&gt; hu (none, cc)</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  <b>have</b> hsome : ∀ b cc, (u.sum <b>fun</b> a t =&gt; t * constraintMatrix p n m l c T (B' b) cc a) = 0 :=</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>    <b>fun</b> b cc =&gt; hu (some b, cc)</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>  <i>refine</i> ⟨polynomialOfCoefficients u, polynomialOfCoefficients_ne_zero hu0, polynomialOfCoefficients_supported u, ?_, <b>fun</b> b i =&gt; upper_weight_of_kernel (hsome b) i,</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>    <b>fun</b> b e i0 i =&gt; hasWeightAtLeast_implies (B' b) e i0 i (lower_weight_of_kernel (hsome b) i),</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    <b>fun</b> b e i0 =&gt; pole_bound_of_kernel (hsome b) e i0⟩</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>  <i>intro</i> d hd</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>  <i>obtain</i> ⟨a, <i>rfl</i>⟩ := exists_extendExponents_2 (polynomialOfCoefficients_supported u) hd</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>  <b>have</b> hBound : ∀ i, a.wt (coordinateWeight_2 p i) ≤ (l + c) * T := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>    <b>have</b> := upper_weight_of_kernel hnone i (extendExponents a) (<b>by</b> <i>rwa</i> [wittMatrixAction_one, ev_universalWittTuple])</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>    <i>rwa</i> [weight_extendExponents] at this</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>  <i>rw</i> [weight_extendExponents, wittWeight_eq_sum_2]</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>  <i>calc</i> ∑ i, a.wt (coordinateWeight_2 p i) ≤ ∑ _i : Fin n, (l + c) * T := Finset.sum_le_sum <b>fun</b> i _ =&gt; hBound i</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>    _ = n * ((l + c) * T) := <b>by</b> <i>simp</i></span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a></span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a><b>end</b> WittPolynomialBounds</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

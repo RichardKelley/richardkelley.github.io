@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M10092 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>172 lines</span></div>
+<h1>P.M10092</h1>
+<div class="lean-file"><details class="lean-outline"><summary>6 declarations</summary><ul><li><a href="#L13"><span>13</span>aeval_mem_5</a></li><li><a href="#L20"><span>20</span>valuationAlgebraMap_eq_one_3</a></li><li><a href="#L26"><span>26</span>valuationAeval_eq_one</a></li><li><a href="#L38"><span>38</span>exists_kahler_7</a></li><li><a href="#L76"><span>76</span>curves_holds</a></li><li><a href="#L134"><span>134</span>existsRegularBasisDataImplication_2_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M99718.html" title="Open imported module">P.M99718</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Corollaries.Integral</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> NumberField Height Module Polynomial Arithmetic.V AbcStatement Corollaries.Curves</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>section</b> Local</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>variable</b> {k K : <b>Type</b>} [Field k] [Field K] [Algebra k K] {O : ValuationSubring K}</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8601" title="Show dependencies">aeval_mem_5</a> (hk : ∀ c : k, algebraMap k K c ∈ O) {u : K} (hu : u ∈ O) (p : k[X]) :</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    aeval u p ∈ O := <b>by</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <i>induction</i> p using Polynomial.induction_on <b>with</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  | C a =&gt; <i>simpa</i> using hk a</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  | add p q hp hq =&gt; <i>simpa</i> using add_mem hp hq</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  | monomial j a ih =&gt; <i>simpa</i> [pow_succ, ← mul_assoc] using mul_mem ih hu</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8602" title="Show dependencies">valuationAlgebraMap_eq_one_3</a> (hk : ∀ c : k, algebraMap k K c ∈ O) {c : k} (hc : c ≠ 0) :</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    O.valuation (algebraMap k K c) = 1 := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <b>have</b> : IsUnit (⟨algebraMap k K c, hk c⟩ : O) :=</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    isUnit_iff_exists_inv.2 ⟨⟨algebraMap k K c⁻¹, hk _⟩, Subtype.ext (<b>by</b> <i>simp</i> [hc])⟩</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>exact</i> (O.valuation_eq_one_iff _).1 this</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8603" title="Show dependencies">valuationAeval_eq_one</a> (hk : ∀ c : k, algebraMap k K c ∈ O) {u : K} (hu : O.valuation u &lt; 1)</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    {p : k[X]} (hp : p.coeff 0 ≠ 0) : O.valuation (aeval u p) = 1 := <b>by</b></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>obtain</i> ⟨q, hq⟩ := X_dvd_sub_C (p := p)</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> hpq : aeval u p = algebraMap k K (p.coeff 0) + u * aeval u q := <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <b>have</b> := congrArg (aeval u) hq</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <i>simp</i> only [map_sub, map_mul, aeval_C, aeval_X] at this</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    linear_combination this</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> hStep := (O.valuation_le_one_iff _).2 (aeval_mem_5 hk ((O.valuation_le_one_iff u).1 hu.le) q)</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>rw</i> [hpq, Valuation.map_add_eq_of_lt_left, valuationAlgebraMap_eq_one_3 hk hp]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>rw</i> [valuationAlgebraMap_eq_one_3 hk hp, map_mul]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>exact</i> (mul_le_of_le_one_right' hStep).trans_lt hu</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8604" title="Show dependencies">exists_kahler_7</a> (hk : ∀ c : k, algebraMap k K c ∈ O) {m : k} (hm : m ≠ 0) {n : ℕ} (hn : n ≠ 0)</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    {P : k[X]} {u z : K} (hu : u ∈ O) (hz : z ≠ 0) (hrel : algebraMap k K m * z ^ n = aeval u P)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    (h : O.valuation (aeval u P) = 1 ∨ O.valuation (aeval u (derivative P)) = 1) :</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    ∃ c ∈ O, ∃ w ∈ O,</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>      (z ^ (n - 1))⁻¹ • KaehlerDifferential.D k K u = c • KaehlerDifferential.D k K w := <b>by</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>have</b> hGiven : O.valuation z ^ n = O.valuation (aeval u P) := <b>by</b></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    <i>rw</i> [← hrel, map_mul, valuationAlgebraMap_eq_one_3 hk hm, one_mul, map_pow]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <b>have</b> hStep2 := (O.valuation_le_one_iff _).2 (aeval_mem_5 hk hu P)</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <b>have</b> hHyp_2620 : z ∈ O := <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <i>refine</i> (O.valuation_le_one_iff z).1 (not_lt.1 <b>fun</b> h1 =&gt; ?_)</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <i>exact</i> (one_lt_pow₀ h1 hn).not_ge (hGiven ▸ hStep2)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>rcases</i> h <b>with</b> h | h</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  · <b>have</b> hOne : O.valuation z = 1 := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>      <i>refine</i> ((O.valuation_le_one_iff z).2 hHyp_2620).antisymm (not_lt.1 <b>fun</b> h1 =&gt; ?_)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>      <i>exact</i> (pow_lt_one₀ zero_le h1 hn).ne (hGiven.trans h)</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>refine</i> ⟨(z ^ (n - 1))⁻¹, (O.valuation_le_one_iff _).1 (<b>by</b> <i>simp</i> [hOne]), u, hu, <i>rfl</i>⟩</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  · set w := aeval u (derivative P)</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <b>have</b> hw : w ≠ 0 := <b>fun</b> h0 =&gt; <b>by</b> <i>simp</i> [h0] at h</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <b>have</b> hd : w • KaehlerDifferential.D k K u =</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>        (algebraMap k K m * n * z ^ (n - 1)) • KaehlerDifferential.D k K z := <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>      <b>have</b> := congrArg (KaehlerDifferential.D k K) hrel</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      <i>rw</i> [Derivation.map_aeval, Derivation.leibniz, Derivation.map_algebraMap, smul_zero, add_zero,</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>        Derivation.leibniz_pow, ← Nat.cast_smul_eq_nsmul K, smul_smul, smul_smul] at this</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      <i>rw</i> [← this, mul_comm (algebraMap k K m), mul_assoc, mul_comm (n : K)]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <b>have</b> hLocal : KaehlerDifferential.D k K u =</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>        w⁻¹ • (algebraMap k K m * n * z ^ (n - 1)) • KaehlerDifferential.D k K z := <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>      <i>rw</i> [← hd, smul_smul, inv_mul_cancel₀ hw, one_smul]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <i>refine</i> ⟨w⁻¹ * (algebraMap k K m * n), ?_, z, hHyp_2620, ?_⟩</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    · <i>exact</i> mul_mem ((O.valuation_le_one_iff _).1 (<b>by</b> <i>simp</i> [w, h])) (mul_mem (hk m) (<b>by</b> <i>simp</i>))</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    · <b>have</b> hz' : z ^ (n - 1) ≠ 0 := pow_ne_zero _ hz</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>      <i>rw</i> [hLocal, smul_smul, smul_smul]</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>      <i>congr</i> 1</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>      <i>field_simp</i></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a><b>end</b> Local</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a><b>section</b> LocalProofs</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a><b>variable</b> {k K : <b>Type</b>} [Field k] [CharZero k] [Field K] [Algebra k K]</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8605" title="Show dependencies">curves_holds</a> {n : ℕ} {φ : k[X]} {m : k} {t y : K} (hm : m ≠ 0) (hφ : NatDegreeSquarefreeIdentity n φ)</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    (ht : t ≠ 0) (hy : y ≠ 0) (hrel : algebraMap k K m * y ^ n = aeval t φ) {j : ℕ} (hj : j + 3 ≤ n) :</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    Curves.IsRegularDifferentialCoefficient k t (t ^ j * (y ^ (n - 1))⁻¹) := <b>by</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>have</b> hn : n ≠ 0 := <b>by</b> <i>omega</i></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>simp</i> only [Curves.IsRegularDifferentialCoefficient, regularDifferentials, Submodule.mem_iInf]</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <i>intro</i> O hk</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <i>apply</i> Submodule.subset_span</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <b>have</b> hle {x : K} (hx : x ∈ O) : O.valuation x ≤ 1 := (O.valuation_le_one_iff x).2 hx</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  by_cases hCase : t ∈ O</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  · <b>have</b> hloc : O.valuation (aeval t φ) = 1 ∨ O.valuation (aeval t (derivative φ)) = 1 := <b>by</b></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>      <i>obtain</i> ⟨a, b, hab⟩ := (PerfectField.separable_iff_squarefree.2 hφ.1 : φ.Separable)</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>      <b>have</b> hab' := congrArg (aeval t) hab</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>      <i>simp</i> only [map_add, map_mul, map_one] at hab'</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      <i>rcases</i> (hle (aeval_mem_5 hk hCase φ)).lt_or_eq <b>with</b> h1 | h1</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      · right</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>        <b>have</b> hb : O.valuation (aeval t b * aeval t (derivative φ)) = 1 := <b>by</b></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>          <i>rw</i> [eq_sub_of_add_eq' hab', sub_eq_add_neg, Valuation.map_add_eq_of_lt_left, map_one]</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>          <i>rw</i> [map_one, Valuation.map_neg, map_mul]</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>          <i>exact</i> (mul_le_of_le_one_left' (hle (aeval_mem_5 hk hCase a))).trans_lt h1</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>        <i>rw</i> [map_mul] at hb</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>        <i>refine</i> le_antisymm (hle (aeval_mem_5 hk hCase _)) ?_</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>        <i>rw</i> [← hb]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>        <i>exact</i> mul_le_of_le_one_left' (hle (aeval_mem_5 hk hCase b))</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>      · <i>exact</i> Or.inl h1</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <i>obtain</i> ⟨c, hc, w, hw, he⟩ := exists_kahler_7 hk hm hn hCase hy hrel hloc</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <i>exact</i> ⟨t ^ j * c, mul_mem (pow_mem hCase j) hc, w, hw, <b>by</b> <i>rw</i> [mul_smul, he, smul_smul]⟩</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  · <b>have</b> hMem : t⁻¹ ∈ O := (O.mem_or_inv_mem t).resolve_left hCase</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <b>have</b> hu1 : O.valuation t⁻¹ &lt; 1 := <b>by</b></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>      <i>refine</i> (hle hMem).lt_of_ne <b>fun</b> h1 =&gt; hCase ?_</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>      <i>rw</i> [← O.valuation_le_one_iff, ← inv_inv t, map_inv₀, h1, inv_one]</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <b>have</b> hEq : aeval t⁻¹ φ.reverse * t ^ φ.natDegree = aeval t φ := <b>by</b></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      <b>let</b> _ : Invertible t := invertibleOfNonzero ht</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>      <i>simpa</i> [aeval_def, invOf_eq_inv] using eval₂_reverse_mul_pow (algebraMap k K) t φ</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <b>have</b> hc0 : φ.reverse.coeff 0 ≠ 0 := <b>by</b> <i>simpa</i> [coeff_zero_reverse] using hφ.1.ne_zero</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <i>obtain</i> ⟨P, hP, hPc⟩ : ∃ P : k[X], algebraMap k K m * (y * t⁻¹) ^ n = aeval t⁻¹ P ∧</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>        (P.coeff 0 ≠ 0 ∨ (derivative P).coeff 0 ≠ 0) := <b>by</b></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>      <i>rcases</i> hφ.2 <b>with</b> hd | hd</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>      · <i>refine</i> ⟨φ.reverse, ?_, Or.inl hc0⟩</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>        <i>rw</i> [mul_pow, ← mul_assoc, hrel, ← hEq, hd, mul_assoc, ← mul_pow, mul_inv_cancel₀ ht, one_pow, mul_one]</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      · <i>refine</i> ⟨X * φ.reverse, ?_, Or.inr ?_⟩</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>        · <i>rw</i> [mul_pow, ← mul_assoc, hrel, ← hEq, ← hd, map_mul, aeval_X, pow_succ, ← mul_assoc,</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>            mul_assoc (aeval t⁻¹ φ.reverse) (t ^ _), ← mul_pow, mul_inv_cancel₀ ht, one_pow, mul_one, mul_comm]</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>        · <i>simpa</i> [coeff_derivative, coeff_X_mul] using hc0</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <b>have</b> hloc : O.valuation (aeval t⁻¹ P) = 1 ∨ O.valuation (aeval t⁻¹ (derivative P)) = 1 :=</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      hPc.imp (valuationAeval_eq_one hk hu1) (valuationAeval_eq_one hk hu1)</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>obtain</i> ⟨c, hc, w, hw, he⟩ :=</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      exists_kahler_7 hk hm hn hMem (mul_ne_zero hy (inv_ne_zero ht)) hP hloc</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>obtain</i> ⟨e, <i>rfl</i>⟩ := Nat.exists_eq_add_of_le hj</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <i>refine</i> ⟨-t⁻¹ ^ e * c, mul_mem (neg_mem (pow_mem hMem e)) hc, w, hw, ?_⟩</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <b>have</b> hEq2 : KaehlerDifferential.D k K t = -(t ^ 2) • KaehlerDifferential.D k K t⁻¹ := <b>by</b></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      <i>rw</i> [Derivation.leibniz_inv, smul_smul, neg_mul_neg, ← mul_pow, mul_inv_cancel₀ ht, one_pow, one_smul]</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    <i>rw</i> [mul_smul (-t⁻¹ ^ e) c, ← he, smul_smul, hEq2, smul_smul, <b>show</b> j + 3 + e - 1 = j + 2 + e <b>by</b> <i>omega</i>]</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <i>congr</i> 1</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <i>simp</i> only [mul_pow, mul_inv, inv_pow, inv_inv]</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>field_simp</i></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <i>ring</i></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a><b>end</b> LocalProofs</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a><b>theorem</b> <a href="../../graph/index.html#8606" title="Show dependencies">existsRegularBasisDataImplication_2_holds</a> : ExistsRegularBasisDataImplication_2 := <b>by</b></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <i>intro</i> hArg hArg2 _ k K _ _ _ _ n φ m t y hn hm hφ hK hArg3</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <i>obtain</i> ⟨𝓑, <i>rfl</i>, hPart⟩ := hArg k K hK t hArg3.transcendental</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <i>obtain</i> ⟨-, hSubmodule_14, -, hPart2, -⟩ := hArg2 k K 𝓑</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <i>rw</i> [hPart2 hPart]</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <b>have</b> hrel : algebraMap k K m * y ^ n = aeval 𝓑.t φ := <b>by</b></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <b>have</b> := hArg3.root</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <i>simp</i> only [eval₂_sub, eval₂_mul, eval₂_X_pow, eval₂_C, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>      aeval_C] at this</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>exact</i> sub_eq_zero.1 this</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <b>have</b> hLocal2 : Transcendental k 𝓑.t := hArg3.transcendental</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <b>have</b> ht : 𝓑.t ≠ 0 := <b>fun</b> h =&gt; hLocal2 (h ▸ isAlgebraic_zero)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <b>have</b> hy : y ≠ 0 := <b>by</b></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <i>rintro</i> <i>rfl</i></span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>refine</i> hLocal2 ⟨φ, hφ.1.ne_zero, ?_⟩</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    <i>rw</i> [← hrel, zero_pow (<b>by</b> <i>omega</i>), mul_zero]</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> hw : (y ^ (n - 1))⁻¹ ≠ 0 := inv_ne_zero (pow_ne_zero _ hy)</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <b>have</b> hli : LinearIndependent k ![(y ^ (n - 1))⁻¹, 𝓑.t * (y ^ (n - 1))⁻¹] := <b>by</b></span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <i>refine</i> LinearIndependent.pair_iff.2 <b>fun</b> a b hab =&gt; ?_</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    <b>have</b> h0 : aeval 𝓑.t (C a + C b * X) = 0 := <b>by</b></span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>      <i>rw</i> [Algebra.smul_def, Algebra.smul_def, ← mul_assoc, ← add_mul] at hab</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>      <i>simpa</i> [hw] using hab</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <b>have</b> hp : C a + C b * X = 0 := <b>by</b></span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>      by_contra hContradiction</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>      <i>exact</i> hLocal2 ⟨_, hContradiction, h0⟩</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <i>exact</i> ⟨<b>by</b> <i>simpa</i> using congrArg (coeff · 0) hp, <b>by</b> <i>simpa</i> using congrArg (coeff · 1) hp⟩</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>  <b>have</b> hle : Submodule.span k (Set.range ![(y ^ (n - 1))⁻¹, 𝓑.t * (y ^ (n - 1))⁻¹]) ≤</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>      Submodule.span k (Set.range 𝓑.s) := <b>by</b></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <i>refine</i> Submodule.span_le.2 (Set.range_subset_iff.2 <b>fun</b> i =&gt; hSubmodule_14 _ ?_)</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    fin_cases i</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    · <i>simpa</i> using curves_holds hm hφ ht hy hrel (j := 0) (<b>by</b> <i>omega</i>)</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    · <i>simpa</i> using curves_holds hm hφ ht hy hrel (j := 1) (<b>by</b> <i>omega</i>)</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <b>have</b> : Module.Finite k (Submodule.span k (Set.range 𝓑.s)) := .span_of_finite k (Set.finite_range _)</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  <i>calc</i> 2 = finrank k (Submodule.span k (Set.range ![(y ^ (n - 1))⁻¹, 𝓑.t * (y ^ (n - 1))⁻¹])) := <b>by</b></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>        <i>rw</i> [finrank_span_eq_card hli, Fintype.card_fin]</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    _ ≤ finrank k (Submodule.span k (Set.range 𝓑.s)) := Submodule.finrank_mono hle</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    _ ≤ Fintype.card 𝓑.DifferentialIndex := finrank_range_le_card _</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a><b>end</b> Corollaries.Integral</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

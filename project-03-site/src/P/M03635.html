@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M03635 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>433 lines</span></div>
+<h1>P.M03635</h1>
+<div class="lean-file"><details class="lean-outline"><summary>7 declarations</summary><ul><li><a href="#L11"><span>11</span>totalDegreeMultivariate_le_2</a></li><li><a href="#L26"><span>26</span>exists_multivariate_12</a></li><li><a href="#L67"><span>67</span>residueValueAeval_eq</a></li><li><a href="#L98"><span>98</span>multivariateTotalDegree_ne_zero_2</a></li><li><a href="#L276"><span>276</span>encard_le_8</a></li><li><a href="#L290"><span>290</span>exists_residueValueEval</a></li><li><a href="#L349"><span>349</span>residueMapsAndFibresImplication_9_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M12419.html" title="Open imported module">P.M12419</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> <a href="M14909.html" title="Open imported module">P.M14909</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> Corollaries.Curves</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> NumberField Module Polynomial Arithmetic.V Arithmetic.V.QuantitativeBounds AbcStatement Corollaries.RelativeFrames CoeffLemmas_3</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#3059" title="Show dependencies">totalDegreeMultivariate_le_2</a> {R σ τ S : <b>Type</b>} [CommRing R] [CommRing S] [Algebra R S]</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    (f : σ → MvPolynomial τ S) (hf : ∀ i, (f i).totalDegree ≤ 1) (p : MvPolynomial σ R) :</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    (MvPolynomial.aeval f p).totalDegree ≤ p.totalDegree := <b>by</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  classical</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  conv_lhs =&gt; <i>rw</i> [p.as_sum, map_sum]</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>refine</i> (MvPolynomial.totalDegree_finsetSum _ _).trans (Finset.sup_le <b>fun</b> m hm =&gt; ?_)</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>rw</i> [MvPolynomial.aeval_monomial]</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>refine</i> (MvPolynomial.totalDegree_mul _ _).trans ?_</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>rw</i> [MvPolynomial.algebraMap_apply, MvPolynomial.totalDegree_C, zero_add]</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>refine</i> (MvPolynomial.totalDegree_finsetProd _ _).trans ?_</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>refine</i> le_trans ?_ (MvPolynomial.le_totalDegree hm)</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>refine</i> Finset.sum_le_sum <b>fun</b> i _ =&gt; ?_</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>refine</i> (MvPolynomial.totalDegree_pow _ _).trans ?_</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>simpa</i> using Nat.mul_le_mul_left (m i) (hf i)</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#3060" title="Show dependencies">exists_multivariate_12</a> {F K σ : <b>Type</b>} [Field F] [Field K] [Algebra F K]</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    (p : MvPolynomial σ K) :</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    ∃ (r : ℕ) (e : Fin r → K) (C : Fin r → MvPolynomial σ F), LinearIndependent F e ∧</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>      p = ∑ k, MvPolynomial.C (e k) * MvPolynomial.map (algebraMap F K) (C k) ∧</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>      ∀ k, (C k).totalDegree ≤ p.totalDegree := <b>by</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  classical</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  set V : Submodule F K := Submodule.span F (↑(p.support.image <b>fun</b> m =&gt; p.coeff m) : Set K) <b>with</b> hV</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> hmem : ∀ m, p.coeff m ∈ V := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>intro</i> m</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    by_cases hm : m ∈ p.support</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    · <i>exact</i> Submodule.subset_span (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hm))</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    · <i>rw</i> [MvPolynomial.notMem_support_iff.mp hm]</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>      <i>exact</i> V.zero_mem</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <b>have</b> : FiniteDimensional F V := FiniteDimensional.span_finset F _</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <b>let</b> b := Module.finBasis F V</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <b>let</b> c : (σ →₀ ℕ) → V := <b>fun</b> m =&gt; ⟨p.coeff m, hmem m⟩</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>let</b> C : Fin (finrank F V) → MvPolynomial σ F := <b>fun</b> k =&gt;</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    ∑ m ∈ p.support, MvPolynomial.monomial m (b.repr (c m) k)</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>have</b> hC : ∀ k m, (C k).coeff m = <b>if</b> m ∈ p.support <b>then</b> b.repr (c m) k <b>else</b> 0 := <b>by</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    <i>intro</i> k m</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <i>simp</i> only [C, MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial]</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <i>rw</i> [Finset.sum_ite_eq']</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <i>refine</i> ⟨finrank F V, <b>fun</b> k =&gt; (b k : K), C, ?_, ?_, <b>fun</b> k =&gt; ?_⟩</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  · <i>exact</i> b.linearIndependent.map' V.subtype (Submodule.ker_subtype V)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  · <i>ext</i> m</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <i>simp</i> only [MvPolynomial.coeff_sum, MvPolynomial.coeff_C_mul, MvPolynomial.coeff_map, hC]</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    by_cases hm : m ∈ p.support</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    · <i>simp</i> only [hm, ite_true]</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>      <b>have</b> h := congrArg Subtype.val (b.sum_repr (c m))</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>      <i>rw</i> [Submodule.coe_sum] at h</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>      <b>have</b> h' : ∑ i, ((b.repr (c m) i • b i : V) : K) = p.coeff m := h</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      <i>rw</i> [← h']</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>      <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> k _ =&gt; ?_</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      <i>rw</i> [Submodule.coe_smul, Algebra.smul_def, mul_comm]</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    · <i>simp</i> [hm, MvPolynomial.notMem_support_iff.mp hm]</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  · <i>refine</i> (MvPolynomial.totalDegree_finsetSum _ _).trans (Finset.sup_le <b>fun</b> m hm =&gt; ?_)</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>exact</i> (MvPolynomial.totalDegree_monomial_le _ _).trans (MvPolynomial.le_totalDegree hm)</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a><b>section</b> Choice</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a><b>variable</b> {F K : <b>Type</b>} [Field F] [NumberField F] [Field K] [Algebra F K]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#3061" title="Show dependencies">residueValueAeval_eq</a> (hV : ResidueMapsAndFibres) {ψ : <b>Type</b>} (Ψ : ψ → K) (O : rationalPlaces F K)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    (hO : ∀ f, Ψ f ∈ O.1)</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    (q : MvPolynomial ψ F) :</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    residueValue O (MvPolynomial.aeval Ψ q) = MvPolynomial.eval (<b>fun</b> f =&gt; residueValue O (Ψ f)) q := <b>by</b></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>obtain</i> ⟨φ, hφ, hc, -⟩ := (hV F K).1 O</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> hmem : ∀ q : MvPolynomial ψ F, MvPolynomial.aeval Ψ q ∈ O.1 := <b>by</b></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    <i>intro</i> q</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    <i>induction</i> q using MvPolynomial.induction_on <b>with</b></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    | C c =&gt; <i>simpa</i> [MvPolynomial.aeval_C] using O.2.1 c</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    | add p q hp hq =&gt; <i>simpa</i> using add_mem hp hq</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    | mul_X p i hp =&gt; <i>simpa</i> using mul_mem hp (hO i)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> hMem : ∀ a b : K, a ∈ O.1 → b ∈ O.1 → residueValue O (a + b) = residueValue O a + residueValue O b := <b>by</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>intro</i> a b ha hb</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <b>have</b> h1 : φ ⟨a + b, add_mem ha hb⟩ = residueValue O (a + b) := hφ _</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <b>have</b> h2 : φ ⟨a, ha⟩ = residueValue O a := hφ _</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <b>have</b> h3 : φ ⟨b, hb⟩ = residueValue O b := hφ _</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>rw</i> [← h1, ← h2, ← h3, ← map_add]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>rfl</i></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> hmul : ∀ a b : K, a ∈ O.1 → b ∈ O.1 → residueValue O (a * b) = residueValue O a * residueValue O b := <b>by</b></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>intro</i> a b ha hb</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <b>have</b> h1 : φ ⟨a * b, mul_mem ha hb⟩ = residueValue O (a * b) := hφ _</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <b>have</b> h2 : φ ⟨a, ha⟩ = residueValue O a := hφ _</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <b>have</b> h3 : φ ⟨b, hb⟩ = residueValue O b := hφ _</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>rw</i> [← h1, ← h2, ← h3, ← map_mul]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>rfl</i></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>induction</i> q using MvPolynomial.induction_on <b>with</b></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  | C c =&gt; <i>simpa</i> [MvPolynomial.aeval_C] using hc c</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  | add p q hp hq =&gt; <i>rw</i> [map_add, hMem _ _ (hmem p) (hmem q), hp, hq, map_add]</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  | mul_X p i hp =&gt; <i>rw</i> [map_mul, MvPolynomial.aeval_X, hmul _ _ (hmem p) (hO i), hp]; <i>simp</i></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>omit [NumberField F] <b>in</b></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#3062" title="Show dependencies">multivariateTotalDegree_ne_zero_2</a> {D : Derivation F K K} {A M : <b>Type</b>} [DecidableEq A] [DecidableEq M]</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    (P : ProductFunctionField D (A ⊕ M)) {ψ : <b>Type</b>} (Ψ : ψ → K) (t : K) (T : Set (rationalPlaces F K)) (hContradiction : T.Nonempty)</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>        (hLocal N : ℕ)</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    (step : ∀ (q : MvPolynomial ψ F) (p : F[X]), q.totalDegree ≤ hLocal → MvPolynomial.aeval Ψ q ≠ 0 →</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>        p ≠ 0 →</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>      p.natDegree ≤ N → ∃ O ∈ T, MvPolynomial.eval (<b>fun</b> f =&gt; residueValue O (Ψ f)) q ≠ 0 ∧ p.eval</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>          (residueValue O t) ≠ 0) :</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    ∀ (n : ℕ) (e : Fin n → M) (Q : MvPolynomial (Fin n × ψ) F) (R : MvPolynomial (Fin n) F),</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      Q.totalDegree ≤ hLocal → R.totalDegree ≤ N →</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      MvPolynomial.aeval (<b>fun</b> v =&gt; P.x (.inr (e v.1)) (Ψ v.2)) Q ≠ 0 → R ≠ 0 →</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>      ∃ x : Fin n → rationalPlaces F K, (∀ i, x i ∈ T) ∧</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>        MvPolynomial.eval (<b>fun</b> v =&gt; residueValue (x v.1) (Ψ v.2)) Q ≠ 0 ∧</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>        MvPolynomial.eval (<b>fun</b> i =&gt; residueValue (x i) t) R ≠ 0 := <b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <i>intro</i> n</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <i>induction</i> n <b>with</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  | zero =&gt;</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>intro</i> e Q R _ _ hQ hR</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <i>obtain</i> ⟨O, hO⟩ := hContradiction</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <i>refine</i> ⟨<b>fun</b> _ =&gt; O, <b>fun</b> _ =&gt; hO, ?_, ?_⟩</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    · <i>rw</i> [MvPolynomial.eq_C_of_isEmpty Q] at hQ ⊢</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>      <i>rw</i> [MvPolynomial.eval_C]</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>      <i>intro</i> h0</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      <i>exact</i> hQ (<b>by</b> <i>rw</i> [MvPolynomial.aeval_C, h0, map_zero])</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    · <i>rw</i> [MvPolynomial.eq_C_of_isEmpty R] at hR ⊢</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      <i>rw</i> [MvPolynomial.eval_C]</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>      <i>intro</i> h0</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      <i>exact</i> hR (<b>by</b> <i>rw</i> [h0, map_zero])</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  | succ n ih =&gt;</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    <i>intro</i> e Q R hArg hArg2 hQ hR</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    classical</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <b>let</b> sub : Fin (n + 1) × ψ → MvPolynomial (Fin n × ψ) K := <b>fun</b> v =&gt;</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>      Fin.cases (MvPolynomial.C (Ψ v.2)) (<b>fun</b> a =&gt; MvPolynomial.X (a, v.2)) v.1</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <b>have</b> hsub : ∀ v, (sub v).totalDegree ≤ 1 := <b>by</b></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>      <i>rintro</i> ⟨i, f⟩</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>      <i>cases</i> i using Fin.cases <b>with</b></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>      | zero =&gt; <i>simp</i> [sub]</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>      | succ a =&gt; <i>simp</i> [sub, MvPolynomial.totalDegree_X]</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    <i>obtain</i> ⟨r, auxField_705, C, hPart, hsum, hPart2⟩ := exists_multivariate_12 (F := F) (MvPolynomial.aeval sub Q)</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    <b>have</b> hBound2 : (MvPolynomial.aeval sub Q).totalDegree ≤ hLocal :=</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>        (totalDegreeMultivariate_le_2 sub hsub Q).trans hArg</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <b>let</b> auxValue : MvPolynomial (Fin n × ψ) K →+* P.L :=</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>      MvPolynomial.eval₂Hom (P.x (.inr (e 0))).toRingHom <b>fun</b> v =&gt; P.x (.inr (e v.1.succ)) (Ψ v.2)</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <b>have</b> hL : ∀ Q' : MvPolynomial (Fin (n + 1) × ψ) F,</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>        auxValue (MvPolynomial.aeval sub Q') = MvPolynomial.aeval (<b>fun</b> v =&gt; P.x (.inr (e v.1)) (Ψ v.2))</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>                Q' := <b>by</b></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>      <i>intro</i> Q'</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>      <i>induction</i> Q' using MvPolynomial.induction_on <b>with</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>      | C c =&gt; <i>simp</i> [auxValue]</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>      | add p q hp hq =&gt; <i>simp</i> only [map_add, hp, hq]</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>      | mul_X p v hp =&gt;</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>        <i>rw</i> [map_mul, map_mul, map_mul, hp, MvPolynomial.aeval_X, MvPolynomial.aeval_X]</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>        <i>congr</i> 1</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>        <i>obtain</i> ⟨i, f⟩ := v</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>        <i>cases</i> i using Fin.cases <b>with</b></span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>        | zero =&gt; <i>simp</i> [auxValue, sub]</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>        | succ a =&gt; <i>simp</i> [auxValue, sub]</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    <b>have</b> hAll : ∀ C' : MvPolynomial (Fin n × ψ) F, auxValue (MvPolynomial.map (algebraMap F K) C') =</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>        MvPolynomial.aeval (<b>fun</b> v =&gt; P.x (.inr (e v.1.succ)) (Ψ v.2)) C' := <b>by</b></span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>      <i>intro</i> C'</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>      <i>induction</i> C' using MvPolynomial.induction_on <b>with</b></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>      | C c =&gt; <i>simp</i> [auxValue]</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>      | add p q hp hq =&gt; <i>simp</i> only [map_add, hp, hq]</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      | mul_X p v hp =&gt;</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>        <i>rw</i> [map_mul, map_mul, map_mul, hp, MvPolynomial.map_X, MvPolynomial.aeval_X]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>        <i>congr</i> 1</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>        <i>simp</i> [auxValue]</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <b>have</b> hLocal2 : MvPolynomial.aeval (<b>fun</b> v =&gt; P.x (.inr (e v.1)) (Ψ v.2)) Q =</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>        ∑ k, P.x (.inr (e 0)) (auxField_705 k) * MvPolynomial.aeval</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>            (<b>fun</b> v =&gt; P.x (.inr (e v.1.succ)) (Ψ v.2)) (C k) := <b>by</b></span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      <i>rw</i> [← hL, hsum, map_sum]</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>      <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> k _ =&gt; ?_</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>      <i>rw</i> [map_mul, hAll]</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>      <i>simp</i> [auxValue]</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>obtain</i> ⟨k₀, -, hk₀⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hLocal2 ▸ hQ)</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    <b>have</b> hk₀' : MvPolynomial.aeval (<b>fun</b> v =&gt; P.x (.inr (e v.1.succ)) (Ψ v.2)) (C k₀) ≠ 0 :=</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>      right_ne_zero_of_mul hk₀</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    <b>have</b> hR' : MvPolynomial.finSuccEquiv F n R ≠ 0 := <b>by</b></span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>      <i>rw</i> [Ne, EmbeddingLike.map_eq_zero_iff]</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>      <i>exact</i> hR</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>obtain</i> ⟨j, hj⟩ : ∃ j, (MvPolynomial.finSuccEquiv F n R).coeff j ≠ 0 := <b>by</b></span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>      by_contra h</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>      push Not at h</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>      <i>exact</i> hR' (Polynomial.ext h)</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <b>have</b> hBound3 : ((MvPolynomial.finSuccEquiv F n R).coeff j).totalDegree ≤ N :=</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>      le_trans (Nat.le_add_right _ _)</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>          ((MvPolynomial.totalDegree_coeff_finSuccEquiv_add_le R j hj).trans hArg2)</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <i>obtain</i> ⟨x', hPart3, hxQ, hxR⟩ := ih (<b>fun</b> a =&gt; e a.succ) (C k₀) _ ((hPart2 k₀).trans hBound2) hBound3 hk₀' hj</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    <b>let</b> auxMap : Fin n × ψ → F := <b>fun</b> v =&gt; residueValue (x' v.1) (Ψ v.2)</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    <b>let</b> auxMap2 : Fin (n + 1) × ψ → MvPolynomial ψ F := <b>fun</b> v =&gt;</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>      Fin.cases (MvPolynomial.X v.2) (<b>fun</b> a =&gt; MvPolynomial.C (residueValue (x' a) (Ψ v.2))) v.1</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    <b>have</b> hBound4 : ∀ v, (auxMap2 v).totalDegree ≤ 1 := <b>by</b></span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>      <i>rintro</i> ⟨i, f⟩</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>      <i>cases</i> i using Fin.cases <b>with</b></span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>      | zero =&gt; <i>simp</i> [auxMap2, MvPolynomial.totalDegree_X]</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>      | succ a =&gt; <i>simp</i> [auxMap2]</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    <b>let</b> auxMap3 : MvPolynomial (Fin n × ψ) K →+* K := MvPolynomial.eval <b>fun</b> v =&gt; algebraMap F K (auxMap v)</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    <b>have</b> hK : ∀ Q' : MvPolynomial (Fin (n + 1) × ψ) F,</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>        MvPolynomial.aeval Ψ (MvPolynomial.aeval auxMap2 Q') = auxMap3 (MvPolynomial.aeval sub Q') := <b>by</b></span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>      <i>intro</i> Q'</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>      <i>induction</i> Q' using MvPolynomial.induction_on <b>with</b></span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>      | C c =&gt; <i>simp</i> [auxMap3]</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>      | add p q hp hq =&gt; <i>simp</i> only [map_add, hp, hq]</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>      | mul_X p v hp =&gt;</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>        <i>rw</i> [map_mul, map_mul, map_mul, map_mul, hp]</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>        <i>congr</i> 1</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>        <i>obtain</i> ⟨i, f⟩ := v</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>        <i>cases</i> i using Fin.cases <b>with</b></span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>        | zero =&gt; <i>simp</i> [auxMap3, sub, auxMap2]</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>        | succ a =&gt; <i>simp</i> [auxMap3, sub, auxMap2, auxMap]</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    <b>have</b> hKC : ∀ C' : MvPolynomial (Fin n × ψ) F, auxMap3 (MvPolynomial.map (algebraMap F K) C') =</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>        algebraMap F K (MvPolynomial.eval auxMap C') := <b>by</b></span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>      <i>intro</i> C'</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>      <i>induction</i> C' using MvPolynomial.induction_on <b>with</b></span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>      | C c =&gt; <i>simp</i> [auxMap3]</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>      | add p q hp hq =&gt; <i>simp</i> only [map_add, hp, hq]</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>      | mul_X p v hp =&gt;</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>        <i>rw</i> [map_mul, map_mul, map_mul, map_mul, hp, MvPolynomial.map_X]</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>        <i>congr</i> 1</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>        <i>simp</i> [auxMap3]</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>    set q : MvPolynomial ψ F := MvPolynomial.aeval auxMap2 Q <b>with</b> hq</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    <b>have</b> hNonzero : MvPolynomial.aeval Ψ q ≠ 0 := <b>by</b></span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>      <i>rw</i> [hq, hK, hsum, map_sum]</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>      <i>intro</i> h0</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>      <b>have</b> h1 : ∑ k, MvPolynomial.eval auxMap (C k) • auxField_705 k = 0 := <b>by</b></span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>        <i>rw</i> [← h0]</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>        <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> k _ =&gt; ?_</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>        <i>rw</i> [map_mul, hKC, Algebra.smul_def, mul_comm]</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>        <i>simp</i> [auxMap3]</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>      <i>exact</i> hxQ (Fintype.linearIndependent_iff.mp hPart _ h1 k₀)</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    <b>have</b> hBound5 : q.totalDegree ≤ hLocal := (totalDegreeMultivariate_le_2 auxMap2 hBound4 Q).trans hArg</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>    set p : F[X] := Polynomial.map (MvPolynomial.eval <b>fun</b> i =&gt; residueValue (x' i) t)</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>        (MvPolynomial.finSuccEquiv F n R) <b>with</b> hp</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>    <b>have</b> hpne : p ≠ 0 := <b>by</b></span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>      <i>intro</i> h0</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>      <i>apply</i> hxR</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>      <b>have</b> := congrArg (<b>fun</b> p : F[X] =&gt; p.coeff j) h0</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>      <i>simpa</i> [hp, Polynomial.coeff_map] using this</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    <b>have</b> hpd : p.natDegree ≤ N := <b>by</b></span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>      <i>refine</i> (Polynomial.natDegree_map_le).trans ?_</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>      <i>rw</i> [MvPolynomial.natDegree_finSuccEquiv]</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>      <i>exact</i> (MvPolynomial.degreeOf_le_totalDegree R 0).trans hArg2</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    <i>obtain</i> ⟨O, hPart4, hPart5, hPart6⟩ := step q p hBound5 hNonzero hpne hpd</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    <i>refine</i> ⟨Fin.cons O x', <b>fun</b> i =&gt; ?_, ?_, ?_⟩</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>    · <i>cases</i> i using Fin.cases <b>with</b></span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>      | zero =&gt; <i>simpa</i> using hPart4</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>      | succ a =&gt; <i>simpa</i> using hPart3 a</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>    · <b>have</b> hAll2 : ∀ Q' : MvPolynomial (Fin (n + 1) × ψ) F,</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>          MvPolynomial.eval</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>              (<b>fun</b> v =&gt; residueValue ((Fin.cons O x' : Fin (n + 1) → rationalPlaces F K) v.1) (Ψ v.2)) Q' =</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>          MvPolynomial.eval (<b>fun</b> f =&gt; residueValue O (Ψ f)) (MvPolynomial.aeval auxMap2 Q') := <b>by</b></span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>        <i>intro</i> Q'</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>        <i>induction</i> Q' using MvPolynomial.induction_on <b>with</b></span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>        | C c =&gt; <i>simp</i></span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>        | add p₁ p₂ h₁ h₂ =&gt; <i>simp</i> only [map_add, h₁, h₂]</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>        | mul_X p₁ v h₁ =&gt;</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>          <i>rw</i> [map_mul, map_mul, map_mul, h₁]</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>          <i>congr</i> 1</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>          <i>obtain</i> ⟨i, f⟩ := v</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>          <i>cases</i> i using Fin.cases <b>with</b></span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>          | zero =&gt; <i>simp</i> [auxMap2]</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>          | succ a =&gt; <i>simp</i> [auxMap2]</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>      <b>have</b> := hAll2 Q</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>      <i>rw</i> [this]</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>      <i>exact</i> hPart5</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>    · <b>have</b> : (<b>fun</b> i =&gt; residueValue ((Fin.cons O x' : Fin (n + 1) → rationalPlaces F K) i) t) =</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>          (Fin.cons (residueValue O t) (<b>fun</b> i =&gt; residueValue (x' i) t) : Fin (n + 1) → F) := <b>by</b></span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>        <i>funext</i> i</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>        <i>cases</i> i using Fin.cases <b>with</b></span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>        | zero =&gt; <i>simp</i></span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>        | succ a =&gt; <i>simp</i></span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>      <i>rw</i> [this, MvPolynomial.eval_eq_eval_mv_eval']</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>      <i>exact</i> hPart6</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a></span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a><b>end</b> Choice</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a></span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a><b>section</b> Choice</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a><b>variable</b> {F K : <b>Type</b>} [Field F] [NumberField F] [Field K] [Algebra F K]</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a></span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#3063" title="Show dependencies">encard_le_8</a> {α β : <b>Type</b>} (s : Finset β) (S : β → Set α) (m : ℕ∞)</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>    (h : ∀ c ∈ s, (S c).encard ≤ m) : (⋃ c ∈ s, S c).encard ≤ s.card * m := <b>by</b></span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>  classical</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>  <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>  | empty =&gt; <i>simp</i></span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>  | insert a s ha ih =&gt;</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>    <i>rw</i> [Finset.set_biUnion_insert, Finset.card_insert_of_notMem ha]</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>    <i>refine</i> (Set.encard_union_le _ _).trans ?_</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>    push_cast</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>    <i>rw</i> [add_mul, one_mul, add_comm]</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>    <i>exact</i> add_le_add (ih <b>fun</b> c hc =&gt; h c (Finset.mem_insert_of_mem hc))</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>        (h a (Finset.mem_insert_self a s))</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a></span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a><b>open</b> IntermediateField <b>in</b></span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#3064" title="Show dependencies">exists_residueValueEval</a> (hV : ResidueMapsAndFibres) {G : ℕ → ℕ} (hR : RationalFunctionHeightBounds G) {P₀ : F[X][X]} {t y : K}</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>    {g : ℕ}</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>    (hLocal3 : IsModel P₀ t y) (hBound : DegreeLe P₀ g) {ψ : <b>Type</b>} [Fintype ψ] (Ψ : ψ → K)</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>    (hΨ : ∀ f, ∃ H, FunctionHasSize F t y g H (Ψ f)) (T : Set (rationalPlaces F K)) (hT : ∀ O ∈ T, ∀ f, Ψ f ∈ O.1)</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>        (hLocal N : ℕ)</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>    (hStrict : ((G ((Fintype.card ψ + 1) * (hLocal + 1) * (g + 1)) + N * (2 * g) : ℕ) : ℕ∞) &lt; T.encard)</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>    (q : MvPolynomial ψ F) (p : F[X]) (hq : q.totalDegree ≤ hLocal) (ha : MvPolynomial.aeval Ψ q ≠ 0)</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>    (hp : p ≠ 0) (hBound6 : p.natDegree ≤ N) :</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>    ∃ O ∈ T, MvPolynomial.eval (<b>fun</b> f =&gt; residueValue O (Ψ f)) q ≠ 0 ∧ p.eval (residueValue O t) ≠ 0 := <b>by</b></span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>  classical</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>  set n := (Fintype.card ψ + 1) * (hLocal + 1) * (g + 1) <b>with</b> hn</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>  <i>obtain</i> ⟨D, hD⟩ := exists_derivation hLocal3</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>  <i>obtain</i> ⟨H', hPart7, hrep⟩ := exists_functionHasSize Ψ hΨ q hq (modelHeight P₀)</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>  <b>have</b> hgn : g ≤ n := <b>by</b></span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>    <i>rw</i> [hn]</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>    <i>calc</i> g ≤ g + 1 := Nat.le_succ g</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>      _ = 1 * 1 * (g + 1) := <b>by</b> <i>ring</i></span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>      _ ≤ (Fintype.card ψ + 1) * (hLocal + 1) * (g + 1) := <b>by</b> <i>gcongr</i> &lt;;&gt; <i>omega</i></span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>  <b>have</b> hLocal4 : DegreeLe P₀ n := ⟨hBound.1.trans hgn, <b>fun</b> i =&gt; (hBound.2 i).trans hgn⟩</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>  <b>have</b> unfold_eq_zero := ((hR F K P₀ t y D n H' hLocal3 hD hLocal4 hPart7).2 _ _ hrep hrep).2.1 ha</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>  <b>have</b> hfin : FiniteDimensional F⟮t⟯ K :=</span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>    Module.finite_of_finrank_pos (hLocal3.natDegree_eq ▸ hLocal3.natDegree_pos)</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>  <b>have</b> hrank : finrank F⟮t⟯ K ≤ g := hLocal3.natDegree_eq ▸ hBound.1</span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a>  <b>have</b> hZero : {O : rationalPlaces F K | p.eval (residueValue O t) = 0}.encard ≤ ((N * (2 * g) : ℕ) : ℕ∞) := <b>by</b></span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a>    <b>have</b> hsub : {O : rationalPlaces F K | p.eval (residueValue O t) = 0} ⊆</span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>        ⋃ c ∈ p.roots.toFinset, {O : rationalPlaces F K | residueValue O t = c} := <b>by</b></span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>      <i>intro</i> O hO</span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>      <i>simp</i> only [Set.mem_iUnion, Multiset.mem_toFinset, exists_prop]</span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>      <i>exact</i> ⟨_, (Polynomial.mem_roots hp).mpr hO, <i>rfl</i>⟩</span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a>    <b>have</b> hStep := encard_le_8 p.roots.toFinset (<b>fun</b> c =&gt; {O : rationalPlaces F K | residueValue O t = c})</span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a>      ((2 * g : ℕ) : ℕ∞) <b>fun</b> c _ =&gt;</span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a>        ((hV F K).2 t hLocal3.transcendental hfin c).trans</span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a>          (<b>by</b> exact_mod_cast Nat.mul_le_mul_left 2 hrank)</span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>    <b>have</b> hcard : p.roots.toFinset.card ≤ N :=</span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>      (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' p).trans hBound6)</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a>    <i>calc</i> _ ≤ _ := Set.encard_le_encard hsub</span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a>      _ ≤ _ := hStep</span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>      _ ≤ _ := <b>by</b> exact_mod_cast Nat.mul_le_mul_right (2 * g) hcard</span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a>  <b>have</b> key : ∀ S₁ S₂ : Set (rationalPlaces F K), S₁.encard ≤ (G n : ℕ∞) → S₂.encard ≤</span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a>      ((N * (2 * g) : ℕ) : ℕ∞) →</span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>      (∀ O ∈ T, O ∈ S₁ ∨ O ∈ S₂) → False := <b>by</b></span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>    <i>intro</i> S₁ S₂ h₁ h₂ hcov</span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a>    <b>have</b> hle : T.encard ≤ ((G n + N * (2 * g) : ℕ) : ℕ∞) := <b>by</b></span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a>      <i>refine</i> (Set.encard_le_encard <b>fun</b> O hO =&gt; hcov O hO).trans ((Set.encard_union_le _ _).trans ?_)</span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a>      push_cast</span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a>      <i>exact</i> add_le_add h₁ (<b>by</b> exact_mod_cast h₂)</span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>    <i>exact</i> absurd (hStrict.trans_le hle) (lt_irrefl _)</span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>  by_contra hcon</span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a>  push Not at hcon</span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a>  <i>refine</i> key _ _ unfold_eq_zero hZero <b>fun</b> O hO =&gt; ?_</span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>  by_cases h0 : MvPolynomial.eval (<b>fun</b> f =&gt; residueValue O (Ψ f)) q = 0</span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a>  · left</span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>    left</span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>    <i>rw</i> [residueValueAeval_eq hV Ψ O (hT O hO) q]</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a>    <i>exact</i> h0</span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a>  · <i>exact</i> Or.inr (hcon O hO h0)</span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a></span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a><b>end</b> Choice</span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a></span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a><b>theorem</b> <a href="../../graph/index.html#3065" title="Show dependencies">residueMapsAndFibresImplication_9_holds</a> : ResidueMapsAndFibresImplication_9 := <b>by</b></span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a>  <i>intro</i> hV hB G hG hR F K _ _ _ _ P₀ t y D g N H A M φ _ _ _ _ _ P Φ 𝒲 R T hLocal3 hBound hcard hrep hT</span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a>      hLocal5 hNonneg_50</span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>    hLocal6 hStrict</span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a>  classical</span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a>  <i>obtain</i> ⟨hlt, -, -, hmono, hPart8, -⟩ := hB G hG</span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a>  <b>let</b> Ψ : Option φ → K := <b>fun</b> o =&gt; o.elim t Φ</span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a>  <b>have</b> hΨ : ∀ o, ∃ H, FunctionHasSize F t y (g + 1) H (Ψ o) := <b>by</b></span>
+<span id="L357"><a href="#L357" aria-label="Line 357"></a>    <i>rintro</i> (_ | f)</span>
+<span id="L358"><a href="#L358" aria-label="Line 358"></a>    · <i>obtain</i> ⟨H₁, h₁⟩ := exists_functionHasSize_2 (F := F) t y</span>
+<span id="L359"><a href="#L359" aria-label="Line 359"></a>      <i>exact</i> ⟨H₁, functionHasSize_holds h₁ (<b>by</b> <i>omega</i>) le_rfl⟩</span>
+<span id="L360"><a href="#L360" aria-label="Line 360"></a>    · <i>exact</i> ⟨H, functionHasSize_holds (hrep f) (<b>by</b> <i>omega</i>) le_rfl⟩</span>
+<span id="L361"><a href="#L361" aria-label="Line 361"></a>  <b>have</b> hMem2 : ∀ O ∈ T, ∀ o, Ψ o ∈ O.1 := <b>by</b></span>
+<span id="L362"><a href="#L362" aria-label="Line 362"></a>    <i>rintro</i> O hO (_ | f)</span>
+<span id="L363"><a href="#L363" aria-label="Line 363"></a>    · <i>exact</i> (hT O hO).1</span>
+<span id="L364"><a href="#L364" aria-label="Line 364"></a>    · <i>exact</i> (hT O hO).2 f</span>
+<span id="L365"><a href="#L365" aria-label="Line 365"></a>  <b>have</b> hLocal7 : DegreeLe P₀ (g + 1) :=</span>
+<span id="L366"><a href="#L366" aria-label="Line 366"></a>      ⟨hBound.1.trans (<b>by</b> <i>omega</i>), <b>fun</b> i =&gt; (hBound.2 i).trans (<b>by</b> <i>omega</i>)⟩</span>
+<span id="L367"><a href="#L367" aria-label="Line 367"></a>  <b>let</b> eqv := Fintype.equivFin M</span>
+<span id="L368"><a href="#L368" aria-label="Line 368"></a>  <b>let</b> Q : MvPolynomial (Fin (Fintype.card M) × Option φ) F :=</span>
+<span id="L369"><a href="#L369" aria-label="Line 369"></a>    MvPolynomial.rename (<b>fun</b> v : M × φ =&gt; (eqv v.1, some v.2)) (∏ h ∈ 𝒲, h)</span>
+<span id="L370"><a href="#L370" aria-label="Line 370"></a>  <b>let</b> R' : MvPolynomial (Fin (Fintype.card M)) F := MvPolynomial.rename eqv R</span>
+<span id="L371"><a href="#L371" aria-label="Line 371"></a>  <b>have</b> hArg : Q.totalDegree ≤ g * g := <b>by</b></span>
+<span id="L372"><a href="#L372" aria-label="Line 372"></a>    <i>refine</i> (MvPolynomial.totalDegree_rename_le _ _).trans</span>
+<span id="L373"><a href="#L373" aria-label="Line 373"></a>        ((MvPolynomial.totalDegree_finsetProd _ _).trans ?_)</span>
+<span id="L374"><a href="#L374" aria-label="Line 374"></a>    <i>refine</i> (Finset.sum_le_card_nsmul _ _ g <b>fun</b> h hh =&gt; (hLocal5 h hh).1).trans ?_</span>
+<span id="L375"><a href="#L375" aria-label="Line 375"></a>    <i>rw</i> [smul_eq_mul]</span>
+<span id="L376"><a href="#L376" aria-label="Line 376"></a>    <i>exact</i> Nat.mul_le_mul_right _ (<b>by</b> <i>omega</i>)</span>
+<span id="L377"><a href="#L377" aria-label="Line 377"></a>  <b>have</b> hArg2 : R'.totalDegree ≤ N := (MvPolynomial.totalDegree_rename_le _ _).trans hLocal6</span>
+<span id="L378"><a href="#L378" aria-label="Line 378"></a>  <b>have</b> hQ : MvPolynomial.aeval (<b>fun</b> v =&gt; P.x (.inr (eqv.symm v.1)) (Ψ v.2)) Q ≠ 0 := <b>by</b></span>
+<span id="L379"><a href="#L379" aria-label="Line 379"></a>    <i>rw</i> [MvPolynomial.aeval_rename, map_prod]</span>
+<span id="L380"><a href="#L380" aria-label="Line 380"></a>    <i>refine</i> Finset.prod_ne_zero_iff.mpr <b>fun</b> h hh =&gt; ?_</span>
+<span id="L381"><a href="#L381" aria-label="Line 381"></a>    <b>have</b> hf : ((<b>fun</b> v : Fin (Fintype.card M) × Option φ =&gt; P.x (.inr (eqv.symm v.1)) (Ψ v.2)) ∘</span>
+<span id="L382"><a href="#L382" aria-label="Line 382"></a>        <b>fun</b> v : M × φ =&gt; (eqv v.1, some v.2)) = <b>fun</b> p : M × φ =&gt; P.x (.inr p.1) (Φ p.2) := <b>by</b></span>
+<span id="L383"><a href="#L383" aria-label="Line 383"></a>      <i>funext</i> v</span>
+<span id="L384"><a href="#L384" aria-label="Line 384"></a>      <i>simp</i> [Ψ]</span>
+<span id="L385"><a href="#L385" aria-label="Line 385"></a>    <i>rw</i> [hf]</span>
+<span id="L386"><a href="#L386" aria-label="Line 386"></a>    <i>exact</i> (hLocal5 h hh).2</span>
+<span id="L387"><a href="#L387" aria-label="Line 387"></a>  <b>have</b> hR' : R' ≠ 0 := <b>fun</b> h0 =&gt;</span>
+<span id="L388"><a href="#L388" aria-label="Line 388"></a>    hNonneg_50 (MvPolynomial.rename_injective _ eqv.injective (<b>by</b> <i>rw</i> [map_zero]; <i>exact</i> h0))</span>
+<span id="L389"><a href="#L389" aria-label="Line 389"></a>  <b>have</b> hContradiction : T.Nonempty := Set.encard_pos.mp (zero_le.trans_lt hStrict)</span>
+<span id="L390"><a href="#L390" aria-label="Line 390"></a>  set b := g + N <b>with</b> hb</span>
+<span id="L391"><a href="#L391" aria-label="Line 391"></a>  <b>have</b> lift : ∀ {x i j : ℕ}, x ≤ G^[i] b → i ≤ j → x ≤ G^[j] b := <b>fun</b> hx hij =&gt;</span>
+<span id="L392"><a href="#L392" aria-label="Line 392"></a>    hx.trans (hmono _ _ b b hij le_rfl)</span>
+<span id="L393"><a href="#L393" aria-label="Line 393"></a>  <b>have</b> hg0 : g ≤ G^[1] b := lift (<b>by</b> <i>simp</i> [hb]) (Nat.zero_le 1)</span>
+<span id="L394"><a href="#L394" aria-label="Line 394"></a>  <b>have</b> hNezero_179 : N ≤ G^[1] b := lift (<b>by</b> <i>simp</i> [hb]) (Nat.zero_le 1)</span>
+<span id="L395"><a href="#L395" aria-label="Line 395"></a>  <b>have</b> h1 : 1 ≤ G^[1] b := <b>by</b></span>
+<span id="L396"><a href="#L396" aria-label="Line 396"></a>    <i>change</i> 1 ≤ G b</span>
+<span id="L397"><a href="#L397" aria-label="Line 397"></a>    <i>exact</i> Nat.lt_of_le_of_lt (Nat.zero_le b) (hlt b)</span>
+<span id="L398"><a href="#L398" aria-label="Line 398"></a>  <b>have</b> hg1 : g + 1 ≤ G^[2] b := (hPart8 1 b g 1 hg0 h1).1</span>
+<span id="L399"><a href="#L399" aria-label="Line 399"></a>  <b>have</b> h2 : 1 + 1 ≤ G^[2] b := (hPart8 1 b 1 1 h1 h1).1</span>
+<span id="L400"><a href="#L400" aria-label="Line 400"></a>  <b>have</b> hφg : Fintype.card φ ≤ g := <b>by</b> <i>omega</i></span>
+<span id="L401"><a href="#L401" aria-label="Line 401"></a>  <b>have</b> hgg : g * g + 1 ≤ G^[3] b := (hPart8 2 b (g * g) 1 (lift (hPart8 1 b g g hg0 hg0).2.1 le_rfl)</span>
+<span id="L402"><a href="#L402" aria-label="Line 402"></a>    (lift h1 (<b>by</b> <i>norm_num</i>))).1</span>
+<span id="L403"><a href="#L403" aria-label="Line 403"></a>  <b>have</b> hg2 : g + 1 + 1 ≤ G^[3] b := (hPart8 2 b (g + 1) 1 hg1 (lift h1 (<b>by</b> <i>norm_num</i>))).1</span>
+<span id="L404"><a href="#L404" aria-label="Line 404"></a>  <b>have</b> hc1 : Fintype.card (Option φ) + 1 ≤ G^[3] b := <b>by</b></span>
+<span id="L405"><a href="#L405" aria-label="Line 405"></a>    <i>rw</i> [Fintype.card_option]</span>
+<span id="L406"><a href="#L406" aria-label="Line 406"></a>    <i>exact</i> le_trans (<b>by</b> <i>omega</i>) hg2</span>
+<span id="L407"><a href="#L407" aria-label="Line 407"></a>  <b>have</b> hBound7 : (Fintype.card (Option φ) + 1) * (g * g + 1) * (g + 1 + 1) ≤ G^[5] b :=</span>
+<span id="L408"><a href="#L408" aria-label="Line 408"></a>    (hPart8 4 b _ _ (hPart8 3 b _ _ hc1 hgg).2.1 (lift hg2 (<b>by</b> <i>norm_num</i>))).2.1</span>
+<span id="L409"><a href="#L409" aria-label="Line 409"></a>  <b>have</b> hBound8 : G ((Fintype.card (Option φ) + 1) * (g * g + 1) * (g + 1 + 1)) ≤ G^[6] b :=</span>
+<span id="L410"><a href="#L410" aria-label="Line 410"></a>    (hPart8 5 b _ _ hBound7 hBound7).2.2.2.2.2</span>
+<span id="L411"><a href="#L411" aria-label="Line 411"></a>  <b>have</b> hBound9 : N * (2 * (g + 1)) ≤ G^[6] b := <b>by</b></span>
+<span id="L412"><a href="#L412" aria-label="Line 412"></a>    <b>have</b> h2g : 2 * (g + 1) ≤ G^[3] b := <b>by</b></span>
+<span id="L413"><a href="#L413" aria-label="Line 413"></a>      <b>have</b> := (hPart8 2 b (1 + 1) (g + 1) h2 hg1).2.1</span>
+<span id="L414"><a href="#L414" aria-label="Line 414"></a>      <i>simpa</i> [two_mul] using this</span>
+<span id="L415"><a href="#L415" aria-label="Line 415"></a>    <i>exact</i> lift (hPart8 3 b N _ (lift hNezero_179 (<b>by</b> <i>norm_num</i>)) h2g).2.1 (<b>by</b> <i>norm_num</i>)</span>
+<span id="L416"><a href="#L416" aria-label="Line 416"></a>  <b>have</b> hsum : G ((Fintype.card (Option φ) + 1) * (g * g + 1) * (g + 1 + 1)) + N * (2 * (g + 1)) ≤</span>
+<span id="L417"><a href="#L417" aria-label="Line 417"></a>      G^[40] b :=</span>
+<span id="L418"><a href="#L418" aria-label="Line 418"></a>    lift (hPart8 6 b _ _ hBound8 hBound9).1 (<b>by</b> <i>norm_num</i>)</span>
+<span id="L419"><a href="#L419" aria-label="Line 419"></a>  <b>have</b> hLocal8 :</span>
+<span id="L420"><a href="#L420" aria-label="Line 420"></a>      ((G ((Fintype.card (Option φ) + 1) * (g * g + 1) * (g + 1 + 1)) + N * (2 * (g + 1)) : ℕ) :</span>
+<span id="L421"><a href="#L421" aria-label="Line 421"></a>      ℕ∞) &lt;</span>
+<span id="L422"><a href="#L422" aria-label="Line 422"></a>      T.encard := lt_of_le_of_lt (<b>by</b> exact_mod_cast hsum) hStrict</span>
+<span id="L423"><a href="#L423" aria-label="Line 423"></a>  <i>obtain</i> ⟨x', hPart9, hxQ, hxR⟩ := multivariateTotalDegree_ne_zero_2 P Ψ t T hContradiction (g * g) N</span>
+<span id="L424"><a href="#L424" aria-label="Line 424"></a>    (<b>fun</b> q p hq ha hp hBound6 =&gt; exists_residueValueEval hV hR hLocal3 hLocal7 Ψ hΨ T hMem2 (g * g) N hLocal8 q p hq ha hp</span>
+<span id="L425"><a href="#L425" aria-label="Line 425"></a>        hBound6)</span>
+<span id="L426"><a href="#L426" aria-label="Line 426"></a>    (Fintype.card M) eqv.symm Q R' hArg hArg2 hQ hR'</span>
+<span id="L427"><a href="#L427" aria-label="Line 427"></a>  <i>refine</i> ⟨<b>fun</b> i =&gt; x' (eqv i), <b>fun</b> i =&gt; hPart9 _, <b>fun</b> h hh =&gt; ?_, ?_⟩</span>
+<span id="L428"><a href="#L428" aria-label="Line 428"></a>  · <i>rw</i> [MvPolynomial.eval_rename, map_prod] at hxQ</span>
+<span id="L429"><a href="#L429" aria-label="Line 429"></a>    <i>exact</i> Finset.prod_ne_zero_iff.mp hxQ h hh</span>
+<span id="L430"><a href="#L430" aria-label="Line 430"></a>  · <i>rw</i> [MvPolynomial.eval_rename] at hxR</span>
+<span id="L431"><a href="#L431" aria-label="Line 431"></a>    <i>exact</i> hxR</span>
+<span id="L432"><a href="#L432" aria-label="Line 432"></a></span>
+<span id="L433"><a href="#L433" aria-label="Line 433"></a><b>end</b> Corollaries.Curves</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

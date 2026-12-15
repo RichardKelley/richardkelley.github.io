@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M10297 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>173 lines</span></div>
+<h1>P.M10297</h1>
+<div class="lean-file"><details class="lean-outline"><summary>15 declarations</summary><ul><li><a href="#L9"><span>9</span>ZModSpace.key_dvd</a></li><li><a href="#L21"><span>21</span>ZModSpace.congrFun_eq</a></li><li><a href="#L28"><span>28</span>castRingHomMapMatrixValue</a></li><li><a href="#L30"><span>30</span>castRingHomMapMatrixValue_eq_2</a></li><li><a href="#L32"><span>32</span>centralizerSubringValue_iff</a></li><li><a href="#L35"><span>35</span>AlternatingPositiveLaws.castRingHomMapMatrixValue_eq</a></li><li><a href="#L42"><span>42</span>AlternatingPositiveLaws.isUnit_lemma_9</a></li><li><a href="#L49"><span>49</span>trace_pos_2</a></li><li><a href="#L66"><span>66</span>mulIdentity2_iff_2</a></li><li><a href="#L70"><span>70</span>centralizerSubringValue_mem</a></li><li><a href="#L75"><span>75</span>eqOrNe_eq</a></li><li><a href="#L102"><span>102</span>AlternatingPositiveLaws.centralizerSubringValue_mem_2</a></li><li><a href="#L111"><span>111</span>AlternatingPositiveLaws.trace_eq_20</a></li><li><a href="#L126"><span>126</span>AlternatingPositiveLaws.trace_pos</a></li><li><a href="#L144"><span>144</span>AlternatingPositiveLaws.addMonoidHom_eq_one</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M01729.html" title="Open imported module">P.M01729</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>namespace</b> ThetaUniformization</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> Matrix</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>variable</b> {κ : <b>Type</b>} [Fintype κ] [DecidableEq κ] {j : Matrix κ κ ℝ} {E E' a b c : Matrix κ κ ℤ} {k n : ℕ}</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>theorem</b> <a href="../../graph/index.html#8787" title="Show dependencies">ZModSpace.key_dvd</a> {x y : ℤ} (h : (x : ZModSpace) ∣ y) : x ∣ y := <b>by</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>  <b>have</b> key : ∀ N : ℕ+, (N : ℤ) ∣ x → (N : ℤ) ∣ y := <b>fun</b> N hN =&gt; <b>by</b></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    <i>obtain</i> ⟨z, hz⟩ := h</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    <b>have</b> e : ((y : ℤ) : ZMod N) = ((x : ℤ) : ZMod N) * z N := <b>by</b> <i>simpa</i> using congrFun hz N</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    <i>rw</i> [(ZMod.intCast_zmod_eq_zero_iff_dvd x N).2 hN, zero_mul] at e</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    <i>exact</i> (ZMod.intCast_zmod_eq_zero_iff_dvd y N).1 e</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <i>rcases</i> eq_or_ne x 0 <b>with</b> <i>rfl</i> | x₀</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  · <b>have</b> e := key ⟨y.natAbs + 1, Nat.succ_pos _⟩ (dvd_zero _)</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>rw</i> [Int.eq_zero_of_dvd_of_natAbs_lt_natAbs e (<b>by</b> <i>simp</i> only [PNat.mk_coe, Int.natAbs_natCast]; <i>omega</i>)]</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  · <i>exact</i> Int.natAbs_dvd.1 (key ⟨x.natAbs, Int.natAbs_pos.2 x₀⟩ (Int.natAbs_dvd.2 dvd_rfl))</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>omit [Fintype κ] [DecidableEq κ] <b>in</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a><b>theorem</b> <a href="../../graph/index.html#8788" title="Show dependencies">ZModSpace.congrFun_eq</a> (h : a.map ((↑) : ℤ → ZModSpace) = b.map (↑)) : a = b := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>ext</i> i l</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <b>have</b> e : ((a i l : ℤ) : ZModSpace) = ((b i l : ℤ) : ZModSpace) := congrFun (congrFun h i) l</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>refine</i> sub_eq_zero.1 (zero_dvd_iff.1 (ZModSpace.key_dvd ?_))</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>rw</i> [Int.cast_sub, e, sub_self]</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>exact</i> dvd_zero _</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a><b>private</b> <b>abbrev</b> <a href="../../graph/index.html#8789" title="Show dependencies">castRingHomMapMatrixValue</a> : Matrix κ κ ℤ →+* Matrix κ κ ℝ := (Int.castRingHom ℝ).mapMatrix</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8790" title="Show dependencies">castRingHomMapMatrixValue_eq_2</a> (a : Matrix κ κ ℤ) : castRingHomMapMatrixValue aᵀ = (castRingHomMapMatrixValue a)ᵀ := <i>rfl</i></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8791" title="Show dependencies">centralizerSubringValue_iff</a> : a ∈ centralizerSubringValue j ↔ j * castRingHomMapMatrixValue a = castRingHomMapMatrixValue a * j := <b>by</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>simp</i> only [centralizerSubringValue, Subring.mem_comap, Subring.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq]</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8792" title="Show dependencies">AlternatingPositiveLaws.castRingHomMapMatrixValue_eq</a> (h : AlternatingPositiveLaws j E k) : jᵀ * castRingHomMapMatrixValue E = -(castRingHomMapMatrixValue E * j) := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>have</b> hpos : (jᵀ * castRingHomMapMatrixValue E).PosDef := h.positive</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <b>have</b> e := hpos.isHermitian.eq</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>rw</i> [conjTranspose_eq_transpose_of_trivial, transpose_mul, transpose_transpose, ← castRingHomMapMatrixValue_eq_2, h.alternating,</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    map_neg, neg_mul] at e</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>exact</i> e.symm</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8793" title="Show dependencies">AlternatingPositiveLaws.isUnit_lemma_9</a> (h : AlternatingPositiveLaws j E k) : IsUnit (castRingHomMapMatrixValue E) := <b>by</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>have</b> hpos : (jᵀ * castRingHomMapMatrixValue E).PosDef := h.positive</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>have</b> e := (isUnit_iff_isUnit_det _).1 hpos.isUnit</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>rw</i> [det_mul] at e</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <i>exact</i> (isUnit_iff_isUnit_det _).2 (isUnit_of_mul_isUnit_right e)</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a><b>open</b> MatrixOrder <b>in</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8794" title="Show dependencies">trace_pos_2</a> {P Q A : Matrix κ κ ℝ} (hQ : Q.PosDef) (hP : P.PosDef) (A₀ : A ≠ 0) :</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    0 &lt; (Q * (Aᵀ * P * A)).trace := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>obtain</i> ⟨U, hU, <i>rfl</i>⟩ := CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.1 hQ.isStrictlyPositive</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>rw</i> [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial, Matrix.mul_assoc, trace_mul_comm]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> M₀ : A * Uᵀ ≠ 0 := <b>fun</b> e =&gt; A₀ (((isUnit_transpose _).2 hU).mul_right_cancel (e.trans (zero_mul _).symm))</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>have</b> e : U * (Aᵀ * P * A) * Uᵀ = (A * Uᵀ)ᵀ * P * (A * Uᵀ) := <b>by</b> <i>simp</i> [Matrix.mul_assoc]</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>rw</i> [e]</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  generalize A * Uᵀ = M at M₀</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> entry : ∀ i, (Mᵀ * P * M) i i = star (Mᵀ i) ⬝ᵥ P *ᵥ (Mᵀ i) := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    <i>rw</i> [Matrix.mul_assoc]</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <i>rfl</i></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>obtain</i> ⟨i, hi⟩ : ∃ i, Mᵀ i ≠ 0 := <b>by</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    by_contra! hz</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>exact</i> M₀ (<b>by</b> <i>ext</i> l i; <i>exact</i> congrFun (hz i) l)</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>exact</i> Finset.sum_pos' (<b>fun</b> l _ =&gt; (hP.posSemidef.dotProduct_mulVec_nonneg _).trans_eq (entry l).symm)</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    ⟨i, Finset.mem_univ _, (hP.dotProduct_mulVec_pos hi).trans_eq (entry i).symm⟩</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a><b>theorem</b> <a href="../../graph/index.html#8795" title="Show dependencies">mulIdentity2_iff_2</a> : MulIdentity_2 j j a ↔ a ∈ centralizerSubringValue j := <b>by</b></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <i>simp</i> only [centralizerSubringValue, Subring.mem_comap, Subring.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <i>exact</i> eq_comm</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a><b>theorem</b> <a href="../../graph/index.html#8796" title="Show dependencies">centralizerSubringValue_mem</a> (n₀ : n ≠ 0) (h : n • a ∈ centralizerSubringValue j) : a ∈ centralizerSubringValue j := <b>by</b></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>rw</i> [centralizerSubringValue_iff] at h ⊢</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>rw</i> [map_nsmul, mul_smul_comm, smul_mul_assoc, ← Nat.cast_smul_eq_nsmul ℝ, ← Nat.cast_smul_eq_nsmul ℝ] at h</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>exact</i> smul_right_injective _ (Nat.cast_ne_zero.2 n₀) h</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a><b>theorem</b> <a href="../../graph/index.html#8797" title="Show dependencies">eqOrNe_eq</a> {M : <b>Type</b>} [AddCommGroup M] (B : M →+ M →+ ℤ) (symm : ∀ x y, B x y = B y x)</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    (pos : ∀ x ≠ 0, 0 &lt; B x x) (T : M →+ M) (isometry : ∀ x y, B (T x) (T y) = B x y) (hn : 3 ≤ n)</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    (<i>trivial</i> : ∀ x, ∃ y, T x = x + n • y) (x : M) : T x = x := <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> nonneg : ∀ x, 0 ≤ B x x := <b>fun</b> x =&gt; <b>by</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>rcases</i> eq_or_ne x 0 <b>with</b> <i>rfl</i> | x₀</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    · <i>simp</i></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    · <i>exact</i> (pos x x₀).le</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <i>induction</i> hm : (B x x).toNat using Nat.strong_induction_on generalizing x <b>with</b></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  | _ m ih =&gt;</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>obtain</i> ⟨y, hy⟩ := <i>trivial</i> x</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>rcases</i> eq_or_ne y 0 <b>with</b> <i>rfl</i> | y₀</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    · <i>simpa</i> using hy</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <b>have</b> hn' : (3 : ℤ) ≤ n := <b>by</b> exact_mod_cast hn</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <b>have</b> hStep := pos y y₀</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <b>have</b> e₁ := isometry x x</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <b>have</b> e₂ := nonneg (x + x + n • y)</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>rw</i> [hy] at e₁</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>simp</i> only [map_add, map_nsmul, AddMonoidHom.add_apply, AddMonoidHom.nsmul_apply, nsmul_eq_mul, symm y x] at e₁ e₂</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <b>have</b> small : B y y &lt; B x x := <b>by</b></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>      <b>have</b> e₃ : (n : ℤ) * (n * B y y) ≤ 4 * B x x := <b>by</b> <i>linarith</i></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>      <b>have</b> e₄ : 9 * B y y ≤ n * (n * B y y) := <b>by</b> <i>nlinarith</i> [mul_le_mul hn' hn' (<b>by</b> <i>norm_num</i>) (<b>by</b> <i>positivity</i>)]</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      <i>linarith</i></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <b>have</b> e₅ := isometry x y</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>rw</i> [ih (B y y).toNat (<b>by</b> <i>omega</i>) y <i>rfl</i>, hy] at e₅</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <i>simp</i> only [map_add, map_nsmul, AddMonoidHom.add_apply, AddMonoidHom.nsmul_apply, nsmul_eq_mul] at e₅</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <i>nlinarith</i></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a><b>theorem</b> <a href="../../graph/index.html#8798" title="Show dependencies">AlternatingPositiveLaws.centralizerSubringValue_mem_2</a> (h : AlternatingPositiveLaws j E k) (h' : AlternatingPositiveLaws j E' n) (ha : a ∈ centralizerSubringValue j)</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    (hb : E * b = aᵀ * E') : b ∈ centralizerSubringValue j := <b>by</b></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <i>rw</i> [centralizerSubringValue_iff] at ha ⊢</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>have</b> hb' : castRingHomMapMatrixValue E * castRingHomMapMatrixValue b = (castRingHomMapMatrixValue a)ᵀ * castRingHomMapMatrixValue E' := <b>by</b> <i>rw</i> [← map_mul, hb, map_mul, castRingHomMapMatrixValue_eq_2]</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <b>have</b> hT : jᵀ * (castRingHomMapMatrixValue a)ᵀ = (castRingHomMapMatrixValue a)ᵀ * jᵀ := <b>by</b> <i>rw</i> [← transpose_mul, ← transpose_mul, ha]</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <i>refine</i> h.isUnit_lemma_9.mul_left_cancel (neg_injective ?_)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>rw</i> [← Matrix.mul_assoc, ← neg_mul, ← h.castRingHomMapMatrixValue_eq, Matrix.mul_assoc, hb', ← Matrix.mul_assoc (castRingHomMapMatrixValue E), hb',</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    Matrix.mul_assoc, ← mul_neg, ← h'.castRingHomMapMatrixValue_eq, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hT]</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a><b>theorem</b> <a href="../../graph/index.html#8799" title="Show dependencies">AlternatingPositiveLaws.trace_eq_20</a> (h : AlternatingPositiveLaws j E k) (k₀ : k ≠ 0) (hE : E' * E = k • 1) (a b : Matrix κ κ ℤ) :</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    (E' * aᵀ * E * b).trace = (E' * bᵀ * E * a).trace := <b>by</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <b>have</b> alt : E'ᵀ = -E' := <b>by</b></span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <b>have</b> e : E * E'ᵀ = -(k • 1) := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      <b>have</b> := congrArg transpose hE</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>      <i>rw</i> [transpose_mul, h.alternating, neg_mul, transpose_smul, transpose_one] at this</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>      <i>rw</i> [← this, neg_neg]</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <b>have</b> e' : k • E'ᵀ = k • -E' := <b>by</b></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>      <i>rw</i> [← one_mul E'ᵀ, ← smul_mul_assoc, ← hE, Matrix.mul_assoc, e, mul_neg, mul_smul_comm, mul_one, smul_neg]</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>ext</i> i l</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>exact</i> smul_right_injective ℤ k₀ (congrFun (congrFun e' i) l)</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <i>rw</i> [← trace_transpose, transpose_mul, transpose_mul, transpose_mul, transpose_transpose, h.alternating, alt]</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>simp</i> only [neg_mul, mul_neg, neg_neg]</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <i>rw</i> [← Matrix.mul_assoc, ← Matrix.mul_assoc, trace_mul_comm, ← Matrix.mul_assoc, ← Matrix.mul_assoc]</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a><b>theorem</b> <a href="../../graph/index.html#8800" title="Show dependencies">AlternatingPositiveLaws.trace_pos</a> (h : AlternatingPositiveLaws j E k) (k₀ : k ≠ 0) (hE : E' * E = k • 1) (ha : a ∈ centralizerSubringValue j)</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    (a₀ : a ≠ 0) : 0 &lt; (E' * aᵀ * E * a).trace := <b>by</b></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <i>rw</i> [centralizerSubringValue_iff] at ha</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>have</b> hpos : (jᵀ * castRingHomMapMatrixValue E).PosDef := h.positive</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <b>have</b> hT : jᵀ * (castRingHomMapMatrixValue a)ᵀ = (castRingHomMapMatrixValue a)ᵀ * jᵀ := <b>by</b> <i>rw</i> [← transpose_mul, ← transpose_mul, ha]</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <b>have</b> hinv : castRingHomMapMatrixValue E' = (k : ℝ) • ((jᵀ * castRingHomMapMatrixValue E)⁻¹ * jᵀ) := <b>by</b></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    <i>refine</i> h.isUnit_lemma_9.mul_right_cancel ?_</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    <i>rw</i> [← map_mul, hE, map_nsmul, map_one, smul_mul_assoc, Matrix.mul_assoc,</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>      nonsing_inv_mul _ ((isUnit_iff_isUnit_det _).1 hpos.isUnit), Nat.cast_smul_eq_nsmul]</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <b>have</b> e : (((E' * aᵀ * E * a).trace : ℤ) : ℝ) =</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>      k * ((jᵀ * castRingHomMapMatrixValue E)⁻¹ * ((castRingHomMapMatrixValue a)ᵀ * (jᵀ * castRingHomMapMatrixValue E) * castRingHomMapMatrixValue a)).trace := <b>by</b></span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <b>have</b> : (((E' * aᵀ * E * a).trace : ℤ) : ℝ) = (castRingHomMapMatrixValue (E' * aᵀ * E * a)).trace := <b>by</b> <i>simp</i> [castRingHomMapMatrixValue, trace]</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <i>rw</i> [this, map_mul, map_mul, map_mul, castRingHomMapMatrixValue_eq_2, hinv, smul_mul_assoc, smul_mul_assoc, smul_mul_assoc,</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>      trace_smul, smul_eq_mul, Matrix.mul_assoc _ jᵀ, hT]</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>simp</i> only [Matrix.mul_assoc]</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <b>have</b> a₁ : castRingHomMapMatrixValue a ≠ 0 := <b>fun</b> h₀ =&gt; a₀ (map_injective Int.cast_injective (h₀.trans (map_zero castRingHomMapMatrixValue).symm))</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  exact_mod_cast e ▸ mul_pos (Nat.cast_pos.2 (Nat.pos_of_ne_zero k₀)) (trace_pos_2 hpos.inv hpos a₁)</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a><b>theorem</b> <a href="../../graph/index.html#8801" title="Show dependencies">AlternatingPositiveLaws.addMonoidHom_eq_one</a> (h : AlternatingPositiveLaws j E k) (k₀ : k ≠ 0) (hc : c ∈ centralizerSubringValue j) (keep : cᵀ * E * c = E)</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    (hn : 3 ≤ n) (<i>trivial</i> : c.map ((↑) : ℤ → ZMod n) = 1) : c = 1 := <b>by</b></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <i>obtain</i> ⟨E', hE⟩ := h.exponent</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <b>let</b> B : centralizerSubringValue j →+ centralizerSubringValue j →+ ℤ := AddMonoidHom.mk' (<b>fun</b> a =&gt; AddMonoidHom.mk'</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    (<b>fun</b> b =&gt; (E' * (a : Matrix κ κ ℤ)ᵀ * E * (b : Matrix κ κ ℤ)).trace) <b>fun</b> b b' =&gt; <b>by</b></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>      <i>rw</i> [Subring.coe_add, mul_add, trace_add]) <b>fun</b> a a' =&gt; <b>by</b></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <i>ext</i> b</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>simp</i> [transpose_add, mul_add, add_mul]</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <b>have</b> hB : ∀ a b, B a b = (E' * (a : Matrix κ κ ℤ)ᵀ * E * (b : Matrix κ κ ℤ)).trace := <b>fun</b> _ _ =&gt; <i>rfl</i></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <b>have</b> hd : ∀ i l, ∃ d : ℤ, (c - 1) i l = n * d := <b>fun</b> i l =&gt; <b>by</b></span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    <i>refine</i> (ZMod.intCast_zmod_eq_zero_iff_dvd _ n).1 ?_</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    <b>have</b> e : ((c i l : ℤ) : ZMod n) = (1 : Matrix κ κ (ZMod n)) i l := congrFun (congrFun <i>trivial</i> i) l</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <i>rw</i> [Matrix.sub_apply, Int.cast_sub, e, one_apply, one_apply]</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    split_ifs &lt;;&gt; <i>simp</i></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  choose d hd using hd</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <b>have</b> hd' : c - 1 = n • of d := <b>by</b></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <i>ext</i> i l</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>rw</i> [hd, Matrix.smul_apply, of_apply, nsmul_eq_mul]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  <b>have</b> hMem : of d ∈ centralizerSubringValue j := centralizerSubringValue_mem (n := n) (<b>by</b> <i>omega</i>) (hd' ▸ sub_mem hc (one_mem _))</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <b>have</b> := eqOrNe_eq B (<b>fun</b> x y =&gt; h.trace_eq_20 k₀ hE _ _)</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    (<b>fun</b> x x₀ =&gt; h.trace_pos k₀ hE x.2 <b>fun</b> e =&gt; x₀ (Subtype.ext e)) (AddMonoidHom.mulLeft ⟨c, hc⟩) (<b>fun</b> x y =&gt; ?_) hn</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    (<b>fun</b> x =&gt; ⟨⟨_, hMem⟩ * x, Subtype.ext ?_⟩) 1</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  · <i>simpa</i> using congrArg Subtype.val this</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  · <i>rw</i> [hB, hB]</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    conv_rhs =&gt; <i>rw</i> [← keep]</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <i>simp</i> [Matrix.mul_assoc]</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  · <i>change</i> c * x = x + n • (of d * x)</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>rw</i> [← smul_mul_assoc, ← hd', sub_mul, one_mul, add_sub_cancel]</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a></span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a><b>end</b> ThetaUniformization</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

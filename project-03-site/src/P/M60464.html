@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M60464 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>168 lines</span></div>
+<h1>P.M60464</h1>
+<div class="lean-file"><details class="lean-outline"><summary>9 declarations</summary><ul><li><a href="#L19"><span>19</span>aevalMax_le</a></li><li><a href="#L29"><span>29</span>aevalEval_eq_23</a></li><li><a href="#L39"><span>39</span>functionFieldPlace_eq_one</a></li><li><a href="#L44"><span>44</span>degree_le_7</a></li><li><a href="#L51"><span>51</span>principalDivisorAeval_eq</a></li><li><a href="#L78"><span>78</span>aevalTranscendental_eq</a></li><li><a href="#L87"><span>87</span>orderAtAlgebraMap_le</a></li><li><a href="#L100"><span>100</span>MonicPlaneModel.isEtaleAtPlaceAeval_eq_one</a></li><li><a href="#L132"><span>132</span>MonicPlaneModel.derivativeResultant_eq_2</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M25115.html" title="Open imported module">P.M25115</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M88140.html" title="Open imported module">P.M88140</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>public</b> <b>import</b> <a href="M21709.html" title="Open imported module">P.M21709</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> FunctionFields.V CartierOperator Polynomial IntermediateField Module</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> <b>scoped</b> WithZero Polynomial.Bivariate</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>namespace</b> Arithmetic.PlaneEquationHeights</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>variable</b> {k L : <b>Type</b>} [Field k] [IsAlgClosed k] [Field L] [Algebra k L] [IsFunctionFieldOfOneVariable k L]</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>variable</b> {x y : L} {G : k[X][Y]} {π : k[X]}</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>omit [IsAlgClosed k] [IsFunctionFieldOfOneVariable k L] <b>in</b></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#52409" title="Show dependencies">aevalMax_le</a> (P : FunctionFieldPlace k L) (x : L) (q : k[X]) {m : ℕ} (hm : q.natDegree ≤ m) :</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    P.1 (aeval x q) ≤ max 1 (P.1 x) ^ m := <b>by</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>rw</i> [aeval_eq_sum_range]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>refine</i> Valuation.map_sum_le _ <b>fun</b> i hi =&gt; ?_</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>rw</i> [Algebra.smul_def, map_mul, map_pow]</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <b>have</b> hi' : i ≤ m := (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)).trans hm</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>refine</i> mul_le_of_le_one_of_le ((P.orderAt_iff _).1 (<b>by</b> <i>rw</i> [P.orderAtAlgebraMap_eq_zero])) ?_</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>exact</i> (pow_le_pow_left₀ zero_le (le_max_right _ _) i).trans</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    (pow_le_pow_right₀ (le_max_left _ _) hi')</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#52410" title="Show dependencies">aevalEval_eq_23</a> (P : FunctionFieldPlace k L) (hx : P.1 x ≤ 1) (q : k[X]) :</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    P.1 (aeval x q) ≤ 1 ∧ P.ev (aeval x q) = q.eval (P.ev x) := <b>by</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>refine</i> Polynomial.induction_on q (<b>fun</b> a =&gt; ?_) (<b>fun</b> p q hp hq =&gt; ?_) (<b>fun</b> n a h =&gt; ?_)</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  · <i>rw</i> [aeval_C, eval_C]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    <i>exact</i> ⟨(P.orderAt_iff _).1 (<b>by</b> <i>rw</i> [P.orderAtAlgebraMap_eq_zero]), P.functionFieldPlace_eq (<b>by</b> <i>simp</i>)⟩</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  · <i>rw</i> [map_add, eval_add]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <i>exact</i> ⟨P.1.map_add_le hp.1 hq.1, <b>by</b> <i>rw</i> [P.add_eq_10 hp.1 hq.1, hp.2, hq.2]⟩</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  · <i>rw</i> [pow_succ, ← mul_assoc, map_mul, aeval_X, eval_mul, eval_X]</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <i>exact</i> ⟨(map_mul P.1 _ _).trans_le (mul_le_one' h.1 hx), <b>by</b> <i>rw</i> [P.mul_eq_10 h.1 hx, h.2]⟩</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#52411" title="Show dependencies">functionFieldPlace_eq_one</a> (P : FunctionFieldPlace k L) {f : L} (hf : P.1 f ≤ 1) (h : P.ev f ≠ 0) :</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    P.1 f = 1 :=</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  le_antisymm hf (not_lt.1 <b>fun</b> c =&gt; h ((P.functionFieldPlace_iff hf).2 c))</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>omit [IsAlgClosed k] [IsFunctionFieldOfOneVariable k L] <b>in</b></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#52412" title="Show dependencies">degree_le_7</a> {D : WeilDivisor k L} (h : 0 ≤ D) (P : FunctionFieldPlace k L) : D P ≤ D.degree := <b>by</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>rw</i> [Finsupp.degree_apply]</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  by_cases hP : P ∈ D.support</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  · <i>exact</i> Finset.single_le_sum (<b>fun</b> Q _ =&gt; <b>by</b> <i>simpa</i> using Finsupp.le_def.1 h Q) hP</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  · <i>rw</i> [Finsupp.notMem_support_iff.1 hP]</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <i>exact</i> Finset.sum_nonneg <b>fun</b> Q _ =&gt; <b>by</b> <i>simpa</i> using Finsupp.le_def.1 h Q</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a><b>theorem</b> <a href="../../graph/index.html#52413" title="Show dependencies">principalDivisorAeval_eq</a> (x : L) (hπ : 0 &lt; π.natDegree) :</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (principalDivisor k (aeval x π))⁻ = (π.natDegree : ℤ) • (principalDivisor k x)⁻ := <b>by</b></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>ext</i> P</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>simp</i> only [negPart_def, Finsupp.sup_apply, Finsupp.neg_apply, Finsupp.zero_apply,</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    Finsupp.smul_apply, smul_eq_mul, principalDivisorOrderAt_eq]</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <i>rcases</i> le_or_gt (P.1 x) 1 <b>with</b> h | h</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  · <b>have</b> h1 := (P.orderAt_iff _).2</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>      ((aevalMax_le P x π le_rfl).trans (<b>by</b> <i>rw</i> [max_eq_left h, one_pow]))</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <b>have</b> h2 := (P.orderAt_iff x).2 h</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    <i>rw</i> [max_eq_right (neg_nonpos.2 h1), max_eq_right (neg_nonpos.2 h2), mul_zero]</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  · <b>have</b> hc : π.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 (ne_zero_of_natDegree_gt hπ)</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <b>have</b> hlead : P.1 (aeval x π) = P.1 x ^ π.natDegree := <b>by</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      conv_lhs =&gt; <i>rw</i> [← eraseLead_add_C_mul_X_pow π]</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>      <i>rw</i> [map_add, map_mul, aeval_C, map_pow, aeval_X, Valuation.map_add_eq_of_lt_right, map_mul,</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>        P.2.2 _ hc, one_mul, map_pow]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      <i>rw</i> [map_mul, P.2.2 _ hc, one_mul, map_pow]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      <i>refine</i> (aevalMax_le P x _ (eraseLead_natDegree_le π)).trans_lt ?_</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>      <i>rw</i> [max_eq_right h.le]</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>      <i>exact</i> pow_lt_pow_right₀ h (<b>by</b> <i>omega</i>)</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    <b>have</b> ho : P.orderAt (aeval x π) = π.natDegree * P.orderAt x := <b>by</b></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>      <i>rw</i> [← P.orderAt_eq_2, zpow_natCast]</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      <i>simp</i> only [FunctionFieldPlace.orderAt, hlead, map_pow]</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    <b>have</b> hneg : P.orderAt x &lt; 0 := not_le.1 <b>fun</b> c =&gt; (not_le.2 h) ((P.orderAt_iff x).1 c)</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    <b>have</b> hd : (0 : ℤ) &lt; π.natDegree := <b>by</b> exact_mod_cast hπ</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    <i>rw</i> [ho, max_eq_left (<b>by</b> <i>nlinarith</i>), max_eq_left (<b>by</b> <i>omega</i>)]</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>ring</i></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a><b>theorem</b> <a href="../../graph/index.html#52414" title="Show dependencies">aevalTranscendental_eq</a> (hx : Transcendental k x) (hπ : 0 &lt; π.natDegree) :</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    Transcendental k (aeval x π) ∧ finrank k⟮aeval x π⟯ L = π.natDegree * finrank k⟮x⟯ L := <b>by</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> ht : Transcendental k (aeval x π) := hx.aeval π hπ.ne'</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    (mem_nonZeroDivisors_of_ne_zero (leadingCoeff_ne_zero.2 (ne_zero_of_natDegree_gt hπ)))</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <i>refine</i> ⟨ht, ?_⟩</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <b>have</b> := congrArg Finsupp.degree (principalDivisorAeval_eq x hπ)</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <i>rw</i> [degree_poleDivisor ht, map_zsmul, degree_poleDivisor hx, smul_eq_mul] at this</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  exact_mod_cast this</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a><b>theorem</b> <a href="../../graph/index.html#52415" title="Show dependencies">orderAtAlgebraMap_le</a> {t : L} (ht : Transcendental k t) (P : FunctionFieldPlace k L) (a : k) :</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    P.orderAt (t - algebraMap k L a) ≤ finrank k⟮t⟯ L := <b>by</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <b>have</b> hs : Transcendental k (t - algebraMap k L a) := <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>rw</i> [transcendentalRange_iff] at ht ⊢</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>rintro</i> ⟨c, hc⟩</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>exact</i> ht ⟨c + a, <b>by</b> <i>rw</i> [map_add, hc, sub_add_cancel]⟩</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> e : k⟮t - algebraMap k L a⟯ = k⟮t⟯ := <b>by</b></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>rw</i> [sub_eq_add_neg, ← map_neg, adjoin_simple_add_algebraMap]</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>rw</i> [← e, ← principalDivisorDegree_eq hs]</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <i>refine</i> le_trans ?_ (degree_le_7 (posPart_nonneg _) P)</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <i>rw</i> [posPart_def, Finsupp.sup_apply, principalDivisorOrderAt_eq]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <i>exact</i> le_max_left _ _</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a><b>theorem</b> <a href="../../graph/index.html#52416" title="Show dependencies">MonicPlaneModel.isEtaleAtPlaceAeval_eq_one</a> (h : MonicPlaneModel x y G) {ι : <b>Type</b>} {a : ι → k}</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    (hspec : ∀ b : k, (derivativeResultant G.natDegree G).eval b = 0 ∨ (derivative π).eval b = 0 →</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      ∃ i, π.eval b = a i)</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    {P : FunctionFieldPlace k L} (hx : P.1 x ≤ 1) (ha : ∀ i, P.ev (aeval x π) ≠ a i) :</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    IsEtaleAtPlace x y G P ∧ P.1 (aeval x (derivative π)) = 1 ∧</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>      P.orderAt (aeval x π - algebraMap k L (P.ev (aeval x π))) = 1 := <b>by</b></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  set b := P.ev x</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <b>have</b> hEq : P.ev (aeval x π) = π.eval b := (aevalEval_eq_23 P hx π).2</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <b>have</b> hHyp_1148 : (derivativeResultant G.natDegree G).eval b ≠ 0 ∧ (derivative π).eval b ≠ 0 := <b>by</b></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    by_contra c</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <i>rw</i> [not_and_or, not_not, not_not] at c</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>obtain</i> ⟨i, hi⟩ := hspec b c</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <i>exact</i> ha i (hEq.trans hi)</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <b>have</b> one : ∀ q : k[X], q.eval b ≠ 0 → P.1 (aeval x q) = 1 := <b>fun</b> q hq =&gt;</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    functionFieldPlace_eq_one P (aevalEval_eq_23 P hx q).1 (<b>by</b> <i>rw</i> [(aevalEval_eq_23 P hx q).2]; <i>exact</i> hq)</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <b>have</b> hStep := h.isEtaleAtPlace_holds hx (one _ hHyp_1148.1)</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <i>refine</i> ⟨hStep, one _ hHyp_1148.2, ?_⟩</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  set u := (π - C (π.eval b)) /ₘ (X - C b)</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <b>have</b> hu : (X - C b) * u = π - C (π.eval b) := mul_divByMonic_eq_iff_isRoot.2 (<b>by</b> <i>simp</i>)</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>have</b> hEq2 : u.eval b = (derivative π).eval b := <b>by</b></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>simpa</i> [derivative_mul] using congrArg (<b>fun</b> q =&gt; (derivative q).eval b) hu</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <b>have</b> hfac : aeval x π - algebraMap k L (π.eval b) = (x - algebraMap k L b) * aeval x u := <b>by</b></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <i>simpa</i> using (congrArg (aeval x) hu).symm</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <b>have</b> hu1 : P.1 (aeval x u) = 1 := one u (<b>by</b> <i>rw</i> [hEq2]; <i>exact</i> hHyp_1148.2)</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <b>have</b> hx1 : P.orderAt (x - algebraMap k L b) = 1 :=</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    hStep.orderAtAlgebraMap_eq_one h.monic h.aeval_eq_zero h.auxField_430</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <b>have</b> hx0 : x - algebraMap k L b ≠ 0 := <b>fun</b> e =&gt; <b>by</b> <i>simp</i> [e, FunctionFieldPlace.orderAt] at hx1</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> hu0 : aeval x u ≠ 0 := <b>fun</b> e =&gt; <b>by</b> <i>simp</i> [e] at hu1</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <i>rw</i> [hEq, hfac, P.orderAt_eq hx0 hu0, hx1, FunctionFieldPlace.orderAt, hu1]</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <i>simp</i></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>omit [IsAlgClosed k] <b>in</b></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a><b>theorem</b> <a href="../../graph/index.html#52417" title="Show dependencies">MonicPlaneModel.derivativeResultant_eq_2</a> {F : <b>Type</b>} [Field F] [CharZero F] [Algebra F k] {n : ℕ}</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    {G₀ : F[X][Y]} (h : MonicPlaneModel x y (G₀.map (mapRingHom (algebraMap F k))))</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    (hn : G₀.natDegree = n) (hd : TotalDegreeLe n G₀) {B : F[X]}</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    (hB : B = padMonic (2 * n ^ 2) (derivativeResultant n G₀)) :</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    derivativeResultant n G₀ ≠ 0 ∧ B.Monic ∧ B.natDegree = 2 * n ^ 2 ∧ (compValue_2 (2 * n ^ 2) B).Monic ∧</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>      (compValue_2 (2 * n ^ 2) B).natDegree = (2 * n ^ 2).factorial ∧</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>      ∀ b : k, (derivativeResultant n (G₀.map (mapRingHom (algebraMap F k)))).eval b = 0 ∨</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>          (derivative ((compValue_2 (2 * n ^ 2) B).map (algebraMap F k))).eval b = 0 →</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>        ∃ i, ((compValue_2 (2 * n ^ 2) B).map (algebraMap F k)).eval b =</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>          algebraMap F k (elim0Value (2 * n ^ 2) B i) := <b>by</b></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> : CharZero k := charZero_of_injective_algebraMap (algebraMap F k).injective</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <b>have</b> : FiniteDimensional k⟮x⟯ L := transcendental_lemma h.transcendental</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <b>have</b> hEq3 : (G₀.map (mapRingHom (algebraMap F k))).natDegree = n := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>rw</i> [natDegree_map_eq_of_injective (map_injective _ (algebraMap F k).injective), hn]</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <b>have</b> hsep : IsSeparatingElement k x := isSeparatingElement_holds_5 h.transcendental h.auxField_430</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    (Nat.cast_ne_zero.2 Module.finrank_pos.ne')</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  <b>have</b> hN : derivativeResultant n G₀ ≠ 0 := <b>by</b></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    <b>have</b> h0 := h.derivativeResultant_ne_zero hsep</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <i>rw</i> [hEq3, derivativeResultant_eq] at h0</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>exact</i> <b>fun</b> e =&gt; h0 (<b>by</b> <i>rw</i> [e, Polynomial.map_zero])</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <b>have</b> hBound : (derivativeResultant n G₀).natDegree ≤ 2 * n ^ 2 := derivativeResultant_le <b>fun</b> j =&gt;</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    natDegree_le_iff_coeff_eq_zero.2 <b>fun</b> i hi =&gt; by_contra <b>fun</b> c =&gt; <b>by</b> <b>have</b> := hd i j c; <i>omega</i></span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <i>obtain</i> ⟨hPart, hPart2, hdvd⟩ := padMonic_eq hN hBound</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>rw</i> [← hB] at hPart hPart2 hdvd</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <i>obtain</i> ⟨hPart3, hPart4⟩ := monicNatDegree_eq_3 hPart hPart2</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <i>refine</i> ⟨hN, hPart, hPart2, hPart3, hPart4, <b>fun</b> b hb =&gt; ?_⟩</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <b>have</b> hEq4 : (B.map (algebraMap F k)).natDegree = 2 * n ^ 2 := <b>by</b></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <i>rw</i> [natDegree_map_eq_of_injective (algebraMap F k).injective, hPart2]</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>  <i>obtain</i> ⟨i, hi⟩ := exists_eval_10 (hPart.map _) hEq4 b (<b>by</b></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>rcases</i> hb <b>with</b> hb | hb</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    · <i>rw</i> [derivativeResultant_eq] at hb</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>      <i>exact</i> Or.inl (eval_eq_zero_of_dvd_of_eval_eq_zero (Polynomial.map_dvd _ hdvd) hb)</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    · <i>rw</i> [compValue2_eq hPart hPart2]</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>      <i>exact</i> Or.inr hb)</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <i>exact</i> ⟨i, <b>by</b> <i>rw</i> [← compValue2_eq hPart hPart2, hi, elim0Value_eq hPart hPart2]⟩</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a><b>end</b> Arithmetic.PlaneEquationHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

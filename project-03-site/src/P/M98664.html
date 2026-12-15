@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M98664 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>191 lines</span></div>
+<h1>P.M98664</h1>
+<div class="lean-file"><details class="lean-outline"><summary>5 declarations</summary><ul><li><a href="#L14"><span>14</span>comp_eq_22</a></li><li><a href="#L24"><span>24</span>qbarComp_equiv</a></li><li><a href="#L38"><span>38</span>power_eq_64</a></li><li><a href="#L50"><span>50</span>deriveQbarValuationIdentity_holds_2</a></li><li><a href="#L189"><span>189</span>deriveQbarValuationIdentity_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M81352.html" title="Open imported module">P.M81352</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M21370.html" title="Open imported module">P.M21370</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.AbelianHeights.MultiplicationMaps</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> Dual IntermediateField Filter</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> <b>scoped</b> NNReal</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>namespace</b> QbarValuationIdentity</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>variable</b> {F : <b>Type</b>} [Field F] [Algebra Qbar F]</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>theorem</b> <a href="../../graph/index.html#85154" title="Show dependencies">comp_eq_22</a> (G : QbarAddCommGrpCatData F) {ν : F →ₐ[Qbar] F} {q : ℕ} (hν : G.pt ν = q • G.pt (AlgHom.id Qbar F))</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    {Ω : <b>Type</b>} [Field Ω] [Algebra Qbar Ω] (x : F →ₐ[Qbar] Ω) (n : ℕ) :</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    G.pt (x.comp (ν ^ n)) = q ^ n • G.pt x := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>induction</i> n generalizing x <b>with</b></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  | zero =&gt; <i>rw</i> [pow_zero, pow_zero, one_smul]; <i>rfl</i></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  | succ n ih =&gt;</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    <b>have</b> h : x.comp (ν ^ (n + 1)) = (x.comp ν).comp (ν ^ n) := <b>by</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>      <i>rw</i> [pow_succ', AlgHom.comp_assoc]; <i>rfl</i></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    <i>rw</i> [h, ih, ← G.map_pt, hν, map_nsmul, G.map_pt, AlgHom.comp_id, smul_smul, ← pow_succ]</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>theorem</b> <a href="../../graph/index.html#85155" title="Show dependencies">qbarComp_equiv</a> (G : QbarAddCommGrpCatData F) {Ψ : <b>Type</b>} [Field Ψ] [Algebra Qbar Ψ] (τ : Ψ ≃ₐ[Qbar] Ψ) (c : F →ₐ[Qbar] Ψ)</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    (D : G.P Ψ) (hc : G.pt ((τ : Ψ →ₐ[Qbar] Ψ).comp c) = G.pt c + D) (hD : G.map (τ : Ψ →ₐ[Qbar] Ψ) D = D) (k : ℕ) :</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    G.pt (((τ ^ k : Ψ ≃ₐ[Qbar] Ψ) : Ψ →ₐ[Qbar] Ψ).comp c) = G.pt c + k • D := <b>by</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>induction</i> k <b>with</b></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  | zero =&gt;</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <b>have</b> h : ((τ ^ 0 : Ψ ≃ₐ[Qbar] Ψ) : Ψ →ₐ[Qbar] Ψ).comp c = c := <b>by</b> <i>ext</i> y; <i>simp</i></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <i>rw</i> [h, zero_smul, add_zero]</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  | succ k ih =&gt;</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <b>have</b> h : ((τ ^ (k + 1) : Ψ ≃ₐ[Qbar] Ψ) : Ψ →ₐ[Qbar] Ψ).comp c =</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>        (τ : Ψ →ₐ[Qbar] Ψ).comp (((τ ^ k : Ψ ≃ₐ[Qbar] Ψ) : Ψ →ₐ[Qbar] Ψ).comp c) := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>      <i>ext</i> y; <i>simp</i> [pow_succ', AlgEquiv.mul_apply]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <i>rw</i> [h, ← G.map_pt, ih, map_add, G.map_pt, hc, map_nsmul, hD, succ_nsmul]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    abel</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a><b>theorem</b> <a href="../../graph/index.html#85156" title="Show dependencies">power_eq_64</a> {Ψ : <b>Type</b>} [Field Ψ] [Algebra Qbar Ψ] (W : Valuation Ψ ℝ≥0) (τ : Ψ ≃ₐ[Qbar] Ψ) {ρ : ℝ≥0}</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    (hρ : ρ &lt; 1) (h : ∀ f, W (τ f - f) ≤ ρ * W f) (k : ℕ) (y : Ψ) : W ((τ ^ k) y) = W y := <b>by</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <b>have</b> one : ∀ y, W (τ y) = W y := <b>fun</b> y =&gt; <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    <i>rcases</i> eq_or_ne y 0 <b>with</b> <i>rfl</i> | hy</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    · <i>simp</i></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    · <b>have</b> hlt : W (τ y - y) &lt; W y := (h y).trans_lt (mul_lt_of_lt_one_left (W.pos_iff.2 hy) hρ)</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>      <i>calc</i> W (τ y) = W ((τ y - y) + y) := <b>by</b> <i>rw</i> [sub_add_cancel]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>        _ = W y := W.map_add_eq_of_lt_right hlt</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <i>induction</i> k generalizing y <b>with</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  | zero =&gt; <i>rfl</i></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  | succ k ih =&gt; <i>rw</i> [pow_succ', AlgEquiv.mul_apply, one, ih]</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a><b>theorem</b> <a href="../../graph/index.html#85157" title="Show dependencies">deriveQbarValuationIdentity_holds_2</a> (hR : QbarPlaceDataIdentity_4) (hL : QbarValuationIdentity_3) : DeriveQbarValuationIdentity := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>intro</i> K hP hArg hArg2 hT hC F _ _ G s g Ω _ _ w₀ a a' ν m η hm hν hfix hch ha ha' hLocal f hf</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>obtain</i> ⟨T, hPart⟩ := hch</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> basis := hPart.frame.basis</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>obtain</i> ⟨Ψ, _, _, W, c, e, τ, ρ, hW, hPart2, hPart3, hcc, hPart4, hPart5, hρ, hLocal2⟩ := hLocal</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> hEq : ∀ n z, η ((ν ^ n) z) = η z := <b>by</b></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>intro</i> n; <i>induction</i> n <b>with</b></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    | zero =&gt; <i>intro</i> z; <i>rfl</i></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    | succ n ih =&gt; <i>intro</i> z; <i>rw</i> [pow_succ, AlgHom.mul_apply, ih]; <i>exact</i> DFunLike.congr_fun hfix z</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>have</b> hEq2 : ∀ z, W (e z) = w₀ z := <b>fun</b> z =&gt; DFunLike.congr_fun hPart2 z</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> hEq3 : ∀ y : F →ₐ[Qbar] Ω, comapValue_2 w₀ y = η → ∀ n, comapValue_2 w₀ (y.comp (ν ^ n)) = η := <b>fun</b> y hy n =&gt;</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    Valuation.ext <b>fun</b> z =&gt; (DFunLike.congr_fun hy ((ν ^ n) z)).trans (hEq n z)</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <b>have</b> hEq4 : ∀ (k : ℕ) z, (τ ^ k) (e z) = e z := <b>by</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    <i>intro</i> k; <i>induction</i> k <b>with</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    | zero =&gt; <i>intro</i> z; <i>rfl</i></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    | succ k ih =&gt; <i>intro</i> z; <i>rw</i> [pow_succ', AlgEquiv.mul_apply, ih, hPart4]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <b>have</b> hEq5 : ∀ (k : ℕ) (y : F →ₐ[Qbar] Ω), ((τ ^ k : Ψ ≃ₐ[Qbar] Ψ) : Ψ →ₐ[Qbar] Ψ).comp (e.comp y) = e.comp y :=</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <b>fun</b> k y =&gt; AlgHom.ext <b>fun</b> z =&gt; hEq4 k (y z)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <b>have</b> hEq6 : G.pt ((τ : Ψ →ₐ[Qbar] Ψ).comp c) = G.pt c + (G.pt (e.comp a') - G.pt (e.comp a)) := <b>by</b></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <i>rw</i> [hPart5, map_sub, G.map_pt, G.map_pt]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>have</b> hD : G.map (τ : Ψ →ₐ[Qbar] Ψ) (G.pt (e.comp a') - G.pt (e.comp a)) = G.pt (e.comp a') - G.pt (e.comp a) := <b>by</b></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <i>rw</i> [map_sub, G.map_pt, G.map_pt]</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    <i>rw</i> [<b>show</b> (τ : Ψ →ₐ[Qbar] Ψ).comp (e.comp a') = e.comp a' <b>from</b> hEq5 1 a',</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      <b>show</b> (τ : Ψ →ₐ[Qbar] Ψ).comp (e.comp a) = e.comp a <b>from</b> hEq5 1 a]</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>obtain</i> ⟨Φ, _, _, γ, α, hPart6⟩ := (hP F F).1 g T basis</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>obtain</i> ⟨ι, hι⟩ := G.neg</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> hEq7 : ∀ {Ω' : <b>Type</b>} [Field Ω'] [Algebra Qbar Ω'] (x : F →ₐ[Qbar] Ω'), G.pt (x.comp ι) = -G.pt x := <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    <i>intro</i> Ω' _ _ x; <i>rw</i> [← G.map_pt, hι, map_neg, G.map_pt, AlgHom.comp_id]</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> hEq8 : ∀ y, ι (ι y) = y := <b>fun</b> y =&gt;</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    DFunLike.congr_fun (G.injective (ι.comp ι) (AlgHom.id Qbar F) (<b>by</b> <i>rw</i> [hEq7, hι, neg_neg])) y</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> hStep := ((hP F F).2 Φ γ α).2.1.1 hPart6</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> hStep2 := ((hP F F).2 Φ γ α).1 hStep.1</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <b>have</b> hLocal3 : LetILinearIndependentImplication (α.comp ι) γ := <b>by</b></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>intro</i> n x hx</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>exact</i> hStep2 n (ι ∘ x) (hx.map' ι.toLinearMap (LinearMap.ker_eq_bot.2 (ι : F →+* F).injective))</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> hEq9 : Set.range (α.comp ι) = Set.range α := <b>by</b></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>ext</i> y; <i>constructor</i></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    · <i>rintro</i> ⟨z, <i>rfl</i>⟩; <i>exact</i> ⟨ι z, <i>rfl</i>⟩</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    · <i>rintro</i> ⟨z, <i>rfl</i>⟩; <i>exact</i> ⟨ι z, <b>by</b> <i>simp</i> [hEq8]⟩</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <b>have</b> hLocal4 : IsProductFunctionField (α.comp ι) γ :=</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    ((hP F F).2 Φ (α.comp ι) γ).2.1.2 ⟨hLocal3, <b>by</b> <i>rw</i> [hEq9, Set.union_comm]; <i>exact</i> hStep.2⟩</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <i>obtain</i> ⟨τ₀, -, hPart7, hPart8⟩ := hT F G s g T F Φ (α.comp ι) γ (AlgHom.id Qbar F) basis hLocal4</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <b>have</b> hEq10 : G.pt ((τ₀ : Φ →ₐ[Qbar] Φ).comp (α.comp ι)) = G.pt γ - G.pt α := <b>by</b></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>rw</i> [hPart8, hEq7, AlgHom.comp_id]; abel</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <b>have</b> gen : adjoin Qbar (Set.range ((τ₀ : Φ →ₐ[Qbar] Φ).comp (α.comp ι)) ∪ Set.range γ) = ⊤ :=</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    (((hP F F).2 Φ _ γ).2.1.1 hPart7).2</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>have</b> lift : ∀ y : F →ₐ[Qbar] Ω, ∃ l : Φ →ₐ[Qbar] Ψ, l.comp γ = c ∧ l.comp α = e.comp y := <b>fun</b> y =&gt;</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    ((hP F F).2 Ψ c (e.comp y)).2.2 Φ γ α hPart6</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      ((hArg F F Ψ c (e.comp y) s W hW <b>fun</b> n x h e' =&gt; hPart3 n x h (y ∘ e')).2.2 g hcc)</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  choose L hLocal5 hLocal6 using lift</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <b>have</b> key : ∀ y : F →ₐ[Qbar] Ω, comapValue_2 w₀ y = η → QbarAlgebraMapIdentity s (comapValue_2 W (L y)) ∧ QbarUnivIdentity s (comapValue_2 W (L y)) γ α ∧</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      comapValue_2 (comapValue_2 W (L y)) γ = comapValue_2 W c ∧ comapValue_2 (comapValue_2 W (L y)) α = η := <b>by</b></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <i>intro</i> y hy</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <b>have</b> hEq11 : ∀ z, L y (γ z) = c z := <b>fun</b> z =&gt; DFunLike.congr_fun (hLocal5 y) z</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <b>have</b> hEq12 : ∀ z, L y (α z) = e (y z) := <b>fun</b> z =&gt; DFunLike.congr_fun (hLocal6 y) z</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>refine</i> ⟨⟨<b>fun</b> c' =&gt; (congrArg W ((L y).commutes c')).trans (hW.1 c'), <b>fun</b> x =&gt; hW.2 (L y x)⟩, ?_,</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      Valuation.ext <b>fun</b> z =&gt; congrArg W (hEq11 z),</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      Valuation.ext <b>fun</b> z =&gt; (congrArg W (hEq12 z)).trans ((hEq2 _).trans (DFunLike.congr_fun hy z))⟩</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>intro</i> n x hx e'</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <b>have</b> h1 := hPart3 n x (<b>fun</b> cc =&gt; (congrArg W (hEq11 _)).symm.trans (hx cc)) (y ∘ e')</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <b>show</b> W (L y (∑ i, γ (x i) * α (e' i))) = Finset.univ.sup <b>fun</b> i =&gt; W (L y (α (e' i)))</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>simp</i> only [map_sum, map_mul, hEq11, hEq12]</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <i>exact</i> h1</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <b>have</b> hEq13 : ∀ y : F →ₐ[Qbar] Ω, comapValue_2 w₀ y = η → comapValue_2 W (L y) = comapValue_2 W (L a) := <b>by</b></span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>intro</i> y hy</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <b>have</b> hStep3 := key a ha</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <b>have</b> hStep4 := key y hy</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <i>exact</i> hArg2 F F Φ γ α s (comapValue_2 W (L a)) hStep3.1 g (comapValue_2 W (L y)) hStep4.1 hPart6 (<b>by</b> <i>rw</i> [hStep3.2.2.1]; <i>exact</i> hcc) hStep3.2.1</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>      hStep4.2.1 (<b>by</b> <i>rw</i> [hStep4.2.2.1, hStep3.2.2.1]) (<b>by</b> <i>rw</i> [hStep4.2.2.2, hStep3.2.2.2])</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>have</b> hEq11 : ∀ (y : F →ₐ[Qbar] Ω) z, L y (γ z) = c z := <b>fun</b> y z =&gt; DFunLike.congr_fun (hLocal5 y) z</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <b>have</b> hEq12 : ∀ (y : F →ₐ[Qbar] Ω) z, L y (α z) = e (y z) := <b>fun</b> y z =&gt; DFunLike.congr_fun (hLocal6 y) z</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <b>have</b> lval : ∀ n, comapValue_2 W (L (a.comp (ν ^ n))) = comapValue_2 W (L a) := <b>fun</b> n =&gt; hEq13 _ (hEq3 a ha n)</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> hAll : ∀ n, comapValue_2 W (((τ ^ (s.p ^ m) ^ n : Ψ ≃ₐ[Qbar] Ψ) : Ψ →ₐ[Qbar] Ψ).comp (L (a'.comp (ν ^ n)))) =</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>      comapValue_2 W (L a) := <b>fun</b> n =&gt; (Valuation.ext <b>fun</b> z =&gt;</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>        power_eq_64 W τ hρ hLocal2 ((s.p ^ m) ^ n) (L (a'.comp (ν ^ n)) z)).trans (hEq13 _ (hEq3 a' ha' n))</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <b>have</b> hAll2 : ∀ k : Φ →ₐ[Qbar] Ψ, G.pt (k.comp ((τ₀ : Φ →ₐ[Qbar] Φ).comp (α.comp ι))) =</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      G.pt (k.comp γ) - G.pt (k.comp α) := <b>fun</b> k =&gt; <b>by</b> <i>rw</i> [← G.map_pt, hEq10, map_sub, G.map_pt, G.map_pt]</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> agree : ∀ n z, (((τ ^ (s.p ^ m) ^ n : Ψ ≃ₐ[Qbar] Ψ) : Ψ →ₐ[Qbar] Ψ).comp (L (a'.comp (ν ^ n))))</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>      ((τ₀ : Φ →ₐ[Qbar] Φ).comp (α.comp ι) z) = L (a.comp (ν ^ n)) ((τ₀ : Φ →ₐ[Qbar] Φ).comp (α.comp ι) z) := <b>by</b></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <i>intro</i> n z</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>refine</i> DFunLike.congr_fun (G.injective</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>      ((((τ ^ (s.p ^ m) ^ n : Ψ ≃ₐ[Qbar] Ψ) : Ψ →ₐ[Qbar] Ψ).comp (L (a'.comp (ν ^ n)))).comp</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>        ((τ₀ : Φ →ₐ[Qbar] Φ).comp (α.comp ι)))</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>      ((L (a.comp (ν ^ n))).comp ((τ₀ : Φ →ₐ[Qbar] Φ).comp (α.comp ι))) ?_) z</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    <i>rw</i> [hAll2, hAll2, AlgHom.comp_assoc, hLocal5, AlgHom.comp_assoc, hLocal6, hEq5, hLocal5, hLocal6, qbarComp_equiv G τ c _ hEq6 hD,</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      ← AlgHom.comp_assoc, ← AlgHom.comp_assoc, comp_eq_22 G hν, comp_eq_22 G hν, smul_sub]</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    abel</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <b>have</b> conv := hL Φ Ψ W (comapValue_2 W (L a)) (<b>fun</b> n =&gt; L (a.comp (ν ^ n)))</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    (<b>fun</b> n =&gt; ((τ ^ (s.p ^ m) ^ n : Ψ ≃ₐ[Qbar] Ψ) : Ψ →ₐ[Qbar] Ψ).comp (L (a'.comp (ν ^ n))))</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    _ lval hAll gen (<b>by</b></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>      <i>rintro</i> y (⟨z, <i>rfl</i>⟩ | ⟨z, <i>rfl</i>⟩) ε hε</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>      · <i>exact</i> Eventually.of_forall <b>fun</b> n =&gt; <b>by</b></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>          beta_reduce</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>          <i>rw</i> [agree n z, sub_self, map_zero]</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>          <i>exact</i> zero_le</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>      · <b>have</b> hcz : W (c z) + 1 ≠ 0 := <b>by</b> <i>positivity</i></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>        <i>obtain</i> ⟨n₀, hn₀⟩ := hC Ψ s W τ ρ (ε / (W (c z) + 1)) hW hρ (div_pos hε (<b>by</b> <i>positivity</i>)) hLocal2</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>        <i>refine</i> eventually_atTop.2 ⟨n₀, <b>fun</b> n hn =&gt; ?_⟩</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>        <b>have</b> e2 : (((τ ^ (s.p ^ m) ^ n : Ψ ≃ₐ[Qbar] Ψ) : Ψ →ₐ[Qbar] Ψ).comp (L (a'.comp (ν ^ n)))) (γ z) =</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>            (τ ^ s.p ^ (m * n)) (c z) := <b>by</b></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>          <i>rw</i> [pow_mul]</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>          <b>show</b> (τ ^ (s.p ^ m) ^ n) (L (a'.comp (ν ^ n)) (γ z)) = _</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>          <i>rw</i> [hEq11]</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>        beta_reduce</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>        <i>rw</i> [e2, hEq11]</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>        <i>calc</i> _ ≤ ε / (W (c z) + 1) * W (c z) := hn₀ (m * n) (hn.trans (Nat.le_mul_of_pos_left n hm)) (c z)</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>          _ ≤ ε / (W (c z) + 1) * (W (c z) + 1) := <b>by</b> <i>gcongr</i>; <i>exact</i> le_add_of_nonneg_right zero_le_one</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>          _ = ε := div_mul_cancel₀ ε hcz)</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <b>have</b> close : ∀ᶠ n <b>in</b> atTop, ∀ i, w₀ (a ((ν ^ n) (T i)) - a' ((ν ^ n) (T i))) &lt; 1 := <b>by</b></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <i>rw</i> [eventually_all]; <i>intro</i> i</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <i>filter_upwards</i> [conv (α (T i)) (1 / 2) (<b>by</b> <i>norm_num</i>)] <b>with</b> n hn</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <b>have</b> e1 : L (a.comp (ν ^ n)) (α (T i)) = e (a ((ν ^ n) (T i))) := hEq12 _ _</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <b>have</b> e2 : (((τ ^ (s.p ^ m) ^ n : Ψ ≃ₐ[Qbar] Ψ) : Ψ →ₐ[Qbar] Ψ).comp (L (a'.comp (ν ^ n)))) (α (T i)) =</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>        e (a' ((ν ^ n) (T i))) := <b>by</b></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>      <b>show</b> (τ ^ (s.p ^ m) ^ n) (L (a'.comp (ν ^ n)) (α (T i))) = _</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>      <i>rw</i> [hEq12]; <i>exact</i> hEq4 _ _</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    beta_reduce at hn</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <i>rw</i> [e1, e2, ← map_sub, hEq2] at hn</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    <i>rw</i> [Valuation.map_sub_swap]</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <i>exact</i> hn.trans_lt (<b>by</b> <i>norm_num</i>)</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  <i>obtain</i> ⟨n, hn⟩ := close.exists</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  <b>have</b> auxField_261 : MultivariateAevalIdentity s.v η (<b>fun</b> i =&gt; (ν ^ n) (T i)) := <b>by</b></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    <i>intro</i> P</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    <i>rw</i> [← MvPolynomial.comp_aeval_apply, hEq]</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    <i>exact</i> hPart.auxField_261 P</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <b>have</b> indep : AlgebraicIndependent Qbar (<b>fun</b> i =&gt; (ν ^ n) (T i)) := <b>by</b></span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    <i>rw</i> [algebraicIndependent_iff]</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>intro</i> P hP0</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    by_contra hContradiction</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    <i>obtain</i> ⟨d, hd⟩ := MvPolynomial.ne_zero_iff.1 hContradiction</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <b>have</b> h := auxField_261 P</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <i>rw</i> [hP0, map_zero] at h</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>    <b>have</b> hle : s.v (P.coeff d) ≤ 0 :=</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>      (Finset.le_sup (f := <b>fun</b> d =&gt; s.v (P.coeff d)) (MvPolynomial.mem_support_iff.2 hd)).trans h.symm.le</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <i>exact</i> hd ((Valuation.zero_iff _).1 (le_antisymm hle zero_le))</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>  <i>exact</i> hR F Ω s η w₀ a a' g _ (((K.topFormCoordinates Qbar F g T).2.2 basis).2.1 _ indep) auxField_261 ha hn f hf</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a><b>end</b> QbarValuationIdentity</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a></span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a><b>public</b> <b>theorem</b> <a href="../../graph/index.html#85158" title="Show dependencies">deriveQbarValuationIdentity_holds</a> : DeriveQbarValuationIdentity := QbarValuationIdentity.deriveQbarValuationIdentity_holds_2 QbarValuationIdentity.qbarPlaceDataIdentity_4_holds QbarValuationIdentity.qbarValuationIdentity_3_holds</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a></span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a><b>end</b> Arithmetic.AbelianHeights.MultiplicationMaps</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

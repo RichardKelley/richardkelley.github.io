@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M78776 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>252 lines</span></div>
+<h1>P.M78776</h1>
+<div class="lean-file"><details class="lean-outline"><summary>14 declarations</summary><ul><li><a href="#L10"><span>10</span>power_le_70</a></li><li><a href="#L23"><span>23</span>phase_eq_one</a></li><li><a href="#L27"><span>27</span>null_eq</a></li><li><a href="#L32"><span>32</span>thetaFrameDetPhaseValue_eq</a></li><li><a href="#L39"><span>39</span>exists_null</a></li><li><a href="#L48"><span>48</span>degreeMvPowerSeriesCondition_holds_14</a></li><li><a href="#L74"><span>74</span>isOfFinOrder_lemma_2</a></li><li><a href="#L77"><span>77</span>isOfFinOrderPhase_lemma_2</a></li><li><a href="#L81"><span>81</span>symmetricIndex_eq_16</a></li><li><a href="#L84"><span>84</span>omegaField_2</a></li><li><a href="#L88"><span>88</span>auxField_769</a></li><li><a href="#L96"><span>96</span>degreeMvPowerSeriesCondition_holds_15</a></li><li><a href="#L117"><span>117</span>null_le_3</a></li><li><a href="#L145"><span>145</span>exists_sym2ThetaFrameWeight</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M80823.html" title="Open imported module">P.M80823</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M43923.html" title="Open imported module">P.M43923</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>namespace</b> ThetaUniformization</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>open</b> PeriodLattices.K Matrix Complex Arithmetic.AbelianHeights AlgebraicRelations</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>variable</b> {g M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68622" title="Show dependencies">power_le_70</a> (hM : M ≠ 0) (p : PhaseSurjectiveData g M → <b>Prop</b>) :</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    Finite {s // p s} ∧ Nat.card {s // p s} ≤ (M ^ (2 * g) * (4 * M ^ 2)) ^ M ^ (2 * g) := <b>by</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  <b>have</b> h : 0 &lt; 4 * M ^ 2 := <b>by</b> <i>positivity</i></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  <b>let</b> f : {s // p s} → IsSymmSpace (Fin g) M → IsSymmSpace (Fin g) M × Polynomial.nthRootsFinset (4 * M ^ 2) (1 : ℂ) :=</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    <b>fun</b> s b =&gt; (s.1.map b, ⟨s.1.phase b, (Polynomial.mem_nthRootsFinset h 1).2 (s.1.phaseField b)⟩)</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <b>have</b> inj : Function.Injective f := <b>fun</b> s t e =&gt; Subtype.ext &lt;| PhaseSurjectiveData.ext</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    (<i>funext</i> <b>fun</b> b =&gt; congrArg Prod.fst (congrFun e b)) (<i>funext</i> <b>fun</b> b =&gt; congrArg (·.2.1) (congrFun e b))</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>refine</i> ⟨.of_injective f inj, (Nat.card_le_card_of_injective f inj).trans ?_⟩</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <b>have</b> e : Nat.card (IsSymmSpace (Fin g) M) = M ^ (2 * g) := <b>by</b> <i>simp</i> [two_mul, pow_add]</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>rw</i> [Nat.card_fun, Nat.card_prod, e, Nat.card_eq_finsetCard]</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>gcongr</i></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>exact</i> (Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots _ _)</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68623" title="Show dependencies">phase_eq_one</a> (hM : M ≠ 0) (s : PhaseSurjectiveData g M) (b c : IsSymmSpace (Fin g) M) :</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    ‖s.phase b‖ = 1 ∧ ‖isSymmValueValue_3 c‖ = 1 :=</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  ⟨norm_eq_one_of_pow_eq_one (s.phaseField b) (<b>by</b> <i>positivity</i>), norm_eq_one_of_pow_eq_one (isSymmValueValue3_eq_one c) (<b>by</b> <i>positivity</i>)⟩</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68624" title="Show dependencies">null_eq</a> (hM : M ≠ 0) (s : PhaseSurjectiveData g M) (h : IsSymmPosDefCondition Ω) (b : IsSymmSpace (Fin g) M) :</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    ‖s.null Ω b‖ = ‖isSymmValueValue Ω (quotientValue (s.map b))‖ := <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>rw</i> [PhaseSurjectiveData.null, thetaNull_eq h.1, norm_mul, norm_mul, (phase_eq_one hM s b b).1,</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    (phase_eq_one hM s b _).2, one_mul, one_mul]</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68625" title="Show dependencies">thetaFrameDetPhaseValue_eq</a> (hM : M ≠ 0) (s : PhaseSurjectiveData g M) (h : IsSymmPosDefCondition Ω) (f : Frame g M) :</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    ‖s.thetaFrameDetPhaseValue Ω f‖ = ‖detValue_7 Ω <b>fun</b> i =&gt; quotientValue (s.map (f i))‖ ^ 4 := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>rw</i> [PhaseSurjectiveData.thetaFrameDetPhaseValue, thetaFrameDet_eq h, norm_pow, norm_mul, norm_mul, norm_prod, norm_prod,</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    Finset.prod_eq_one <b>fun</b> i _ =&gt; (phase_eq_one hM s (f i) (f i)).1,</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    Finset.prod_eq_one <b>fun</b> i _ =&gt; (phase_eq_one hM s (f i) _).2, one_mul, one_mul]</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>rfl</i></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68626" title="Show dependencies">exists_null</a> {s t : PhaseSurjectiveData g M} {W Z : Matrix (Fin g) (Fin g) ℂ} (hs : s.ThetaNullThetaFrameDetIdentity Ω W)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    (ht : t.ThetaNullThetaFrameDetIdentity Ω Z) (n : ℂ) : ∃ c : ℂ, c ≠ 0 ∧ s.null W = c • t.null Z ∧</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>      n • s.thetaFrameDetPhaseValue W = c ^ (4 * thetaFrameWeight g) • n • t.thetaFrameDetPhaseValue Z := <b>by</b></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <i>obtain</i> ⟨c, hc, h₁, h₂⟩ := hs</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>obtain</i> ⟨d, hd, k₁, k₂⟩ := ht</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>refine</i> ⟨c⁻¹ * d, mul_ne_zero (inv_ne_zero hc) hd, ?_, ?_⟩</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  · <i>rw</i> [mul_smul, ← k₁, h₁, inv_smul_smul₀ hc]</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  · <i>rw</i> [smul_comm, mul_pow, mul_smul, ← k₂, h₂, inv_pow, inv_smul_smul₀ (pow_ne_zero _ hc)]</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68627" title="Show dependencies">degreeMvPowerSeriesCondition_holds_14</a> (b : IsSymmSpace (Fin g) M) (t : Option (SymmetricIndex g)) :</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    DegreeMvPowerSeriesCondition {ξ | IsSymmPosDefCondition (sumValue M ξ)} (M ^ 2 + 2 + 2 * g) <b>fun</b> ξ =&gt;</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      M ^ 2 * isSymmValueValue5Value (sumValue M ξ) (quotientValue b) t := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <b>have</b> key := degreeMvPowerSeriesCondition_holds_3 (A := M ^ 2 + 2) b (p := <b>fun</b> v =&gt; t.elim (M ^ 2) <b>fun</b> q =&gt; v q.1.1 * v q.1.2)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (w := <b>fun</b> l =&gt; M ^ 2 * t.elim 1 <b>fun</b> q =&gt; addValue_3 (quotientValue b) l q.1.1 * addValue_3 (quotientValue b) l q.1.2) (<b>fun</b> v n h =&gt; ?_)</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    (<b>fun</b> v l h =&gt; ?_) <b>fun</b> Ω h =&gt; ?_</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  · <i>exact</i> key.congr <b>fun</b> ξ _ =&gt; <b>by</b> <i>simp</i> only [isSymmValueValue5Value_holds, mul_assoc, tsum_mul_left]</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  · <i>cases</i> t <b>with</b></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    | none =&gt;</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      <i>rw</i> [Option.elim_none, Int.natAbs_pow, Int.natAbs_natCast]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>      <i>exact</i> (Nat.le_add_right _ 2).trans (Nat.lt_pow_self (<b>by</b> <i>omega</i>)).le</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    | some q =&gt;</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>      <i>rw</i> [Option.elim_some, Int.natAbs_mul]</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      <i>refine</i> (Nat.mul_le_mul (h _) (h _)).trans (le_trans ?_ (Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) (Nat.le_add_left 2 _)))</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      <i>nlinarith</i></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  · <i>cases</i> t <b>with</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    | none =&gt; <i>simp</i></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    | some q =&gt;</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      <i>simp</i> only [Option.elim_some, Int.cast_mul, ← h]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      <i>ring</i></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  · <i>simp</i> only [mul_assoc]</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <i>refine</i> Summable.mul_left _ ?_</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    <i>cases</i> t <b>with</b></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    | none =&gt; <i>simpa</i> using (summableTerm_lemma_2 h.2 (quotientValue b) []).of_norm</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    | some q =&gt; <i>simpa</i> using (summableTerm_lemma_2 h.2 (quotientValue b) [q.1.1, q.1.2]).of_norm</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68628" title="Show dependencies">isOfFinOrder_lemma_2</a> (hM : M ≠ 0) (b : IsSymmSpace (Fin g) M) : IsOfFinOrder (isSymmValueValue_3 b) :=</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  isOfFinOrder_iff_pow_eq_one.2 ⟨_, <b>by</b> <i>positivity</i>, isSymmValueValue3_eq_one b⟩</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68629" title="Show dependencies">isOfFinOrderPhase_lemma_2</a> (hM : M ≠ 0) (s : PhaseSurjectiveData g M) (b : IsSymmSpace (Fin g) M) :</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    IsOfFinOrder (s.phase b) :=</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  isOfFinOrder_iff_pow_eq_one.2 ⟨_, <b>by</b> <i>positivity</i>, s.phaseField b⟩</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68630" title="Show dependencies">symmetricIndex_eq_16</a> (g : ℕ) : Fintype.card (Option (SymmetricIndex g)) = mulValue_54 g := <b>by</b></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <i>rw</i> [Fintype.card_option, symmetricIndex_eq, mulValue_54]</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68631" title="Show dependencies">omegaField_2</a> (g : ℕ) : Fintype.card (Sym2 (Fin g)) ≤ (g + 1) ^ 2 := <b>by</b></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <i>rw</i> [Sym2.card, Fintype.card_fin]</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>exact</i> Nat.choose_le_pow _ _</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68632" title="Show dependencies">auxField_769</a> (hM : M ≠ 0) (s : PhaseSurjectiveData g M) (b : IsSymmSpace (Fin g) M) :</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    DegreeMvPowerSeriesCondition {ξ | IsSymmPosDefCondition (sumValue M ξ)} (factorialBound_15 g M) <b>fun</b> ξ =&gt; s.null (sumValue M ξ) b := <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  <i>refine</i> ((((algebraicRelationsCondition_holds g M (s.map b) none).degreeMvPowerSeriesCondition_holds (isOfFinOrder_lemma_2 hM (s.map b))).degreeMvPowerSeriesCondition_holds</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    (isOfFinOrderPhase_lemma_2 hM s b)).congr <b>fun</b> ξ hξ =&gt; ?_).mono (le_trans ?_</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      (<b>show</b> (mulValue_54 g + 1) * (M ^ 2 + 2 + 2 * g + (g + 1) ^ 2) ≤ _ <b>by</b> <i>unfold</i> factorialBound_15; <i>omega</i>))</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  · <i>rw</i> [PhaseSurjectiveData.null, thetaNull_eq hξ.1, isSymmValueSum_eq hξ.1, Option.elim_none, one_mul]</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  · <i>exact</i> le_trans (<b>by</b> <i>omega</i>) (Nat.le_mul_of_pos_left _ (Nat.succ_pos _))</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68633" title="Show dependencies">degreeMvPowerSeriesCondition_holds_15</a> (hM : M ≠ 0) (s : PhaseSurjectiveData g M) (f : Frame g M) :</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    DegreeMvPowerSeriesCondition {ξ | IsSymmPosDefCondition (sumValue M ξ)} (factorialBound_15 g M) <b>fun</b> ξ =&gt;</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      (M ^ (8 * mulValue_54 g) : ℕ) * s.thetaFrameDetPhaseValue (sumValue M ξ) f := <b>by</b></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>have</b> hStep := DegreeMvPowerSeriesCondition.det (F := <b>fun</b> ξ =&gt; of <b>fun</b> i j =&gt; M ^ 2 * isSymmValueValue5Value (sumValue M ξ) (quotientValue (s.map (f i))) j)</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <b>fun</b> i j =&gt; degreeMvPowerSeriesCondition_holds_14 (s.map (f i)) j</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <b>have</b> h1 : IsOfFinOrder (∏ i, s.phase (f i)) :=</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    Finset.prod_induction _ _ (<b>fun</b> _ _ =&gt; IsOfFinOrder.mul) IsOfFinOrder.one <b>fun</b> i _ =&gt; isOfFinOrderPhase_lemma_2 hM s _</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <b>have</b> h2 : IsOfFinOrder (∏ i, isSymmValueValue_3 (s.map (f i))) :=</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    Finset.prod_induction _ _ (<b>fun</b> _ _ =&gt; IsOfFinOrder.mul) IsOfFinOrder.one <b>fun</b> i _ =&gt; isOfFinOrder_lemma_2 hM _</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>refine</i> ((((hStep.degreeMvPowerSeriesCondition_holds h2).degreeMvPowerSeriesCondition_holds h1).pow 4).congr <b>fun</b> ξ hξ =&gt; ?_).mono (le_trans ?_</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    (<b>show</b> 4 * ((mulValue_54 g + 1) * (M ^ 2 + 2 + 2 * g + (g + 1) ^ 2) + (mulValue_54 g).factorial) ≤ _ <b>by</b></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      <i>unfold</i> factorialBound_15; <i>omega</i>))</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  · <b>have</b> e : (of <b>fun</b> i j =&gt; (M : ℂ) ^ 2 * isSymmValueValue5Value (sumValue M ξ) (quotientValue (s.map (f i))) j) =</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>        (M : ℂ) ^ 2 • of <b>fun</b> i j =&gt; isSymmValueValue5Value (sumValue M ξ) (quotientValue (s.map (f i))) j := <i>rfl</i></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <i>rw</i> [e, det_smul, PhaseSurjectiveData.thetaFrameDetPhaseValue, thetaFrameDet_eq hξ, detValue_7, symmetricIndex_eq_16]</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>simp</i> only [Function.comp]</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    push_cast</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <i>ring</i></span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  · <i>rw</i> [symmetricIndex_eq_16]</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <i>nlinarith</i> [omegaField_2 g, Nat.mul_le_mul_left (mulValue_54 g) (omegaField_2 g), Nat.zero_le (M ^ 2)]</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68634" title="Show dependencies">null_le_3</a> (hM : M ≠ 0) (s : PhaseSurjectiveData g M) {ξ : Sym2 (Fin g) → ℂ}</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    (h : MulBound (1 / (4 * (g + 1).factorial : ℕ)) (sumValue M ξ)) :</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    (∀ b, ‖s.null (sumValue M ξ) b‖ ≤ factorialBound_15 g M) ∧</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      ∀ f, ‖(((M ^ (8 * mulValue_54 g) : ℕ) : ℂ) • s.thetaFrameDetPhaseValue (sumValue M ξ)) f‖ ≤ factorialBound_15 g M := <b>by</b></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <b>have</b> hNonzero : 4 * (g + 1).factorial ≠ 0 := <b>by</b> <i>positivity</i></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> k := h.isSymmPosDefCondition_holds_2 (<b>by</b> <i>positivity</i>)</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  generalize sumValue M ξ = Ω at h k ⊢</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <b>have</b> add_nonneg_2 : ∀ a t, ‖isSymmValueValue5Value Ω a t‖ ≤ (12 ^ (4 * (g + 1).factorial * g) : ℕ) := <b>fun</b> a t =&gt;</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    (isSymmValueValue5Value_le hNonzero h a t).trans_eq (<b>by</b> <i>rw</i> [Nat.cast_pow, Nat.cast_ofNat])</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <b>have</b> le : M ^ (8 * mulValue_54 g) * ((mulValue_54 g).factorial *</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>      (12 ^ (4 * (g + 1).factorial * g)) ^ mulValue_54 g) ^ 4 ≤ factorialBound_15 g M := <b>by</b></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <i>unfold</i> factorialBound_15</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <i>omega</i></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <b>have</b> hHyp_3102 : mulValue_54 g ≠ 0 := Nat.succ_ne_zero _</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  generalize 12 ^ (4 * (g + 1).factorial * g) = C at add_nonneg_2 le</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  generalize factorialBound_15 g M = A at le ⊢</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <i>refine</i> ⟨<b>fun</b> b =&gt; ?_, <b>fun</b> f =&gt; le_trans ?_ (Nat.cast_le.2 le)⟩</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  · <i>rw</i> [null_eq hM _ k, ← isSymmValueValue5Value_eq k.1]</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    <i>exact</i> (add_nonneg_2 _ _).trans (Nat.cast_le.2 (le_trans ((((Nat.le_self_pow hHyp_3102 C).trans</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>      (Nat.le_mul_of_pos_left _ (mulValue_54 g).factorial_pos)).trans (Nat.le_self_pow four_ne_zero _)).trans</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>        (Nat.le_mul_of_pos_left _ (pow_pos hM.bot_lt _))) le))</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  · <i>rw</i> [Pi.smul_apply, norm_smul, thetaFrameDetPhaseValue_eq hM _ k, Complex.norm_natCast]</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <b>have</b> d : ‖detValue_7 Ω <b>fun</b> i =&gt; quotientValue (s.map (f i))‖ ≤ ((mulValue_54 g).factorial * C ^ mulValue_54 g : ℕ) :=</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>      (det_le (abv := NormedField.toAbsoluteValue ℂ) <b>fun</b> i j =&gt; add_nonneg_2 _ _).trans_eq (<b>by</b></span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>        <i>rw</i> [symmetricIndex_eq_16, nsmul_eq_mul, Nat.cast_mul, Nat.cast_pow])</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <i>rw</i> [Nat.cast_mul, Nat.cast_pow _ 4]</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>exact</i> mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) d 4) (Nat.cast_nonneg _)</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a><b>theorem</b> <a href="../../graph/index.html#68635" title="Show dependencies">exists_sym2ThetaFrameWeight</a> (hL : factorialBound_8 g ≤ M) (h₂ : Even M) : ∃ (S : <b>Type</b>) (_ : Fintype S)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    (X : DomainReducedData (Sym2 (Fin g)) (IsSymmSpace (Fin g) M) Unit (Frame g M) S (4 * thetaFrameWeight g) 0),</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>      X.DomainDenominatorLaws (factorialBound_15 g M) ∧ (∀ χ, QuotientValueImplication χ → X.ReducedBaseBound χ (Real.pi / (32 * (g + 1).factorial))) ∧</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>      X.ReducedExpBound (16 * Real.pi * mulValue_54 g * g ^ 2 / M ^ 2) ∧ ∃ (s : S) (n : ℂ), ∀ Ω, IsSymmPosDefCondition Ω → ∃ ξ ∈ X.domain,</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>        X.base s ξ = thetaNull M Ω ∧ X.fibre s ξ = 1 ∧ X.form s ξ = <b>fun</b> f =&gt; n * thetaFrameDet M Ω f ^ 4 := <b>by</b></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> low := <b>fun</b> Ω =&gt; exists_frameExp hL (Ω := Ω)</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  replace hL : factorialBound g ≤ M := le_trans (Nat.le_add_right _ _) hL</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <b>have</b> hM : M ≠ 0 := (lt_of_lt_of_le (<b>by</b> <i>unfold</i> factorialBound; <i>positivity</i>) hL).ne'</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>obtain</i> ⟨fin, card⟩ := power_le_70 (g := g) hM PhaseSurjectiveData.IsSymmPosDefConditionImplication</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>let</b> := Fintype.ofFinite {s : PhaseSurjectiveData g M // s.IsSymmPosDefConditionImplication}</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <b>have</b> hNonzero : 4 * (g + 1).factorial ≠ 0 := <b>by</b> <i>positivity</i></span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>have</b> im : ∀ Ω : Matrix (Fin g) (Fin g) ℂ, SymmLaws Ω → MulBound (2 / (4 * (g + 1).factorial : ℕ)) Ω :=</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    (reduceRelationLaws_holds g).auxField_231</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <b>have</b> two : (g + 1) ^ 2 ≤ factorialBound_15 g M :=</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    le_trans (le_trans (Nat.le_add_left _ _) (Nat.le_mul_of_pos_left _ (Nat.succ_pos _)))</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      (<b>show</b> (mulValue_54 g + 1) * (M ^ 2 + 2 + 2 * g + (g + 1) ^ 2) ≤ _ <b>by</b> <i>unfold</i> factorialBound_15; <i>omega</i>)</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  <b>have</b> one : (1 : ℝ) ≤ factorialBound_15 g M := Nat.one_le_cast.2 (le_trans (Nat.one_le_pow _ _ g.succ_pos) two)</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  <b>have</b> unit : ∀ B, DegreeMvPowerSeriesCondition {ξ | IsSymmPosDefCondition (sumValue M ξ)} B <b>fun</b> ξ =&gt; expValue_3 (0 : Sym2 (Fin g) →₀ ℕ) ξ * 1 := <b>fun</b> B =&gt;</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    ((DegreeMvPowerSeriesCondition.const IsOfFinOrder.one).congr <b>fun</b> ξ _ =&gt; <b>by</b> <i>simp</i> [expValue_3]).mono B.zero_le</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  <b>let</b> X : DomainReducedData (Sym2 (Fin g)) (IsSymmSpace (Fin g) M) Unit (Frame g M) {s : PhaseSurjectiveData g M // s.IsSymmPosDefConditionImplication}</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>      (4 * thetaFrameWeight g) 0 :=</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    { domain := {ξ | IsSymmPosDefCondition (sumValue M ξ)}</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      reduced := {ξ | SymmLaws (sumValue M ξ)}</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>      base := <b>fun</b> s ξ =&gt; s.1.null (sumValue M ξ)</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>      fibre := <b>fun</b> _ _ =&gt; 1</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>      form := <b>fun</b> s ξ =&gt; ((M ^ (8 * mulValue_54 g) : ℕ) : ℂ) • s.1.thetaFrameDetPhaseValue (sumValue M ξ)</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>      denominator := 0</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>      size := <b>fun</b> ξ =&gt; sumSum (sumValue M ξ)</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>      isOpen := isOpenSym2_implies</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>      isPreconnected := isPreconnectedSym2_implies</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>      auxField_566 := <b>fun</b> ξ hξ =&gt; SymmLaws.isSymmPosDefCondition_holds hξ</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>      auxField_242 := <b>fun</b> ξ hξ t ht =&gt; isSymmPosDefCondition_holds_3 hξ ht</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>      inlField_2 := <b>fun</b> s b =&gt; ⟨_, auxField_769 hM s.1 b⟩</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>      inrField := <b>fun</b> _ _ =&gt; ⟨0, unit 0⟩</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>      exists_symmetricIndex := <b>fun</b> s f =&gt; ⟨_, (degreeMvPowerSeriesCondition_holds_15 hM s.1 f).congr <b>fun</b> _ _ =&gt; (one_mul _).symm⟩</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>      conjugate := <b>fun</b> s s' ξ hξ =&gt; <b>by</b></span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>        <i>obtain</i> ⟨Ω, h₁, h₃⟩ := s.2.2 _ hξ</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>        <i>obtain</i> ⟨W, k₁, k₃⟩ := s'.2.1 Ω h₁</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>        <i>obtain</i> ⟨auxField_8, <i>rfl</i>⟩ := exists_sumValue hM k₁.1</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>        <i>obtain</i> ⟨c, hc, e₁, e₂⟩ := exists_null h₃ k₃ (M ^ (8 * mulValue_54 g) : ℕ)</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>        <i>exact</i> ⟨auxField_8, k₁, c, 1, hc, one_ne_zero, e₁, (one_smul _ _).symm, <b>by</b> <i>rw</i> [e₂, pow_zero, mul_one]⟩</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>      reduce := <b>fun</b> s ξ hξ =&gt; <b>by</b></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>        <i>obtain</i> ⟨Ω, h₁, h₃⟩ := s.2.2 _ hξ</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>        <i>obtain</i> ⟨W, k₁, k₂⟩ := exists_reflTransGen h₁</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>        <i>obtain</i> ⟨t, k₃, k₄⟩ := exists_phaseSurjectiveData hM h₂ h₁ k₂</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>        <i>obtain</i> ⟨auxField_8, <i>rfl</i>⟩ := exists_sumValue hM k₁.symm</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>        <i>obtain</i> ⟨c, hc, e₁, e₂⟩ := exists_null h₃ k₄ (M ^ (8 * mulValue_54 g) : ℕ)</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>        <i>exact</i> ⟨⟨t, k₃⟩, auxField_8, k₁, c, 1, hc, one_ne_zero, e₁, (one_smul _ _).symm, <b>by</b> <i>rw</i> [e₂, pow_zero, mul_one]⟩</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>      upper := ⟨M ^ 2 * (2 * g + 2) * (4 * (g + 1).factorial), factorialBound_15 g M,</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>        {ξ | MulBound (1 / (4 * (g + 1).factorial : ℕ)) (sumValue M ξ)},</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>        <b>fun</b> ξ hξ x =&gt; le_trans (mul_le_mul_of_nonneg_right (<b>by</b> <i>gcongr</i>; <i>norm_num</i>)</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>          (Finset.sum_nonneg <b>fun</b> i _ =&gt; mul_self_nonneg _)) (im _ hξ x),</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>        <b>fun</b> ξ hξ =&gt; MulBound.isSymmPosDefCondition_holds_2 (<b>by</b> <i>positivity</i>) hξ, <b>fun</b> ξ hξ B hB t ht =&gt; (im _ hξ).shift hNonzero hB ht,</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>        <b>fun</b> s ξ hξ =&gt; ⟨(null_le_3 hM s.1 hξ).1, <b>fun</b> _ =&gt; norm_one.trans_le one,</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>          (null_le_3 hM s.1 hξ).2⟩⟩</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>      lower := <b>fun</b> s ξ hξ =&gt; <b>by</b></span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>        <i>obtain</i> ⟨b, hb⟩ := SymmLaws.exists_isSymmSpace hξ hL</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>        <i>obtain</i> ⟨a, <i>rfl</i>⟩ := s.1.surjective b</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>        <i>exact</i> ⟨⟨a, hb.trans_eq (null_eq hM _ (SymmLaws.isSymmPosDefCondition_holds hξ) a).symm⟩, (), <b>by</b> <i>norm_num</i>⟩</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>      compact := <b>fun</b> t =&gt; ⟨_, isCompactSym2_mem hM (isCompact_le g t), <b>fun</b> ξ hξ =&gt; hξ.1.isSymmPosDefCondition_holds,</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>        <b>fun</b> ξ hξ k =&gt; ⟨hξ, k⟩⟩</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>      auxField_210 := <b>fun</b> s ξ hξ u _ v hd _ =&gt; <b>by</b></span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>        <i>refine</i> powNeZero_eq_zero hM (SymmLaws.mulNeZero_eq_zero hξ hL (isSymm_lemma v) (c := u) <b>fun</b> b =&gt; ?_)</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>        <i>obtain</i> ⟨a, <i>rfl</i>⟩ := s.1.surjective b</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>        <b>have</b> p := phase_eq_one hM s.1 a (s.1.map a)</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>        <b>have</b> p0 : s.1.phase a * isSymmValueValue_3 (s.1.map a) ≠ 0 := <b>by</b></span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>          <i>rw</i> [← norm_ne_zero_iff, norm_mul, p.1, p.2]</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>          <i>norm_num</i></span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>        <b>have</b> k := (hd a).const_mul (s.1.phase a * isSymmValueValue_3 (s.1.map a))⁻¹</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>        <i>simp</i> only [PhaseSurjectiveData.null, thetaNull_eq (isSymm_lemma _), ← mul_assoc (s.1.phase a),</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>          mul_left_comm u, inv_mul_cancel_left₀ p0] at k</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>        <i>simpa</i> only [sumValue_eq] using k }</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  <b>have</b> c₂ : Fintype.card (IsSymmSpace (Fin g) M) = M ^ (2 * g) := <b>by</b> <i>simp</i> [two_mul, pow_add]</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>  <b>have</b> c₃ : M ^ (2 * g) ≤ M ^ (2 * g * mulValue_54 g) :=</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    Nat.pow_le_pow_right hM.bot_lt (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>  <b>have</b> sized : X.DomainDenominatorLaws (factorialBound_15 g M) :=</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>    { card := ⟨(omegaField_2 g).trans two, <b>by</b> <i>unfold</i> factorialBound_15; <i>omega</i>, Nat.one_le_cast.1 one, <b>by</b></span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>        <i>rw</i> [Fintype.card_fun, symmetricIndex_eq_16, <b>show</b> Fintype.card (ThetaCharacteristic g M) = _ <b>from</b> c₂, ← pow_mul, factorialBound_15]</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>        <i>omega</i>, <b>by</b> <i>rw</i> [← Nat.card_eq_fintype_card, factorialBound_15]; <i>omega</i>⟩</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>      degree := <b>by</b> <i>simp</i> [X]</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>      base := <b>fun</b> s a =&gt; auxField_769 hM s.1 a</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>      fibre := <b>fun</b> _ _ =&gt; unit _</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>      form := <b>fun</b> s f =&gt; (degreeMvPowerSeriesCondition_holds_15 hM s.1 f).congr <b>fun</b> _ _ =&gt; (one_mul _).symm</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>      upper := <b>fun</b> ξ hξ B hB t ht =&gt; <b>by</b></span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>        <b>have</b> k := (im _ hξ).shift hNonzero (le_trans (<b>by</b> <i>unfold</i> factorialBound_15; <i>omega</i>) hB) ht</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>        <i>exact</i> ⟨MulBound.isSymmPosDefCondition_holds_2 (<b>by</b> <i>positivity</i>) k, <b>fun</b> s =&gt; ⟨(null_le_3 hM s.1 k).1,</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>          <b>fun</b> _ =&gt; norm_one.trans_le one, (null_le_3 hM s.1 k).2⟩⟩ }</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>  <i>obtain</i> ⟨s, s₁, s₂⟩ := PhaseSurjectiveData.exists_thetaNullThetaFrameDet (g := g) (M := M)</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  <i>refine</i> ⟨_, _, X, sized, <b>fun</b> χ hχ =&gt; ⟨12 ^ (2 * (g + 1).factorial * g), <b>fun</b> t ξ hξ =&gt; ?_⟩,</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>    ⟨(1 / 2 * (1 / M ^ 2) ^ mulValue_54 g) ^ 4, <b>by</b> <i>positivity</i>, <b>fun</b> t ξ hξ =&gt; ?_⟩,</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    ⟨s, s₁⟩, (M ^ (8 * mulValue_54 g) : ℕ), <b>fun</b> Ω hHyp_5307 =&gt; ?_⟩</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>  · <i>obtain</i> ⟨a, ha⟩ := t.1.compositionField χ hχ (isSymmValue2Value 4 (1, 0)) ⟨_, sub_zero _⟩</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    <i>exact</i> ⟨a, (null_eq hM _ (SymmLaws.isSymmPosDefCondition_holds hξ) _).trans_le (SymmLaws.factorialExp_le hξ ha)⟩</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>  · <i>obtain</i> ⟨f, hf⟩ := low _ hξ</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    <i>obtain</i> ⟨f, <i>rfl</i>⟩ := t.1.surjective.comp_left f</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    <i>refine</i> ⟨f, ?_⟩</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>    <i>change</i> _ * Real.exp (-(_ * sumSum (sumValue M ξ))) ≤ ‖((M ^ (8 * mulValue_54 g) : ℕ) : ℂ) • t.1.thetaFrameDetPhaseValue (sumValue M ξ) f‖</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>    <i>rw</i> [norm_smul, thetaFrameDetPhaseValue_eq hM _ (SymmLaws.isSymmPosDefCondition_holds hξ), Complex.norm_natCast]</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    <i>refine</i> le_trans ?_ (le_mul_of_one_le_left (<b>by</b> <i>positivity</i>) (Nat.one_le_cast.2 (pow_pos hM.bot_lt _)))</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>    <i>refine</i> le_trans (le_of_eq ?_) (pow_le_pow_left₀ (<b>by</b> <i>positivity</i>) hf 4)</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>    <i>rw</i> [mul_pow _ (Real.exp _), ← Real.exp_nat_mul]</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>    <i>congr</i> 2</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>    push_cast</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>    <i>ring</i></span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>  · <i>obtain</i> ⟨ξ, <i>rfl</i>⟩ := exists_sumValue hM hHyp_5307.1</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>    <i>exact</i> ⟨ξ, hHyp_5307, (s₂ _).1, <i>rfl</i>, congrArg (((M ^ (8 * mulValue_54 g) : ℕ) : ℂ) • ·) (s₂ _).2⟩</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a></span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a><b>end</b> ThetaUniformization</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

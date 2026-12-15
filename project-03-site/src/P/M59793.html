@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M59793 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>84 lines</span></div>
+<h1>P.M59793</h1>
+<div class="lean-file"><details class="lean-outline"><summary>8 declarations</summary><ul><li><a href="#L6"><span>6</span>ridoutExplicit</a></li><li><a href="#L8"><span>8</span>coefficientNorm_log_nonneg</a></li><li><a href="#L15"><span>15</span>ridoutWith_mono</a></li><li><a href="#L22"><span>22</span>ridoutParameter_polyBound</a></li><li><a href="#L39"><span>39</span>ridoutDepth_pow_bound</a></li><li><a href="#L51"><span>51</span>ridoutDegree_polyBound</a></li><li><a href="#L58"><span>58</span>ridoutThreshold_le_explicit</a></li><li><a href="#L81"><span>81</span>ridoutWith_explicit</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M86714.html" title="Open imported module">P.M86714</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M49544.html" title="Open imported module">P.M49544</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>namespace</b> Arithmetic.Roth</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>def</b> <a href="../../graph/index.html#51706" title="Show dependencies">ridoutExplicit</a> (d t : ℕ) : ℕ := 2 ^ ((d + t + 2) ^ (2 * d + 4) ^ (24 * (t + 1) ^ 2 + 2) + 2) ^ 16000</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>theorem</b> <a href="../../graph/index.html#51707" title="Show dependencies">coefficientNorm_log_nonneg</a> (f : Polynomial ℤ) : 0 ≤ Real.log (coefficientNorm f) := <b>by</b></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a>  <i>rcases</i> f.support.eq_empty_or_nonempty <b>with</b> h | ⟨i, hi⟩</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>  · <i>simp</i> [coefficientNorm, h]</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>  · <i>refine</i> Real.log_nonneg ((<b>show</b> (1 : ℝ) ≤ |(f.coeff i : ℝ)| <b>by</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>      exact_mod_cast Int.one_le_abs (Polynomial.mem_support_iff.1 hi)).trans ?_)</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    <i>exact</i> Finset.single_le_sum (f := <b>fun</b> j =&gt; |(f.coeff j : ℝ)|) (<b>fun</b> j _ =&gt; abs_nonneg _) hi</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>theorem</b> <a href="../../graph/index.html#51708" title="Show dependencies">ridoutWith_mono</a> {C C' : ℕ → ℕ → ℕ} (h : ∀ d t, 2 ≤ d → C d t ≤ C' d t) (hC : RidoutWith C) :</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    RidoutWith C' := <b>fun</b> d t hd f hf hirr α hα S hS x y hx hy hxy hY =&gt;</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  hC d t hd f hf hirr α hα S hS x y hx hy hxy &lt;| le_trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (h d t hd)) (<b>by</b></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <b>have</b> h₁ := coefficientNorm_log_nonneg f</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    <b>have</b> h₂ : 0 ≤ logSum S := Finset.sum_nonneg <b>fun</b> l _ =&gt; Real.log_natCast_nonneg l</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    <i>linarith</i>)) hY</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>theorem</b> <a href="../../graph/index.html#51709" title="Show dependencies">ridoutParameter_polyBound</a> (d t : ℕ) : D.ExplicitConstantsForm.Poly (d + t) 30 (auxiliaryDegree (ridoutDepth (d + 2) t) (d + 2) (ridoutPrecision t) + 1) := <b>by</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <b>have</b> hStrict : Nat.log 2 (d + 2) &lt; d + 2 := Nat.lt_two_pow_self.trans_le (Nat.pow_log_le_self 2 (<b>by</b> <i>omega</i>))</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <b>have</b> hd : D.ExplicitConstantsForm.Poly (d + t) 1 d := <b>by</b> <i>rw</i> [D.ExplicitConstantsForm.Poly, pow_one]; <i>omega</i></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <b>have</b> ht : D.ExplicitConstantsForm.Poly (d + t) 1 t := <b>by</b> <i>rw</i> [D.ExplicitConstantsForm.Poly, pow_one]; <i>omega</i></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> hl : D.ExplicitConstantsForm.Poly (d + t) 1 (Nat.log 2 (d + 2)) := <b>by</b> <i>rw</i> [D.ExplicitConstantsForm.Poly, pow_one]; <i>omega</i></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  generalize d + t = y at hd ht hl ⊢</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  delta auxiliaryDegree ridoutDepth ridoutPrecision</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>apply</i> D.ExplicitConstantsForm.Poly.mono</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  case h =&gt;</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    repeat' with_reducible first</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>        | <i>assumption</i> | <i>apply</i> D.ExplicitConstantsForm.Poly.add | <i>apply</i> D.ExplicitConstantsForm.Poly.mul | <i>apply</i> D.ExplicitConstantsForm.Poly.poly_lemma</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>        | <i>apply</i> D.ExplicitConstantsForm.Poly.pow | <i>apply</i> D.ExplicitConstantsForm.PowerBound_16.add | <i>apply</i> D.ExplicitConstantsForm.PowerBound_16.mul | <i>apply</i> D.ExplicitConstantsForm.PowerBound_16.poly_lemma</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>        | <i>apply</i> D.ExplicitConstantsForm.PowerBound_16.pow | <i>apply</i> D.ExplicitConstantsForm.Poly.ltSuccOfLtField</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>        | <i>exact</i> D.ExplicitConstantsForm.Poly.const 1 (<b>by</b> <i>decide</i>) | <i>exact</i> D.ExplicitConstantsForm.Poly.const 3 (<b>by</b> <i>decide</i>)</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>        | <i>exact</i> D.ExplicitConstantsForm.Poly.const 5 (<b>by</b> <i>decide</i>)</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>decide</i></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>theorem</b> <a href="../../graph/index.html#51710" title="Show dependencies">ridoutDepth_pow_bound</a> (d t : ℕ) : 2 ^ (2 * (ridoutDepth (d + 2) t - 1)) ≤ (2 * d + 4) ^ (24 * (t + 1) ^ 2 + 2) := <b>by</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <b>have</b> hL : 2 ^ (Nat.log 2 (d + 2) + 1) ≤ 2 * d + 4 := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    <i>rw</i> [pow_succ]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    <b>have</b> := Nat.pow_log_le_self 2 (<b>show</b> d + 2 ≠ 0 <b>by</b> <i>omega</i>)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    <i>omega</i></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>have</b> hn : 2 * (ridoutDepth (d + 2) t - 1) = (Nat.log 2 (d + 2) + 1) * (24 * (t + 1) ^ 2) + 2 := <b>by</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    <b>have</b> : ridoutDepth (d + 2) t - 1 = 12 * (Nat.log 2 (d + 2) + 1) * (t + 1) ^ 2 + 1 := <b>by</b> <i>unfold</i> ridoutDepth; <i>omega</i></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <i>rw</i> [this]</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <i>ring</i></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <i>rw</i> [hn, pow_add 2, pow_mul 2, pow_add (2 * d + 4)]</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>exact</i> Nat.mul_le_mul (Nat.pow_le_pow_left hL _) (Nat.pow_le_pow_left (<b>by</b> <i>omega</i>) _)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a><b>theorem</b> <a href="../../graph/index.html#51711" title="Show dependencies">ridoutDegree_polyBound</a> (d t : ℕ) : D.ExplicitConstantsForm.Poly ((d + t + 2) ^ (2 * d + 4) ^ (24 * (t + 1) ^ 2 + 2)) 30</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (derivativeEliminationDegree (2 * (ridoutDepth (d + 2) t - 1)) (auxiliaryDegree (ridoutDepth (d + 2) t) (d + 2) (ridoutPrecision t))) := <b>by</b></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>rw</i> [D.ExplicitConstantsForm.Poly, derivativeEliminationDegree]</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>exact</i> (((Nat.pow_le_pow_left (ridoutParameter_polyBound d t) _).trans</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    (Nat.pow_le_pow_right (<b>by</b> <i>positivity</i>) (ridoutDepth_pow_bound d t))).trans_eq (pow_right_comm _ _ _)).trans</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    (Nat.pow_le_pow_left (<b>by</b> <i>omega</i>) _)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a><b>theorem</b> <a href="../../graph/index.html#51712" title="Show dependencies">ridoutThreshold_le_explicit</a> (d t : ℕ) : ridoutThreshold (binaryFormThreshold ExplicitWittBounds.wittThreshold) d t ≤ ridoutExplicit d t := <b>by</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>have</b> hStrict : Nat.log 2 (d + 2) &lt; d + 2 := Nat.lt_two_pow_self.trans_le (Nat.pow_log_le_self 2 (<b>by</b> <i>omega</i>))</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> hz : d + t + 2 ≤ (d + t + 2) ^ (2 * d + 4) ^ (24 * (t + 1) ^ 2 + 2) :=</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    (pow_one (d + t + 2)).symm.le.trans (Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) (Nat.one_le_iff_ne_zero.2 (pow_ne_zero _ (<b>by</b> <i>omega</i>))))</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <b>have</b> hStep := ridoutDegree_polyBound d t</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>show</b> D.ExplicitConstantsForm.PowerBound_16 ((d + t + 2) ^ (2 * d + 4) ^ (24 * (t + 1) ^ 2 + 2)) 16000 _</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  generalize (d + t + 2) ^ (2 * d + 4) ^ (24 * (t + 1) ^ 2 + 2) = z at hz hStep ⊢</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> hd : D.ExplicitConstantsForm.Poly z 1 d := <b>by</b> <i>rw</i> [D.ExplicitConstantsForm.Poly, pow_one]; <i>omega</i></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <b>have</b> ht : D.ExplicitConstantsForm.Poly z 1 t := <b>by</b> <i>rw</i> [D.ExplicitConstantsForm.Poly, pow_one]; <i>omega</i></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <b>have</b> hl : D.ExplicitConstantsForm.Poly z 1 (Nat.log 2 (d + 2)) := <b>by</b> <i>rw</i> [D.ExplicitConstantsForm.Poly, pow_one]; <i>omega</i></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  delta ridoutThreshold binaryFormThreshold shearHeightThreshold balancedHeightThreshold ExplicitWittBounds.wittThreshold binaryFormComplexity auxiliaryComplexity bezoutDegree</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  generalize derivativeEliminationDegree (2 * (ridoutDepth (d + 2) t - 1)) (auxiliaryDegree (ridoutDepth (d + 2) t) (d + 2) (ridoutPrecision t)) = m at hStep ⊢</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  delta denominatorExponent auxiliaryDegree valuationCutoff weightedOrder ridoutDepth ridoutPrecision</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>apply</i> D.ExplicitConstantsForm.PowerBound_16.mono</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  case h =&gt;</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    repeat' with_reducible first</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>        | <i>assumption</i> | <i>apply</i> D.ExplicitConstantsForm.Poly.add | <i>apply</i> D.ExplicitConstantsForm.Poly.mul | <i>apply</i> D.ExplicitConstantsForm.Poly.poly_lemma</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>        | <i>apply</i> D.ExplicitConstantsForm.Poly.pow | <i>apply</i> D.ExplicitConstantsForm.PowerBound_16.add | <i>apply</i> D.ExplicitConstantsForm.PowerBound_16.mul | <i>apply</i> D.ExplicitConstantsForm.PowerBound_16.poly_lemma</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>        | <i>apply</i> D.ExplicitConstantsForm.PowerBound_16.pow | <i>apply</i> D.ExplicitConstantsForm.Poly.ltSuccOfLtField</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>        | <i>exact</i> D.ExplicitConstantsForm.Poly.const 1 (<b>by</b> <i>decide</i>) | <i>exact</i> D.ExplicitConstantsForm.Poly.const 3 (<b>by</b> <i>decide</i>)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>        | <i>exact</i> D.ExplicitConstantsForm.Poly.const 5 (<b>by</b> <i>decide</i>)</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <i>decide</i></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a><b>theorem</b> <a href="../../graph/index.html#51713" title="Show dependencies">ridoutWith_explicit</a> : RidoutWith ridoutExplicit :=</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  ridoutWith_mono (<b>fun</b> d t _ =&gt; ridoutThreshold_le_explicit d t) (binaryFormApplications ExplicitWittBounds.integerWittVanishing).2.2.2.1</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a><b>end</b> Arithmetic.Roth</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

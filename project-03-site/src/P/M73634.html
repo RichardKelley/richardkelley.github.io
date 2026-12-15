@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M73634 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>308 lines</span></div>
+<h1>P.M73634</h1>
+<div class="lean-file"><details class="lean-outline"><summary>12 declarations</summary><ul><li><a href="#L26"><span>26</span>totalDegreePderiv_lt</a></li><li><a href="#L43"><span>43</span>exists_pderiv</a></li><li><a href="#L75"><span>75</span>pderiv_dvd</a></li><li><a href="#L85"><span>85</span>wfDvdMonoid_dvd</a></li><li><a href="#L113"><span>113</span>exists_power_66</a></li><li><a href="#L122"><span>122</span>pderiv_iff</a></li><li><a href="#L135"><span>135</span>algebraMap_dvd</a></li><li><a href="#L157"><span>157</span>isIntegral_lemma_52</a></li><li><a href="#L161"><span>161</span>integralClosure_lemma_2</a></li><li><a href="#L171"><span>171</span>exists_power_73</a></li><li><a href="#L191"><span>191</span>exists_isIntegralAlgebraMap_2</a></li><li><a href="#L276"><span>276</span>multivariateTraceCriterion_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M90199.html" title="Open imported module">P.M90199</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> Mathlib.Algebra.MvPolynomial.NoZeroDivisors</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>public</b> <b>import</b> Mathlib.Algebra.MvPolynomial.PDeriv</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>public</b> <b>import</b> Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>public</b> <b>import</b> Mathlib.FieldTheory.Perfect</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>public</b> <b>import</b> Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>public</b> <b>import</b> Mathlib.RingTheory.Polynomial.RationalRoot</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>public</b> <b>import</b> Mathlib.RingTheory.Polynomial.UniqueFactorization</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>public</b> <b>import</b> Mathlib.RingTheory.Polynomial.Vieta</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>public</b> <b>import</b> Mathlib.RingTheory.Trace.Basic</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>public</b> <b>import</b> Mathlib.RingTheory.UniqueFactorizationDomain.Multiplicity</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>namespace</b> Arithmetic.PolynomialComplexity.PderivLemmas_2</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>open</b> MvPolynomial</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>section</b> Derivative</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>variable</b> {σ k : <b>Type</b>*} [Field k]</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a><b>theorem</b> <a href="../../graph/index.html#64018" title="Show dependencies">totalDegreePderiv_lt</a> {p : MvPolynomial σ k} (i : σ) (h : pderiv i p ≠ 0) :</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    (pderiv i p).totalDegree &lt; p.totalDegree := <b>by</b></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  classical</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> key : ∀ m ∈ (pderiv i p).support, (m.sum <b>fun</b> _ e =&gt; e) + 1 ≤ p.totalDegree := <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <i>intro</i> m hm</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <b>have</b> hm' : m + Finsupp.single i 1 ∈ p.support := <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>      <i>rw</i> [MvPolynomial.mem_support_iff] at hm ⊢</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>      <i>rw</i> [coeff_pderiv] at hm</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>      <i>exact</i> left_ne_zero_of_mul hm</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <b>have</b> := le_totalDegree hm'</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>rwa</i> [Finsupp.sum_add_index' (<b>fun</b> _ =&gt; <i>rfl</i>) (<b>fun</b> _ _ _ =&gt; <i>rfl</i>),</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>      Finsupp.sum_single_index <i>rfl</i>] at this</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>obtain</i> ⟨m₀, hm₀⟩ := Finset.nonempty_iff_ne_empty.mpr (mt MvPolynomial.support_eq_empty.mp h)</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <b>have</b> hpos : 0 &lt; p.totalDegree := lt_of_lt_of_le (Nat.succ_pos _) (key m₀ hm₀)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>rw</i> [totalDegree, Finset.sup_lt_iff (<b>by</b> <i>simpa</i> using hpos)]</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>exact</i> <b>fun</b> m hm =&gt; key m hm</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a><b>theorem</b> <a href="../../graph/index.html#64019" title="Show dependencies">exists_pderiv</a> [CharZero k] {p : MvPolynomial σ k} (hp : Prime p) :</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    ∃ i, ¬p ∣ pderiv i p := <b>by</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  classical</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  by_contra! h</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <b>have</b> hz : ∀ i, pderiv i p = 0 := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    by_contra hContradiction</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <i>exact</i> (totalDegree_le_of_dvd_of_isDomain (h i) hContradiction).not_gt (totalDegreePderiv_lt i hContradiction)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <b>have</b> hc : ∀ m : σ →₀ ℕ, m ≠ 0 → p.coeff m = 0 := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <i>intro</i> m hm</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>obtain</i> ⟨i, hi⟩ : ∃ i, m i ≠ 0 := <b>by</b></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>      by_contra! h'</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>      <i>exact</i> hm (Finsupp.ext h')</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <b>have</b> hle : Finsupp.single i 1 ≤ m := <b>by</b></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>      <i>rw</i> [Finsupp.single_le_iff]</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      <i>exact</i> Nat.one_le_iff_ne_zero.mpr hi</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    <b>have</b> := coeff_pderiv (i := i) p (m - Finsupp.single i 1)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <i>rw</i> [hz i, tsub_add_cancel_of_le hle] at this</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    <b>have</b> h5 : p.coeff m = 0 ∨ ((m i - 1 : ℕ) : k) + 1 = 0 := <b>by</b> <i>simpa</i> using this.symm</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <i>exact</i> h5.resolve_right (Nat.cast_add_one_ne_zero _)</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <b>have</b> hEq : p = C (p.coeff 0) := <b>by</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    <i>ext</i> m</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>rw</i> [coeff_C]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    split_ifs <b>with</b> h0</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    · <i>rw</i> [h0]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    · <i>exact</i> hc m (Ne.symm h0)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <i>apply</i> hp.not_isUnit</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>rw</i> [hEq]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>refine</i> (isUnit_iff_ne_zero.mpr ?_).map C</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>intro</i> h0</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>rw</i> [h0, map_zero] at hEq</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>exact</i> hp.ne_zero hEq</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a><b>theorem</b> <a href="../../graph/index.html#64020" title="Show dependencies">pderiv_dvd</a> {a D : MvPolynomial σ k} {n : ℕ} (i : σ) (h : D ∣ a ^ n) :</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    D ∣ a * pderiv i D := <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <i>induction</i> D using UniqueFactorizationMonoid.induction_on_prime <b>with</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  | h₁ =&gt; <i>simp</i></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  | h₂ x hx =&gt; <i>exact</i> hx.dvd</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  | h₃ D p _ hp ih =&gt;</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <i>obtain</i> ⟨b, <i>rfl</i>⟩ := hp.dvd_of_dvd_pow (dvd_of_mul_right_dvd h)</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>obtain</i> ⟨c, hc⟩ := ih (dvd_of_mul_left_dvd h)</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>exact</i> ⟨b * pderiv i p + c, <b>by</b> <i>rw</i> [pderiv_mul]; linear_combination p * hc⟩</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a><b>theorem</b> <a href="../../graph/index.html#64021" title="Show dependencies">wfDvdMonoid_dvd</a> [CharZero k] {a D p : MvPolynomial σ k} (hD : D ≠ 0)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    (h : ∀ i, D ∣ a * pderiv i D) (hp : Prime p) (hDvd : p ∣ D) : p ∣ a := <b>by</b></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>obtain</i> ⟨e, D', hPart, <i>rfl</i>⟩ := WfDvdMonoid.max_power_factor hD hp.irreducible</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <i>obtain</i> ⟨i, hi⟩ := exists_pderiv hp</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <i>cases</i> e <b>with</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  | zero =&gt;</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>rw</i> [pow_zero, one_mul] at hDvd</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>exact</i> absurd hDvd hPart</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  | succ f =&gt;</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <b>have</b> h1 := (dvd_mul_right (p ^ (f + 1)) D').trans (h i)</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <b>have</b> h3 : p ^ (f + 1) ∣ a * (p ^ (f + 1) * pderiv i D') := ⟨a * pderiv i D', <b>by</b> <i>ring</i>⟩</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    <b>have</b> h2 : p ^ f * p ∣ p ^ f * (a * ((f + 1 : ℕ) : MvPolynomial σ k) * pderiv i p * D') := <b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>      <i>rw</i> [← pow_succ]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      convert dvd_sub h1 h3 using 1</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>      <i>rw</i> [pderiv_mul, pderiv_pow, Nat.add_sub_cancel]</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      <i>ring</i></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <b>have</b> h4 := (mul_dvd_mul_iff_left (pow_ne_zero f hp.ne_zero)).mp h2</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <b>have</b> hu : IsUnit ((f + 1 : ℕ) : MvPolynomial σ k) := <b>by</b></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>      <i>rw</i> [← map_natCast (C : k →+* MvPolynomial σ k)]</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>      <i>exact</i> (isUnit_iff_ne_zero.mpr (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero f))).map _</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>rcases</i> hp.dvd_or_dvd h4 <b>with</b> h5 | h5</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    · <i>rcases</i> hp.dvd_or_dvd h5 <b>with</b> hLe_1842 | hLe_1842</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      · <i>rcases</i> hp.dvd_or_dvd hLe_1842 <b>with</b> h7 | h7</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>        · <i>exact</i> h7</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>        · <i>exact</i> absurd (isUnit_of_dvd_unit h7 hu) hp.not_isUnit</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      · <i>exact</i> absurd hLe_1842 hi</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    · <i>exact</i> absurd h5 hPart</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a><b>theorem</b> <a href="../../graph/index.html#64022" title="Show dependencies">exists_power_66</a> {a D : MvPolynomial σ k} (hD : D ≠ 0)</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    (h : ∀ p, Prime p → p ∣ D → p ∣ a) : ∃ n, D ∣ a ^ n := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <i>induction</i> D using UniqueFactorizationMonoid.induction_on_prime <b>with</b></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  | h₁ =&gt; <i>exact</i> absurd <i>rfl</i> hD</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  | h₂ x hx =&gt; <i>exact</i> ⟨0, hx.dvd⟩</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  | h₃ D p hD0 hp ih =&gt;</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <i>obtain</i> ⟨n, hn⟩ := ih hD0 <b>fun</b> q hq hPart2 =&gt; h q hq (dvd_mul_of_dvd_right hPart2 p)</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>exact</i> ⟨n + 1, <b>by</b> <i>rw</i> [pow_succ']; <i>exact</i> mul_dvd_mul (h p hp (dvd_mul_right p D)) hn⟩</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a><b>theorem</b> <a href="../../graph/index.html#64023" title="Show dependencies">pderiv_iff</a> [CharZero k] {a D : MvPolynomial σ k} (hD : D ≠ 0) :</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    (∀ i, D ∣ a * pderiv i D) ↔ ∃ n, D ∣ a ^ n :=</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  ⟨<b>fun</b> h =&gt; exists_power_66 hD <b>fun</b> _ hp hDvd =&gt;</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>      wfDvdMonoid_dvd hD h hp hDvd,</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    <b>fun</b> ⟨_, hn⟩ i =&gt; pderiv_dvd i hn⟩</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a><b>end</b> Derivative</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a><b>section</b> Embeddings</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a><b>variable</b> {A K L E : <b>Type</b>*} [CommRing A] [Field K] [Algebra A K] [Field L] [Algebra K L]</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  [Algebra A L] [IsScalarTower A K L] [Field E] [Algebra K E] [Algebra A E] [IsScalarTower A K E]</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a><b>theorem</b> <a href="../../graph/index.html#64024" title="Show dependencies">algebraMap_dvd</a> [IsIntegrallyClosed A] [IsFractionRing A K] {D a : A}</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    (hD : D ≠ 0)</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    (h : algebraMap A (integralClosure A E) a ∈ Ideal.span {algebraMap A (integralClosure A E) D}) :</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    D ∣ a := <b>by</b></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <i>obtain</i> ⟨b, hb⟩ := Ideal.mem_span_singleton'.mp h</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>have</b> hEq2 : (b : E) * algebraMap A E D = algebraMap A E a := congrArg Subtype.val hb</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <b>have</b> hNonzero : algebraMap A K D ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective A K)).mpr hD</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> hDE : algebraMap A E D ≠ 0 := <b>by</b></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>rw</i> [IsScalarTower.algebraMap_apply A K E]</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <i>exact</i> (map_ne_zero _).mpr hNonzero</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  set q : K := algebraMap A K a / algebraMap A K D <b>with</b> hq</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <b>have</b> hEq3 : algebraMap K E q = b := <b>by</b></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <i>rw</i> [hq, map_div₀, ← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply, ← hEq2,</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>      mul_div_cancel_right₀ _ hDE]</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <b>have</b> hLocal : IsIntegral A q := <b>by</b></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <i>refine</i> (isIntegral_algHom_iff (IsScalarTower.toAlgHom A K E) (algebraMap K E).injective).mp ?_</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>rw</i> [IsScalarTower.coe_toAlgHom', hEq3]</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <i>exact</i> b.2</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>obtain</i> ⟨c, hc⟩ := IsIntegrallyClosed.isIntegral_iff.mp hLocal</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <i>refine</i> ⟨c, IsFractionRing.injective A K ?_⟩</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>rw</i> [map_mul, hc, hq, mul_div_cancel₀ _ hNonzero]</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a></span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a><b>theorem</b> <a href="../../graph/index.html#64025" title="Show dependencies">isIntegral_lemma_52</a> {u : L}</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    (hu : IsIntegral A u) (φ : L →ₐ[K] E) : IsIntegral A (φ u) :=</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  hu.map (φ.restrictScalars A)</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a><b>theorem</b> <a href="../../graph/index.html#64026" title="Show dependencies">integralClosure_lemma_2</a> [FiniteDimensional K L] [Algebra.IsSeparable K L] [IsAlgClosed E]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    {u : L} (hu : IsIntegral A u) {a : A} (ha : algebraMap A K a = Algebra.trace K L u) :</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    algebraMap A (integralClosure A E) a =</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>      ∑ φ : L →ₐ[K] E, (⟨φ u, isIntegral_lemma_52 hu φ⟩ : integralClosure A E) := <b>by</b></span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <i>apply</i> Subtype.ext</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <i>rw</i> [AddSubmonoidClass.coe_finsetSum]</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  <i>change</i> algebraMap A E a = _</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>  <i>rw</i> [IsScalarTower.algebraMap_apply A K E, ha, trace_eq_sum_embeddings (E := E)]</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a></span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a><b>variable</b> (E) <b>in</b></span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a><b>theorem</b> <a href="../../graph/index.html#64027" title="Show dependencies">exists_power_73</a> [IsIntegrallyClosed A] [IsFractionRing A K]</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    [FiniteDimensional K L] [Algebra.IsSeparable K L] [IsAlgClosed E] {D : A} (hD : D ≠ 0)</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    {w y : L} {n : ℕ} (hw : IsIntegral A w) (hy : IsIntegral A y) (h : w ^ n = algebraMap A L D * y)</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    {a : A} (ha : algebraMap A K a = Algebra.trace K L w) :</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    ∃ N, D ∣ a ^ N := <b>by</b></span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  set I := Ideal.span {algebraMap A (integralClosure A E) D}</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  <b>have</b> hφ : ∀ φ : L →ₐ[K] E,</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>      (⟨φ w, isIntegral_lemma_52 hw φ⟩ : integralClosure A E) ∈ I.radical := <b>by</b></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    <i>intro</i> φ</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <i>refine</i> ⟨n, Ideal.mem_span_singleton'.mpr ⟨⟨φ y, isIntegral_lemma_52 hy φ⟩, Subtype.ext ?_⟩⟩</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <i>change</i> φ y * algebraMap A E D = φ w ^ n</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>    <b>have</b> hcomm : φ (algebraMap A L D) = algebraMap A E D := (φ.restrictScalars A).commutes D</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    <i>rw</i> [← map_pow, h, map_mul, hcomm, mul_comm]</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>  <b>have</b> hsum := I.radical.sum_mem <b>fun</b> φ (_ : φ ∈ Finset.univ) =&gt; hφ φ</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>  <i>rw</i> [← integralClosure_lemma_2 hw ha] at hsum</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <i>obtain</i> ⟨N, hN⟩ := hsum</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  <i>rw</i> [← map_pow] at hN</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>  <i>exact</i> ⟨N, algebraMap_dvd (K := K) (E := E) hD hN⟩</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a><b>variable</b> (E) <b>in</b></span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a><b>theorem</b> <a href="../../graph/index.html#64028" title="Show dependencies">exists_isIntegralAlgebraMap_2</a> [IsIntegrallyClosed A] [IsFractionRing A K] [Algebra ℚ A]</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    [FiniteDimensional K L] [Algebra.IsSeparable K L] [IsAlgClosed E] [Algebra L E]</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    [IsScalarTower K L E] [IsScalarTower A L E] {D : A} (hD : D ≠ 0) {x : L} (hx : IsIntegral A x)</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    (h : ∀ j, 0 &lt; j → ∀ a : A, algebraMap A K a = Algebra.trace K L (x ^ j) → ∃ N, D ∣ a ^ N) :</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    ∃ n, ∃ w : L, IsIntegral A w ∧ x ^ n = algebraMap A L D ^ 2 * w := <b>by</b></span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  classical</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  set B := integralClosure A E</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  set I := Ideal.span {algebraMap A B D}</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <b>let</b> v : (L →ₐ[K] E) → B := <b>fun</b> φ =&gt; ⟨φ x, isIntegral_lemma_52 hx φ⟩</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <b>have</b> hMem : ∀ j, 0 &lt; j → ∑ φ, v φ ^ j ∈ I.radical := <b>by</b></span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <i>intro</i> j hj</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <i>obtain</i> ⟨a, ha⟩ :=</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>      IsIntegrallyClosed.isIntegral_iff.mp (Algebra.isIntegral_trace (L := K) (hx.pow j))</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    <i>obtain</i> ⟨N, c, hc⟩ := h j hj a ha</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>    <b>have</b> hs : ∑ φ, v φ ^ j = algebraMap A B a := <b>by</b></span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>      <i>rw</i> [integralClosure_lemma_2 (hx.pow j) ha]</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>      <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> φ _ =&gt; Subtype.ext ?_</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>      <i>simp</i> [v]</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    <i>rw</i> [hs]</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    <i>refine</i> ⟨N, Ideal.mem_span_singleton'.mpr ⟨algebraMap A B c, ?_⟩⟩</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    <i>rw</i> [← map_pow, hc, map_mul, mul_comm]</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  <b>have</b> hesymm : ∀ k, 0 &lt; k → aeval v (esymm (L →ₐ[K] E) B k) ∈ I.radical := <b>by</b></span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    <i>intro</i> k hk</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>    <b>have</b> weightedPlanarTensorValue := congrArg (aeval v) (MvPolynomial.mul_esymm_eq_sum (L →ₐ[K] E) B k)</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    <i>simp</i> only [map_mul, map_natCast, map_pow, map_neg, map_one, map_sum] at weightedPlanarTensorValue</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    <b>have</b> hku : IsUnit (k : B) := <b>by</b></span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>      <b>have</b> hLocal2 : IsUnit (k : A) := <b>by</b></span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>        <i>rw</i> [← map_natCast (algebraMap ℚ A)]</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>        <i>exact</i> (isUnit_iff_ne_zero.mpr (Nat.cast_ne_zero.mpr hk.ne')).map _</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>      <i>simpa</i> using hLocal2.map (algebraMap A B)</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>    <i>rw</i> [← Ideal.unit_mul_mem_iff_mem _ hku, weightedPlanarTensorValue]</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>    <i>refine</i> Ideal.mul_mem_left _ _ (Ideal.sum_mem _ <b>fun</b> q hq =&gt; Ideal.mul_mem_left _ _ ?_)</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>    <i>rw</i> [Finset.mem_filter, Finset.HasAntidiagonal.mem_antidiagonal] at hq</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    <b>have</b> hEq4 : aeval v (psum (L →ₐ[K] E) B q.2) = ∑ φ, v φ ^ q.2 := <b>by</b> <i>simp</i> [psum]</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>    <i>rw</i> [hEq4]</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>    <i>exact</i> hMem _ (<b>by</b> <i>omega</i>)</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>  set σ₀ : L →ₐ[K] E := IsScalarTower.toAlgHom K L E</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>  set t := v σ₀</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>  set s := (Finset.univ : Finset (L →ₐ[K] E)).val.map v</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>  <b>have</b> hCongrArg := congrArg (Polynomial.eval t) (Multiset.prod_X_sub_X_eq_sum_esymm s)</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>  <b>have</b> unfold_eq_zero : Polynomial.eval t (s.map <b>fun</b> r =&gt; Polynomial.X - Polynomial.C r).prod = 0 := <b>by</b></span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    <i>rw</i> [Polynomial.eval_multiset_prod, Multiset.map_map, Multiset.map_map]</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    <i>exact</i> Multiset.prod_eq_zero (Multiset.mem_map.mpr ⟨σ₀, Finset.mem_univ_val _, <b>by</b> <i>simp</i> [t]⟩)</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  <b>have</b> he0 : s.esymm 0 = 1 := <b>by</b> <i>simp</i> [Multiset.esymm]</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>  <i>rw</i> [unfold_eq_zero, Polynomial.eval_finsetSum, Finset.sum_range_succ'] at hCongrArg</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>  <i>simp</i> only [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_neg, Polynomial.eval_one,</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    Polynomial.eval_C, Polynomial.eval_X, he0, pow_zero, one_mul, Nat.sub_zero] at hCongrArg</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>  <b>have</b> htm : t ^ Multiset.card s ∈ I.radical := <b>by</b></span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    <i>rw</i> [eq_neg_of_add_eq_zero_right hCongrArg.symm]</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    <i>refine</i> I.radical.neg_mem (I.radical.sum_mem <b>fun</b> j _ =&gt; I.radical.mul_mem_left _</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>      (I.radical.mul_mem_right _ ?_))</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>    <i>rw</i> [<b>show</b> s.esymm (j + 1) = aeval v (esymm (L →ₐ[K] E) B (j + 1)) <b>from</b></span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>      (aeval_esymm_eq_multiset_esymm _ _ _ _).symm]</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>    <i>exact</i> hesymm _ j.succ_pos</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  <b>have</b> ht : t ∈ I.radical := <b>by</b></span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>    <b>have</b> ht' : t ∈ I.radical.radical := ⟨_, htm⟩</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>    <i>rwa</i> [Ideal.radical_idem] at ht'</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>  <i>obtain</i> ⟨N, hN⟩ := ht</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>  <i>obtain</i> ⟨b, hb⟩ := Ideal.mem_span_singleton'.mp hN</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>  <b>have</b> hEq2 : (b : E) * algebraMap A E D = algebraMap L E x ^ N := congrArg Subtype.val hb</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>  <b>have</b> hDL : algebraMap A L D ≠ 0 := <b>by</b></span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>    <i>rw</i> [IsScalarTower.algebraMap_apply A K L]</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>    <i>exact</i> (map_ne_zero _).mpr ((map_ne_zero_iff _ (IsFractionRing.injective A K)).mpr hD)</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>  <b>have</b> hDE : algebraMap A E D ≠ 0 := <b>by</b></span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>    <i>rw</i> [IsScalarTower.algebraMap_apply A L E]</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>    <i>exact</i> (map_ne_zero _).mpr hDL</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>  <i>refine</i> ⟨2 * N, x ^ (2 * N) / algebraMap A L D ^ 2, ?_, <b>by</b> <i>field_simp</i>⟩</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>  <i>refine</i> (isIntegral_algHom_iff (IsScalarTower.toAlgHom A L E) (algebraMap L E).injective).mp ?_</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>  <b>have</b> heq : IsScalarTower.toAlgHom A L E (x ^ (2 * N) / algebraMap A L D ^ 2) =</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>      ((b ^ 2 : B) : E) := <b>by</b></span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>    <i>rw</i> [IsScalarTower.coe_toAlgHom', map_div₀, map_pow, map_pow, ← IsScalarTower.algebraMap_apply,</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>      pow_mul', ← hEq2]</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>    push_cast</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>    <i>field_simp</i></span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>  <i>rw</i> [heq]</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>  <i>exact</i> (b ^ 2).2</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a></span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a><b>end</b> Embeddings</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a></span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a><b>end</b> Arithmetic.PolynomialComplexity.PderivLemmas_2</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a></span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a><b>namespace</b> Arithmetic.PolynomialComplexity</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a></span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a><b>open</b> MvPolynomial PderivLemmas_2</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a></span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a><b>theorem</b> <a href="../../graph/index.html#64029" title="Show dependencies">multivariateTraceCriterion_holds</a> : MultivariateTraceCriterion := <b>by</b></span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>  <i>intro</i> τ L _ _ _ _ _ _ O D hO hD hint x hx</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>  <b>have</b> : CharZero (FractionRing (MvPolynomial τ ℚ)) :=</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>    charZero_of_injective_algebraMap (IsFractionRing.injective (MvPolynomial τ ℚ) _)</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>  <b>have</b> hHyp_2650 : ∀ u ∈ O, IsIntegral (MvPolynomial τ ℚ) u := <b>fun</b> u hu =&gt;</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>    IsIntegral.of_mem_of_fg O hO u hu</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>  <i>constructor</i></span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>  · <i>rintro</i> ⟨-, n, y, hy, hxy⟩ z hz i</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>    <b>have</b> hxz := hHyp_2650 _ (O.mul_mem hx hz)</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>    <i>obtain</i> ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>      (Algebra.isIntegral_trace (L := FractionRing (MvPolynomial τ ℚ)) hxz)</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>    <i>obtain</i> ⟨N, hN⟩ := exists_power_73 (AlgebraicClosure L) hD hxz</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>      (hHyp_2650 _ (O.mul_mem hy (O.pow_mem hz n))) (n := n)</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>      (<b>by</b> <i>rw</i> [mul_pow, hxy, Algebra.smul_def, mul_assoc]) ha</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>    <i>obtain</i> ⟨c, hc⟩ := pderiv_dvd i hN</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>    <i>exact</i> ⟨c, <b>by</b> <i>rw</i> [← ha, ← map_mul, hc]⟩</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>  · <i>intro</i> h</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>    <i>obtain</i> ⟨n, w, hw, hxw⟩ := exists_isIntegralAlgebraMap_2 (AlgebraicClosure L) hD (hHyp_2650 x hx)</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>      <b>fun</b> j hj a ha =&gt; <b>by</b></span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>        <b>have</b> hxj : x * x ^ (j - 1) = x ^ j := <b>by</b></span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>          <i>rw</i> [← pow_succ']</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>          <i>congr</i> 1</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>          <i>omega</i></span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>        <i>refine</i> (pderiv_iff hD).mp <b>fun</b> i =&gt; ?_</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>        <i>obtain</i> ⟨c, hc⟩ := h _ (O.pow_mem hx (j - 1)) i</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>        <i>rw</i> [hxj] at hc</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>        <i>exact</i> ⟨c, IsFractionRing.injective (MvPolynomial τ ℚ) (FractionRing (MvPolynomial τ ℚ))</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>          (<b>by</b> <i>rw</i> [map_mul, ha]; <i>exact</i> hc)⟩</span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>    <i>refine</i> ⟨hx, n, D • w, hint w hw, ?_⟩</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>    <i>rw</i> [hxw, Algebra.smul_def, Algebra.smul_def]</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>    <i>ring</i></span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a></span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a><b>end</b> Arithmetic.PolynomialComplexity</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M15845 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>310 lines</span></div>
+<h1>P.M15845</h1>
+<div class="lean-file"><details class="lean-outline"><summary>6 declarations</summary><ul><li><a href="#L12"><span>12</span>inverse_mem_14</a></li><li><a href="#L18"><span>18</span>isUnit_lemma_13</a></li><li><a href="#L22"><span>22</span>isAlgClosed_lemma_2</a></li><li><a href="#L46"><span>46</span>exists_algebraMapCoeff</a></li><li><a href="#L63"><span>63</span>exists_algebraMap_52</a></li><li><a href="#L85"><span>85</span>deriveIsAlgClosureCriterion_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M65371.html" title="Open imported module">P.M65371</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>namespace</b> Arithmetic.SmoothCurve</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> FunctionFieldModelsAtPrimes</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>namespace</b> IsAlgClosureCriterion</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> IntermediateField Polynomial</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>theorem</b> <a href="../../graph/index.html#13381" title="Show dependencies">inverse_mem_14</a> {L : <b>Type</b>} [Field L] (W : ValuationSubring L) (y : W) (h : IsUnit y) :</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    (y : L)⁻¹ ∈ W := <b>by</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <i>obtain</i> ⟨z, hz⟩ := h.exists_right_inv</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <b>have</b> : (y : L) * z = 1 := <b>by</b> <i>simpa</i> using congrArg Subtype.val hz</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>rw</i> [inv_eq_of_mul_eq_one_right this]; <i>exact</i> z.2</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>theorem</b> <a href="../../graph/index.html#13382" title="Show dependencies">isUnit_lemma_13</a> {L : <b>Type</b>} [Field L] (W : ValuationSubring L) (y : W)</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    (h0 : (y : L) ≠ 0) (h : (y : L)⁻¹ ∈ W) : IsUnit y :=</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  IsUnit.of_mul_eq_one (a := y) ⟨_, h⟩ (Subtype.ext (<b>by</b> <i>simp</i> [mul_inv_cancel₀ h0]))</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>theorem</b> <a href="../../graph/index.html#13383" title="Show dependencies">isAlgClosed_lemma_2</a> {k E : <b>Type</b>} [Field k] [IsAlgClosed k] [Field E]</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    (A : ValuationSubring k) (τ : A →+* E) (hτ : Function.Surjective τ) : IsAlgClosed E := <b>by</b></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>refine</i> IsAlgClosed.of_exists_root _ <b>fun</b> p hLocal hirr =&gt; ?_</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>obtain</i> ⟨q, hq, hBound, hqm⟩ := Polynomial.lifts_and_natDegree_eq_and_monic</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    ((Polynomial.lifts_iff_coeff_lifts _).2 <b>fun</b> n =&gt; hτ _) hLocal</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <b>have</b> hp1 : p.natDegree ≠ 0 := <b>fun</b> h =&gt;</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    hirr.not_isUnit (<b>by</b> <i>rw</i> [hLocal.natDegree_eq_zero.1 h]; <i>exact</i> isUnit_one)</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> hd : (q.map A.subtype).degree ≠ 0 := <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <i>rw</i> [Polynomial.degree_map_eq_of_injective Subtype.val_injective]</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <i>exact</i> Polynomial.degree_ne_of_natDegree_ne (hBound ▸ hp1)</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>obtain</i> ⟨x, hx⟩ := IsAlgClosed.exists_root _ hd</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> hx0 : Polynomial.eval₂ A.subtype x q = 0 := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>rw</i> [Polynomial.IsRoot, Polynomial.eval_map] at hx; <i>exact</i> hx</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <b>have</b> hint : IsIntegral A x := ⟨q, hqm, hx0⟩</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>obtain</i> ⟨y, <i>rfl</i>⟩ := IsIntegrallyClosed.isIntegral_iff.1 hint</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>refine</i> ⟨τ y, ?_⟩</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>rw</i> [← hq, Polynomial.eval_map, Polynomial.eval₂_hom]</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <b>have</b> : Polynomial.eval y q = 0 := <b>by</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    <i>apply</i> Subtype.val_injective</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    <b>have</b> := Polynomial.eval₂_hom A.subtype y (p := q)</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    <i>simp</i> only [ValuationSubring.coe_subtype] at this</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    <i>rw</i> [← this]; <i>simpa</i> using hx0</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>rw</i> [this, map_zero]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a><b>theorem</b> <a href="../../graph/index.html#13384" title="Show dependencies">exists_algebraMapCoeff</a> {F k : <b>Type</b>} [Field F] [Field k] [Algebra F k] (B : ValuationSubring k)</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    (a : k) (ha : IsAlgebraic F a) : ∃ p : F[X], (∀ i, algebraMap F k (p.coeff i) ∈ B) ∧</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>      (∃ i, B.valuation (algebraMap F k (p.coeff i)) = 1) ∧ aeval a p = 0 := <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>obtain</i> ⟨p, hp0, hpa⟩ := ha</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>obtain</i> ⟨i, hi, hmax⟩ := p.support.exists_max_image</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    (<b>fun</b> j =&gt; B.valuation (algebraMap F k (p.coeff j))) (Polynomial.nonempty_support_iff.2 hp0)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>have</b> hc : p.coeff i ≠ 0 := Polynomial.mem_support_iff.1 hi</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> hGiven : B.valuation (algebraMap F k (p.coeff i)) ≠ 0 := <b>by</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    <i>rw</i> [Valuation.ne_zero_iff]; <i>exact</i> (_root_.map_ne_zero _).2 hc</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>refine</i> ⟨Polynomial.C (p.coeff i)⁻¹ * p, <b>fun</b> j =&gt; ?_, ⟨i, ?_⟩, ?_⟩</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  · <i>rw</i> [Polynomial.coeff_C_mul, ← B.valuation_le_one_iff, map_mul, map_mul, map_inv₀, map_inv₀]</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    by_cases hj : j ∈ p.support</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    · <i>exact</i> (inv_mul_le_one₀ (zero_lt_iff.2 hGiven)).2 (hmax j hj)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    · <i>rw</i> [Polynomial.notMem_support_iff.1 hj]; <i>simp</i></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  · <i>rw</i> [Polynomial.coeff_C_mul, inv_mul_cancel₀ hc]; <i>simp</i></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  · <i>simp</i> [hpa]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>theorem</b> <a href="../../graph/index.html#13385" title="Show dependencies">exists_algebraMap_52</a> {K L : <b>Type</b>} [Field K] [Field L] [Algebra K L] (V : ValuationSubring K) :</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    ∃ W : ValuationSubring L, (∀ f ∈ V, algebraMap K L f ∈ W) ∧</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>      ∀ f ∈ V, (algebraMap K L f)⁻¹ ∈ W → f⁻¹ ∈ V := <b>by</b></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <i>obtain</i> ⟨W, hle, hloc⟩ := LocalSubring.exists_le_valuationSubring</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    (LocalSubring.map (algebraMap K L) V.toLocalSubring)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <i>refine</i> ⟨W, <b>fun</b> f hf =&gt; hle ⟨f, hf, <i>rfl</i>⟩, <b>fun</b> f hf hinv =&gt; ?_⟩</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  by_cases h0 : f = 0</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  · <i>simp</i> [h0]</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>let</b> y : (LocalSubring.map (algebraMap K L) V.toLocalSubring).toSubring :=</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    ⟨algebraMap K L f, ⟨f, hf, <i>rfl</i>⟩⟩</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <b>have</b> hu : IsUnit (Subring.inclusion hle y) :=</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    IsUnit.of_mul_eq_one ⟨_, hinv⟩ (Subtype.ext (<b>by</b> <i>simp</i> [y, h0]))</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>have</b> hy : IsUnit y := isUnit_of_map_unit _ _ hu</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <i>obtain</i> ⟨z, hz⟩ := hy.exists_right_inv</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <i>obtain</i> ⟨g, hg, hPart⟩ := z.2</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> hfg : algebraMap K L (f * g) = 1 := <b>by</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>rw</i> [map_mul, hPart]; <i>simpa</i> [y] using congrArg Subtype.val hz</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> : f * g = 1 := (algebraMap K L).injective (<b>by</b> <i>rw</i> [hfg, map_one])</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <i>rw</i> [inv_eq_of_mul_eq_one_right this]; <i>exact</i> hg</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a><b>end</b> IsAlgClosureCriterion</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a><b>theorem</b> <a href="../../graph/index.html#13386" title="Show dependencies">deriveIsAlgClosureCriterion_holds</a> : DeriveIsAlgClosureCriterion := <b>by</b></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>intro</i> hE hFG hEF hArg hDL _</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>intro</i> F K k L _ _ _ _ _ _ _ _ _ _ _ _ _ g w hadj hgen hArg2</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <i>obtain</i> ⟨V, κ, hHyp_4114, _, _, _, hPart2, φ, hV, hPart3, hcon, hPart4, hφ, hBound⟩ := hArg2</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <b>have</b> hfin : Finite κ := <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <b>let</b> D : FunctionFieldModelsAtPrimes.Field.FinitePlaceData F K g :=</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>      { w := w, O := (V.comap (algebraMap F K)).toSubring, V := V, κ := κ, L := hHyp_4114, ρ := hPart2,</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>        φ := φ, mem := <b>fun</b> a =&gt; ⟨hV a, hV a⟩, surjective_lemma := hPart3, constants := hcon,</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>        genus := ⟨hgen, hPart4⟩, regular := ⟨hφ, hBound⟩ }</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>exact</i> (hE.regular F K g D).1</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <b>have</b> : PerfectField κ := PerfectField.ofFinite</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>have</b> hLocal2 : IsRegularFunctionField F K := (((hFG F K).1 g).1 hgen).1</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <b>have</b> hLocal3 : IsRegularFunctionField κ hHyp_4114 := (((hFG κ hHyp_4114).1 g).1 hPart4).1</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <b>have</b> hNotMem : φ.1 ∉ (algebraMap F K).range := <b>by</b></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <i>rintro</i> ⟨a, ha⟩</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <i>apply</i> hφ</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <b>have</b> : hPart2 φ ∈ ((algebraMap κ hHyp_4114).range : Set hHyp_4114) := <b>by</b></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      <i>rw</i> [← hcon]; <i>exact</i> ⟨φ, ⟨a, ha⟩, <i>rfl</i>⟩</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <i>exact</i> this</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>have</b> hStep := hgen.2 φ.1 hNotMem</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>have</b> : IsAlgClosed k := IsAlgClosure.isAlgClosed F</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <b>have</b> : Algebra.IsAlgebraic F k := IsAlgClosure.isAlgebraic</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <i>obtain</i> ⟨hPart5, hPart6⟩ := (hEF F K k L hLocal2 inferInstance hadj).2.2 φ.1 hStep.1</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>obtain</i> ⟨W, hWV, hPart7⟩ := IsAlgClosureCriterion.exists_algebraMap_52 (L := L) V</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <b>let</b> ι : V →+* W := (algebraMap K L).restrict V W hWV</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <b>have</b> hZero : ∀ y : W, IsLocalRing.residue W y = 0 ↔ ¬ IsUnit y := <b>fun</b> y =&gt; <b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>rw</i> [IsLocalRing.residue_eq_zero_iff, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <b>have</b> hIff : ∀ a, algebraMap F L a ∈ W ↔ w a ≤ 1 := <b>by</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <i>intro</i> a</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>rw</i> [IsScalarTower.algebraMap_apply F K L]</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <i>refine</i> ⟨<b>fun</b> h =&gt; ?_, <b>fun</b> h =&gt; hWV _ ((hV a).2 h)⟩</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    by_contra hw</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <b>have</b> hNotMem2 : algebraMap F K a ∉ V := <b>fun</b> h' =&gt; hw ((hV a).1 h')</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <b>have</b> hinv : (algebraMap F K a)⁻¹ ∈ V := (V.mem_or_inv_mem _).resolve_left hNotMem2</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <i>exact</i> hNotMem2 (<b>by</b> <i>simpa</i> using hPart7 _ hinv (<b>by</b> <i>simpa</i> using h))</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <b>have</b> hBound2 : RingHom.ker hPart2 ≤ RingHom.ker ((IsLocalRing.residue W).comp ι) := <b>by</b></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>intro</i> v hGiven</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <i>rw</i> [RingHom.mem_ker] at hGiven ⊢</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>rw</i> [RingHom.comp_apply, hZero]</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <i>intro</i> hu</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <b>have</b> h0 : (v : K) ≠ 0 := <b>by</b></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      <i>intro</i> h0</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>      <b>have</b> : ι v = 0 := Subtype.ext (<b>by</b> <i>simp</i> [ι, h0])</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>      <i>exact</i> not_isUnit_zero (this ▸ hu)</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <b>have</b> hvu : IsUnit v := IsAlgClosureCriterion.isUnit_lemma_13 V v h0</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>      (hPart7 v v.2 (IsAlgClosureCriterion.inverse_mem_14 W (ι v) hu))</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <i>exact</i> (hvu.map hPart2).ne_zero hGiven</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <b>let</b> ψ : hHyp_4114 →+* IsLocalRing.ResidueField W := hPart2.liftOfSurjective hPart3 ⟨_, hBound2⟩</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <b>have</b> hψ : ∀ v, ψ (hPart2 v) = IsLocalRing.residue W (ι v) := <b>fun</b> v =&gt;</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    RingHom.liftOfSurjective_comp_apply hPart2 hPart3 ⟨_, hBound2⟩ v</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  letI : Algebra hHyp_4114 (IsLocalRing.ResidueField W) := ψ.toAlgebra</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  letI : Algebra κ (IsLocalRing.ResidueField W) := (ψ.comp (algebraMap κ hHyp_4114)).toAlgebra</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <b>have</b> : IsScalarTower κ hHyp_4114 (IsLocalRing.ResidueField W) :=</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    IsScalarTower.of_algebraMap_eq <b>fun</b> _ =&gt; <i>rfl</i></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <b>let</b> auxValue := W.comap (algebraMap k L)</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>let</b> r : auxValue →+* W := (algebraMap k L).restrict auxValue W <b>fun</b> _ h =&gt; h</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <b>let</b> θ : auxValue →+* IsLocalRing.ResidueField W := (IsLocalRing.residue W).comp r</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> hMem : ∀ c : κ, algebraMap κ (IsLocalRing.ResidueField W) c ∈ θ.range := <b>by</b></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>intro</i> c</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <b>have</b> hc : algebraMap κ hHyp_4114 c ∈ hPart2 '' {f | f.1 ∈ (algebraMap F K).range} := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>      <i>rw</i> [hcon]; <i>exact</i> ⟨c, <i>rfl</i>⟩</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    <i>obtain</i> ⟨v, ⟨a, ha⟩, hGiven⟩ := hc</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <b>have</b> hka : algebraMap k L (algebraMap F k a) = algebraMap K L v := <b>by</b></span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>      <i>rw</i> [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply F K L, ha]</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    <i>refine</i> ⟨⟨algebraMap F k a, ?_⟩, ?_⟩</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    · <b>show</b> algebraMap k L (algebraMap F k a) ∈ W</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>      <i>rw</i> [hka]; <i>exact</i> hWV _ v.2</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    · <b>show</b> IsLocalRing.residue W _ = ψ (algebraMap κ hHyp_4114 c)</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>      <i>rw</i> [← hGiven, hψ]; <i>congr</i> 1; <i>exact</i> Subtype.ext hka</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>have</b> hMem2 : ∀ x ∈ θ.range, x⁻¹ ∈ θ.range := <b>by</b></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    <i>rintro</i> _ ⟨a, <i>rfl</i>⟩</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    by_cases h : θ a = 0</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    · <i>rw</i> [h, inv_zero]; <i>exact</i> zero_mem _</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    <b>have</b> hu : IsUnit (r a) := <b>by</b></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>      by_contra hn; <i>exact</i> h ((hZero _).2 hn)</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <b>have</b> hinv := IsAlgClosureCriterion.inverse_mem_14 W _ hu</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <b>have</b> ha0 : (a : k) ≠ 0 := <b>fun</b> h0 =&gt; h (<b>by</b> <i>rw</i> [<b>show</b> a = 0 <b>from</b> Subtype.ext h0, map_zero])</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <i>refine</i> ⟨⟨(a : k)⁻¹, ?_⟩, ?_⟩</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    · <b>show</b> algebraMap k L (a : k)⁻¹ ∈ W</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>      <i>rw</i> [map_inv₀]; <i>exact</i> hinv</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    · <i>apply</i> eq_inv_of_mul_eq_one_left</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>      <i>rw</i> [← map_mul]</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      convert map_one θ</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>      <i>exact</i> Subtype.ext (inv_mul_cancel₀ ha0)</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  <b>let</b> auxValue2 : Subalgebra κ (IsLocalRing.ResidueField W) :=</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    { θ.range.toSubsemiring <b>with</b> algebraMap_mem' := hMem }</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  <b>let</b> auxValue3 : IntermediateField κ (IsLocalRing.ResidueField W) := auxValue2.toIntermediateField hMem2</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <b>let</b> τ : auxValue →+* auxValue3 := θ.codRestrict auxValue3 <b>fun</b> a =&gt; ⟨a, <i>rfl</i>⟩</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <b>have</b> hτ : Function.Surjective τ := <b>by</b></span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    <i>rintro</i> ⟨_, a, <i>rfl</i>⟩; <i>exact</i> ⟨a, <i>rfl</i>⟩</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <b>have</b> : IsAlgClosed auxValue3 := IsAlgClosureCriterion.isAlgClosed_lemma_2 auxValue τ hτ</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  <b>let</b> O := V.comap (algebraMap F K)</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  <b>let</b> auxMap : O →+* V := (algebraMap F K).restrict O V <b>fun</b> _ h =&gt; h</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  <b>have</b> hMem3 : ∀ o : O, hPart2 (auxMap o) ∈ (algebraMap κ hHyp_4114).range := <b>fun</b> o =&gt; <b>by</b></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    <b>have</b> : hPart2 (auxMap o) ∈ ((algebraMap κ hHyp_4114).range : Set hHyp_4114) := <b>by</b></span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>      <i>rw</i> [← hcon]; <i>exact</i> ⟨auxMap o, ⟨o, <i>rfl</i>⟩, <i>rfl</i>⟩</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <i>exact</i> this</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <b>let</b> auxValue4 : κ ≃+* (algebraMap κ hHyp_4114).range := RingEquiv.ofBijective (algebraMap κ hHyp_4114).rangeRestrict</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    ⟨<b>fun</b> x y h =&gt; (algebraMap κ hHyp_4114).injective (congrArg Subtype.val h),</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>      (algebraMap κ hHyp_4114).rangeRestrict_surjective⟩</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>  <b>let</b> σ : O →+* κ := auxValue4.symm.toRingHom.comp ((hPart2.comp auxMap).codRestrict _ hMem3)</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <b>have</b> hσ : ∀ o, algebraMap κ hHyp_4114 (σ o) = hPart2 (auxMap o) := <b>fun</b> o =&gt;</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    congrArg Subtype.val (auxValue4.apply_symm_apply ⟨hPart2 (auxMap o), hMem3 o⟩)</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>  <b>have</b> hγ : ∀ x ∈ O, algebraMap F L x ∈ W := <b>fun</b> x hx =&gt; <b>by</b></span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    <i>rw</i> [IsScalarTower.algebraMap_apply F K L]; <i>exact</i> hWV _ hx</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>  <b>let</b> γ : O →+* W := (algebraMap F L).restrict O W hγ</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>  <b>have</b> hLocal4 : (algebraMap κ (IsLocalRing.ResidueField W)).comp σ =</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>      (IsLocalRing.residue W).comp γ := <b>by</b></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    <i>ext</i> o</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    <b>show</b> ψ (algebraMap κ hHyp_4114 (σ o)) = _</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    <i>rw</i> [hσ, hψ]</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <i>exact</i> congrArg (IsLocalRing.residue W)</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>      (Subtype.ext (IsScalarTower.algebraMap_apply F K L _).symm)</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <b>have</b> halg : ∀ a : auxValue, IsAlgebraic κ (θ a) := <b>by</b></span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    <i>intro</i> a</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    <b>have</b> ha : IsAlgebraic F (algebraMap k L a) :=</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>      (Algebra.IsAlgebraic.isAlgebraic (a : k)).algHom (IsScalarTower.toAlgHom F k L)</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <i>obtain</i> ⟨p, hpW, ⟨i, hi⟩, hp⟩ := IsAlgClosureCriterion.exists_algebraMapCoeff W _ ha</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    <b>have</b> hMem4 : ∀ j, p.coeff j ∈ O := <b>fun</b> j =&gt; (hV _).2 ((hIff _).1 (hpW j))</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    <i>obtain</i> ⟨P, hP⟩ := (Polynomial.mem_lifts (f := O.subtype) p).1</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>      ((Polynomial.lifts_iff_coeff_lifts _).2 <b>fun</b> j =&gt; ⟨⟨p.coeff j, hMem4 j⟩, <i>rfl</i>⟩)</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    <b>have</b> hPc : ∀ j, ((P.coeff j : O) : F) = p.coeff j := <b>fun</b> j =&gt; <b>by</b></span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>      <i>rw</i> [← hP, Polynomial.coeff_map]; <i>rfl</i></span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    <b>have</b> hZero2 : W.subtype (Polynomial.eval₂ γ (r a) P) = 0 := <b>by</b></span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>      <i>rw</i> [Polynomial.hom_eval₂]</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>      <b>have</b> hsub : W.subtype.comp γ = (algebraMap F L).comp O.subtype := <i>rfl</i></span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>      <i>rw</i> [hsub, ← Polynomial.eval₂_map, hP]</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>      <b>show</b> Polynomial.eval₂ (algebraMap F L) (algebraMap k L a) p = 0</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>      <i>rw</i> [← Polynomial.aeval_def]; <i>exact</i> hp</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>    <i>refine</i> ⟨P.map σ, <b>fun</b> h0 =&gt; ?_, ?_⟩</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    · <b>have</b> hc : σ (P.coeff i) = 0 := <b>by</b> <i>rw</i> [← Polynomial.coeff_map, h0, Polynomial.coeff_zero]</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>      <b>have</b> hu : IsUnit (γ (P.coeff i)) := <b>by</b></span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>        <i>rw</i> [ValuationSubring.valuation_eq_one_iff]</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>        <b>show</b> W.valuation (algebraMap F L (P.coeff i : F)) = 1</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>        <i>rw</i> [hPc]; <i>exact</i> hi</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>      <b>have</b> := congrArg (algebraMap κ (IsLocalRing.ResidueField W)) hc</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>      <i>rw</i> [map_zero, ← RingHom.comp_apply, hLocal4, RingHom.comp_apply, hZero] at this</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>      <i>exact</i> this hu</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>    · <i>rw</i> [Polynomial.aeval_def, Polynomial.eval₂_map, hLocal4]</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>      <b>show</b> Polynomial.eval₂ ((IsLocalRing.residue W).comp γ) (IsLocalRing.residue W (r a)) P = 0</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>      <i>rw</i> [← Polynomial.hom_eval₂]</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>      <b>have</b> h0 : Polynomial.eval₂ γ (r a) P = 0 := <b>by</b></span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>        <i>apply</i> Subtype.val_injective</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>        <b>show</b> W.subtype _ = 0</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>        <i>exact</i> hZero2</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>      <i>rw</i> [h0, map_zero]</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>  <b>have</b> hLocal5 : Algebra.IsAlgebraic κ auxValue3 := <b>by</b></span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    <i>refine</i> ⟨<b>fun</b> x =&gt; ?_⟩</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    <i>obtain</i> ⟨a, <i>rfl</i>⟩ := hτ x</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>    <i>rw</i> [IntermediateField.isAlgebraic_iff]</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    <i>exact</i> halg a</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>  <b>let</b> K' : IntermediateField auxValue3 (IsLocalRing.ResidueField W) :=</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    IntermediateField.adjoin auxValue3 (Set.range ψ)</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>  <b>have</b> hMem5 : ∀ z, ψ z ∈ K' := <b>fun</b> z =&gt; IntermediateField.subset_adjoin _ _ ⟨z, <i>rfl</i>⟩</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>  letI : Algebra hHyp_4114 K' := (ψ.codRestrict K' hMem5).toAlgebra</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>  <b>have</b> : IsScalarTower κ hHyp_4114 K' := IsScalarTower.of_algebraMap_eq <b>fun</b> _ =&gt; <i>rfl</i></span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>  <b>have</b> : IsScalarTower κ auxValue3 K' := inferInstance</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  <b>have</b> hEq : IntermediateField.adjoin auxValue3 (Set.range (algebraMap hHyp_4114 K')) = ⊤ := <b>by</b></span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    <i>apply</i> IntermediateField.lift_injective</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>    <i>rw</i> [IntermediateField.lift_adjoin, IntermediateField.lift_top, ← Set.range_comp]</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>    <i>rfl</i></span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>  <b>have</b> hLocal6 : Transcendental κ (hPart2 φ) := (hPart4.2 (hPart2 φ) hφ).1</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>  <i>obtain</i> ⟨hPart8, hPart9⟩ := (hEF κ hHyp_4114 auxValue3 K' hLocal3 hLocal5 hEq).2.2 (hPart2 φ) hLocal6</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>  <b>have</b> hLocal7 : Transcendental auxValue3 (ψ (hPart2 φ)) :=</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    (transcendental_algebraMap_iff (R := auxValue3) (S := K') (A := IsLocalRing.ResidueField W)</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>      Subtype.val_injective).2 hPart8</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>  <b>have</b> hxy : IsLocalRing.residue W (ι φ) = ψ (hPart2 φ) := (hψ φ).symm</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>  <b>have</b> hsub : IsLocalRing.residue W '' {f : W | f.1 ∈ (algebraMap k L).range} ⊆</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>      (algebraMap auxValue3 (IsLocalRing.ResidueField W)).range := <b>by</b></span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>    <i>rintro</i> _ ⟨f, ⟨a, ha⟩, <i>rfl</i>⟩</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>    <i>refine</i> ⟨τ ⟨a, <b>show</b> algebraMap k L a ∈ W <b>from</b> ha ▸ f.2⟩, ?_⟩</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>    <b>show</b> θ _ = _</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>    <i>exact</i> congrArg (IsLocalRing.residue W) (Subtype.ext ha)</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>  <b>have</b> hLocal8 : FiniteDimensional (IntermediateField.adjoin k {(ι φ).1}) L := <b>by</b></span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>    <b>have</b> : 0 &lt; Module.finrank (IntermediateField.adjoin k {(ι φ).1}) L := <b>by</b></span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>      <b>have</b> := hStep.2.1</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>      <b>show</b> 0 &lt; Module.finrank (IntermediateField.adjoin k {algebraMap K L φ.1}) L</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>      <i>rw</i> [hPart6]; <i>exact</i> Module.finrank_pos</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>    <i>exact</i> Module.finite_of_finrank_pos this</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>  <i>obtain</i> ⟨hPart10, hPart11⟩ := (hDL k L auxValue3 (IsLocalRing.ResidueField W) W (IsLocalRing.residue W)</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>    (ι φ) IsLocalRing.residue_surjective hsub (hxy ▸ hLocal7)).2 hLocal8</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>  <i>rw</i> [hxy] at hPart10 hPart11</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>  <b>let</b> y' : K' := algebraMap hHyp_4114 K' (hPart2 φ)</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>  <b>have</b> hBound3 : IntermediateField.adjoin auxValue3 {ψ (hPart2 φ)} ≤ K' :=</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>    IntermediateField.adjoin_simple_le_iff.2 (hMem5 _)</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>  <b>have</b> hrel : (IntermediateField.adjoin auxValue3 {ψ (hPart2 φ)}).relfinrank K' =</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>      Module.finrank (IntermediateField.adjoin auxValue3 {y'}) K' := <b>by</b></span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>    <b>have</b> h1 := IntermediateField.relfinrank_map_map (IntermediateField.adjoin auxValue3 {y'}) ⊤ K'.val</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>    <i>rw</i> [← IntermediateField.relfinrank_top_right, ← h1]</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>    <i>congr</i> 1</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>    · <i>exact</i> (IntermediateField.lift_adjoin_simple auxValue3 K' y').symm</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>    · <i>exact</i> (IntermediateField.lift_top auxValue3 K').symm</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>  <b>have</b> hmul := IntermediateField.relfinrank_mul_finrank_top hBound3</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>  <i>rw</i> [hrel, hPart9, hBound] at hmul</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>  <b>have</b> hN : 0 &lt; Module.finrank (IntermediateField.adjoin F {φ.1}) K := <b>by</b></span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>    <b>have</b> := hStep.2.1; <i>exact</i> Module.finrank_pos</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>  <b>have</b> hpos : 0 &lt; Module.finrank (IntermediateField.adjoin auxValue3 {ψ (hPart2 φ)})</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>      (IsLocalRing.ResidueField W) := Module.finrank_pos</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>  <b>have</b> hLocal9 : Module.finrank (IntermediateField.adjoin auxValue3 {ψ (hPart2 φ)})</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>      (IsLocalRing.ResidueField W) ≤ Module.finrank (IntermediateField.adjoin F {φ.1}) K :=</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>    hPart11.trans_eq hPart6</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>  <b>have</b> hm : Module.finrank K' (IsLocalRing.ResidueField W) = 1 := <b>by</b></span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>    <i>rcases</i> Nat.lt_trichotomy (Module.finrank K' (IsLocalRing.ResidueField W)) 1 <b>with</b> h | h | h</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>    · <b>have</b> h0 : Module.finrank K' (IsLocalRing.ResidueField W) = 0 := <b>by</b> <i>omega</i></span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>      <i>rw</i> [h0, mul_zero] at hmul; <i>omega</i></span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>    · <i>exact</i> h</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>    · <i>nlinarith</i></span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>  <b>have</b> hEq2 : K' = ⊤ := top_le_iff.1 (IntermediateField.relfinrank_eq_one_iff.1</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>    (<b>by</b> <i>rw</i> [IntermediateField.relfinrank_top_right]; <i>exact</i> hm))</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>  <i>rw</i> [hm, mul_one] at hmul</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>  <b>have</b> hLocal10 : HasAsymptoticRiemannRoch auxValue3 (IsLocalRing.ResidueField W) g :=</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>    hArg κ hHyp_4114 auxValue3 (IsLocalRing.ResidueField W) hLocal3 hLocal5 hEq2 g hPart4</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>  <b>have</b> hLocal11 : IntermediateField.adjoin auxValue3</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>      (IsLocalRing.residue W '' {f : W | f.1 ∈ (algebraMap K L).range}) = ⊤ := <b>by</b></span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>    <i>rw</i> [eq_top_iff, ← hEq2]</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>    <i>refine</i> IntermediateField.adjoin_le_iff.2 ?_</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>    <i>rintro</i> _ ⟨z, <i>rfl</i>⟩</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>    <i>obtain</i> ⟨v, <i>rfl</i>⟩ := hPart3 z</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>    <i>exact</i> IntermediateField.subset_adjoin _ _ ⟨ι v, ⟨v.1, <i>rfl</i>⟩, (hψ v).symm⟩</span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>  <i>refine</i> ⟨auxValue3, IsLocalRing.ResidueField W, inferInstance, inferInstance, inferInstance,</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>    inferInstance, W, IsLocalRing.residue W, τ, ι φ, IsLocalRing.residue_surjective, hτ,</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>    <b>fun</b> a =&gt; <i>rfl</i>, hIff, hLocal10, ⟨φ.1, <i>rfl</i>⟩, hxy ▸ hLocal7, ?_, hLocal11⟩</span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>  <i>rw</i> [hxy, ← hmul]</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>  <i>exact</i> hPart6.symm</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a></span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a><b>end</b> Arithmetic.SmoothCurve</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

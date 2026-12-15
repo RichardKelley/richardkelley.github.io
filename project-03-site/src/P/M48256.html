@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M48256 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>91 lines</span></div>
+<h1>P.M48256</h1>
+<div class="lean-file"><details class="lean-outline"><summary>7 declarations</summary><ul><li><a href="#L9"><span>9</span>probability_le_24</a></li><li><a href="#L14"><span>14</span>universalSampleSpaceImplication_holds</a></li><li><a href="#L24"><span>24</span>universalSampleSpaceImplication_2_holds</a></li><li><a href="#L31"><span>31</span>zModIdentity_2_holds</a></li><li><a href="#L41"><span>41</span>universalSampleSpaceCondition_holds</a></li><li><a href="#L62"><span>62</span>universalSampleSpaceIdentity_3_holds</a></li><li><a href="#L84"><span>84</span>universalSampleSpaceImplication_3_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M94441.html" title="Open imported module">P.M94441</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>open</b> MeasureTheory</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>open</b> <b>scoped</b> BigOperators</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.E.ProductMeasureLemmas</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> EntropyGeometry EntropyGeometry.AsymptoticFiltrations</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>theorem</b> <a href="../../graph/index.html#41191" title="Show dependencies">probability_le_24</a> (A B : UniversalSampleSpace → <b>Prop</b>) : probability_2 (<b>fun</b> ω =&gt; A ω ∨ B ω) ≤ probability_2 A + probability_2 B := <b>by</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>  <b>show</b> productMeasure.real {ω | A ω ∨ B ω} ≤ productMeasure.real {ω | A ω} + productMeasure.real {ω | B ω}</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>  <i>exact</i> (measureReal_mono (<b>fun</b> ω h =&gt; h : {ω | A ω ∨ B ω} ⊆ {ω | A ω} ∪ {ω | B ω})).trans</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    (measureReal_union_le _ _)</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>theorem</b> <a href="../../graph/index.html#41192" title="Show dependencies">universalSampleSpaceImplication_holds</a> : UniversalSampleSpaceImplication := <b>by</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <i>intro</i> σ _ _ q _ Z Z' E p π h integerInterpolation</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>refine</i> ⟨h.1, ?_⟩</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>refine</i> (ProductMeasureLemmas_2.probability_le_2 (B := <b>fun</b> ω =&gt; (∃ α, E α ω ≠ (Z α ω : ZMod q)) ∨ ∃ α, Z α ω ≠ Z' α ω)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <b>fun</b> ω hω =&gt; ?_).trans ((probability_le_24 _ _).trans (add_le_add h.2 integerInterpolation))</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>obtain</i> ⟨α, hα⟩ := hω</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  by_cases hz : Z α ω = Z' α ω</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  · <i>exact</i> Or.inl ⟨α, <b>by</b> <i>rw</i> [hz]; <i>exact</i> hα⟩</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  · <i>exact</i> Or.inr ⟨α, hz⟩</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>theorem</b> <a href="../../graph/index.html#41193" title="Show dependencies">universalSampleSpaceImplication_2_holds</a> : UniversalSampleSpaceImplication_2 := <b>by</b></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>intro</i> σ _ _ q _ Z E p h hl g</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> hA : Loc <b>fun</b> ω =&gt; ∃ α, E α ω ≠ (Z α ω : ZMod q) :=</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    (h.1.1.pairMatrix (PrimePowerFiltrations.Loc.loc_lemma_2 hl)).comp</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>      (<b>fun</b> x : (σ → ZMod q) × (σ → ℤ) =&gt; ∃ α, x.1 α ≠ (x.2 α : ZMod q))</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>exact</i> ⟨h.1.renameVariable g, (PrimePowerFiltrations.probability_eq g hA).le.trans h.2⟩</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>theorem</b> <a href="../../graph/index.html#41194" title="Show dependencies">zModIdentity_2_holds</a> : ZModIdentity_2 := <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>intro</i> σ τ _ _ _ _ q _ Z E p Y Φ h hs integerInterpolation</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>refine</i> ⟨h.1.comp (PrimePowerFiltrations.hasEqualFibers_holds_2 Φ hs), ?_⟩</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>refine</i> (ProductMeasureLemmas_2.probability_le_2 <b>fun</b> ω hω =&gt; ?_).trans h.2</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  by_contra hcon</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>have</b> e : (<b>fun</b> α =&gt; E α ω) = <b>fun</b> α =&gt; (Z α ω : ZMod q) :=</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <i>funext</i> <b>fun</b> α =&gt; by_contra <b>fun</b> hContradiction =&gt; hcon ⟨α, hContradiction⟩</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>obtain</i> ⟨β, hβ⟩ := hω</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>exact</i> hβ (congrFun ((congrArg Φ e).trans (integerInterpolation ω)) β)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a><b>theorem</b> <a href="../../graph/index.html#41195" title="Show dependencies">universalSampleSpaceCondition_holds</a> : UniversalSampleSpaceCondition := <b>by</b></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <i>intro</i> σ _ _ q _ Z E p α γ β χ h hContradiction hu</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>have</b> integerInterpolation : ∀ ω, ProductMeasureLemmas_2.addMonoidHomUpdateValue α γ (β : ZMod q) (χ : ZMod q) (<b>fun</b> δ =&gt; (Z δ ω : ZMod q)) =</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>      <b>fun</b> δ =&gt; (updateValue_2 Z α γ β χ δ ω : ZMod q) := <b>by</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    <i>intro</i> ω</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <i>funext</i> δ</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    by_cases hδ : δ = α</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    · subst hδ</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      <i>simp</i> [ProductMeasureLemmas_2.addMonoidHomUpdateValue, updateValue_2]</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    · <i>simp</i> [ProductMeasureLemmas_2.addMonoidHomUpdateValue, updateValue_2, Function.update_apply, hδ]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <b>have</b> H := zModIdentity_2_holds q Z E p (updateValue_2 Z α γ β χ) _ h (ProductMeasureLemmas_2.surjective_lemma_2 hContradiction hu _) integerInterpolation</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>have</b> hE : (Function.update E α <b>fun</b> ω =&gt; (β : ZMod q) * E α ω + (χ : ZMod q) * E γ ω) =</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>      <b>fun</b> δ ω =&gt; ProductMeasureLemmas_2.addMonoidHomUpdateValue α γ (β : ZMod q) (χ : ZMod q) (<b>fun</b> δ' =&gt; E δ' ω) δ := <b>by</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    <i>funext</i> δ ω</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    by_cases hδ : δ = α</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    · subst hδ</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      <i>simp</i> [ProductMeasureLemmas_2.addMonoidHomUpdateValue]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    · <i>simp</i> [ProductMeasureLemmas_2.addMonoidHomUpdateValue, Function.update_apply, hδ]</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>rw</i> [hE]</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>exact</i> H</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a><b>theorem</b> <a href="../../graph/index.html#41196" title="Show dependencies">universalSampleSpaceIdentity_3_holds</a> : UniversalSampleSpaceIdentity_3 := <b>by</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>intro</i> σ _ _ q _ Z E' p α γ β χ hContradiction hu h</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>obtain</i> ⟨b', hb'⟩ := hu.exists_right_inv</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> hLocal : IsUnit b' := isUnit_iff_exists_inv.2 ⟨(β : ZMod q), <b>by</b> <i>rw</i> [mul_comm]; <i>exact</i> hb'⟩</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <b>have</b> integerInterpolation : ∀ ω, ProductMeasureLemmas_2.addMonoidHomUpdateValue α γ b' (-(b' * (χ : ZMod q))) (<b>fun</b> δ =&gt; (updateValue_2 Z α γ β χ δ ω : ZMod q)) =</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      <b>fun</b> δ =&gt; (Z δ ω : ZMod q) := <b>by</b></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <i>intro</i> ω</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <i>funext</i> δ</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    by_cases hδ : δ = α</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    · subst hδ</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      <i>simp</i> [ProductMeasureLemmas_2.addMonoidHomUpdateValue, updateValue_2, Function.update_apply, hContradiction.symm]</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      linear_combination (Z δ ω : ZMod q) * hb'</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    · <i>simp</i> [ProductMeasureLemmas_2.addMonoidHomUpdateValue, updateValue_2, Function.update_apply, hδ]</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>refine</i> ⟨<b>fun</b> δ ω =&gt; ProductMeasureLemmas_2.addMonoidHomUpdateValue α γ b' (-(b' * (χ : ZMod q))) (<b>fun</b> δ' =&gt; E' δ' ω) δ,</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    zModIdentity_2_holds q (updateValue_2 Z α γ β χ) E' p Z _ h (ProductMeasureLemmas_2.surjective_lemma_2 hContradiction hLocal _) integerInterpolation, ?_⟩</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <i>funext</i> δ ω</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  by_cases hδ : δ = α</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  · subst hδ</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>simp</i> [ProductMeasureLemmas_2.addMonoidHomUpdateValue, Function.update_apply, hContradiction.symm]</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    linear_combination ((χ : ZMod q) * E' γ ω - E' δ ω) * hb'</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  · <i>simp</i> [ProductMeasureLemmas_2.addMonoidHomUpdateValue, Function.update_apply, hδ]</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a><b>theorem</b> <a href="../../graph/index.html#41197" title="Show dependencies">universalSampleSpaceImplication_3_holds</a> : UniversalSampleSpaceImplication_3 := <b>by</b></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <i>intro</i> σ τ _ _ _ _ q _ Z E p h e</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <b>let</b> Φ : (σ → ZMod q) →+ (τ → ZMod q) := AddMonoidHom.mk' (<b>fun</b> x =&gt; x ∘ e) <b>fun</b> _ _ =&gt; <i>rfl</i></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <b>have</b> hs : Function.Surjective Φ := <b>fun</b> y =&gt;</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    ⟨Function.extend e y 0, <i>funext</i> <b>fun</b> t =&gt; e.injective.extend_apply y 0 t⟩</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <i>exact</i> zModIdentity_2_holds q Z E p (Z ∘ e) Φ h hs <b>fun</b> ω =&gt; <i>rfl</i></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a><b>end</b> Arithmetic.E.ProductMeasureLemmas</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

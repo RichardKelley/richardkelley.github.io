@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M85716 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>95 lines</span></div>
+<h1>P.M85716</h1>
+<div class="lean-file"><details class="lean-outline"><summary>3 declarations</summary><ul><li><a href="#L10"><span>10</span>divNonneg_nonneg</a></li><li><a href="#L13"><span>13</span>encard_le_7</a></li><li><a href="#L28"><span>28</span>numberFieldHeightFactsIdentity_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M03162.html" title="Open imported module">P.M03162</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Corollaries.Integral</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> NumberField Height Module Polynomial Arithmetic.V AbcStatement Corollaries.Curves</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#74257" title="Show dependencies">divNonneg_nonneg</a> {F : <b>Type</b>} [Field F] [NumberField F] (x : F) : 0 ≤ ht x :=</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>  div_nonneg (zero_le_logHeight₁ x) (Nat.cast_nonneg _)</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>lemma</b> <a href="../../graph/index.html#74258" title="Show dependencies">encard_le_7</a> {F : <b>Type</b>} [Field F] (S : Set (F × F)) (f : F → F) (X : Set F) {v : F}</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    (hGiven : v ≠ 0) (hS : ∀ p ∈ S, p.2 ^ 2 = f p.1 ∧ v * p.1 ∈ X) : S.encard ≤ X.encard + X.encard := <b>by</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <b>let</b> s : F → F := <b>fun</b> x =&gt; Classical.epsilon <b>fun</b> y =&gt; y ^ 2 = f x</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <b>have</b> hsub : S ⊆ (<b>fun</b> x =&gt; (v⁻¹ * x, s (v⁻¹ * x))) '' X ∪ (<b>fun</b> x =&gt; (v⁻¹ * x, -s (v⁻¹ * x))) '' X := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>rintro</i> ⟨x, y⟩ hp</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <i>obtain</i> ⟨hy, hx⟩ : y ^ 2 = f x ∧ v * x ∈ X := hS _ hp</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    <b>have</b> hs : s x ^ 2 = f x := Classical.epsilon_spec (p := <b>fun</b> y =&gt; y ^ 2 = f x) ⟨y, hy⟩</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    <b>have</b> hvx : v⁻¹ * (v * x) = x := inv_mul_cancel_left₀ hGiven x</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    <i>rcases</i> sq_eq_sq_iff_eq_or_eq_neg.1 (hy.trans hs.symm) <b>with</b> h | h</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    · <i>exact</i> Or.inl ⟨v * x, hx, <b>by</b> dsimp only; <i>rw</i> [hvx, h]⟩</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    · <i>exact</i> Or.inr ⟨v * x, hx, <b>by</b> dsimp only; <i>rw</i> [hvx, h]⟩</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>calc</i> S.encard ≤ _ := Set.encard_le_encard hsub</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    _ ≤ _ := Set.encard_union_le _ _</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    _ ≤ X.encard + X.encard := add_le_add (Set.encard_image_le _ _) (Set.encard_image_le _ _)</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a><b>theorem</b> <a href="../../graph/index.html#74259" title="Show dependencies">numberFieldHeightFactsIdentity_holds</a> : NumberFieldHeightFactsIdentity := <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>intro</i> hArg facts d sum F _ _ c hd hc</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>obtain</i> ⟨N₁, hN₁⟩ := finrankEncard_eq hArg sum 1 one_pos</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>obtain</i> ⟨C, C', hPart⟩ := hN₁ d (Set.mem_singleton d)</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>obtain</i> ⟨N₂, hN₂⟩ := sum 1 one_pos</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>obtain</i> ⟨C₂, hsum⟩ := hN₂ d (Set.mem_singleton d)</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>obtain</i> ⟨hPart2, hPart3, hh⟩ := hArg</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>obtain</i> ⟨L, hL⟩ : ∃ L : ℝ, L = Real.log |(discr F : ℝ)| := ⟨_, <i>rfl</i>⟩</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>obtain</i> ⟨B₀, hB₀⟩ : ∃ B₀ : ℝ, B₀ = ht c + max 0 (C * (1 + L)) + C' := ⟨_, <i>rfl</i>⟩</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>obtain</i> ⟨B₁, hB₁⟩ : ∃ B₁ : ℝ, B₁ = B₀ + ht c + max 0 (C₂ * (1 + L)) + N₂ := ⟨_, <i>rfl</i>⟩</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>obtain</i> ⟨B, hB⟩ := facts.2.1 d (hPart2 * (1 + B₀ + B₁))</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>refine</i> ⟨max N₁ (N₂ + (B + B)), <b>fun</b> a b hΔ =&gt; ?_⟩</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  by_cases hCase : (powerValue_11 a b c).encard ≤ N₁</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  · <i>exact</i> hCase.trans (<b>by</b> exact_mod_cast le_max_left _ _)</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <i>obtain</i> ⟨u, hu, hab⟩ := hPart F a b c hd hc hΔ (not_le.1 hCase)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>rw</i> [← hL, one_mul] at hab</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>have</b> hab' : ht (u ^ 4 * a) + ht (u ^ 6 * b) ≤ B₀ := <b>by</b> <i>rw</i> [hB₀]; <i>exact</i> hab</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <b>have</b> hEq : 4 * (u ^ 4 * a) ^ 3 + 27 * (u ^ 6 * b) ^ 2 = u ^ 12 * (4 * a ^ 3 + 27 * b ^ 2) := <b>by</b> <i>ring</i></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <b>have</b> hNonzero : 4 * (u ^ 4 * a) ^ 3 + 27 * (u ^ 6 * b) ^ 2 ≠ 0 := <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <i>rw</i> [hEq]; <i>exact</i> mul_ne_zero (pow_ne_zero _ hu) hΔ</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>have</b> hMem : ∀ p ∈ powerValue_11 a b c, (u ^ 3 * p.2) ^ 2 = (u ^ 2 * p.1) ^ 3 + u ^ 4 * a * (u ^ 2 * p.1) +</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      u ^ 6 * b ∧ logHeightFinrankValue_2 (u ^ 4 * a) (u ^ 6 * b) (u ^ 2 * p.1) = logHeightFinrankValue_2 a b p.1 := <b>by</b></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    <i>intro</i> p hp</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <b>have</b> hEq2 : (u ^ 3 * p.2) ^ 2 = (u ^ 2 * p.1) ^ 3 + u ^ 4 * a * (u ^ 2 * p.1) + u ^ 6 * b := <b>by</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>      linear_combination u ^ 6 * hp.1</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>exact</i> ⟨hEq2, (hh F a b p.1 p.2 hp.1 hΔ).2.2.1 u hu⟩</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>have</b> hsplit : powerValue_11 a b c ⊆ {p ∈ powerValue_11 a b c | B₁ &lt; logHeightFinrankValue_2 a b p.1} ∪</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>      {p ∈ powerValue_11 a b c | logHeightFinrankValue_2 a b p.1 ≤ B₁} := <b>fun</b> p hp =&gt;</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    (lt_or_ge B₁ (logHeightFinrankValue_2 a b p.1)).elim (<b>fun</b> h =&gt; Or.inl ⟨hp, h⟩) <b>fun</b> h =&gt; Or.inr ⟨hp, h⟩</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> hhi : {p ∈ powerValue_11 a b c | B₁ &lt; logHeightFinrankValue_2 a b p.1}.encard ≤ N₂ := <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    by_contra hlt</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <b>have</b> hinj : Set.InjOn (<b>fun</b> p : F × F =&gt; (u ^ 2 * p.1, u ^ 3 * p.2))</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>        {p ∈ powerValue_11 a b c | B₁ &lt; logHeightFinrankValue_2 a b p.1} := <b>by</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      <i>rintro</i> ⟨x₁, y₁⟩ - ⟨x₂, y₂⟩ - h</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      <i>simp</i> only [Prod.mk.injEq] at h</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      <i>rw</i> [mul_left_cancel₀ (pow_ne_zero 2 hu) h.1, mul_left_cancel₀ (pow_ne_zero 3 hu) h.2]</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>obtain</i> ⟨p, hpT, hp⟩ := hsum F (u ^ 4 * a) (u ^ 6 * b) c</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>      ((<b>fun</b> p : F × F =&gt; (u ^ 2 * p.1, u ^ 3 * p.2)) '' {p ∈ powerValue_11 a b c | B₁ &lt; logHeightFinrankValue_2 a b p.1})</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      hd hc hNonzero (<b>by</b></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>        <i>rintro</i> _ ⟨q, hq, <i>rfl</i>⟩</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>        <i>refine</i> ⟨(hMem q hq.1).1, <b>fun</b> w hLe_1842 hc' ha hb hw =&gt; hq.1.2 w u hLe_1842 hc' ha hb ?_⟩</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>        <i>rwa</i> [← hEq])</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>      (<b>by</b> <i>rw</i> [hinj.encard_image]; <i>exact</i> not_le.1 hlt)</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <i>obtain</i> ⟨q, hq, <i>rfl</i>⟩ := hpT</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    <i>rw</i> [← hL, one_mul] at hp</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    dsimp only at hp</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    <i>rw</i> [(hMem q hq.1).2] at hp</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    <b>have</b> := hq.2</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>linarith</i></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> hlo : {p ∈ powerValue_11 a b c | logHeightFinrankValue_2 a b p.1 ≤ B₁}.encard ≤ B + B := <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>refine</i> (encard_le_7 _ (<b>fun</b> x =&gt; x ^ 3 + a * x + b) {x : F | ht x ≤ hPart2 * (1 + B₀ + B₁)}</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>      (pow_ne_zero 2 hu) <b>fun</b> p hp =&gt; ⟨hp.1.1, ?_⟩).trans (add_le_add (hB F hd.le) (hB F hd.le))</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>obtain</i> ⟨hEq2, hw⟩ := hMem p hp.1</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <b>have</b> h2 := ((hh F _ _ _ _ hEq2 hNonzero).2.1)</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>rw</i> [hw] at h2</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <b>have</b> h3 : hPart2 * (1 + ht (u ^ 4 * a) + ht (u ^ 6 * b) + logHeightFinrankValue_2 a b p.1) ≤ hPart2 * (1 + B₀ + B₁) :=</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>      mul_le_mul_of_nonneg_left (<b>by</b> <i>linarith</i> [hp.2]) hPart3</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <b>have</b> := divNonneg_nonneg (u ^ 3 * p.2)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <b>show</b> ht (u ^ 2 * p.1) ≤ hPart2 * (1 + B₀ + B₁)</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>linarith</i></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <i>calc</i> (powerValue_11 a b c).encard</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      ≤ {p ∈ powerValue_11 a b c | B₁ &lt; logHeightFinrankValue_2 a b p.1}.encard +</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>        {p ∈ powerValue_11 a b c | logHeightFinrankValue_2 a b p.1 ≤ B₁}.encard :=</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>        (Set.encard_le_encard hsplit).trans (Set.encard_union_le _ _)</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    _ ≤ N₂ + (B + B) := add_le_add hhi hlo</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    _ ≤ (max N₁ (N₂ + (B + B)) : ℕ) := <b>by</b> exact_mod_cast le_max_right _ _</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a><b>end</b> Corollaries.Integral</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M10161 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>372 lines</span></div>
+<h1>P.M10161</h1>
+<div class="lean-file"><details class="lean-outline"><summary>7 declarations</summary><ul><li><a href="#L10"><span>10</span>valuation_iff_21</a></li><li><a href="#L17"><span>17</span>valuationComap_iff</a></li><li><a href="#L23"><span>23</span>exists_valuationSubringComap</a></li><li><a href="#L44"><span>44</span>exists_valuation_11</a></li><li><a href="#L186"><span>186</span>exists_algebraMap_25</a></li><li><a href="#L290"><span>290</span>comap_lemma_3</a></li><li><a href="#L305"><span>305</span>comapAlgebraMapIdentity_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M50325.html" title="Open imported module">P.M50325</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> Arithmetic.AbelianHeights</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8714" title="Show dependencies">valuation_iff_21</a> {K : <b>Type</b>} [Field K]</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    (V : ValuationSubring K) (x : K) : V.valuation x &lt; 1 ↔ x = 0 ∨ x⁻¹ ∉ V := <b>by</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  <i>rcases</i> eq_or_ne x 0 <b>with</b> <i>rfl</i> | hx</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  · <i>simp</i></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  · <i>rw</i> [← V.valuation_le_one_iff, not_le, Valuation.one_lt_val_iff _ (inv_ne_zero hx), inv_inv]</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    <i>simp</i> [hx]</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8715" title="Show dependencies">valuationComap_iff</a> {K M : <b>Type</b>} [Field K] [Field M]</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    (V : ValuationSubring M) (f : K →+* M) (x : K) :</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    (V.comap f).valuation x &lt; 1 ↔ V.valuation (f x) &lt; 1 := <b>by</b></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>rw</i> [valuation_iff_21, valuation_iff_21,</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    ValuationSubring.mem_comap, map_inv₀, map_eq_zero]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8716" title="Show dependencies">exists_valuationSubringComap</a> {K M : <b>Type</b>} [Field K] [Field M] (f : K →+* M)</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    (W : ValuationSubring K) : ∃ U : ValuationSubring M, U.comap f = W := <b>by</b></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>obtain</i> ⟨U, h, hloc⟩ := (LocalSubring.map f W.toLocalSubring).exists_le_valuationSubring</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>refine</i> ⟨U, le_antisymm (<b>fun</b> x hx =&gt; ?_) (<b>fun</b> x hx =&gt; h ⟨x, hx, <i>rfl</i>⟩)⟩</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>rw</i> [ValuationSubring.mem_comap] at hx</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  by_contra hxW</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> hx0 : x ≠ 0 := <b>by</b> <i>rintro</i> <i>rfl</i>; <i>exact</i> hxW W.zero_mem</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <b>have</b> hinv : x⁻¹ ∈ W := (W.mem_or_inv_mem x).resolve_left hxW</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <b>let</b> a : (LocalSubring.map f W.toLocalSubring).toSubring := ⟨f x⁻¹, x⁻¹, hinv, <i>rfl</i>⟩</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <b>have</b> hunit : IsUnit (Subring.inclusion h a) := <b>by</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    <i>refine</i> isUnit_iff_exists_inv.mpr ⟨⟨f x, hx⟩, ?_⟩</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>ext</i></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <i>simp</i> [a, map_inv₀, hx0]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>obtain</i> ⟨b, hb⟩ := (hloc.map_nonunit a hunit).exists_right_inv</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>obtain</i> ⟨w, hw, hwb⟩ := b.2</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <b>have</b> hab : f x⁻¹ * f w = 1 := <b>by</b></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    <b>have</b> := congrArg Subtype.val hb</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    <i>simpa</i> [a, hwb] using this</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>rw</i> [← map_mul, map_eq_one_iff f f.injective, inv_mul_eq_one₀ hx0] at hab</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <i>exact</i> hxW (hab ▸ hw)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8717" title="Show dependencies">exists_valuation_11</a> (F N : <b>Type</b>) [Field F] [Field N] [Algebra F N]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    [FiniteDimensional F N] [IsGalois F N] (U₁ U₂ : ValuationSubring N)</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    (hU : U₁.comap (algebraMap F N) = U₂.comap (algebraMap F N))</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    (p : Polynomial F) (y : N) (hp : p.Monic) (hMem : ∀ i, p.coeff i ∈ U₁.comap (algebraMap F N))</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    (hpy : Polynomial.aeval y p = 0) (h₁ : U₁.valuation y &lt; 1) (h₂ : U₂.valuation (1 + y) &lt; 1) :</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    ∃ z : N, (∀ τ : N ≃ₐ[F] N, U₁.valuation (τ z) ≤ 1) ∧ U₁.valuation (z - 1) &lt; 1 ∧</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      (∀ τ : N ≃ₐ[F] N, τ z ≠ z → U₁.valuation (τ z) &lt; 1) ∧ U₂.valuation z &lt; 1 := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  classical</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  set A := U₁.comap (algebraMap F N) <b>with</b> hDef</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>let</b> _ : Algebra A N := ((algebraMap F N).comp A.subtype).toAlgebra</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>have</b> : Fintype (N ≃ₐ[F] N) := Fintype.ofFinite _</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> hconj : ∀ (σ : N ≃ₐ[F] N) (x : N), IsIntegral A x → IsIntegral A (σ x) := <b>by</b></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>intro</i> σ x hx</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    <b>let</b> σA : N →ₐ[A] N :=</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>      { (σ : N →+* N) <b>with</b> commutes' := <b>fun</b> a =&gt; σ.commutes (a : F) }</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <i>exact</i> hx.map σA</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> hEq : ∀ U : ValuationSubring N, U.comap (algebraMap F N) = A → ∀ x : N,</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      IsIntegral A x → x ∈ U := <b>by</b></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>intro</i> U hArg x hx</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    <b>let</b> ψ : A →+* U := ((algebraMap F N).comp A.subtype).codRestrict U (<b>fun</b> a =&gt; <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>      <b>have</b> h : (a : F) ∈ U.comap (algebraMap F N) := <b>by</b> <i>rw</i> [hArg]; <i>exact</i> a.2</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>      <i>exact</i> h)</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <i>obtain</i> ⟨q, hq, hPart⟩ := hx</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <b>have</b> hint : IsIntegral U x := ⟨q.map ψ, hq.map ψ, <b>by</b> <i>rw</i> [Polynomial.eval₂_map]; <i>exact</i> hPart⟩</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <i>obtain</i> ⟨u, hu⟩ := IsIntegrallyClosed.isIntegral_iff.mp hint</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <i>exact</i> hu ▸ u.2</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>have</b> hy : IsIntegral A y := <b>by</b></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <b>have</b> hl : p ∈ Polynomial.lifts A.subtype :=</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      (Polynomial.lifts_iff_coeff_lifts p).2 <b>fun</b> n =&gt; ⟨⟨p.coeff n, hMem n⟩, <i>rfl</i>⟩</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    <i>obtain</i> ⟨q, hqp, -, hqm⟩ := Polynomial.lifts_and_degree_eq_and_monic hl hp</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    <i>refine</i> ⟨q, hqm, ?_⟩</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    <b>have</b> h := hpy</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>rw</i> [Polynomial.aeval_def, ← hqp, Polynomial.eval₂_map] at h</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    <i>exact</i> h</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>let</b> C := integralClosure A N</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>let</b> ψ : (N ≃ₐ[F] N) → (U : ValuationSubring N) → U.comap (algebraMap F N) = A → (C →+* U) :=</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <b>fun</b> σ U hArg =&gt; ((σ : N →+* N).comp C.val.toRingHom).codRestrict U</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      (<b>fun</b> x =&gt; hEq U hArg _ (hconj σ _ x.2))</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <b>let</b> J : (N ≃ₐ[F] N) → (U : ValuationSubring N) → U.comap (algebraMap F N) = A → Ideal C :=</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <b>fun</b> σ U hArg =&gt; (IsLocalRing.maximalIdeal U).comap (ψ σ U hArg)</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <b>have</b> hIff : ∀ σ U hArg (x : C), x ∈ J σ U hArg ↔ U.valuation (σ x) &lt; 1 :=</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <b>fun</b> σ U hArg x =&gt; ValuationSubring.valuation_lt_one_iff U (ψ σ U hArg x)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <b>have</b> hmax : ∀ σ U hArg, (J σ U hArg).IsMaximal := <b>by</b></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>intro</i> σ U hArg</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <b>have</b> : (J σ U hArg).IsPrime := Ideal.comap_isPrime _ _</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>refine</i> Ideal.isMaximal_of_isIntegral_of_isMaximal_comap (algebraMap A C)</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      (<b>fun</b> x =&gt; Algebra.IsIntegral.isIntegral (R := A) x) _ ?_</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <b>have</b> hc : (J σ U hArg).comap (algebraMap A C) = IsLocalRing.maximalIdeal A := <b>by</b></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      <i>ext</i> a</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>      <i>rw</i> [Ideal.mem_comap, hIff σ U hArg, ValuationSubring.valuation_lt_one_iff]</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>      <b>have</b> h := valuationComap_iff U (algebraMap F N) (a : F)</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>      <i>rw</i> [hArg] at h</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      <i>rw</i> [h]</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>      <b>have</b> h2 : σ ((algebraMap A C a : C) : N) = algebraMap F N (a : F) := σ.commutes (a : F)</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      <i>rw</i> [h2]</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <i>rw</i> [hc]</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <i>exact</i> IsLocalRing.maximalIdeal.isMaximal A</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <b>let</b> D : Subgroup (N ≃ₐ[F] N) :=</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    { carrier := {σ | ∀ x : C, U₁.valuation (σ x) &lt; 1 ↔ U₁.valuation (x : N) &lt; 1}</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>      mul_mem' := <b>fun</b> {σ τ} hσ hτ x =&gt; <b>by</b></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>        <b>have</b> h := hσ ⟨τ x, hconj τ _ x.2⟩</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>        <i>simp</i> only [AlgEquiv.mul_apply] at h ⊢</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>        <i>rw</i> [h, hτ x]</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      one_mem' := <b>fun</b> x =&gt; <b>by</b> <i>simp</i></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>      inv_mem' := <b>fun</b> {σ} hσ x =&gt; <b>by</b></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>        <b>have</b> h := hσ ⟨σ⁻¹ x, hconj _ _ x.2⟩</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>        <i>simp</i> only at h ⊢</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>        <i>rw</i> [← h, AlgEquiv.aut_inv, AlgEquiv.apply_symm_apply] }</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <b>have</b> hIff2 : ∀ σ, σ ∈ D ↔ ∀ x : C, U₁.valuation (σ x) &lt; 1 ↔ U₁.valuation (x : N) &lt; 1 :=</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <b>fun</b> σ =&gt; Iff.rfl</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <b>let</b> n₁ := J 1 U₁ <i>rfl</i></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <b>let</b> K : Option (N ≃ₐ[F] N) → Ideal C :=</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <b>fun</b> o =&gt; o.elim (J 1 U₂ hU.symm) (<b>fun</b> τ =&gt; <b>if</b> τ ∈ D <b>then</b> ⊤ <b>else</b> J τ U₁ <i>rfl</i>)</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>have</b> hcop : ∀ o ∈ (Finset.univ : Finset (Option (N ≃ₐ[F] N))), n₁ ⊔ K o = ⊤ := <b>by</b></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <i>rintro</i> (_ | τ) -</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    · <i>refine</i> Ideal.IsMaximal.coprime_of_ne (hmax 1 U₁ <i>rfl</i>) (hmax 1 U₂ hU.symm) ?_</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      <i>intro</i> heq</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>      <b>have</b> hmem : (1 + ⟨y, hy⟩ : C) ∈ J 1 U₂ hU.symm := <b>by</b></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>        <i>rw</i> [hIff 1 U₂ hU.symm]; <i>simpa</i> using h₂</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>      <b>have</b> hMem2 : (1 + ⟨y, hy⟩ : C) ∈ n₁ := <b>by</b> <i>rw</i> [heq]; <i>exact</i> hmem</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      <i>rw</i> [hIff 1 U₁ <i>rfl</i>] at hMem2</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>      <i>simp</i> only [AlgEquiv.one_apply] at hMem2</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      <b>have</b> h3 := U₁.valuation.map_sub ((1 + ⟨y, hy⟩ : C) : N) y</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>      <b>have</b> h4 : U₁.valuation (((1 + ⟨y, hy⟩ : C) : N) - y) = 1 := <b>by</b> <i>simp</i></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>      <i>rw</i> [h4] at h3</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>      <i>exact</i> absurd (lt_of_le_of_lt h3 (max_lt hMem2 h₁)) (lt_irrefl _)</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    · by_cases hτ : τ ∈ D</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>      · <i>simp</i> [K, hτ]</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>      · <i>simp</i> only [K, Option.elim, hτ, ite_false]</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>        <i>refine</i> Ideal.IsMaximal.coprime_of_ne (hmax 1 U₁ <i>rfl</i>) (hmax τ U₁ <i>rfl</i>) ?_</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>        <i>intro</i> heq</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>        <i>apply</i> hτ</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>        <i>intro</i> x</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>        <i>rw</i> [← hIff τ U₁ <i>rfl</i> x, ← heq, hIff 1 U₁ <i>rfl</i> x, AlgEquiv.one_apply]</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <b>have</b> htop := Ideal.sup_iInf_eq_top hcop</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <i>obtain</i> ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.mp (htop ▸ Submodule.mem_top : (1 : C) ∈ _)</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>have</b> hMem3 : ∀ o, b ∈ K o := <b>fun</b> o =&gt; <b>by</b></span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <b>have</b> h := (Submodule.mem_iInf _).mp hb o</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <i>exact</i> (Submodule.mem_iInf _).mp h (Finset.mem_univ o)</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <b>have</b> hb1 : U₁.valuation ((b : N) - 1) &lt; 1 := <b>by</b></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <b>have</b> h : b - 1 ∈ n₁ := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>      <b>have</b> : b - 1 = -a := <b>by</b> <i>rw</i> [← hab]; <i>ring</i></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>      <i>rw</i> [this]; <i>exact</i> n₁.neg_mem ha</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <b>have</b> h' := (hIff 1 U₁ <i>rfl</i> _).mp h</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>simpa</i> using h'</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <b>have</b> hb2 : b ∈ J 1 U₂ hU.symm := hMem3 none</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> hMem4 : ∀ τ, τ ∉ D → b ∈ J τ U₁ <i>rfl</i> := <b>fun</b> τ hτ =&gt; <b>by</b></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <b>have</b> h := hMem3 (some τ)</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <i>simpa</i> [K, hτ] using h</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <b>let</b> auxMap : (N ≃ₐ[F] N) → C → C := <b>fun</b> σ x =&gt; ⟨σ x, hconj σ _ x.2⟩</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>let</b> auxValue : C := ∏ δ : D, auxMap δ b</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <b>have</b> hzC : (auxValue : N) = ∏ δ : D, (δ : N ≃ₐ[F] N) (b : N) := <b>by</b></span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <i>simp</i> only [auxValue, auxMap]</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <i>rw</i> [SubmonoidClass.coe_finsetProd]</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <b>have</b> hMem5 : ∀ I : Ideal C, b ∈ I → auxValue ∈ I := <b>by</b></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <i>intro</i> I hI</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <b>have</b> h1 : auxMap (1 : D) b = b := Subtype.ext (<b>by</b> <i>simp</i> [auxMap])</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>simp</i> only [auxValue]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <i>rw</i> [← Finset.prod_erase_mul _ _ (Finset.mem_univ (1 : D)), h1]</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    <i>exact</i> I.mul_mem_left _ hI</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  <i>refine</i> ⟨auxValue, <b>fun</b> τ =&gt; ?_, ?_, <b>fun</b> τ hPart2 =&gt; ?_, ?_⟩</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  · <i>exact</i> (U₁.valuation_le_one_iff _).mpr (hEq U₁ <i>rfl</i> _ (hconj τ _ auxValue.2))</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  · <b>have</b> h : auxValue - 1 ∈ n₁ := <b>by</b></span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      <i>rw</i> [← Ideal.Quotient.eq]</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>      <i>simp</i> only [auxValue, map_prod, map_one]</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>      <i>refine</i> Finset.prod_eq_one <b>fun</b> δ _ =&gt; ?_</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>      <i>rw</i> [← map_one (Ideal.Quotient.mk n₁), Ideal.Quotient.eq, hIff 1 U₁ <i>rfl</i>, AlgEquiv.one_apply]</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>      <b>have</b> hδ := (hIff2 δ).mp δ.2 (b - 1)</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>      <i>simp</i> only [auxMap, Subalgebra.coe_sub, Subalgebra.coe_one, map_sub, map_one] at hδ ⊢</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>      <i>exact</i> hδ.mpr hb1</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    <b>have</b> h' := (hIff 1 U₁ <i>rfl</i> _).mp h</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    <i>simpa</i> using h'</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  · by_cases hτ : τ ∈ D</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    · exfalso</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>      <i>apply</i> hPart2</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>      <i>rw</i> [hzC, map_prod]</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>      <i>exact</i> Fintype.prod_equiv (Equiv.mulLeft (⟨τ, hτ⟩ : D)) _ _</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>        (<b>fun</b> δ =&gt; <b>by</b> <i>simp</i> [AlgEquiv.mul_apply])</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>    · <i>exact</i> (hIff τ U₁ <i>rfl</i> auxValue).mp (hMem5 _ (hMem4 τ hτ))</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  · <b>have</b> h := (hIff 1 U₂ hU.symm auxValue).mp (hMem5 _ hb2)</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <i>simpa</i> using h</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a></span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8718" title="Show dependencies">exists_algebraMap_25</a> (F N : <b>Type</b>) [Field F] [Field N] [Algebra F N]</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    [FiniteDimensional F N] [IsGalois F N] (U₁ : ValuationSubring N)</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    (hA : HenselianLocalRing (U₁.comap (algebraMap F N))) (z : N)</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    (hz : ∀ τ : N ≃ₐ[F] N, U₁.valuation (τ z) ≤ 1) (hStrict : U₁.valuation (z - 1) &lt; 1)</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    (hNe : ∀ τ : N ≃ₐ[F] N, τ z ≠ z → U₁.valuation (τ z) &lt; 1) :</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    ∃ a : F, algebraMap F N a = z := <b>by</b></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>  classical</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  set A := U₁.comap (algebraMap F N) <b>with</b> hDef</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  <b>have</b> hmem : ∀ τ : N ≃ₐ[F] N, τ • z ∈ U₁ := <b>fun</b> τ =&gt; (U₁.valuation_le_one_iff _).1 (hz τ)</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  <b>have</b> hr : ∀ q : (N ≃ₐ[F] N) ⧸ MulAction.stabilizer (N ≃ₐ[F] N) z,</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>      MulAction.ofQuotientStabilizer (N ≃ₐ[F] N) z q ∈ U₁ := <b>by</b></span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    <i>intro</i> q</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    <i>obtain</i> ⟨τ, <i>rfl</i>⟩ := QuotientGroup.mk_surjective q</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    <i>rw</i> [MulAction.ofQuotientStabilizer_mk]</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    <i>exact</i> hmem τ</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>  <b>let</b> r : (N ≃ₐ[F] N) ⧸ MulAction.stabilizer (N ≃ₐ[F] N) z → U₁ := <b>fun</b> q =&gt; ⟨_, hr q⟩</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>  <b>let</b> g₁ : Polynomial U₁ := ∏ q, (Polynomial.X - Polynomial.C (r q))</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>  <b>have</b> hg₁ : g₁.Monic := Polynomial.monic_prod_of_monic _ _ <b>fun</b> _ _ =&gt; Polynomial.monic_X_sub_C _</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>  <b>have</b> hg : g₁.map U₁.subtype = prodXSubSMul (N ≃ₐ[F] N) N z := <b>by</b></span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>    <i>unfold</i> prodXSubSMul</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    <i>rw</i> [Polynomial.map_prod]</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    <i>congr</i> 1</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    <i>funext</i> q</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    <i>simp</i> [r]</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  set ρ := IsLocalRing.residue U₁</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  set q₀ : (N ≃ₐ[F] N) ⧸ MulAction.stabilizer (N ≃ₐ[F] N) z := QuotientGroup.mk 1</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  <b>have</b> hρ : ∀ q, ρ (r q) = <b>if</b> q = q₀ <b>then</b> 1 <b>else</b> 0 := <b>by</b></span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    <i>intro</i> q</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>    <i>obtain</i> ⟨τ, <i>rfl</i>⟩ := QuotientGroup.mk_surjective q</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    split_ifs <b>with</b> h</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    · <i>rw</i> [← sub_eq_zero, ← map_one ρ, ← map_sub, IsLocalRing.residue_eq_zero_iff,</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>        ValuationSubring.valuation_lt_one_iff]</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>      <b>have</b> : ((r (QuotientGroup.mk τ) - 1 : U₁) : N) = z - 1 := <b>by</b></span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>        <b>show</b> MulAction.ofQuotientStabilizer _ z (QuotientGroup.mk τ) - 1 = z - 1</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>        <i>rw</i> [h, MulAction.ofQuotientStabilizer_mk, one_smul]</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>      <i>rw</i> [this]</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>      <i>exact</i> hStrict</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>    · <i>rw</i> [IsLocalRing.residue_eq_zero_iff, ValuationSubring.valuation_lt_one_iff]</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>      <b>have</b> hContradiction : τ • z ≠ z := <b>by</b></span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>        <i>intro</i> he</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>        <i>apply</i> h</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>        <i>rw</i> [QuotientGroup.eq]</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>        <i>simpa</i> [MulAction.mem_stabilizer_iff] using he</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>      <b>have</b> := hNe τ hContradiction</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>      <i>simpa</i> [r, MulAction.ofQuotientStabilizer_mk] using this</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>  <b>have</b> hEq2 : g₁.map ρ = ∏ q, (Polynomial.X - Polynomial.C (<b>if</b> q = q₀ <b>then</b> (1 : _) <b>else</b> 0)) := <b>by</b></span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    <i>simp</i> only [g₁, Polynomial.map_prod, Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C, hρ]</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  <b>have</b> heval : (g₁.map ρ).eval 1 = 0 := <b>by</b></span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>    <i>rw</i> [hEq2, Polynomial.eval_prod]</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    <i>exact</i> Finset.prod_eq_zero (Finset.mem_univ q₀) (<b>by</b> <i>simp</i>)</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>  <b>have</b> hderiv : (Polynomial.derivative (g₁.map ρ)).eval 1 = 1 := <b>by</b></span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    <i>rw</i> [hEq2, ← Finset.mul_prod_erase _ _ (Finset.mem_univ q₀)]</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    <i>rw</i> [Finset.prod_congr <i>rfl</i></span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>      (g := <b>fun</b> _ =&gt; (Polynomial.X : Polynomial (IsLocalRing.ResidueField U₁)))</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>      (<b>fun</b> q hq =&gt; <b>by</b> <i>simp</i> [Finset.ne_of_mem_erase hq]), Finset.prod_const]</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>    <i>simp</i> [Polynomial.derivative_mul]</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  <b>let</b> ι : A →+* U₁ := ((algebraMap F N).comp (algebraMap A F)).codRestrict U₁ (<b>fun</b> a =&gt; a.2)</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>  <b>have</b> hlifts : g₁ ∈ Polynomial.lifts ι := <b>by</b></span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>    <i>rw</i> [Polynomial.lifts_iff_coeff_lifts]</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>    <i>intro</i> n</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>    <b>have</b> hc : ((g₁.coeff n : U₁) : N) = (prodXSubSMul (N ≃ₐ[F] N) N z).coeff n := <b>by</b></span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>      <i>rw</i> [← hg, Polynomial.coeff_map]</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>      <i>rfl</i></span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    <i>obtain</i> ⟨f, hf⟩ := (IsGalois.mem_range_algebraMap_iff_fixed ((g₁.coeff n : U₁) : N)).2</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>      (<b>fun</b> τ =&gt; <b>by</b> <i>rw</i> [hc]; <i>exact</i> prodXSubSMul.coeff _ _ z τ n)</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>    <i>refine</i> ⟨⟨f, ?_⟩, ?_⟩</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>    · <i>rw</i> [hDef, ValuationSubring.mem_comap, hf]</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>      <i>exact</i> (g₁.coeff n).2</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>    · <i>apply</i> Subtype.ext</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>      <i>exact</i> hf</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>  <i>obtain</i> ⟨g₀, hg₀, -, hPart3⟩ := Polynomial.lifts_and_degree_eq_and_monic hlifts hg₁</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>  <b>have</b> hmax : ∀ a : A, a ∈ IsLocalRing.maximalIdeal A ↔ ρ (ι a) = 0 := <b>by</b></span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>    <i>intro</i> a</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>    <i>rw</i> [IsLocalRing.residue_eq_zero_iff, ValuationSubring.valuation_lt_one_iff,</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>      ValuationSubring.valuation_lt_one_iff]</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>    <i>exact</i> valuationComap_iff U₁ _ _</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>  <b>have</b> hEq3 : ∀ (p : Polynomial A) (x : A), ρ (ι (p.eval x)) = ((p.map ι).map ρ).eval (ρ (ι x)) := <b>by</b></span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>    <i>intro</i> p x</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>    <i>change</i> (ρ.comp ι) (p.eval x) = ((p.map ι).map ρ).eval ((ρ.comp ι) x)</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>    <i>rw</i> [Polynomial.map_map, Polynomial.eval_map, Polynomial.eval₂_hom]</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>  <i>obtain</i> ⟨a, ha, -⟩ := hA.is_henselian g₀ hPart3 1 (<b>by</b></span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>      <i>rw</i> [hmax, hEq3, map_one, map_one, hg₀]; <i>exact</i> heval) (<b>by</b></span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>      by_contra hu</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>      <b>have</b> h0 : g₀.derivative.eval 1 ∈ IsLocalRing.maximalIdeal A := hu</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>      <i>rw</i> [hmax, hEq3, map_one, map_one, ← Polynomial.derivative_map, hg₀,</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>        ← Polynomial.derivative_map, hderiv] at h0</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>      <i>exact</i> one_ne_zero h0)</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>  <b>have</b> hZero : g₁.eval (ι a) = 0 := <b>by</b></span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>    <i>rw</i> [← hg₀, Polynomial.eval_map, Polynomial.eval₂_hom, ha.eq_zero, map_zero]</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>  <i>simp</i> only [g₁, Polynomial.eval_prod, Polynomial.eval_sub, Polynomial.eval_X,</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>    Polynomial.eval_C] at hZero</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>  <i>obtain</i> ⟨q, -, hq⟩ := Finset.prod_eq_zero_iff.1 hZero</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>  <i>obtain</i> ⟨τ, <i>rfl</i>⟩ := QuotientGroup.mk_surjective q</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>  <b>have</b> hq' : algebraMap F N (a : F) = τ z := <b>by</b></span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>    <b>have</b> := congrArg Subtype.val (sub_eq_zero.1 hq)</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>    <i>rw</i> [<b>show</b> ((r (QuotientGroup.mk τ) : U₁) : N) = τ z <b>by</b></span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>      <b>show</b> MulAction.ofQuotientStabilizer (N ≃ₐ[F] N) z (QuotientGroup.mk τ) = τ z</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>      <i>rw</i> [MulAction.ofQuotientStabilizer_mk, AlgEquiv.smul_def]] at this</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>    <i>exact</i> this</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>  <i>refine</i> ⟨a, ?_⟩</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>  <i>calc</i> algebraMap F N (a : F) = τ.symm (algebraMap F N (a : F)) := (τ.symm.commutes _).symm</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>    _ = τ.symm (τ z) := <b>by</b> <i>rw</i> [hq']</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>    _ = z := τ.symm_apply_apply z</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a></span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8719" title="Show dependencies">comap_lemma_3</a> (F N : <b>Type</b>) [Field F] [Field N] [Algebra F N]</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>    [FiniteDimensional F N] [IsGalois F N] (U₁ U₂ : ValuationSubring N)</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>    (hA : HenselianLocalRing (U₁.comap (algebraMap F N)))</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>    (hU : U₁.comap (algebraMap F N) = U₂.comap (algebraMap F N))</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>    (p : Polynomial F) (y : N) (hp : p.Monic) (hMem : ∀ i, p.coeff i ∈ U₁.comap (algebraMap F N))</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>    (hpy : Polynomial.aeval y p = 0) (h₁ : U₁.valuation y &lt; 1) (h₂ : U₂.valuation (1 + y) &lt; 1) :</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>    False := <b>by</b></span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>  <i>obtain</i> ⟨z, hPart4, hStrict, hNe, hz2⟩ := exists_valuation_11 F N U₁ U₂ hU p y hp hMem hpy h₁ h₂</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>  <i>obtain</i> ⟨a, <i>rfl</i>⟩ := exists_algebraMap_25 F N U₁ hA _ hPart4 hStrict hNe</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>  <b>have</b> ha : U₁.valuation (algebraMap F N a) &lt; 1 := <b>by</b></span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>    <i>rw</i> [← valuationComap_iff, hU, valuationComap_iff]; <i>exact</i> hz2</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>  <b>have</b> h := lt_of_le_of_lt (U₁.valuation.map_sub _ _) (max_lt ha hStrict)</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>  <i>rw</i> [sub_sub_cancel, map_one] at h</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>  <i>exact</i> lt_irrefl _ h</span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a></span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a><b>theorem</b> <a href="../../graph/index.html#8720" title="Show dependencies">comapAlgebraMapIdentity_holds</a> : ComapAlgebraMapIdentity := <b>by</b></span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>  <i>intro</i> F Ω _ _ _ W₁ W₂ hA hW p y hp hMem hpy h₁ h₂</span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>  classical</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>  <b>have</b> hLocal : IsIntegral F y := ⟨p, hp, <b>by</b> <i>rwa</i> [← Polynomial.aeval_def]⟩</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>  <i>obtain</i> ⟨g, hPart5, m, hgm⟩ :=</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>    (minpoly.irreducible hLocal).hasSeparableContraction (ringExpChar F)</span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>  <b>have</b> := expChar_of_injective_algebraMap (algebraMap F Ω).injective (ringExpChar F)</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>  <b>have</b> hk : ringExpChar F ^ m ≠ 0 := pow_ne_zero _ (expChar_pos F (ringExpChar F)).ne'</span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a>  <b>have</b> hLocal2 : IsIntegral F (y ^ ringExpChar F ^ m) := hLocal.pow _</span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a>  <b>have</b> hLocal3 : (minpoly F (y ^ ringExpChar F ^ m)).Separable :=</span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>    hPart5.of_dvd (minpoly.dvd F _ (<b>by</b> <i>rw</i> [← Polynomial.expand_aeval, hgm, minpoly.aeval]))</span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>  <b>have</b> h₁' : W₁.valuation (y ^ ringExpChar F ^ m) &lt; 1 := <b>by</b></span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>    <i>rw</i> [map_pow]; <i>exact</i> pow_lt_one₀ zero_le h₁ hk</span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>  <b>have</b> h₂' : W₂.valuation (1 + y ^ ringExpChar F ^ m) &lt; 1 := <b>by</b></span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a>    <b>have</b> : (1 + y) ^ ringExpChar F ^ m = 1 + y ^ ringExpChar F ^ m := <b>by</b></span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a>      <i>rw</i> [add_pow_expChar_pow, one_pow]</span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a>    <i>rw</i> [← this, map_pow]; <i>exact</i> pow_lt_one₀ zero_le h₂ hk</span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a>  set A := W₁.comap (algebraMap F Ω) <b>with</b> hDef</span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>  <b>let</b> : Algebra A Ω := ((algebraMap F Ω).comp (algebraMap A F)).toAlgebra</span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>  <b>have</b> : IsScalarTower A F Ω := .of_algebraMap_eq <b>fun</b> _ =&gt; <i>rfl</i></span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a>  <b>have</b> hyA : IsIntegral A y := <b>by</b></span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a>    <i>obtain</i> ⟨q, hPart6, -, hPart7⟩ := Polynomial.lifts_and_natDegree_eq_and_monic (f := algebraMap A F)</span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>      ((Polynomial.lifts_iff_coeff_lifts _).2 <b>fun</b> n =&gt; ⟨⟨_, hMem n⟩, <i>rfl</i>⟩) hp</span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a>    <i>exact</i> ⟨q, hPart7, <b>by</b></span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a>      <i>rw</i> [← Polynomial.aeval_def, ← Polynomial.aeval_map_algebraMap F, hPart6, hpy]⟩</span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>  <i>obtain</i> ⟨q', hPart8, hq'⟩ := hyA.pow (ringExpChar F ^ m)</span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>  <b>have</b> hp' : (q'.map (algebraMap A F)).Monic := hPart8.map _</span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a>  <b>have</b> hMem6 : ∀ i, (q'.map (algebraMap A F)).coeff i ∈ A := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a>    <i>rw</i> [Polynomial.coeff_map]; <i>exact</i> (q'.coeff i).2</span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a>  <b>have</b> hZero2 : Polynomial.aeval (y ^ ringExpChar F ^ m) (q'.map (algebraMap A F)) = 0 := <b>by</b></span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a>    <i>rw</i> [Polynomial.aeval_map_algebraMap, Polynomial.aeval_def, hq']</span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>  <i>obtain</i> ⟨V₁, hV₁⟩ := exists_valuationSubringComap (algebraMap Ω (AlgebraicClosure Ω)) W₁</span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>  <i>obtain</i> ⟨V₂, hV₂⟩ := exists_valuationSubringComap (algebraMap Ω (AlgebraicClosure Ω)) W₂</span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a>  <b>let</b> N : IntermediateField F (AlgebraicClosure Ω) := IntermediateField.adjoin F</span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a>    ((minpoly F (y ^ ringExpChar F ^ m)).rootSet (AlgebraicClosure Ω))</span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>  <b>have</b> : (minpoly F (y ^ ringExpChar F ^ m)).IsSplittingField F N :=</span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a>    IntermediateField.adjoin_rootSet_isSplittingField (IsAlgClosed.splits _)</span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>  <b>have</b> : FiniteDimensional F N := Polynomial.IsSplittingField.finiteDimensional N</span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>    (minpoly F (y ^ ringExpChar F ^ m))</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a>  <b>have</b> : IsGalois F N := IsGalois.of_separable_splitting_field hLocal3</span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a>  <b>let</b> z : N := ⟨algebraMap Ω (AlgebraicClosure Ω) (y ^ ringExpChar F ^ m),</span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a>    IntermediateField.subset_adjoin F _ (<b>by</b></span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a>      <i>rw</i> [Polynomial.mem_rootSet]</span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a>      <i>exact</i> ⟨minpoly.ne_zero hLocal2, <b>by</b> <i>rw</i> [Polynomial.aeval_algebraMap_apply, minpoly.aeval,</span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a>        map_zero]⟩)⟩</span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a>  <b>have</b> hz : algebraMap N (AlgebraicClosure Ω) z =</span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a>      algebraMap Ω (AlgebraicClosure Ω) (y ^ ringExpChar F ^ m) := <i>rfl</i></span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>  <b>have</b> hcomap : ∀ (V : ValuationSubring (AlgebraicClosure Ω)) (W : ValuationSubring Ω),</span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a>      V.comap (algebraMap Ω (AlgebraicClosure Ω)) = W →</span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a>      (V.comap (algebraMap N (AlgebraicClosure Ω))).comap (algebraMap F N) =</span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a>        W.comap (algebraMap F Ω) := <b>by</b></span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a>    <i>intro</i> V W hVW</span>
+<span id="L357"><a href="#L357" aria-label="Line 357"></a>    <i>rw</i> [ValuationSubring.comap_comap, ← IsScalarTower.algebraMap_eq F N (AlgebraicClosure Ω),</span>
+<span id="L358"><a href="#L358" aria-label="Line 358"></a>      IsScalarTower.algebraMap_eq F Ω (AlgebraicClosure Ω), ← ValuationSubring.comap_comap, hVW]</span>
+<span id="L359"><a href="#L359" aria-label="Line 359"></a>  <b>have</b> hc₁ := hcomap V₁ W₁ hV₁</span>
+<span id="L360"><a href="#L360" aria-label="Line 360"></a>  <b>have</b> hc₂ := hcomap V₂ W₂ hV₂</span>
+<span id="L361"><a href="#L361" aria-label="Line 361"></a>  <i>refine</i> comap_lemma_3 F N (V₁.comap (algebraMap N (AlgebraicClosure Ω)))</span>
+<span id="L362"><a href="#L362" aria-label="Line 362"></a>    (V₂.comap (algebraMap N (AlgebraicClosure Ω))) (<b>by</b> <i>rw</i> [hc₁]; <i>exact</i> hA)</span>
+<span id="L363"><a href="#L363" aria-label="Line 363"></a>    (<b>by</b> <i>rw</i> [hc₁, hc₂]; <i>exact</i> hW)</span>
+<span id="L364"><a href="#L364" aria-label="Line 364"></a>    (q'.map (algebraMap A F)) z hp' (<b>by</b> <i>rw</i> [hc₁]; <i>exact</i> hMem6) ?_ ?_ ?_</span>
+<span id="L365"><a href="#L365" aria-label="Line 365"></a>  · <i>apply</i> (algebraMap N (AlgebraicClosure Ω)).injective</span>
+<span id="L366"><a href="#L366" aria-label="Line 366"></a>    <i>rw</i> [← Polynomial.aeval_algebraMap_apply, hz, Polynomial.aeval_algebraMap_apply, hZero2,</span>
+<span id="L367"><a href="#L367" aria-label="Line 367"></a>      map_zero, map_zero]</span>
+<span id="L368"><a href="#L368" aria-label="Line 368"></a>  · <i>rw</i> [valuationComap_iff, hz, ← valuationComap_iff, hV₁]; <i>exact</i> h₁'</span>
+<span id="L369"><a href="#L369" aria-label="Line 369"></a>  · <i>rw</i> [valuationComap_iff, map_add, map_one, hz, ← map_one (algebraMap Ω _), ← map_add,</span>
+<span id="L370"><a href="#L370" aria-label="Line 370"></a>      ← valuationComap_iff, hV₂]; <i>exact</i> h₂'</span>
+<span id="L371"><a href="#L371" aria-label="Line 371"></a></span>
+<span id="L372"><a href="#L372" aria-label="Line 372"></a><b>end</b> Arithmetic.AbelianHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

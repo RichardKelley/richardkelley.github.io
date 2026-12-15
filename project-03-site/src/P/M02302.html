@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M02302 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>158 lines</span></div>
+<h1>P.M02302</h1>
+<div class="lean-file"><details class="lean-outline"><summary>28 declarations</summary><ul><li><a href="#L14"><span>14</span>LocalMonomialSystems</a></li><li><a href="#L18"><span>18</span>evalLaurentTerm</a></li><li><a href="#L24"><span>24</span>localWeight</a></li><li><a href="#L26"><span>26</span>localCoordinate</a></li><li><a href="#L28"><span>28</span>ComplexityLe</a></li><li><a href="#L31"><span>31</span>poweredWeight</a></li><li><a href="#L34"><span>34</span>extendedCoordinate</a></li><li><a href="#L42"><span>42</span>IsWittModelPoint</a></li><li><a href="#L45"><span>45</span>CommonGenericWittValue</a></li><li><a href="#L52"><span>52</span>CommonWittRepresentation</a></li><li><a href="#L57"><span>57</span>NonzeroOnGenericWittPoints</a></li><li><a href="#L60"><span>60</span>WittEliminationFamily</a></li><li><a href="#L67"><span>67</span>ValidWittModel</a></li><li><a href="#L72"><span>72</span>WittPowerBasisExpansion</a></li><li><a href="#L80"><span>80</span>FpBarCondition</a></li><li><a href="#L88"><span>88</span>AlgebraicCoordinateTreeCriterion</a></li><li><a href="#L98"><span>98</span>CommonNonvanishingWittPolynomial</a></li><li><a href="#L103"><span>103</span>NormOfWittPolynomial</a></li><li><a href="#L110"><span>110</span>WittTaylorOperators</a></li><li><a href="#L122"><span>122</span>WittEliminationFamilyExists</a></li><li><a href="#L127"><span>127</span>CoverFromLocalSystems</a></li><li><a href="#L138"><span>138</span>LocalSystemHeightDichotomy</a></li><li><a href="#L149"><span>149</span>PowerBasisFromRootBound</a></li><li><a href="#L150"><span>150</span>CommonWittValueAcrossComponents</a></li><li><a href="#L151"><span>151</span>NormFromPowerBasis</a></li><li><a href="#L152"><span>152</span>TaylorOperatorsFromDenominators</a></li><li><a href="#L153"><span>153</span>EliminationFromWittDerivatives</a></li><li><a href="#L155"><span>155</span>LocalHeightFromCover</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M46906.html" title="Open imported module">P.M46906</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Arithmetic.V.WittHeightTransfer</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> EntropyGeometry EntropyGeometry.WittVanishing.TruncatedWittPolynomials MvPolynomial NumberField Module AbcStatement Arithmetic.V.QuantitativeBounds Arithmetic.V.QuantitativeBounds.SpecializationHeights Arithmetic.V.WittTaylorExpansion</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> Arithmetic.AbcDescent.Core (AlgebraicCoordinateTree)</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> Arithmetic.AbcDescent.WittElimination (JetPolynomial)</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> EntropyGeometry.PrimePowerFiltrations (FpBar)</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>open</b> Fintype (card)</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>structure</b> <a href="../../graph/index.html#1953" title="Show dependencies">LocalMonomialSystems</a> (Φ η ψ ζ : <b>Type</b>) <b>where</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  β : ψ → Φ × (η → ℤ)</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  z : ψ → ζ → Option (Φ × (η → ℤ))</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>def</b> <a href="../../graph/index.html#1954" title="Show dependencies">evalLaurentTerm</a> {Φ η S : <b>Type</b>} [Fintype η] [CommRing S] (v : Φ → S) (u : η → Sˣ) (μ : Φ × (η → ℤ)) : S :=</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  v μ.1 * (∏ j, u j ^ μ.2 j : Sˣ)</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a><b>namespace</b> LocalMonomialSystems</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>variable</b> {Φ η ψ ζ : <b>Type</b>} [Fintype η] (𝒞 : LocalMonomialSystems Φ η ψ ζ)</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>def</b> <a href="../../graph/index.html#1955" title="Show dependencies">localWeight</a> {S : <b>Type</b>} [CommRing S] (v : Φ → S) (u : η → Sˣ) (f : ψ) : S := evalLaurentTerm v u (𝒞.β f)</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a><b>def</b> <a href="../../graph/index.html#1956" title="Show dependencies">localCoordinate</a> {S : <b>Type</b>} [CommRing S] (v : Φ → S) (u : η → Sˣ) (f : ψ) (i : ζ) : S := (𝒞.z f i).elim 0 (evalLaurentTerm v u)</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a><b>def</b> <a href="../../graph/index.html#1957" title="Show dependencies">ComplexityLe</a> [Fintype ψ] [Fintype ζ] (g : ℕ) : <b>Prop</b> := card η + card ψ + card ζ ≤ g ∧</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  ∀ f j, ((𝒞.β f).2 j).natAbs ≤ g ∧ ∀ i μ, 𝒞.z f i = some μ → (μ.2 j).natAbs ≤ g</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>def</b> <a href="../../graph/index.html#1958" title="Show dependencies">poweredWeight</a> {S : <b>Type</b>} [CommRing S] (b D : ℕ) (v : Φ → S) (u : η → Sˣ) (f : ψ × Φ) : S :=</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  𝒞.localWeight v u f.1 ^ b * v f.2 ^ D</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>def</b> <a href="../../graph/index.html#1959" title="Show dependencies">extendedCoordinate</a> {S : <b>Type</b>} [CommRing S] (inv : Φ → Φ) (v : Φ → S) (u : η → Sˣ) (f : ψ × Φ) : ζ ⊕ Option Φ → S :=</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  Sum.elim (𝒞.localCoordinate v u f.1) <b>fun</b> o =&gt; o.elim 1 v * v (inv f.2)</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a><b>end</b> LocalMonomialSystems</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a><b>section</b> AtPrime</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>variable</b> {γ Φ η ψ ζ : <b>Type</b>} [Fintype η] {s : ℕ} (𝓜 : AlgebraicCoordinateTree γ s Φ Unit) (𝒞 : LocalMonomialSystems Φ η ψ ζ) (p : ℕ) [Fact p.Prime]</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  (n : ℕ) (c : γ → WittVector p (FpBar p))</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>def</b> <a href="../../graph/index.html#1960" title="Show dependencies">IsWittModelPoint</a> {S : <b>Type</b>} [CommRing S] [Algebra (FpBar p) S] (T : WittTuple p (Fin s) S) (Θ : WittVector p S) (v : WittTuple p Φ S) :</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    <b>Prop</b> := IsModelPoint 𝓜 (<b>fun</b> g =&gt; WittVector.map (algebraMap (FpBar p) S) (c g)) T Θ v</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a><b>def</b> <a href="../../graph/index.html#1961" title="Show dependencies">CommonGenericWittValue</a> (k : ℕ) : <b>Prop</b> := ∀ (Ω : <b>Type</b>) [Field Ω] [Algebra (FpBar p) Ω] T Θ (v : WittTuple p Φ Ω),</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  IsWittModelPoint 𝓜 p c T Θ v → Function.Injective (ev (FpBar p) (<b>fun</b> _ : Fin s =&gt; n) T) →</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    ∃ Q ∈ weightLE p (<b>fun</b> _ : Φ =&gt; n) (FpBar p) 1 k, ev (FpBar p) _ v Q ≠ 0 ∧ ∀ f, ∃ R ∈ weightLE p (<b>fun</b> _ : ζ =&gt; n) (FpBar p) 1 k,</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>      ∀ (Ω' : <b>Type</b>) [Field Ω'] [Algebra (FpBar p) Ω'] [Algebra Ω Ω'] [IsScalarTower (FpBar p) Ω Ω']</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>        (u : η → (WittVector p Ω')ˣ), algebraMap Ω Ω' (ev (FpBar p) _ v Q) =</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>          weightedWittEvaluation (𝒞.localWeight (WittTuple.map (algebraMap Ω Ω') v) u f) R (𝒞.localCoordinate (WittTuple.map (algebraMap Ω Ω') v) u f)</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a><b>def</b> <a href="../../graph/index.html#1962" title="Show dependencies">CommonWittRepresentation</a> (b D k : ℕ) (P : JetPolynomial (FpBar p) n Φ) : <b>Prop</b> :=</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  ∀ f, ∃ R ∈ weightLE p (<b>fun</b> _ : ζ ⊕ Option Φ =&gt; n) (FpBar p) 1 k, ∀ (S : <b>Type</b>) [CommRing S] [Algebra (FpBar p) S] T Θ</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    (v : WittTuple p Φ S) (u : η → (WittVector p S)ˣ), IsWittModelPoint 𝓜 p c T Θ v →</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>      ev (FpBar p) _ v P = weightedWittEvaluation (𝒞.poweredWeight b D v u f) R (𝒞.extendedCoordinate 𝓜.inv v u f)</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a><b>def</b> <a href="../../graph/index.html#1963" title="Show dependencies">NonzeroOnGenericWittPoints</a> (P : JetPolynomial (FpBar p) n Φ) : <b>Prop</b> := ∀ (Ω : <b>Type</b>) [Field Ω] [Algebra (FpBar p) Ω] T Θ (v : WittTuple p Φ Ω),</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  IsWittModelPoint 𝓜 p c T Θ v → Function.Injective (ev (FpBar p) (<b>fun</b> _ : Fin s =&gt; n) T) → ev (FpBar p) _ v P ≠ 0</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>def</b> <a href="../../graph/index.html#1964" title="Show dependencies">WittEliminationFamily</a> (b D e : ℕ) : <b>Prop</b> :=</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  ∃ (m : ℕ) (A : Fin m → JetPolynomial (FpBar p) n (Fin s)) (P : Fin m → JetPolynomial (FpBar p) n Φ) (h : MvPolynomial (Fin s) (FpBar p)),</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    h ≠ 0 ∧ h.totalDegree ≤ e ∧ (∀ i, A i ∈ weightLE p _ _ 1 e ∧ CommonWittRepresentation 𝓜 𝒞 p n c b D e (P i)) ∧</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    ∀ (S : <b>Type</b>) [CommRing S] [Algebra (FpBar p) S] T Θ (v : WittTuple p Φ S), IsWittModelPoint 𝓜 p c T Θ v →</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>      ev (FpBar p) _ T (frobeniusLiftVariables p (<b>fun</b> _ : Fin s =&gt; n) _ h) = ∑ i, ev (FpBar p) _ T (A i) * ev (FpBar p) _ v (P i)</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a><b>end</b> AtPrime</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a><b>def</b> <a href="../../graph/index.html#1965" title="Show dependencies">ValidWittModel</a> (g : ℕ) {γ Φ : <b>Type</b>} [Fintype γ] [Fintype Φ] {s : ℕ} (𝓜 : AlgebraicCoordinateTree γ s Φ Unit) (I : Ideal (MvPolynomial γ ℤ)) :</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <b>Prop</b> := EvalWithParametersIdentity 𝓜 I ∧ EvalWithParametersCondition 𝓜 I ∧ PolynomialTowerSizeLeBound g 𝓜</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a><b>variable</b> (a : ℕ) (G : ℕ → ℕ)</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a><b>def</b> <a href="../../graph/index.html#1966" title="Show dependencies">WittPowerBasisExpansion</a> : <b>Prop</b> := ∀ (γ Φ : <b>Type</b>) [Fintype γ] [Fintype Φ] (s : ℕ) (𝓜 : AlgebraicCoordinateTree γ s Φ Unit) I (n g : ℕ),</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  ValidWittModel g 𝓜 I → 0 &lt; n → n ≤ a → ∃ E ≤ G g, ∀ (p : ℕ) [Fact p.Prime] (c : γ → WittVector p (FpBar p)), VanishesOnIdeal I c →</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    ∀ P ∈ weightLE p (<b>fun</b> _ : Φ =&gt; n) (FpBar p) 1 g, ∃ A : Fin 𝓜.W.natDegree → JetPolynomial (FpBar p) n (Fin s),</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      (∀ j, A j ∈ weightLE p _ _ 1 (G g)) ∧ ∀ (S : <b>Type</b>) [CommRing S] [Algebra (FpBar p) S] T Θ (v : WittTuple p Φ S),</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>        IsWittModelPoint 𝓜 p c T Θ v →</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>        (evalWithParameters (<b>fun</b> g =&gt; WittVector.map (algebraMap (FpBar p) S) (c g)) T 𝓜.dl).coeff 0 ^ (E * p ^ (n - 1)) *</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>          ev (FpBar p) _ v P = ∑ j, ev (FpBar p) _ T (A j) * Θ.coeff 0 ^ (j : ℕ)</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a><b>def</b> <a href="../../graph/index.html#1967" title="Show dependencies">FpBarCondition</a> : <b>Prop</b> := ∀ (γ Φ η : <b>Type</b>) [Fintype η] (s : ℕ) (𝓜 : AlgebraicCoordinateTree γ s Φ Unit) I, EvalWithParametersIdentity 𝓜 I →</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  ∀ (p : ℕ) [Fact p.Prime] (n : ℕ) (c : γ → WittVector p (FpBar p)) (P : JetPolynomial (FpBar p) n (Φ ⊕ η ⊕ η)), VanishesOnIdeal I c → 0 &lt; n →</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    (∀ (Ω : <b>Type</b>) [Field Ω] [Algebra (FpBar p) Ω] T Θ (v : WittTuple p Φ Ω) (u : η → (WittVector p Ω)ˣ), IsWittModelPoint 𝓜 p c T Θ v →</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>      Function.Injective (ev (FpBar p) (<b>fun</b> _ : Fin s =&gt; n) T) →</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>      ev (FpBar p) _ (Sum.elim v (Sum.elim (<b>fun</b> j =&gt; u j) <b>fun</b> j =&gt; ((u j)⁻¹ : (WittVector p Ω)ˣ))) P = 0) →</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    ∀ (S : <b>Type</b>) [CommRing S] [Algebra (FpBar p) S] T Θ (v : WittTuple p Φ S) (u : η → (WittVector p S)ˣ), IsWittModelPoint 𝓜 p c T Θ v →</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>      ev (FpBar p) _ (Sum.elim v (Sum.elim (<b>fun</b> j =&gt; u j) <b>fun</b> j =&gt; ((u j)⁻¹ : (WittVector p S)ˣ))) P = 0</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a><b>def</b> <a href="../../graph/index.html#1968" title="Show dependencies">AlgebraicCoordinateTreeCriterion</a> : <b>Prop</b> := ∀ (γ Φ : <b>Type</b>) [Fintype γ] [Fintype Φ] (s : ℕ) (𝓜 : AlgebraicCoordinateTree γ s Φ Unit) I (n g : ℕ),</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  ValidWittModel g 𝓜 I → 0 &lt; n → ∀ (p : ℕ) [Fact p.Prime] (c : γ → WittVector p (FpBar p)), VanishesOnIdeal I c →</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    ∃ (m : ℕ) (Ω : Fin m → <b>Type</b>) (_ : ∀ i, Field (Ω i)) (_ : ∀ i, Algebra (FpBar p) (Ω i)) (T : ∀ i, WittTuple p (Fin s) (Ω i))</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>      (Θ : ∀ i, WittVector p (Ω i)) (v : ∀ i, WittTuple p Φ (Ω i)) (Γ : Fin m → MvPolynomial Φ (FpBar p)),</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      (∀ i, IsWittModelPoint 𝓜 p c (T i) (Θ i) (v i) ∧ Function.Injective (ev (FpBar p) (<b>fun</b> _ : Fin s =&gt; n) (T i)) ∧</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>        (Γ i).totalDegree ≤ 2 * g ∧ ∀ j, aeval (<b>fun</b> f =&gt; (v j f).coeff 0) (Γ i) ≠ 0 ↔ i = j) ∧</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>      ∀ (Ω' : <b>Type</b>) [Field Ω'] [Algebra (FpBar p) Ω'] T' hWittTuple_2 (v' : WittTuple p Φ Ω'), IsWittModelPoint 𝓜 p c T' hWittTuple_2 v' →</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>        Function.Injective (ev (FpBar p) (<b>fun</b> _ : Fin s =&gt; n) T') →</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>        ∃ (i : Fin m) (χ : Ω i →ₐ[FpBar p] Ω'), ∀ f, ∀ j &lt; n, χ ((v i f).coeff j) = (v' f).coeff j</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a><b>def</b> <a href="../../graph/index.html#1969" title="Show dependencies">CommonNonvanishingWittPolynomial</a> : <b>Prop</b> := ∀ (γ Φ η ψ ζ : <b>Type</b>) [Fintype γ] [Fintype Φ] [Fintype η] (s : ℕ) (𝓜 : AlgebraicCoordinateTree γ s Φ Unit) I</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  (𝒞 : LocalMonomialSystems Φ η ψ ζ) (n g k b : ℕ), ValidWittModel g 𝓜 I → 0 &lt; n → ∀ (p : ℕ) [Fact p.Prime] (c : γ → WittVector p (FpBar p)),</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    VanishesOnIdeal I c → CommonGenericWittValue 𝓜 𝒞 p n c k → ∃ P ∈ weightLE p (<b>fun</b> _ : Φ =&gt; n) (FpBar p) 1 (b * k + 2 * g : ℕ),</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      NonzeroOnGenericWittPoints 𝓜 p n c P ∧ CommonWittRepresentation 𝓜 𝒞 p n c b (2 * g) (b * k + 2 * g) P</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a><b>def</b> <a href="../../graph/index.html#1970" title="Show dependencies">NormOfWittPolynomial</a> : <b>Prop</b> := ∀ (γ Φ : <b>Type</b>) [Fintype γ] [Fintype Φ] (s : ℕ) (𝓜 : AlgebraicCoordinateTree γ s Φ Unit) I (n g : ℕ),</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  ValidWittModel g 𝓜 I → 0 &lt; n → n ≤ a → ∀ (p : ℕ) [Fact p.Prime] (c : γ → WittVector p (FpBar p)), VanishesOnIdeal I c →</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    ∀ P ∈ weightLE p (<b>fun</b> _ : Φ =&gt; n) (FpBar p) 1 g, NonzeroOnGenericWittPoints 𝓜 p n c P →</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      ∃ N ∈ weightLE p (<b>fun</b> _ : Fin s =&gt; n) (FpBar p) 1 (G g), ∃ P' ∈ weightLE p (<b>fun</b> _ : Φ =&gt; n) (FpBar p) 1 (G g), N ≠ 0 ∧</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>        ∀ (S : <b>Type</b>) [CommRing S] [Algebra (FpBar p) S] T Θ (v : WittTuple p Φ S), IsWittModelPoint 𝓜 p c T Θ v →</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>          ev (FpBar p) _ T N = ev (FpBar p) _ v P * ev (FpBar p) _ v P'</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a><b>def</b> <a href="../../graph/index.html#1971" title="Show dependencies">WittTaylorOperators</a> : <b>Prop</b> := ∀ (γ Φ : <b>Type</b>) [Fintype γ] [Fintype Φ] (s : ℕ) (𝓜 : AlgebraicCoordinateTree γ s Φ Unit) I (n t g : ℕ),</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  ValidWittModel g 𝓜 I → 0 &lt; n → ∃ D' ≤ G (g + n + t), ∀ (p : ℕ) [Fact p.Prime] (c : γ → WittVector p (FpBar p)), VanishesOnIdeal I c →</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    ∃ Δ : (TruncatedExponents <b>fun</b> _ : Fin s =&gt; n) → JetPolynomial (FpBar p) n Φ → JetPolynomial (FpBar p) n Φ, ∀ J, wittWeight p 1 J ≤ t →</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>      (∀ (k : ℕ) P, P ∈ weightLE p _ _ 1 k → Δ J P ∈ weightLE p _ _ 1 (k + D' : ℕ)) ∧</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>      (∀ (η ψ ζ : <b>Type</b>) [Fintype η] [Fintype ζ] (𝒞 : LocalMonomialSystems Φ η ψ ζ) (b E k : ℕ) P, CommonWittRepresentation 𝓜 𝒞 p n c b E k P →</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>        CommonWittRepresentation 𝓜 𝒞 p n c b (E + D') (k + D') (Δ J P)) ∧</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>      ∀ (N : JetPolynomial (FpBar p) n (Fin s)) P P', (∀ (S : <b>Type</b>) [CommRing S] [Algebra (FpBar p) S] T Θ (v : WittTuple p Φ S),</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>          IsWittModelPoint 𝓜 p c T Θ v → ev (FpBar p) _ T N = ev (FpBar p) _ v P * ev (FpBar p) _ v P') →</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>        ∀ (S : <b>Type</b>) [CommRing S] [Algebra (FpBar p) S] T Θ (v : WittTuple p Φ S), IsWittModelPoint 𝓜 p c T Θ v →</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>          ev (FpBar p) _ T (D p _ J N) =</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>            ∑ q ∈ Finset.HasAntidiagonal.antidiagonal J, ev (FpBar p) _ v (Δ q.1 P) * ev (FpBar p) _ v (Δ q.2 P')</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a><b>def</b> <a href="../../graph/index.html#1972" title="Show dependencies">WittEliminationFamilyExists</a> : <b>Prop</b> := ∀ (γ Φ η ψ ζ : <b>Type</b>) [Fintype γ] [Fintype Φ] [Fintype η] [Fintype ζ] (s : ℕ)</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  (𝓜 : AlgebraicCoordinateTree γ s Φ Unit) I (𝒞 : LocalMonomialSystems Φ η ψ ζ) (n g : ℕ), ValidWittModel g 𝓜 I → 0 &lt; n → n + s ≤ a → ∃ D ≤ G g, ∀ b : ℕ,</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    ∀ (p : ℕ) [Fact p.Prime], G (g + b) &lt; p → ∀ c : γ → WittVector p (FpBar p), VanishesOnIdeal I c →</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>      CommonGenericWittValue 𝓜 𝒞 p n c g → WittEliminationFamily 𝓜 𝒞 p n c b D (G (g + b))</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a><b>def</b> <a href="../../graph/index.html#1973" title="Show dependencies">CoverFromLocalSystems</a> : <b>Prop</b> := ∀ (γ Φ η ψ ζ : <b>Type</b>) [Fintype γ] [Fintype Φ] [Fintype η] [Fintype ψ] [Fintype ζ] (s : ℕ)</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  (𝓜 : AlgebraicCoordinateTree γ s Φ Unit) (𝒞 : LocalMonomialSystems Φ η ψ ζ) (b D g : ℕ), PolynomialTowerSizeLeBound g 𝓜 → 𝒞.ComplexityLe g → b + D ≤ g →</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  ∃ 𝒜 : AlgebraicCover γ (Fin s ⊕ η) (ζ ⊕ Option Φ) (ψ × Φ), CoverSizeLe (G g) 𝒜 ∧ (∀ I, EvalWithParametersIdentity 𝓜 I → 𝒜.EvalCoverPolynomialCondition_2 I) ∧</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    (∀ (p : ℕ) [Fact p.Prime] (n e : ℕ) (c : γ → WittVector p (FpBar p)), WittEliminationFamily 𝓜 𝒞 p n c b D e →</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>      WittCoverIdentities 𝒜 p n e e c) ∧</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    ∀ (F : <b>Type</b>) [Field F] (c : γ → F) (t : Fin s → F) (ϑ : F) (v : Φ → F) (u : η → Fˣ), IsModelPoint 𝓜 c t ϑ v →</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>      <b>let</b> x : Fin s ⊕ η → F := Sum.elim t <b>fun</b> j =&gt; u j</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>      evalWithParameters c x 𝒜.D ≠ 0 ∧ evalCoverPolynomial c x ϑ 𝒜.W = 0 ∧</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>        (∀ f i, evalCoverPolynomial c x ϑ (𝒜.z f i) / evalWithParameters c x 𝒜.D = 𝒞.extendedCoordinate 𝓜.inv v u f i) ∧</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>        ∀ f, evalCoverPolynomial c x ϑ (𝒜.β f) / evalWithParameters c x 𝒜.D = 𝒞.poweredWeight b D v u f</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a><b>def</b> <a href="../../graph/index.html#1974" title="Show dependencies">LocalSystemHeightDichotomy</a> : <b>Prop</b> := ∀ (γ Φ η ψ ζ : <b>Type</b>) [Fintype γ] [Fintype Φ] [Fintype η] [Fintype ψ] [Fintype ζ] (s : ℕ)</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  (𝓜 : AlgebraicCoordinateTree γ s Φ Unit) I (𝒞 : LocalMonomialSystems Φ η ψ ζ) (n g Q : ℕ), ValidWittModel g 𝓜 I → 𝒞.ComplexityLe g → 0 &lt; s → 0 &lt; n →</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  (∀ (p : ℕ) [Fact p.Prime], g &lt; p → ∀ c, VanishesOnIdeal I c → CommonGenericWittValue 𝓜 𝒞 p n c g) →</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  ∀ (F : <b>Type</b>) [Field F] [NumberField F], n + s + finrank ℚ F ≤ a → ∀ (J : ℝ) (c : γ → F) (t : Fin s → F) (ϑ : F)</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    (v : Φ → F) (u : η → Fˣ) (f₀ : InfinitePlace F → ψ) (f₁ : FinitePlace F → ψ),</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    (Q + 2) ^ G g * (1 + Real.log |(discr F : ℝ)|) ≤ J → (∀ j, (Q + 2) ^ G g * ht (c j) ≤ J) → VanishesOnIdeal I c →</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    IsModelPoint 𝓜 c t ϑ v → (∀ f, ht (v f) ≤ g * J) → (∀ j, ht (u j : F) ≤ g * J) →</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    (∀ (w : InfinitePlace F) i, w (𝒞.localCoordinate v u (f₀ w) i) ≤ 1) →</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    (∀ (w : FinitePlace F) i, w (𝒞.localCoordinate v u (f₁ w) i) ≤ 1) →</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    J ≤ g * negativeLocalLogSum (𝒞.localWeight v u) f₀ f₁ → HasBoundedRelation (G g) (J / (Q + 1)) t</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a><b>def</b> <a href="../../graph/index.html#1975" title="Show dependencies">PowerBasisFromRootBound</a> : <b>Prop</b> := ∀ a G G', IsGrowthStepLift a G G' → WittSimpleRootBound a G → WittPowerBasisExpansion a G'</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a><b>def</b> <a href="../../graph/index.html#1976" title="Show dependencies">CommonWittValueAcrossComponents</a> : <b>Prop</b> := AlgebraicCoordinateTreeCriterion → FpBarCondition → CommonNonvanishingWittPolynomial</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a><b>def</b> <a href="../../graph/index.html#1977" title="Show dependencies">NormFromPowerBasis</a> : <b>Prop</b> := ∀ a G G', IsGrowthStepLift a G G' → WittPowerBasisExpansion a G → NormOfWittPolynomial a G'</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a><b>def</b> <a href="../../graph/index.html#1978" title="Show dependencies">TaylorOperatorsFromDenominators</a> : <b>Prop</b> := ClearWittDenominators → ∀ a G G', IsGrowthStepLift a G G' → AlgebraicCoordinateTreeIdentity G → WittTaylorOperators G'</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a><b>def</b> <a href="../../graph/index.html#1979" title="Show dependencies">EliminationFromWittDerivatives</a> : <b>Prop</b> := CommonNonvanishingWittPolynomial → ∀ a G G', IsGrowthStepLift a G G' → WittPowerBasisExpansion a G → NormOfWittPolynomial a G →</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  WittTaylorOperators G → WittDerivativeElimination a G → WittEliminationFamilyExists a G'</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a><b>def</b> <a href="../../graph/index.html#1980" title="Show dependencies">LocalHeightFromCover</a> : <b>Prop</b> := ModelComplexity.FinitePlaceImplication → ∀ a G G', IsGrowthStepLift a G G' → WittEliminationFamilyExists a G → CoverFromLocalSystems G →</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  (UniformCoverHeightTransfer a G <b>fun</b> _ =&gt; True) → LocalSystemHeightDichotomy a G'</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a><b>end</b> Arithmetic.V.WittHeightTransfer</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

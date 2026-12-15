@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M09051 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>178 lines</span></div>
+<h1>P.M09051</h1>
+<div class="lean-file"><details class="lean-outline"><summary>10 declarations</summary><ul><li><a href="#L12"><span>12</span>aeval_eq_4</a></li><li><a href="#L17"><span>17</span>icoChoose_mem</a></li><li><a href="#L36"><span>36</span>multivariate_ne_zero</a></li><li><a href="#L39"><span>39</span>coeffIco_eq</a></li><li><a href="#L55"><span>55</span>coeff_eq_16</a></li><li><a href="#L72"><span>72</span>power_eq_zero_6</a></li><li><a href="#L80"><span>80</span>coeffAddMemValue_2</a></li><li><a href="#L97"><span>97</span>aeval_mem_34</a></li><li><a href="#L107"><span>107</span>coeff_eq_119</a></li><li><a href="#L114"><span>114</span>shiftCoeffBound_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M34677.html" title="Open imported module">P.M34677</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M35336.html" title="Open imported module">P.M35336</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.PlaneEquationHeights.QuantitativeBounds</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> EntropyGeometry.WittVanishing.TruncatedWittPolynomials MvPolynomial</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> Arithmetic.AbcDescent.WittElimination (JetPolynomial)</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>variable</b> {p : ℕ}</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#7810" title="Show dependencies">aeval_eq_4</a> {A B : <b>Type</b>} [CommRing A] [CommRing B] [Algebra ℤ A]</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    (f : A →+* B) {L : <b>Type</b>} (y : L → A) (F : MvPolynomial L ℤ) :</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    f (aeval y F) = aeval (<b>fun</b> l =&gt; f (y l)) F := <b>by</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <i>rw</i> [aeval_def, aeval_def, hom_eval₂, RingHom.ext_int (f.comp (algebraMap ℤ A)) (algebraMap ℤ B)]</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#7811" title="Show dependencies">icoChoose_mem</a> [hp : Fact p.Prime] {R : <b>Type</b>} [CommRing R] (a b : R) :</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    (p : R) * ∑ i ∈ Finset.Ico 1 p, ((-((p.choose i : ℤ) / p) : ℤ) : R) * (a ^ i * b ^ (p - i)) =</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>      a ^ p + b ^ p - (a + b) ^ p := <b>by</b></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <b>have</b> hMem : ∀ i ∈ Finset.Ico 1 p, (p : R) * (((-((p.choose i : ℤ) / p) : ℤ) : R) *</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>      (a ^ i * b ^ (p - i))) = -(a ^ i * b ^ (p - i) * p.choose i) := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    <i>intro</i> i hi</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <i>rw</i> [Finset.mem_Ico] at hi</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    <b>have</b> hd : (p : ℤ) ∣ p.choose i := <b>by</b></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>      exact_mod_cast hp.out.dvd_choose_self (<b>by</b> <i>omega</i>) hi.2</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    <b>have</b> hc : (p : R) * (((p.choose i : ℤ) / p : ℤ) : R) = p.choose i := <b>by</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>      exact_mod_cast congrArg (Int.cast (R := R)) (Int.mul_ediv_cancel' hd)</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <i>rw</i> [Int.cast_neg]</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    linear_combination (-(a ^ i * b ^ (p - i))) * hc</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>rw</i> [Finset.mul_sum, Finset.sum_congr <i>rfl</i> hMem, add_pow, Finset.sum_range_succ,</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    Finset.sum_range_eq_add_Ico _ hp.out.pos, Finset.sum_neg_distrib]</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>simp</i> only [pow_zero, Nat.sub_zero, Nat.choose_zero_right, Nat.sub_self, Nat.choose_self,</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    Nat.cast_one, one_mul, mul_one]</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>ring</i></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#7812" title="Show dependencies">multivariate_ne_zero</a> [hp : Fact p.Prime] {σ : <b>Type</b>} : (p : MvPolynomial σ ℤ) ≠ 0 :=</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  Nat.cast_ne_zero.2 hp.out.ne_zero</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#7813" title="Show dependencies">coeffIco_eq</a> [Fact p.Prime] {R : <b>Type</b>} [CommRing R] (a b : WittVector p R) :</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    (a + b).coeff 1 = a.coeff 1 + b.coeff 1 + ∑ i ∈ Finset.Ico 1 p,</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>      ((-((p.choose i : ℤ) / p) : ℤ) : R) * (a.coeff 0 ^ i * b.coeff 0 ^ (p - i)) := <b>by</b></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>have</b> h : WittVector.wittAdd p 1 = X (0, 1) + X (1, 1) + ∑ i ∈ Finset.Ico 1 p,</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>      ((-((p.choose i : ℤ) / p) : ℤ) : MvPolynomial (Fin 2 × ℕ) ℤ) *</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>        (X (0, 0) ^ i * X (1, 0) ^ (p - i)) := <b>by</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    <b>have</b> hW := wittStructureInt_prop p (X 0 + X 1 : MvPolynomial (Fin 2) ℤ) 1</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <i>change</i> bind₁ (WittVector.wittAdd p) _ = _ at hW</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <i>simp</i> only [wittPolynomial_one, map_add, map_mul, map_pow, bind₁_X_right,</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>      rename_X, WittVector.wittAdd_zero, map_natCast] at hW</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <i>apply</i> mul_left_cancel₀ (multivariate_ne_zero (p := p))</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    <i>rw</i> [mul_add, icoChoose_mem]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    linear_combination hW</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>rw</i> [WittVector.add_coeff, h]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>simp</i> [WittVector.peval, Function.uncurry]</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#7814" title="Show dependencies">coeff_eq_16</a> [Fact p.Prime] {R : <b>Type</b>} [CommRing R] (a b : WittVector p R) :</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    (a * b).coeff 1 = a.coeff 0 ^ p * b.coeff 1 + a.coeff 1 * b.coeff 0 ^ p +</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      p * (a.coeff 1 * b.coeff 1) := <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> h : WittVector.wittMul p 1 = X (0, 0) ^ p * X (1, 1) + X (0, 1) * X (1, 0) ^ p +</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      (p : MvPolynomial (Fin 2 × ℕ) ℤ) * (X (0, 1) * X (1, 1)) := <b>by</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    <b>have</b> hW := wittStructureInt_prop p (X 0 * X 1 : MvPolynomial (Fin 2) ℤ) 1</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <i>change</i> bind₁ (WittVector.wittMul p) _ = _ at hW</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>simp</i> only [wittPolynomial_one, map_add, map_mul, map_pow, bind₁_X_right,</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      rename_X, WittVector.wittMul_zero, map_natCast] at hW</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>apply</i> mul_left_cancel₀ (multivariate_ne_zero (p := p))</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    linear_combination hW</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <i>rw</i> [WittVector.mul_coeff, h]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <i>simp</i> [WittVector.peval, Function.uncurry]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a><b>section</b> LevelOne</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a><b>variable</b> {Q : <b>Type</b>} [CommRing Q] {J : Ideal Q}</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#7815" title="Show dependencies">power_eq_zero_6</a> (hThreshold : J ^ p = ⊥) {a b : Q} (ha : a ∈ J) (hb : b ∈ J) {i : ℕ}</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    (hi : i ≤ p) : a ^ i * b ^ (p - i) = 0 := <b>by</b></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>have</b> h := Ideal.mul_mem_mul (Ideal.pow_mem_pow ha i) (Ideal.pow_mem_pow hb (p - i))</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>rwa</i> [← pow_add, Nat.add_sub_cancel' hi, hThreshold, Ideal.mem_bot] at h</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a><b>variable</b> [Fact p.Prime]</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a><b>variable</b> (J) <b>in</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#7816" title="Show dependencies">coeffAddMemValue_2</a> (hThreshold : J ^ p = ⊥) : Ideal (WittVector p Q) <b>where</b></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  carrier := {w | w.coeff 0 ∈ J ∧ w.coeff 1 = 0}</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  add_mem' := <b>by</b></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>rintro</i> a b ⟨ha₀, ha₁⟩ ⟨hb₀, hb₁⟩</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>refine</i> ⟨<b>by</b> <i>rw</i> [WittVector.add_coeff_zero]; <i>exact</i> add_mem ha₀ hb₀, ?_⟩</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>rw</i> [coeffIco_eq, ha₁, hb₁, zero_add, zero_add]</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>refine</i> Finset.sum_eq_zero <b>fun</b> i hi =&gt; ?_</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>rw</i> [power_eq_zero_6 hThreshold ha₀ hb₀ (Finset.mem_Ico.1 hi).2.le, mul_zero]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  zero_mem' := <b>by</b> <i>simp</i></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  smul_mem' := <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>rintro</i> c w ⟨h₀, h₁⟩</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>refine</i> ⟨<b>by</b> <i>rw</i> [smul_eq_mul, WittVector.mul_coeff_zero]; <i>exact</i> J.mul_mem_left _ h₀, ?_⟩</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <b>have</b> hw : w.coeff 0 ^ p = 0 := <b>by</b></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>      <i>simpa</i> using power_eq_zero_6 hThreshold h₀ h₀ le_rfl</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>rw</i> [smul_eq_mul, coeff_eq_16, h₁, hw]</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>ring</i></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#7817" title="Show dependencies">aeval_mem_34</a> (hThreshold : J ^ p = ⊥) {L : <b>Type</b>} (F : MvPolynomial L ℤ)</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    (a e : L → WittVector p Q) (he : ∀ l, e l ∈ coeffAddMemValue_2 J hThreshold) :</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    aeval (<b>fun</b> l =&gt; a l + e l) F - aeval a F ∈ coeffAddMemValue_2 J hThreshold := <b>by</b></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>refine</i> Ideal.Quotient.eq.1 ?_</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>rw</i> [aeval_eq_4, aeval_eq_4]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <i>congr</i> 2 <b>with</b> l</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <i>exact</i> Ideal.Quotient.eq.2 (<b>by</b> <i>simpa</i> using he l)</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a><b>end</b> LevelOne</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#7818" title="Show dependencies">coeff_eq_119</a> [Fact p.Prime] {Q : <b>Type</b>} [CommRing Q] (u : WittVector p Q)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    {d t : WittVector p Q} (h₀ : d.coeff 0 = t.coeff 0) (h₁ : d.coeff 1 = t.coeff 1) {j : ℕ}</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    (hj : j &lt; 2) : (u + d).coeff j = (u + t).coeff j := <b>by</b></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <i>obtain</i> <i>rfl</i> | <i>rfl</i> : j = 0 ∨ j = 1 := <b>by</b> <i>omega</i></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  · <i>rw</i> [WittVector.add_coeff_zero, WittVector.add_coeff_zero, h₀]</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  · <i>rw</i> [coeffIco_eq, coeffIco_eq, h₀, h₁]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a></span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a><b>theorem</b> <a href="../../graph/index.html#7819" title="Show dependencies">shiftCoeffBound_holds</a> : ShiftCoeffBound := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <i>intro</i> ι κ _ _ c p _ S K _ _ i j hj</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <b>let</b> u := universalWittTuple p (<b>fun</b> _ : ι ⊕ Option κ =&gt; 2) K</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>let</b> φ : MvPolynomial (ι ⊕ Option κ) ℤ →+* JetPolynomial K 2 (ι ⊕ Option κ) :=</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    WittVector.constantCoeff.comp (aeval u).toRingHom</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>have</b> hφ : ∀ g, φ g = (universalWittTupleAevalValue p K g).coeff 0 := <b>fun</b> _ =&gt; <i>rfl</i></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <b>let</b> x : WittTuple p ι (JetPolynomial K 2 (ι ⊕ Option κ)) := <b>fun</b> l =&gt;</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    u (.inl l) + WittVector.teichmuller p (φ (S.η l))</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> hshift : ∀ j &lt; 2, S.shift K ((universalWittTupleAevalValue p K (S.ρ i)).coeff j) =</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>      (aeval x (S.ρ i)).coeff j := <b>fun</b> j hj =&gt;</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    (weightLEPrimeIdentity_holds p K ι (S.ρ i)).2.2 _ x j hj</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  set Y := Ideal.span (Set.range <b>fun</b> i : κ =&gt; (X (.inr (some i)) : MvPolynomial (ι ⊕ Option κ) ℤ))</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <b>have</b> hY : Y.map φ = Ideal.span (Set.range <b>fun</b> i : κ =&gt;</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>      (universalWittTupleAevalValue p K (X (.inr (some i)) : MvPolynomial (ι ⊕ Option κ) ℤ)).coeff 0) := <b>by</b></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <i>rw</i> [Ideal.map_span, ← Set.range_comp]</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <i>rfl</i></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <b>have</b> hLocal : (Y ^ p ⊔ Ideal.span {X (.inr none) * rename .inl S.Δ - 1}).map φ =</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>      S.idealSpanValue_5 K := <b>by</b></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    <i>rw</i> [Ideal.map_sup, Ideal.map_pow, hY, Ideal.map_span, Set.image_singleton]</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    <i>rfl</i></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <b>have</b> h₀ : (aeval x (S.ρ i)).coeff 0 - ((universalWittTupleAevalValue p K (rename .inl (S.ρ i))).coeff 0 -</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      φ (X (.inr (some i)))) ∈ S.idealSpanValue_5 K := <b>by</b></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    <i>rw</i> [← hLocal]</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    convert Ideal.mem_map_of_mem φ (S.inlField_4 i) using 1</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <i>rw</i> [map_sub, map_sub, aeval_eq_4 φ, ← hφ, ← WittVector.constantCoeff_apply,</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>      aeval_eq_4]</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>refine</i> congrArg₂ (· - ·) (congrArg (<b>fun</b> y =&gt; aeval y (S.ρ i)) (<i>funext</i> <b>fun</b> l =&gt; ?_)) <i>rfl</i></span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <i>rw</i> [map_add, map_add, WittVector.constantCoeff_apply, WittVector.constantCoeff_apply,</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>      WittVector.teichmuller_coeff_zero, hφ (X _), universalWittTupleAevalValue, aeval_X]</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <b>have</b> hη : ∀ l, φ (S.η l) ∈ Y.map φ := <b>fun</b> l =&gt; <b>by</b></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <i>refine</i> Ideal.mem_map_of_mem φ ?_</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>rw</i> [<b>show</b> Y = Ideal.span (X '' Set.range <b>fun</b> i : κ =&gt; (.inr (some i) : ι ⊕ Option κ)) <b>by</b></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>      <i>rw</i> [← Set.range_comp]; <i>rfl</i>]</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <i>refine</i> mem_ideal_span_X_image.2 <b>fun</b> m hm =&gt; ?_</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>obtain</i> ⟨k, -, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>      (Nat.one_le_iff_ne_zero.1 (S.support l m hm).1)</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <i>exact</i> ⟨_, ⟨k, <i>rfl</i>⟩, hk⟩</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <b>let</b> π := Ideal.Quotient.mk (S.idealSpanValue_5 K)</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <b>have</b> hThreshold : ((Y.map φ).map π) ^ p = ⊥ := <b>by</b></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    <i>rw</i> [← Ideal.map_pow, ← Ideal.map_pow, Ideal.map_eq_bot_iff_le_ker, Ideal.mk_ker, ← hLocal]</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    <i>exact</i> Ideal.map_mono le_sup_left</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <b>let</b> a : ι → WittVector p _ := <b>fun</b> l =&gt; WittVector.map π (u (.inl l))</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>let</b> e : ι → WittVector p _ := <b>fun</b> l =&gt; WittVector.teichmuller p (π (φ (S.η l)))</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <b>have</b> he : ∀ l, e l ∈ coeffAddMemValue_2 _ hThreshold := <b>fun</b> l =&gt;</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    ⟨<b>by</b> <i>rw</i> [WittVector.teichmuller_coeff_zero]; <i>exact</i> Ideal.mem_map_of_mem π (hη l),</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>      WittVector.teichmuller_coeff_pos p _ 1 one_pos⟩</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>  <b>have</b> hA : WittVector.map π (aeval x (S.ρ i)) = aeval (<b>fun</b> l =&gt; a l + e l) (S.ρ i) := <b>by</b></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>rw</i> [aeval_eq_4]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <i>simp</i> only [x, map_add, WittVector.map_teichmuller, a, e]</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <b>have</b> hU : WittVector.map π (universalWittTupleAevalValue p K (rename .inl (S.ρ i))) = aeval a (S.ρ i) := <b>by</b></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <i>rw</i> [universalWittTupleAevalValue, aeval_rename, aeval_eq_4]</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <i>rfl</i></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <b>have</b> hd := aeval_mem_34 hThreshold (S.ρ i) a e he</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  <i>refine</i> Ideal.Quotient.eq.1 ?_</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>  <i>rw</i> [hshift j hj, ← WittVector.map_coeff, ← WittVector.map_coeff, map_add, hA, hU,</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    WittVector.map_teichmuller,</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    ← add_sub_cancel (aeval a (S.ρ i)) (aeval (<b>fun</b> l =&gt; a l + e l) (S.ρ i))]</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  <i>refine</i> coeff_eq_119 _ ?_ (hd.2.trans (WittVector.teichmuller_coeff_pos p _ 1 one_pos).symm) hj</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <i>rw</i> [← hA, ← hU, ← WittVector.constantCoeff_apply, map_sub, WittVector.constantCoeff_apply,</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    WittVector.constantCoeff_apply, WittVector.map_coeff, WittVector.map_coeff,</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    WittVector.teichmuller_coeff_zero, ← map_sub]</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <i>rw</i> [hφ] at h₀</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  <i>exact</i> Ideal.Quotient.eq.2 (<b>by</b> convert h₀ using 1; <i>ring</i>)</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a></span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a><b>end</b> Arithmetic.PlaneEquationHeights.QuantitativeBounds</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

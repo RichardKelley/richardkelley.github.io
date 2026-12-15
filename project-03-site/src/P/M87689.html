@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M87689 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>85 lines</span></div>
+<h1>P.M87689</h1>
+<div class="lean-file"><details class="lean-outline"><summary>26 declarations</summary><ul><li><a href="#L13"><span>13</span>CellPort</a></li><li><a href="#L14"><span>14</span>GridCell</a></li><li><a href="#L15"><span>15</span>GridEdge</a></li><li><a href="#L16"><span>16</span>BoundaryPort</a></li><li><a href="#L20"><span>20</span>incidentEdge</a></li><li><a href="#L22"><span>22</span>boundaryEdge</a></li><li><a href="#L24"><span>24</span>cellIdentity</a></li><li><a href="#L26"><span>26</span>gridIdentity</a></li><li><a href="#L29"><span>29</span>contractGrid</a></li><li><a href="#L32"><span>32</span>tensorTypeSum</a></li><li><a href="#L35"><span>35</span>productSum_4</a></li><li><a href="#L39"><span>39</span>CellMultiplicities</a></li><li><a href="#L41"><span>41</span>contractTypeSums</a></li><li><a href="#L44"><span>44</span>sumValue_4</a></li><li><a href="#L47"><span>47</span>EvenLeOneLaws</a></li><li><a href="#L56"><span>56</span>withLpToLpValue_3</a></li><li><a href="#L58"><span>58</span>withLpToLpValue_2</a></li><li><a href="#L61"><span>61</span>MulSpace</a></li><li><a href="#L63"><span>63</span>withLpToLpValue</a></li><li><a href="#L65"><span>65</span>lastValue_2</a></li><li><a href="#L67"><span>67</span>target</a></li><li><a href="#L70"><span>70</span>splitIfsOmegaValue</a></li><li><a href="#L73"><span>73</span>divNatValue_2</a></li><li><a href="#L75"><span>75</span>divNatValue</a></li><li><a href="#L77"><span>77</span>DistBound_2</a></li><li><a href="#L80"><span>80</span>addValue_19</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M82827.html" title="Open imported module">P.M82827</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> Finset Filter Topology</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>namespace</b> EntropyGeometry</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>namespace</b> GridContractions</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>abbrev</b> <a href="../../graph/index.html#75917" title="Show dependencies">CellPort</a> := Fin 2 × Bool</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>abbrev</b> <a href="../../graph/index.html#75918" title="Show dependencies">GridCell</a> (g : ℕ) := Fin 2 → Fin g</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>abbrev</b> <a href="../../graph/index.html#75919" title="Show dependencies">GridEdge</a> (g : ℕ) := Fin 2 × Fin (g + 1) × Fin g</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>abbrev</b> <a href="../../graph/index.html#75920" title="Show dependencies">BoundaryPort</a> (g : ℕ) := Fin 2 × Bool × Fin g</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>variable</b> {g k : ℕ} {Q : <b>Type</b>}</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>def</b> <a href="../../graph/index.html#75921" title="Show dependencies">incidentEdge</a> (s : GridCell g) (l : CellPort) : GridEdge g := (l.1, <b>if</b> l.2 <b>then</b> (s l.1).succ <b>else</b> (s l.1).castSucc, s l.1.rev)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>def</b> <a href="../../graph/index.html#75922" title="Show dependencies">boundaryEdge</a> (e : BoundaryPort g) : GridEdge g := (e.1, <b>if</b> e.2.1 <b>then</b> Fin.last g <b>else</b> 0, e.2.2)</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>def</b> <a href="../../graph/index.html#75923" title="Show dependencies">cellIdentity</a> (Q : <b>Type</b>) [DecidableEq Q] (z : CellPort → Q) : ℚ := <b>if</b> ∀ i, z (i, true) = z (i, false) <b>then</b> 1 <b>else</b> 0</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a><b>def</b> <a href="../../graph/index.html#75924" title="Show dependencies">gridIdentity</a> (g : ℕ) (Q : <b>Type</b>) [DecidableEq Q] (x : BoundaryPort g → Q) : ℚ :=</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <b>if</b> ∀ i j, x (i, true, j) = x (i, false, j) <b>then</b> 1 <b>else</b> 0</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>def</b> <a href="../../graph/index.html#75925" title="Show dependencies">contractGrid</a> [Fintype Q] [DecidableEq Q] (B : GridCell g → (CellPort → Q) → ℚ) (x : BoundaryPort g → Q) : ℚ :=</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  ∑ e : GridEdge g → Q, <b>if</b> ∀ p, e (boundaryEdge p) = x p <b>then</b> ∏ s, B s <b>fun</b> l =&gt; e (incidentEdge s l) <b>else</b> 0</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a><b>def</b> <a href="../../graph/index.html#75926" title="Show dependencies">tensorTypeSum</a> (L : Fin 3 → (CellPort → Q) → ℚ) (k : ℕ) (τ : Fin 3 → ℕ) (z : CellPort → Fin k → Q) : ℚ :=</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  ∑ ω : Fin k → Fin 3, <b>if</b> ∀ c, #{i | ω i = c} = τ c <b>then</b> ∏ i, L (ω i) <b>fun</b> l =&gt; z l i <b>else</b> 0</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a><b>def</b> <a href="../../graph/index.html#75927" title="Show dependencies">productSum_4</a> (L : Fin 3 → (CellPort → Q) → ℚ) (k : ℕ) (τ : Fin 3 → ℕ) (M : Finset (Fin k)) (z : CellPort → Fin k → Q) : ℚ :=</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  ∑ ω : Fin k → Fin 3, <b>if</b> (∀ c, #{i | ω i = c} = τ c) ∧ (∀ i ∈ M, ω i = 0) ∧ ∀ i ∉ M, ω i = 0 → ∀ i' ∈ M, i' &lt; i</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <b>then</b> ∏ i ∈ Mᶜ, L (ω i) <b>fun</b> l =&gt; z l i <b>else</b> 0</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>abbrev</b> <a href="../../graph/index.html#75928" title="Show dependencies">CellMultiplicities</a> (g k : ℕ) := GridCell g → Fin 3 → Fin (k + 1)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a><b>def</b> <a href="../../graph/index.html#75929" title="Show dependencies">contractTypeSums</a> [Fintype Q] [DecidableEq Q] (L : Fin 3 → (CellPort → Q) → ℚ) (τ : CellMultiplicities g k) : (BoundaryPort g → Fin k → Q) → ℚ :=</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  contractGrid <b>fun</b> s =&gt; tensorTypeSum L k <b>fun</b> c =&gt; τ s c</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>def</b> <a href="../../graph/index.html#75930" title="Show dependencies">sumValue_4</a> (g k j A A' : ℕ) : Finset (Fin j → CellMultiplicities g k) :=</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  {τ | (∀ i s, ∑ c, (τ i s c : ℕ) = k) ∧ ∑ i, ∑ s, (τ i s 2 : ℕ) &lt; A ∧ ∑ i, ∑ s, (τ i s 1 : ℕ) &lt; A'}</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>structure</b> <a href="../../graph/index.html#75931" title="Show dependencies">EvenLeOneLaws</a> [Fintype Q] [DecidableEq Q] (L : Fin 3 → (CellPort → Q) → ℚ) (e b : ℝ) : <b>Prop</b> <b>where</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  sum : L 0 + L 1 + L 2 = cellIdentity Q</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  even : ∀ z, ∃ n : ℤ, L 2 z = 2 * n</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  small : ∑ z, |(L 1 z : ℝ)| ≤ e</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  le_one : e ≤ 1</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  one_le : 1 ≤ b</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  first : ∑ z, |(L 0 z : ℝ)| ≤ b</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  last : ∑ z, |(L 2 z : ℝ)| ≤ b</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a><b>noncomputable</b> <b>def</b> <a href="../../graph/index.html#75932" title="Show dependencies">withLpToLpValue_3</a> (s : GridCell g) : EuclideanPlane := WithLp.toLp 2 <b>fun</b> i =&gt; -1 + (2 * (s i : ℝ) + 1) / g</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a><b>noncomputable</b> <b>def</b> <a href="../../graph/index.html#75933" title="Show dependencies">withLpToLpValue_2</a> (e : GridEdge g) : EuclideanPlane :=</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  WithLp.toLp 2 <b>fun</b> i =&gt; <b>if</b> i = e.1 <b>then</b> -1 + 2 * (e.2.1 : ℝ) / g <b>else</b> -1 + (2 * (e.2.2 : ℝ) + 1) / g</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a><b>abbrev</b> <a href="../../graph/index.html#75934" title="Show dependencies">MulSpace</a> (m : ℕ) := Fin 2 → Fin (4 * m + 1)</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>noncomputable</b> <b>def</b> <a href="../../graph/index.html#75935" title="Show dependencies">withLpToLpValue</a> {m : ℕ} (p : MulSpace m) : EuclideanPlane := WithLp.toLp 2 <b>fun</b> i =&gt; (p i : ℝ) / m - 2</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a><b>def</b> <a href="../../graph/index.html#75936" title="Show dependencies">lastValue_2</a> (m : ℕ) (a b : Bool) : MulSpace m := <b>fun</b> i =&gt; <b>if</b> ![a, b] i <b>then</b> Fin.last _ <b>else</b> 0</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a><b>def</b> <a href="../../graph/index.html#75937" title="Show dependencies">target</a> {m : ℕ} (α : GridCell (2 * m)) (l : CellPort) : MulSpace m := <b>fun</b> i =&gt;</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  ⟨<b>if</b> i = l.1 <b>then</b> (<b>if</b> l.2 <b>then</b> α i + 2 * m <b>else</b> α i) <b>else</b> α i + m, <b>by</b> <b>have</b> := (α i).2; split_ifs &lt;;&gt; <i>omega</i>⟩</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a><b>def</b> <a href="../../graph/index.html#75938" title="Show dependencies">splitIfsOmegaValue</a> {m : ℕ} (e : BoundaryPort (2 * m)) : MulSpace m := <b>fun</b> i =&gt;</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  ⟨<b>if</b> i = e.1 <b>then</b> (<b>if</b> e.2.1 <b>then</b> 3 * m <b>else</b> m) <b>else</b> e.2.2 + m, <b>by</b> <b>have</b> := e.2.2.2; split_ifs &lt;;&gt; <i>omega</i>⟩</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a><b>def</b> <a href="../../graph/index.html#75939" title="Show dependencies">divNatValue_2</a> {a h : ℕ} (s : GridCell (a * h)) : GridCell a := <b>fun</b> i =&gt; (s i).divNat</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a><b>def</b> <a href="../../graph/index.html#75940" title="Show dependencies">divNatValue</a> {a h : ℕ} (e : BoundaryPort (a * h)) : BoundaryPort a := (e.1, e.2.1, e.2.2.divNat)</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a><b>def</b> <a href="../../graph/index.html#75941" title="Show dependencies">DistBound_2</a> {m : ℕ} (d : MulSpace m → MulSpace m → ℝ) : <b>Prop</b> :=</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  ∀ p q, (∀ a b, (p, q) ≠ (lastValue_2 m a b, lastValue_2 m (!a) (!b))) → d p q ≤ dist (withLpToLpValue p) (withLpToLpValue q)</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a><b>def</b> <a href="../../graph/index.html#75942" title="Show dependencies">addValue_19</a> {m : ℕ} (d : MulSpace m → MulSpace m → ℝ) : ℝ :=</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  d (lastValue_2 m true true) (lastValue_2 m false false) + d (lastValue_2 m true false) (lastValue_2 m false true)</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a><b>end</b> GridContractions</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a><b>end</b> EntropyGeometry</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

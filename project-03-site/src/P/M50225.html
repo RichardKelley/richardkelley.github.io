@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M50225 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>73 lines</span></div>
+<h1>P.M50225</h1>
+<div class="lean-file"><details class="lean-outline"><summary>2 declarations</summary><ul><li><a href="#L9"><span>9</span>recSeqCharPolyMonic_eq</a></li><li><a href="#L20"><span>20</span>periodicityOfExpansion</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M75280.html" title="Open imported module">P.M75280</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.Roth.Subspace</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> NumberField Polynomial</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#43496" title="Show dependencies">recSeqCharPolyMonic_eq</a> (N : ℕ) (c : Fin N → ℤ) :</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>    (recSeqCharPoly N c).Monic ∧ (recSeqCharPoly N c).natDegree = N := <b>by</b></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>  <b>have</b> h : (∑ i : Fin N, C (c i) * X ^ (Fin.rev i : ℕ) : ℤ[X]).degree &lt; (X ^ N : ℤ[X]).degree := <b>by</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    <i>rw</i> [degree_X_pow]</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    <i>refine</i> (degree_sum_le _ _).trans_lt ?_</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    <i>refine</i> (Finset.sup_lt_iff (WithBot.bot_lt_coe N)).2 <b>fun</b> i _ =&gt; ?_</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    <i>exact</i> (degree_C_mul_X_pow_le _ _).trans_lt (WithBot.coe_lt_coe.2 (Fin.rev i).2)</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>refine</i> ⟨(monic_X_pow N).sub_of_left h, ?_⟩</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>unfold</i> recSeqCharPoly</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>rw</i> [natDegree_eq_of_degree_eq (degree_sub_eq_left_of_degree_lt h), natDegree_X_pow]</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>theorem</b> <a href="../../graph/index.html#43497" title="Show dependencies">periodicityOfExpansion</a> : PeriodicityOfExpansion := <b>by</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  classical</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>intro</i> A C hCF hArg N M c u0 hlast hc hu</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>obtain</i> ⟨hPart, hBound⟩ := recSeqCharPolyMonic_eq (N + 1) c</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  set f : ℚ[X] := (recSeqCharPoly (N + 1) c).map (Int.castRingHom ℚ) <b>with</b> hf</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <b>have</b> hfm : f.Monic := hPart.map _</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> hfd : f.natDegree = N + 1 := <b>by</b> <i>rw</i> [hf, hPart.natDegree_map, hBound]</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <b>let</b> K := f.SplittingField</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <b>have</b> : CharZero K := charZero_of_injective_algebraMap (algebraMap ℚ K).injective</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> : NumberField K := { to_finiteDimensional := <b>by</b> convert (inferInstance : FiniteDimensional ℚ f.SplittingField) }</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <b>have</b> hEq : (recSeqCharPoly (N + 1) c).map (Int.castRingHom K) = f.map (algebraMap ℚ K) := <b>by</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <i>change</i> _ = ((recSeqCharPoly (N + 1) c).map (Int.castRingHom ℚ)).map (algebraMap ℚ K)</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <i>rw</i> [Polynomial.map_map]; <i>congr</i> 1</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> hLocal : (f.map (algebraMap ℚ K)).Splits := SplittingField.splits f</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <b>have</b> hcard : Multiset.card ((recSeqCharPoly (N + 1) c).map (Int.castRingHom K)).roots = N + 1 := <b>by</b></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <i>rw</i> [hEq, ← hLocal.natDegree_eq_card_roots, natDegree_map, hfd]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>obtain</i> ⟨n, α, D, P, hn, hinj, hContradiction, hα, hroots, hD, -, hPart2, hPc, hu'⟩ := hCF K N M c u0 hlast hc hu hcard</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <b>have</b> hfin : Module.finrank ℚ K ≤ (N + 1).factorial := <b>by</b></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <b>have</b> : Fact ((f.map (algebraMap ℚ K)).Splits) := ⟨hLocal⟩</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    <b>have</b> : IsGalois ℚ K := { }</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    <b>have</b> h1 : Nat.card f.Gal = Module.finrank ℚ K := IsGalois.card_aut_eq_finrank ℚ K</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    <i>rw</i> [← h1]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    <i>calc</i> Nat.card f.Gal ≤ Nat.card (Equiv.Perm (f.rootSet K)) :=</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>          Nat.card_le_card_of_injective _ (Polynomial.Gal.galActionHom_injective f K)</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>      _ = (Nat.card (f.rootSet K)).factorial := Nat.card_perm</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>      _ ≤ (N + 1).factorial := Nat.factorial_le (<b>by</b></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>          <i>rw</i> [← hfd, Nat.card_coe_set_eq]; <i>exact</i> ncard_rootSet_le f K)</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <b>have</b> hgen : IntermediateField.adjoin ℚ (Set.range α) = ⊤ := <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <b>have</b> hsub : f.rootSet K ⊆ Set.range α := <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      <i>intro</i> x hx</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      <b>have</b> hx' := (mem_rootSet.1 hx).2</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>      <i>refine</i> hroots x ?_</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>      <i>rw</i> [← eval_map_algebraMap, ← hEq] at hx'</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>      <i>rw</i> [← eval_map_algebraMap]</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>      <i>exact</i> hx'</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <i>refine</i> eq_top_iff.2 <b>fun</b> x _ =&gt; ?_</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <b>have</b> hx : x ∈ Algebra.adjoin ℚ (f.rootSet K) := <b>by</b></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      <i>rw</i> [SplittingField.adjoin_rootSet f]; <i>exact</i> Algebra.mem_top</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    <i>exact</i> IntermediateField.adjoin.mono _ _ _ hsub (IntermediateField.algebra_adjoin_le_adjoin ℚ _ hx)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>intro</i> k k' hk hk' hm</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> hL : 0 &lt; skolemPeriod (N + 1) := Nat.factorial_pos _</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <b>have</b> key : ∀ a b, skolemPeriod (N + 1) * (classZeroThreshold A C (N + 1) M + 1) &lt; a →</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      a % skolemPeriod (N + 1) = b % skolemPeriod (N + 1) → recSeq (N + 1) c u0 a = 0 →</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      recSeq (N + 1) c u0 b = 0 := <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>intro</i> a b ha hab h0</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <b>have</b> hq : classZeroThreshold A C (N + 1) M &lt; a / skolemPeriod (N + 1) :=</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      (Nat.le_div_iff_mul_le hL).2 (<b>by</b> <i>rw</i> [mul_comm]; <i>exact</i> ha.le)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <b>have</b> := hArg K (N + 1) M n α P hfin hn hinj hContradiction hα hgen hPart2 hPc (a % skolemPeriod (N + 1)) _</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>      (Nat.mod_lt _ hL) hq (<b>by</b> <i>rw</i> [Nat.div_add_mod, ← hu', h0]; <i>simp</i>) (b / skolemPeriod (N + 1))</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <i>rw</i> [hab, Nat.div_add_mod, ← hu'] at this</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    exact_mod_cast (mul_eq_zero.1 this).resolve_left hD</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>exact</i> ⟨key k k' hk hm, key k' k hk' hm.symm⟩</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a><b>end</b> Arithmetic.Roth.Subspace</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

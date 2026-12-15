@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M20793 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>501 lines</span></div>
+<h1>P.M20793</h1>
+<div class="lean-file"><details class="lean-outline"><summary>25 declarations</summary><ul><li><a href="#L13"><span>13</span>encard_image_le_of_finite_subsets</a></li><li><a href="#L27"><span>27</span>power_le_222</a></li><li><a href="#L30"><span>30</span>isGrowthBound_le_2</a></li><li><a href="#L34"><span>34</span>power_le_92</a></li><li><a href="#L42"><span>42</span>power_le_113</a></li><li><a href="#L47"><span>47</span>power_le_19</a></li><li><a href="#L54"><span>54</span>power_le_457</a></li><li><a href="#L62"><span>62</span>power_le_284</a></li><li><a href="#L67"><span>67</span>power_le_483</a></li><li><a href="#L74"><span>74</span>absorb_modelHeight_and_threshold</a></li><li><a href="#L108"><span>108</span>curveModelDegreeBoundValue</a></li><li><a href="#L110"><span>110</span>descentPrecision</a></li><li><a href="#L112"><span>112</span>relativeFrameSize</a></li><li><a href="#L115"><span>115</span>modelAndThresholdBound</a></li><li><a href="#L121"><span>121</span>modelAndThresholdBoundValue</a></li><li><a href="#L124"><span>124</span>valuesPerDegree</a></li><li><a href="#L128"><span>128</span>absorb_discriminant_term</a></li><li><a href="#L134"><span>134</span>max_zero_error_le</a></li><li><a href="#L138"><span>138</span>upperThreshold_le</a></li><li><a href="#L145"><span>145</span>countIntermediateHeightValues</a></li><li><a href="#L229"><span>229</span>residueValues_in_subfield_le</a></li><li><a href="#L307"><span>307</span>residueValues_by_fieldDegree</a></li><li><a href="#L364"><span>364</span>valuesPerDegree_le_iterate</a></li><li><a href="#L428"><span>428</span>sum_fibreBounds_le_iterate</a></li><li><a href="#L458"><span>458</span>uniformRationalPlaces_of_descent</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M09629.html" title="Open imported module">P.M09629</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M94224.html" title="Open imported module">P.M94224</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> Corollaries.Curves</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> NumberField Module Polynomial IntermediateField AbcStatement Arithmetic.V.QuantitativeBounds Corollaries.RelativeFrames</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>namespace</b> UniformCountFromDescent</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17469" title="Show dependencies">encard_image_le_of_finite_subsets</a> {α β : <b>Type</b>} (f : α → β) {A : Set α} {B : ℕ}</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    (h : ∀ P ⊆ A, P.Finite → (f '' P).encard ≤ B) : (f '' A).encard ≤ B := <b>by</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  by_contra hlt</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <b>have</b> hk : ((B + 1 : ℕ) : ℕ∞) ≤ (f '' A).encard := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    push_cast</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <i>exact</i> Order.add_one_le_of_lt (not_le.mp hlt)</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>obtain</i> ⟨X, hX, hPart⟩ := Set.exists_subset_encard_eq hk</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <b>have</b> hLocal : X.Finite := Set.finite_of_encard_eq_coe hPart</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>obtain</i> ⟨P, hPart2, hPf, hPart3⟩ := Set.exists_subset_image_finite_and.1 ⟨X, hX, hLocal, <i>rfl</i>⟩</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <b>have</b> := h P hPart2 hPf</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>rw</i> [← hPart3, hPart] at this</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  norm_cast at this</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>omega</i></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17470" title="Show dependencies">power_le_222</a> {G : ℕ → ℕ} (hG : IsGrowthBound G) (x : ℕ) : (x + 2) ^ 2 ≤ G x :=</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  (Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>)).trans (hG.2 x)</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17471" title="Show dependencies">isGrowthBound_le_2</a> {G : ℕ → ℕ} (hG : IsGrowthBound G) (x : ℕ) : x ≤ G x := <b>by</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <b>have</b> := power_le_222 hG x</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>nlinarith</i></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17472" title="Show dependencies">power_le_92</a> {G : ℕ → ℕ} (hG : IsGrowthBound G) {i j b b' : ℕ} (hij : i ≤ j) (hb : b ≤</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    b') :</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    G^[i] b ≤ G^[j] b' := <b>by</b></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>refine</i> ((hG.1.iterate i) hb).trans ?_</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>obtain</i> ⟨m, <i>rfl</i>⟩ := Nat.exists_eq_add_of_le hij</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>rw</i> [add_comm, Function.iterate_add_apply]</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>exact</i> Function.id_le_iterate_of_id_le (<b>fun</b> x =&gt; isGrowthBound_le_2 hG x) m _</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17473" title="Show dependencies">power_le_113</a> {G : ℕ → ℕ} (hG : IsGrowthBound G) {i j b x : ℕ} (hx : x ≤ G^[i] b) (hij :</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    i ≤ j) :</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    x ≤ G^[j] b :=</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  hx.trans (power_le_92 hG hij le_rfl)</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17474" title="Show dependencies">power_le_19</a> {G : ℕ → ℕ} (hG : IsGrowthBound G) {i b x y : ℕ} (hx : x ≤ G^[i] b) (hy : y ≤</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    G^[i] b) :</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    x + y ≤ G^[i + 1] b := <b>by</b></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>rw</i> [Function.iterate_succ_apply']</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <b>have</b> := power_le_222 hG (G^[i] b)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>nlinarith</i></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17475" title="Show dependencies">power_le_457</a> {G : ℕ → ℕ} (hG : IsGrowthBound G) {i b x y : ℕ} (hx : x ≤ G^[i] b) (hy : y ≤</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    G^[i] b) :</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    x * y ≤ G^[i + 1] b := <b>by</b></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>rw</i> [Function.iterate_succ_apply']</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> := power_le_222 hG (G^[i] b)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>have</b> := Nat.mul_le_mul hx hy</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>nlinarith</i></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17476" title="Show dependencies">power_le_284</a> {G : ℕ → ℕ} (hG : IsGrowthBound G) {i b x : ℕ} (hx : x ≤ G^[i] b) :</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    G x ≤ G^[i + 1] b := <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>rw</i> [Function.iterate_succ_apply']</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>exact</i> hG.1 hx</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17477" title="Show dependencies">power_le_483</a> {G : ℕ → ℕ} (hG : IsGrowthBound G) {x : ℕ} (b : ℕ) (hx : x ≤ 4) : x ≤ G^[1]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    b := <b>by</b></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>have</b> := power_le_222 hG b</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>have</b> h4 : 2 ^ 2 ≤ (b + 2) ^ 2 := Nat.pow_le_pow_left (<b>by</b> <i>omega</i>) 2</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>simp</i> only [Function.iterate_one]</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>omega</i></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17478" title="Show dependencies">absorb_modelHeight_and_threshold</a> {a e c κ h σ m w u E₁ p : ℝ} (ha : 0 ≤ a) (he : 0 ≤ e)</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    (hh : 0 ≤ h) (hσ : 0 ≤ σ) (hm0 : 0 ≤ m) (hw : 4 * (a + 2) * a * w ≤ 1 + h + σ)</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    (hm : m ≤ w + e) (hκ : 4 * (a + 2) ^ 2 ≤ κ) (hu : u * κ = a * (1 + h + m) + h) (hE : E₁ = u + a</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>        * m + c)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    (hBound2 : σ ≤ a * h + E₁) (hBound3 : h ≤ p + 1) (hp : p ≤ E₁) :</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    h + σ ≤ 1 + 2 * (a * e + (a + 2) * (a * e + c) + a + 1) := <b>by</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> hPositive : 0 &lt; κ := <b>by</b> <i>nlinarith</i></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> haw : a * w ≤ 1 + h + σ := <b>by</b> <i>nlinarith</i></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <b>have</b> hH : a * (1 + h + m) + h ≤ (a + 2) * (1 + h + σ) + a * e := <b>by</b></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>nlinarith</i> [mul_le_mul_of_nonneg_left hm ha]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <b>have</b> hu0 : 0 ≤ u := <b>by</b></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    by_contra hneg</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <b>have</b> : u * κ &lt; 0 := mul_neg_of_neg_of_pos (not_le.mp hneg) hPositive</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>nlinarith</i> [mul_nonneg ha hm0]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <b>have</b> h1 : (a + 2) * u * (4 * (a + 2) ^ 2) ≤ (a + 2) * u * κ :=</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    mul_le_mul_of_nonneg_left hκ (<b>by</b> <i>positivity</i>)</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  <b>have</b> h2 : (a + 2) * u * κ = (a + 2) * (a * (1 + h + m) + h) := <b>by</b> <i>rw</i> [mul_assoc, hu]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <b>have</b> h3 : (a + 2) * (a * (1 + h + m) + h) ≤ (a + 2) * ((a + 2) * (1 + h + σ) + a * e) :=</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    mul_le_mul_of_nonneg_left hH (<b>by</b> <i>linarith</i>)</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> h4 : (a + 2) * (a * e) ≤ 4 * (a + 2) ^ 2 * (a * e) :=</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    mul_le_mul_of_nonneg_right (<b>by</b> <i>nlinarith</i>) (mul_nonneg ha he)</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <b>have</b> hu' : (a + 2) * u ≤ (1 + h + σ) / 4 + a * e := <b>by</b></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    by_contra hlt</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <b>have</b> h5 := mul_lt_mul_of_pos_right (not_le.mp hlt) (<b>by</b> <i>positivity</i> : (0 : ℝ) &lt; 4 * (a + 2) ^ 2)</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>nlinarith</i></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>have</b> hBound4 : (a + 2) * (a * w) ≤ (1 + h + σ) / 4 := <b>by</b> <i>nlinarith</i></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <b>have</b> hBound5 : (a + 2) * E₁ ≤ (a + 2) * u + (a + 2) * (a * w) + (a + 2) * (a * e + c) := <b>by</b></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <i>rw</i> [hE]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <i>nlinarith</i> [mul_le_mul_of_nonneg_left hm ha]</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <b>have</b> hLe_1842 : (a + 1) * h ≤ (a + 1) * (E₁ + 1) := mul_le_mul_of_nonneg_left (<b>by</b> <i>linarith</i>) (<b>by</b></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>      <i>linarith</i>)</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>nlinarith</i></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#17479" title="Show dependencies">curveModelDegreeBoundValue</a> (G : ℕ → ℕ) (g : ℕ) : ℕ := G (curveModelDegreeBound g)</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#17480" title="Show dependencies">descentPrecision</a> (G : ℕ → ℕ) (g : ℕ) : ℕ := 4 * (curveModelDegreeBoundValue G g + 2) ^ 2</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#17481" title="Show dependencies">relativeFrameSize</a> (G : ℕ → ℕ) (g k : ℕ) : ℕ :=</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  G (curveModelDegreeBound g + descentPrecision G g + k) + 4 * (curveModelDegreeBoundValue G g + 2) * curveModelDegreeBoundValue G g * G k</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#17482" title="Show dependencies">modelAndThresholdBound</a> (G : ℕ → ℕ) (g k : ℕ) : ℕ :=</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  1 + 2 * (curveModelDegreeBoundValue G g * G (relativeFrameSize G g k) +</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    (curveModelDegreeBoundValue G g + 2) * (curveModelDegreeBoundValue G g * G (relativeFrameSize G g k) + G (curveModelDegreeBound g + descentPrecision G</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>        g)) +</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>      curveModelDegreeBoundValue G g + 1)</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#17483" title="Show dependencies">modelAndThresholdBoundValue</a> (G : ℕ → ℕ) (g k : ℕ) : ℕ :=</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  curveModelDegreeBoundValue G g * (1 + G k) * (1 + modelAndThresholdBound G g k) + curveModelDegreeBoundValue G g * G (relativeFrameSize G g k)</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a></span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#17484" title="Show dependencies">valuesPerDegree</a> (G : ℕ → ℕ) (g k : ℕ) : ℕ :=</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  G (curveModelDegreeBound g) + (G (curveModelDegreeBound g + G (relativeFrameSize G g k)) +</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    (G (curveModelDegreeBound g + descentPrecision G g + G (relativeFrameSize G g k)) + G (k + modelAndThresholdBoundValue G g k)))</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17485" title="Show dependencies">absorb_discriminant_term</a> {a c γ X : ℝ} (hγ : 0 &lt; γ) (hX : 0 ≤ X) (h : 4 * (a + 2) * a * c ≤</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    γ) :</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    4 * (a + 2) * a * (c * X / γ) ≤ X := <b>by</b></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <i>rw</i> [mul_div_assoc', div_le_iff₀ hγ]</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <i>nlinarith</i> [mul_le_mul_of_nonneg_right h hX]</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17486" title="Show dependencies">max_zero_error_le</a> {L c X γ e : ℝ} (hγ : 0 &lt; γ) (hNonneg : 0 ≤ c * X) (he : 0 ≤ e)</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    (hL : L ≤ c * X) : max 0 (L / γ + e) ≤ c * X / γ + e :=</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  max_le (<b>by</b> <i>positivity</i>) (<b>by</b> <i>linarith</i> [div_le_div_of_nonneg_right hL hγ.le])</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17487" title="Show dependencies">upperThreshold_le</a> {a c e h σ m M : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (hσ : 0 ≤ σ)</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    (hm : m ≤ c * (1 + h + σ) + e) (hM : h + σ ≤ M) : a * (1 + h + m) ≤ a * (1 + c) * (1 + M) + a *</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>        e := <b>by</b></span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <b>have</b> e0 : c * (1 + h + σ) ≤ c * (1 + M) := mul_le_mul_of_nonneg_left (<b>by</b> <i>linarith</i>) hc</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> e1 : 1 + h + m ≤ (1 + c) * (1 + M) + e := <b>by</b> <i>nlinarith</i></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <i>nlinarith</i> [mul_le_mul_of_nonneg_left e1 ha]</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17488" title="Show dependencies">countIntermediateHeightValues</a> {G : ℕ → ℕ} (hG : IsGrowthBound G) (hW : DiscriminantAndNorthcottBounds G) (hK : ModelHeightDescent G)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    (hB : BoundedDegreeRelativeFrames G) {g : ℕ} (hg : 2 ≤ g) {E K₀ : <b>Type</b>} [Field E] [NumberField E] [Field K₀]</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    [Algebra E K₀] (G₁ : E[X][X]) (t₀ y₀ : K₀) (hK₀ : IsCurveFunctionField E K₀) (hg₀ : genus E K₀ = g)</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    (hm₀ : IsModel G₁ t₀ y₀) (hBound : DegreeLe G₁ (curveModelDegreeBound g)) {σ : ℝ} (hσ : 0 ≤ σ)</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    (hBound6 : Real.log |(discr E : ℝ)| ≤ G (finrank ℚ E) * (1 + modelHeight G₁ + σ))</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    (hAll : ∀ (P : E[X][X]) (t' y' : K₀), IsModel P t' y' → DegreeLe P (curveModelDegreeBound g) →</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>      modelHeight G₁ ≤ modelHeight P + 1) :</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    ((<b>fun</b> O =&gt; residueValue O t₀) '' {O : rationalPlaces E K₀ | σ ≤ ht (residueValue O t₀) + ht (residueValue O y₀) ∧</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>      ht (residueValue O t₀) + ht (residueValue O y₀) ≤ G (curveModelDegreeBound g) * (1 + modelHeight G₁ +</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>        max 0 (Real.log |(discr E : ℝ)| / ((relativeFrameSize G g (finrank ℚ E) : ℝ) + 1) +</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>          G (relativeFrameSize G g (finrank ℚ E))))}).encard ≤</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>      ((G (curveModelDegreeBound g + descentPrecision G g + G (relativeFrameSize G g (finrank ℚ E))) +</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>        G (finrank ℚ E + modelAndThresholdBoundValue G g (finrank ℚ E)) : ℕ) : ℕ∞) := <b>by</b></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  set n := curveModelDegreeBound g <b>with</b> hn</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  set k := finrank ℚ E <b>with</b> hk</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>  set a := G n <b>with</b> ha</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  set c := G k <b>with</b> hc</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  set k' := descentPrecision G g <b>with</b> hk'</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  set g' := relativeFrameSize G g k <b>with</b> hg'</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  set e := G g' <b>with</b> he</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  set auxValue := G (n + k') <b>with</b> hDef</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  set h := modelHeight G₁ <b>with</b> hDef2</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  <b>have</b> h0 : 0 ≤ h := ModelHeightLemmas.modelHeight_nonneg_2 G₁</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>  <b>have</b> hBound7 : n + k' + k ≤ g' := (isGrowthBound_le_2 hG _).trans (Nat.le_add_right _ _)</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  <b>have</b> hBound8 : k ≤ g' := <b>by</b> <i>omega</i></span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  <b>have</b> hBound9 : auxValue ≤ g' := (hG.1 (<b>by</b> <i>omega</i> : n + k' ≤ n + k' + k)).trans (Nat.le_add_right _ _)</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  <b>have</b> hgg : 4 * (a + 2) * a * c ≤ g' := Nat.le_add_left _ _</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  set L := Real.log |(discr E : ℝ)| <b>with</b> hDef3</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  set m := max 0 (L / ((g' : ℝ) + 1) + (e : ℝ)) <b>with</b> hDef4</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <b>have</b> hm0 : 0 ≤ m := le_max_left _ _</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  set Λ₀ := (a : ℝ) * (1 + h + m) <b>with</b> hDef5</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  set Small := {O : rationalPlaces E K₀ | σ ≤ ht (residueValue O t₀) + ht (residueValue O y₀) ∧</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    ht (residueValue O t₀) + ht (residueValue O y₀) ≤ Λ₀} <b>with</b> hLocal2</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  by_cases hN : ((G (n + k' + e)) : ℕ∞) &lt; Small.encard</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  · <b>have</b> hNonneg_99 : 0 ≤ Λ₀ := mul_nonneg (Nat.cast_nonneg _) (<b>by</b> <i>linarith</i>)</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    set H := Λ₀ + h <b>with</b> hH</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    set E₁ := H / ((k' : ℝ) + 1) + (a : ℝ) * m + (auxValue : ℝ) <b>with</b> hDef6</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>    <i>obtain</i> ⟨⟨P', t', y', hPart4, hPart5, hPart6⟩, O, hPart7, hO⟩ := hK G (<b>fun</b> g d =&gt; d ≤ g)</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>      (<b>fun</b> g _ L =&gt; L / (g + 1) + G g) hB E K₀ G₁ t₀ y₀ n k' g' H E₁ Small hK₀ (<b>by</b> <i>rw</i> [hg₀]; <i>exact</i></span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>          hg) hm₀ hBound</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>      (<b>by</b> <i>linarith</i>) (<b>fun</b> O hO =&gt; <b>by</b> <i>linarith</i> [hO.2, ModelHeightLemmas.absoluteLogHeight_nonneg (residueValue O y₀)]) hBound9</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>          hBound8 hN le_rfl</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    <i>rw</i> [hg₀] at hPart5</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    <b>have</b> hStep := hAll P' t' y' hPart4 hPart5</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    <b>have</b> hX : 0 ≤ 1 + h + σ := <b>by</b> <i>linarith</i></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    <b>have</b> hγ : (0 : ℝ) &lt; (g' : ℝ) + 1 := <b>by</b> <i>positivity</i></span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    <b>have</b> hgg' : 4 * ((a : ℝ) + 2) * a * c ≤ (g' : ℝ) + 1 := <b>by</b></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>      <b>have</b> : ((4 * (a + 2) * a * c : ℕ) : ℝ) ≤ g' := <b>by</b> exact_mod_cast hgg</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>      push_cast at this</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>      <i>linarith</i></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    <b>have</b> hNonneg : (0 : ℝ) ≤ c * (1 + h + σ) := mul_nonneg (Nat.cast_nonneg _) hX</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <b>have</b> hw := absorb_discriminant_term hγ hX hgg'</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    <b>have</b> hmw : m ≤ c * (1 + h + σ) / ((g' : ℝ) + 1) + e :=</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>      max_zero_error_le hγ hNonneg (Nat.cast_nonneg _) hBound6</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    <b>have</b> hκ : 4 * ((a : ℝ) + 2) ^ 2 ≤ (k' : ℝ) + 1 := <b>by</b></span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>      <b>have</b> : (k' : ℝ) = 4 * ((a : ℝ) + 2) ^ 2 := <b>by</b> <i>simp</i> [hk', descentPrecision, curveModelDegreeBoundValue, ha, hn]</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>      <i>linarith</i></span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <b>have</b> hu : H / ((k' : ℝ) + 1) * ((k' : ℝ) + 1) = a * (1 + h + m) + h :=</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>      div_mul_cancel₀ _ (<b>by</b> <i>positivity</i>)</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    <b>have</b> hsum := absorb_modelHeight_and_threshold (e := (e : ℝ)) (c := (auxValue : ℝ)) (Nat.cast_nonneg a) (Nat.cast_nonneg</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>        e)</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>      h0 hσ hm0 hw hmw hκ hu <i>rfl</i> (<b>by</b> <i>linarith</i> [hPart7.1]) hStep hPart6</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    <b>have</b> hM : h + σ ≤ modelAndThresholdBound G g k := <b>by</b></span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>      <b>have</b> : (modelAndThresholdBound G g k : ℝ) = 1 + 2 * (a * e + (a + 2) * (a * e + auxValue) + a + 1) := <b>by</b></span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>        <i>simp</i> [modelAndThresholdBound, curveModelDegreeBoundValue, ha, he, hDef, hk', hg', hn]</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>      <i>linarith</i></span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    <b>have</b> hm' : m ≤ c * (1 + h + σ) + e := <b>by</b></span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>      <b>have</b> : c * (1 + h + σ) / ((g' : ℝ) + 1) ≤ c * (1 + h + σ) :=</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>        div_le_self hNonneg (<b>by</b> <i>linarith</i> [(Nat.cast_nonneg g' : (0 : ℝ) ≤ g')])</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>      <i>linarith</i></span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    <b>have</b> hΛ : Λ₀ ≤ modelAndThresholdBoundValue G g k := <b>by</b></span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>      <b>have</b> hGiven : (modelAndThresholdBoundValue G g k : ℝ) = a * (1 + c) * (1 + modelAndThresholdBound G g k) + a * e := <b>by</b></span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>        <i>simp</i> [modelAndThresholdBoundValue, curveModelDegreeBoundValue, ha, hc, he, hg', hn]</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>      <i>rw</i> [hGiven]</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>      <i>exact</i> upperThreshold_le (Nat.cast_nonneg _) (Nat.cast_nonneg _) hσ hm' hM</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    <b>have</b> hsub : (<b>fun</b> O =&gt; residueValue O t₀) '' Small ⊆ {x : E | ht x ≤ (modelAndThresholdBoundValue G g k : ℕ)} := <b>by</b></span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>      <i>rintro</i> _ ⟨O, hO, <i>rfl</i>⟩</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>      <i>change</i> ht (residueValue O t₀) ≤ _</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>      <i>linarith</i> [hO.2, ModelHeightLemmas.absoluteLogHeight_nonneg (residueValue O y₀)]</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    <i>refine</i> (Set.encard_le_encard hsub).trans (((hW E).2 _).trans ?_)</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>    exact_mod_cast Nat.le_add_left _ _</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>  · <i>refine</i> (Set.encard_image_le _ _).trans ((not_lt.mp hN).trans ?_)</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    exact_mod_cast Nat.le_add_right _ _</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a></span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17489" title="Show dependencies">residueValues_in_subfield_le</a> {G : ℕ → ℕ} (hG : IsGrowthBound G) (hF : NumberFieldHeightFacts) (hW :</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>    DiscriminantAndNorthcottBounds G)</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>    (hSub : DescentToCoefficientField G) (hL : LargePointCount G) (hK : ModelHeightDescent G) (hB : BoundedDegreeRelativeFrames G) {g : ℕ}</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>        (hg : 2 ≤ g)</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    {F K : <b>Type</b>} [Field F] [NumberField F] [Field K] [Algebra F K] (G₀ : F[X][X]) (t y : K) (T :</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>        Set F) (σ : ℝ)</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    (Q : Set (rationalPlaces F K)) (hKc : IsCurveFunctionField F K) (hEq : genus F K = g) (hm : IsModel G₀ t y)</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>    (hd : DegreeLe G₀ (curveModelDegreeBound g))</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    (hAll : ∀ (P : F[X][X]) (t' y' : K), IsModel P t' y' → DegreeLe P (curveModelDegreeBound g) →</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>      modelHeight G₀ ≤ modelHeight P + 1)</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    (hσ : 0 ≤ σ) (hT : ∀ x ∈ T, ht x ≤ modelHeight G₀ + σ) (hMem : ∀ i j, (G₀.coeff i).coeff j ∈ adjoin</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>        ℚ T)</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>    (hQ : ∀ O ∈ Q, residueValue O t ∈ adjoin ℚ T ∧ residueValue O y ∈ adjoin ℚ T ∧ σ ≤ ht (residueValue O t) + ht (residueValue</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>        O y)) :</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    ((<b>fun</b> O =&gt; residueValue O t) '' Q).encard ≤ valuesPerDegree G g (finrank ℚ (adjoin ℚ T)) := <b>by</b></span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  set E := adjoin ℚ T</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  set f : E →+* F := algebraMap E F <b>with</b> hf</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>  <b>have</b> h3 : ∀ x : E, ht (f x) = ht x := hF.2.2 E F f</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>  <i>obtain</i> ⟨G₁, hG₁⟩ := ModelHeightLemmas.exists_mapRingHomAlgebraMap_2 E G₀ hMem</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>  <b>have</b> hBound3 : IsModel (G₁.map (mapRingHom (algebraMap E F))) t y := <b>by</b> <i>rw</i> [hG₁]; <i>exact</i> hm</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>  <b>have</b> hBound : DegreeLe G₁ (curveModelDegreeBound g) :=</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>    (ModelHeightLemmas.degreeLeMapRingHom_iff f G₁ _).1 (<b>by</b> <i>rw</i> [hG₁]; <i>exact</i> hd)</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>  <b>have</b> hh₁ : modelHeight G₁ = modelHeight G₀ := <b>by</b> <i>rw</i> [← hG₁, ModelHeightLemmas.modelHeightMapRingHom_eq f h3]</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>  <i>obtain</i> ⟨K₀, _, _, t₀, y₀, B, hK₀, hm₀, hgen, hBc, hPart8, hPart9⟩ :=</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>    hSub E F K G₁ t y (curveModelDegreeBound g) hKc hBound hBound3</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>  <b>have</b> hg₀ : genus E K₀ = g := hgen.trans hEq</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>  <b>have</b> h2 : 2 ≤ genus E K₀ := <b>by</b> <i>rw</i> [hg₀]; <i>exact</i> hg</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>  <b>have</b> hBound6 : Real.log |(discr E : ℝ)| ≤ G (finrank ℚ E) * (1 + modelHeight G₁ + σ) := <b>by</b></span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>    <b>have</b> := (hW E).1 (((↑) : E → F) ⁻¹' T) (modelHeight G₀ + σ) (ModelHeightLemmas.adjoin_eq_2</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>        T)</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>      (<b>by</b> <i>linarith</i> [ModelHeightLemmas.modelHeight_nonneg_2 G₀]) <b>fun</b> x hx =&gt; <b>by</b> <i>rw</i> [← h3 x]; <i>exact</i> hT _ hx</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>    <i>rw</i> [hh₁]</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>    <i>linarith</i></span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>  <b>have</b> hAll2 : ∀ (P : E[X][X]) (t' y' : K₀), IsModel P t' y' → DegreeLe P (curveModelDegreeBound g) →</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>      modelHeight G₁ ≤ modelHeight P + 1 := <b>by</b></span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>    <i>intro</i> P t' y' hP hArg</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>    <i>obtain</i> ⟨t'', y'', hPart10⟩ := hPart8 P t' y' hP</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>    <b>have</b> := hAll _ t'' y'' hPart10 ((ModelHeightLemmas.degreeLeMapRingHom_iff f P _).2 hArg)</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>    <i>rwa</i> [ModelHeightLemmas.modelHeightMapRingHom_eq f h3, ← hh₁] at this</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>  <b>have</b> hBound7 : curveModelDegreeBound g + descentPrecision G g + finrank ℚ E ≤ relativeFrameSize G g (finrank ℚ E) :=</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>    (isGrowthBound_le_2 hG _).trans (Nat.le_add_right _ _)</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>  <b>have</b> hBound10 : G (curveModelDegreeBound g) ≤ relativeFrameSize G g (finrank ℚ E) :=</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>    (hG.1 (<b>by</b> <i>omega</i>)).trans (Nat.le_add_right _ _)</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>  <b>have</b> hStep2 := countIntermediateHeightValues hG hW hK hB hg G₁ t₀ y₀ hK₀ hg₀ hm₀ hBound hσ hBound6 hAll2</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>  <b>have</b> hHyp_3517 := hL G (<b>fun</b> g d =&gt; d ≤ g) (<b>fun</b> g _ L =&gt; L / (g + 1) + G g) hB E K₀ G₁ t₀ y₀</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>      (curveModelDegreeBound g)</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>    (relativeFrameSize G g (finrank ℚ E)) hK₀ h2 hm₀ hBound hBound10 (<b>show</b> finrank ℚ E ≤ _ <b>by</b> <i>omega</i>)</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>  set Λ₀ : ℝ := G (curveModelDegreeBound g) * (1 + modelHeight G₁ +</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>    max 0 (Real.log |(discr E : ℝ)| / ((relativeFrameSize G g (finrank ℚ E) : ℝ) + 1) +</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>      G (relativeFrameSize G g (finrank ℚ E)))) <b>with</b> hDef5</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>  set s : rationalPlaces E K₀ → ℝ := <b>fun</b> O =&gt; ht (residueValue O t₀) + ht (residueValue O y₀) <b>with</b> hs</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>  <b>have</b> hsub : (<b>fun</b> O =&gt; residueValue O t) '' Q ⊆ (<b>fun</b> O =&gt; residueValue O t) '' B ∪</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>      f '' ((<b>fun</b> O =&gt; residueValue O t₀) '' {O | Λ₀ &lt; s O} ∪</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>        (<b>fun</b> O =&gt; residueValue O t₀) '' {O | σ ≤ s O ∧ s O ≤ Λ₀}) := <b>by</b></span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>    <i>rintro</i> _ ⟨O, hPart11, <i>rfl</i>⟩</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>    by_cases hCase : O ∈ B</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>    · <i>exact</i> Or.inl ⟨O, hCase, <i>rfl</i>⟩</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>    · right</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>      <i>obtain</i> ⟨ht', hy', hPart12⟩ := hQ O hPart11</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>      <i>obtain</i> ⟨hPart13, e1, e2⟩ := hPart9 O hCase ⟨residueValue O t, ht'⟩ ⟨residueValue O y, hy'⟩ <i>rfl</i> <i>rfl</i></span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>      <i>refine</i> ⟨residueValue hPart13 t₀, ?_, <b>by</b> <i>rw</i> [e1]; <i>rfl</i>⟩</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>      <b>have</b> hBound11 : σ ≤ s hPart13 := <b>by</b></span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>        <b>have</b> hEq2 : ht (residueValue hPart13 t₀) = ht (residueValue O t) := <b>by</b> <i>rw</i> [e1, ← h3]; <i>rfl</i></span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>        <b>have</b> hEq3 : ht (residueValue hPart13 y₀) = ht (residueValue O y) := <b>by</b> <i>rw</i> [e2, ← h3]; <i>rfl</i></span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>        <i>change</i> σ ≤ ht (residueValue hPart13 t₀) + ht (residueValue hPart13 y₀)</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>        <i>rw</i> [hEq2, hEq3]</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>        <i>exact</i> hPart12</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>      by_cases hΛ : s hPart13 ≤ Λ₀</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>      · <i>exact</i> Or.inr ⟨hPart13, ⟨hBound11, hΛ⟩, <i>rfl</i>⟩</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>      · <i>exact</i> Or.inl ⟨hPart13, not_le.mp hΛ, <i>rfl</i>⟩</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>  <i>refine</i> (Set.encard_le_encard hsub).trans ((Set.encard_union_le _ _).trans ?_)</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>  <i>refine</i> (add_le_add ((Set.encard_image_le _ _).trans hBc)</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>    ((Set.encard_image_le _ _).trans ((Set.encard_union_le _ _).trans</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>      (add_le_add ((Set.encard_image_le _ _).trans hHyp_3517) hStep2)))).trans ?_</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>  <i>simp</i> only [valuesPerDegree]</span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>  push_cast</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>  <i>exact</i> le_rfl</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a></span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17490" title="Show dependencies">residueValues_by_fieldDegree</a> {G : ℕ → ℕ} (hG : IsGrowthBound G) (hF : NumberFieldHeightFacts) (hW : DiscriminantAndNorthcottBounds G)</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>    (hSub : DescentToCoefficientField G) (hL : LargePointCount G) (hK : ModelHeightDescent G) (hB : BoundedDegreeRelativeFrames G) {g : ℕ}</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>        (hg : 2 ≤ g)</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>    (d : ℕ) {F K : <b>Type</b>} [Field F] [NumberField F] [Field K] [Algebra F K] (G₀ : F[X][X]) (t y : K)</span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>    (hEq4 : finrank ℚ F = d) (hKc : IsCurveFunctionField F K) (hEq : genus F K = g) (hm : IsModel G₀ t y)</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>    (hd : DegreeLe G₀ (curveModelDegreeBound g))</span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a>    (hAll : ∀ (P : F[X][X]) (t' y' : K), IsModel P t' y' → DegreeLe P (curveModelDegreeBound g) →</span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a>      modelHeight G₀ ≤ modelHeight P + 1)</span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>    (S : Set (rationalPlaces F K)) (hS : S.Finite) :</span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>    ((<b>fun</b> O =&gt; residueValue O t) '' S).encard ≤ ∑ k ∈ Finset.range (d + 1), valuesPerDegree G g k := <b>by</b></span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>  set s : rationalPlaces F K → ℝ := <b>fun</b> O =&gt; ht (residueValue O t) + ht (residueValue O y) <b>with</b> hLocal3</span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>  <b>have</b> hs0 : ∀ O, 0 ≤ s O := <b>fun</b> O =&gt; add_nonneg (ModelHeightLemmas.absoluteLogHeight_nonneg _)</span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a>      (ModelHeightLemmas.absoluteLogHeight_nonneg _)</span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a>  set Z : Set F := {x | ∃ i j, (G₀.coeff i).coeff j = x ∧ x ≠ 0}</span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a>  set T : rationalPlaces F K → Set F :=</span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a>    <b>fun</b> O =&gt; Z ∪ {x | ∃ O' ∈ S, s O' ≤ s O ∧ (x = residueValue O' t ∨ x = residueValue O' y)}</span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>  set Φ : rationalPlaces F K → IntermediateField ℚ F := <b>fun</b> O =&gt; adjoin ℚ (T O)</span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>  <b>have</b> hmono : ∀ O O', s O ≤ s O' → Φ O ≤ Φ O' := <b>fun</b> O O' hLocal4 =&gt;</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a>    adjoin.mono _ _ _ (Set.union_subset_union_right _ <b>fun</b> _ ⟨r, hr, hrs, hx⟩ =&gt; ⟨r, hr, hrs.trans</span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a>        hLocal4, hx⟩)</span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>  <b>have</b> hle : ∀ O, finrank ℚ (Φ O) ≤ d := <b>fun</b> O =&gt;</span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a>    (finrank_le_of_le_right le_top).trans_eq (finrank_top'.trans hEq4)</span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a>  <b>have</b> hcov : (<b>fun</b> O =&gt; residueValue O t) '' S ⊆</span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>      ⋃ k ∈ Finset.range (d + 1), (<b>fun</b> O =&gt; residueValue O t) '' {O ∈ S | finrank ℚ (Φ O) = k} := <b>by</b></span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>    <i>rintro</i> _ ⟨O, hO, <i>rfl</i>⟩</span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a>    <i>exact</i> Set.mem_biUnion (Finset.mem_range.2 (Nat.lt_succ_of_le (hle O))) ⟨O, ⟨hO, <i>rfl</i>⟩, <i>rfl</i>⟩</span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a>  <i>refine</i> (Set.encard_le_encard hcov).trans ((ModelHeightLemmas.encard_le_8 _ _).trans ?_)</span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a>  push_cast</span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a>  <i>refine</i> Finset.sum_le_sum <b>fun</b> k _ =&gt; ?_</span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>  set R := {O ∈ S | finrank ℚ (Φ O) = k}</span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>  <i>rcases</i> R.eq_empty_or_nonempty <b>with</b> hR | hR</span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a>  · <i>rw</i> [hR, Set.image_empty, Set.encard_empty]</span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a>    <i>exact</i> zero_le</span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>  <i>obtain</i> ⟨hPart13, hPart14, hPart15⟩ := Set.exists_min_image R s (hS.subset (Set.sep_subset _ _)) hR</span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a>  <b>have</b> hΦ : ∀ O ∈ R, Φ O = Φ hPart13 := <b>fun</b> O hO =&gt; <b>by</b></span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>    <i>rcases</i> le_total (s O) (s hPart13) <b>with</b> h' | h'</span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>    · <i>exact</i> IntermediateField.eq_of_le_of_finrank_eq (hmono _ _ h') (hO.2.trans hPart14.2.symm)</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a>    · <i>exact</i> (IntermediateField.eq_of_le_of_finrank_eq (hmono _ _ h') (hPart14.2.trans hO.2.symm)).symm</span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a>  <b>have</b> hT : ∀ x ∈ T hPart13, ht x ≤ modelHeight G₀ + s hPart13 := <b>by</b></span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a>    <i>rintro</i> x (⟨i, j, <i>rfl</i>, hx⟩ | ⟨O, hO, hPart16, <i>rfl</i> | <i>rfl</i>⟩)</span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a>    · <i>linarith</i> [ModelHeightLemmas.modelHeightCoeff_le_2 G₀ hx, hs0 hPart13]</span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a>    · <i>linarith</i> [ModelHeightLemmas.absoluteLogHeight_nonneg (residueValue O y), ModelHeightLemmas.modelHeight_nonneg_2 G₀]</span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a>    · <i>linarith</i> [ModelHeightLemmas.absoluteLogHeight_nonneg (residueValue O t), ModelHeightLemmas.modelHeight_nonneg_2 G₀]</span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a>  <b>have</b> hMem : ∀ i j, (G₀.coeff i).coeff j ∈ Φ hPart13 := <b>fun</b> i j =&gt; <b>by</b></span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a>    by_cases hx : (G₀.coeff i).coeff j = 0</span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>    · <i>rw</i> [hx]</span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a>      <i>exact</i> zero_mem _</span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a>    · <i>exact</i> subset_adjoin ℚ _ (Or.inl ⟨i, j, <i>rfl</i>, hx⟩)</span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a>  <b>have</b> hmem : ∀ O ∈ R, residueValue O t ∈ Φ hPart13 ∧ residueValue O y ∈ Φ hPart13 := <b>fun</b> O hO =&gt; <b>by</b></span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a>    <i>rw</i> [← hΦ O hO]</span>
+<span id="L357"><a href="#L357" aria-label="Line 357"></a>    <i>exact</i> ⟨subset_adjoin ℚ _ (Or.inr ⟨O, hO.1, le_rfl, Or.inl <i>rfl</i>⟩),</span>
+<span id="L358"><a href="#L358" aria-label="Line 358"></a>      subset_adjoin ℚ _ (Or.inr ⟨O, hO.1, le_rfl, Or.inr <i>rfl</i>⟩)⟩</span>
+<span id="L359"><a href="#L359" aria-label="Line 359"></a>  <b>have</b> := residueValues_in_subfield_le hG hF hW hSub hL hK hB hg G₀ t y (T hPart13) (s hPart13) R hKc hEq hm hd</span>
+<span id="L360"><a href="#L360" aria-label="Line 360"></a>      hAll</span>
+<span id="L361"><a href="#L361" aria-label="Line 361"></a>    (hs0 hPart13) hT hMem <b>fun</b> O hO =&gt; ⟨(hmem O hO).1, (hmem O hO).2, hPart15 O hO⟩</span>
+<span id="L362"><a href="#L362" aria-label="Line 362"></a>  <i>rwa</i> [<b>show</b> finrank ℚ (adjoin ℚ (T hPart13)) = k <b>from</b> hPart14.2] at this</span>
+<span id="L363"><a href="#L363" aria-label="Line 363"></a></span>
+<span id="L364"><a href="#L364" aria-label="Line 364"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17491" title="Show dependencies">valuesPerDegree_le_iterate</a> {G : ℕ → ℕ} (hG : IsGrowthBound G) {g k b : ℕ} (hgb : g ≤ b) (hBound12 : k ≤ b) :</span>
+<span id="L365"><a href="#L365" aria-label="Line 365"></a>    valuesPerDegree G g k ≤ G^[28] b := <b>by</b></span>
+<span id="L366"><a href="#L366" aria-label="Line 366"></a>  <b>have</b> up : ∀ {i j x : ℕ}, x ≤ G^[i] b → i ≤ j → x ≤ G^[j] b := <b>fun</b> hx hij =&gt; power_le_113 hG</span>
+<span id="L367"><a href="#L367" aria-label="Line 367"></a>      hx hij</span>
+<span id="L368"><a href="#L368" aria-label="Line 368"></a>  <b>have</b> hg0 : g ≤ G^[0] b := hgb</span>
+<span id="L369"><a href="#L369" aria-label="Line 369"></a>  <b>have</b> hBound13 : k ≤ G^[0] b := hBound12</span>
+<span id="L370"><a href="#L370" aria-label="Line 370"></a>  <b>have</b> h4 : 4 ≤ G^[1] b := power_le_483 hG b le_rfl</span>
+<span id="L371"><a href="#L371" aria-label="Line 371"></a>  <b>have</b> h1 : 1 ≤ G^[1] b := power_le_483 hG b (<b>by</b> <i>norm_num</i>)</span>
+<span id="L372"><a href="#L372" aria-label="Line 372"></a>  <b>have</b> h2 : 2 ≤ G^[1] b := power_le_483 hG b (<b>by</b> <i>norm_num</i>)</span>
+<span id="L373"><a href="#L373" aria-label="Line 373"></a>  <b>have</b> hgg : g * g ≤ G^[1] b := power_le_457 hG hg0 hg0</span>
+<span id="L374"><a href="#L374" aria-label="Line 374"></a>  <b>have</b> hBound14 : g * g * g ≤ G^[2] b := power_le_457 hG hgg (up hg0 (<b>by</b> <i>norm_num</i>))</span>
+<span id="L375"><a href="#L375" aria-label="Line 375"></a>  <b>have</b> hBound15 : 4 * 4 ≤ G^[2] b := power_le_457 hG h4 h4</span>
+<span id="L376"><a href="#L376" aria-label="Line 376"></a>  <b>have</b> hn : curveModelDegreeBound g ≤ G^[3] b := <b>by</b></span>
+<span id="L377"><a href="#L377" aria-label="Line 377"></a>    <b>have</b> := power_le_457 hG hBound15 hBound14</span>
+<span id="L378"><a href="#L378" aria-label="Line 378"></a>    <i>calc</i> curveModelDegreeBound g = 12 * (g * g * g) := <b>by</b> <i>simp</i> only [curveModelDegreeBound]; <i>ring</i></span>
+<span id="L379"><a href="#L379" aria-label="Line 379"></a>      _ ≤ 4 * 4 * (g * g * g) := Nat.mul_le_mul_right _ (<b>by</b> <i>norm_num</i>)</span>
+<span id="L380"><a href="#L380" aria-label="Line 380"></a>      _ ≤ _ := this</span>
+<span id="L381"><a href="#L381" aria-label="Line 381"></a>  <b>have</b> ha : G (curveModelDegreeBound g) ≤ G^[4] b := power_le_284 hG hn</span>
+<span id="L382"><a href="#L382" aria-label="Line 382"></a>  <b>have</b> hc : G k ≤ G^[1] b := power_le_284 hG hBound13</span>
+<span id="L383"><a href="#L383" aria-label="Line 383"></a>  <b>have</b> hBound16 : G (curveModelDegreeBound g) + 2 ≤ G^[5] b := power_le_19 hG ha (up h2 (<b>by</b> <i>norm_num</i>))</span>
+<span id="L384"><a href="#L384" aria-label="Line 384"></a>  <b>have</b> hsq : (G (curveModelDegreeBound g) + 2) ^ 2 ≤ G^[6] b := <b>by</b></span>
+<span id="L385"><a href="#L385" aria-label="Line 385"></a>    <i>rw</i> [pow_two]</span>
+<span id="L386"><a href="#L386" aria-label="Line 386"></a>    <i>exact</i> power_le_457 hG hBound16 hBound16</span>
+<span id="L387"><a href="#L387" aria-label="Line 387"></a>  <b>have</b> hk' : descentPrecision G g ≤ G^[7] b := power_le_457 hG (up h4 (<b>by</b> <i>norm_num</i>)) hsq</span>
+<span id="L388"><a href="#L388" aria-label="Line 388"></a>  <b>have</b> hBound17 : curveModelDegreeBound g + descentPrecision G g ≤ G^[8] b := power_le_19 hG (up hn (<b>by</b> <i>norm_num</i>)) hk'</span>
+<span id="L389"><a href="#L389" aria-label="Line 389"></a>  <b>have</b> hBound18 : curveModelDegreeBound g + descentPrecision G g + k ≤ G^[9] b := power_le_19 hG hBound17 (up hBound13 (<b>by</b></span>
+<span id="L390"><a href="#L390" aria-label="Line 390"></a>      <i>norm_num</i>))</span>
+<span id="L391"><a href="#L391" aria-label="Line 391"></a>  <b>have</b> hBound19 : 4 * (G (curveModelDegreeBound g) + 2) ≤ G^[6] b := power_le_457 hG (up h4 (<b>by</b> <i>norm_num</i>)) hBound16</span>
+<span id="L392"><a href="#L392" aria-label="Line 392"></a>  <b>have</b> hBound20 : 4 * (G (curveModelDegreeBound g) + 2) * G (curveModelDegreeBound g) ≤ G^[7] b :=</span>
+<span id="L393"><a href="#L393" aria-label="Line 393"></a>    power_le_457 hG hBound19 (up ha (<b>by</b> <i>norm_num</i>))</span>
+<span id="L394"><a href="#L394" aria-label="Line 394"></a>  <b>have</b> hBound21 : 4 * (G (curveModelDegreeBound g) + 2) * G (curveModelDegreeBound g) * G k ≤ G^[8] b :=</span>
+<span id="L395"><a href="#L395" aria-label="Line 395"></a>    power_le_457 hG hBound20 (up hc (<b>by</b> <i>norm_num</i>))</span>
+<span id="L396"><a href="#L396" aria-label="Line 396"></a>  <b>have</b> hg' : relativeFrameSize G g k ≤ G^[11] b :=</span>
+<span id="L397"><a href="#L397" aria-label="Line 397"></a>    power_le_19 hG (up (power_le_284 hG hBound18) (<b>by</b> <i>norm_num</i>)) (up hBound21 (<b>by</b> <i>norm_num</i>))</span>
+<span id="L398"><a href="#L398" aria-label="Line 398"></a>  <b>have</b> he : G (relativeFrameSize G g k) ≤ G^[12] b := power_le_284 hG hg'</span>
+<span id="L399"><a href="#L399" aria-label="Line 399"></a>  <b>have</b> hHyp_3517 : G (curveModelDegreeBound g + G (relativeFrameSize G g k)) ≤ G^[14] b :=</span>
+<span id="L400"><a href="#L400" aria-label="Line 400"></a>    power_le_284 hG (power_le_19 hG (up hn (<b>by</b> <i>norm_num</i>)) he)</span>
+<span id="L401"><a href="#L401" aria-label="Line 401"></a>  <b>have</b> hBound22 : G (curveModelDegreeBound g + descentPrecision G g + G (relativeFrameSize G g k)) ≤ G^[14] b :=</span>
+<span id="L402"><a href="#L402" aria-label="Line 402"></a>    power_le_284 hG (power_le_19 hG (up hBound17 (<b>by</b> <i>norm_num</i>)) he)</span>
+<span id="L403"><a href="#L403" aria-label="Line 403"></a>  <b>have</b> hKc : G (curveModelDegreeBound g + descentPrecision G g) ≤ G^[9] b := power_le_284 hG hBound17</span>
+<span id="L404"><a href="#L404" aria-label="Line 404"></a>  <b>have</b> hae : G (curveModelDegreeBound g) * G (relativeFrameSize G g k) ≤ G^[13] b := power_le_457 hG (up ha (<b>by</b></span>
+<span id="L405"><a href="#L405" aria-label="Line 405"></a>      <i>norm_num</i>)) he</span>
+<span id="L406"><a href="#L406" aria-label="Line 406"></a>  <b>have</b> hs1 : G (curveModelDegreeBound g) * G (relativeFrameSize G g k) + G (curveModelDegreeBound g + descentPrecision G g) ≤ G^[14]</span>
+<span id="L407"><a href="#L407" aria-label="Line 407"></a>      b :=</span>
+<span id="L408"><a href="#L408" aria-label="Line 408"></a>    power_le_19 hG hae (up hKc (<b>by</b> <i>norm_num</i>))</span>
+<span id="L409"><a href="#L409" aria-label="Line 409"></a>  <b>have</b> hLocal5 : (G (curveModelDegreeBound g) + 2) *</span>
+<span id="L410"><a href="#L410" aria-label="Line 410"></a>      (G (curveModelDegreeBound g) * G (relativeFrameSize G g k) + G (curveModelDegreeBound g + descentPrecision G g)) ≤ G^[15] b :=</span>
+<span id="L411"><a href="#L411" aria-label="Line 411"></a>    power_le_457 hG (up hBound16 (<b>by</b> <i>norm_num</i>)) hs1</span>
+<span id="L412"><a href="#L412" aria-label="Line 412"></a>  <b>have</b> hStep3 := power_le_19 hG (up hae (<b>by</b> <i>norm_num</i>)) hLocal5</span>
+<span id="L413"><a href="#L413" aria-label="Line 413"></a>  <b>have</b> hStep4 := power_le_19 hG hStep3 (up ha (<b>by</b> <i>norm_num</i>))</span>
+<span id="L414"><a href="#L414" aria-label="Line 414"></a>  <b>have</b> hStep5 := power_le_19 hG hStep4 (up h1 (<b>by</b> <i>norm_num</i>))</span>
+<span id="L415"><a href="#L415" aria-label="Line 415"></a>  <b>have</b> hStep6 := power_le_457 hG (up h2 (<b>by</b> <i>norm_num</i>)) hStep5</span>
+<span id="L416"><a href="#L416" aria-label="Line 416"></a>  <b>have</b> hM : modelAndThresholdBound G g k ≤ G^[20] b := power_le_19 hG (up h1 (<b>by</b> <i>norm_num</i>)) hStep6</span>
+<span id="L417"><a href="#L417" aria-label="Line 417"></a>  <b>have</b> hc1 : 1 + G k ≤ G^[5] b := power_le_19 hG (up h1 (<b>by</b> <i>norm_num</i>)) (up hc (<b>by</b> <i>norm_num</i>))</span>
+<span id="L418"><a href="#L418" aria-label="Line 418"></a>  <b>have</b> hac : G (curveModelDegreeBound g) * (1 + G k) ≤ G^[6] b := power_le_457 hG (up ha (<b>by</b> <i>norm_num</i>)) hc1</span>
+<span id="L419"><a href="#L419" aria-label="Line 419"></a>  <b>have</b> hM1 : 1 + modelAndThresholdBound G g k ≤ G^[21] b := power_le_19 hG (up h1 (<b>by</b> <i>norm_num</i>)) hM</span>
+<span id="L420"><a href="#L420" aria-label="Line 420"></a>  <b>have</b> hStep7 := power_le_457 hG (up hac (<b>by</b> <i>norm_num</i>)) hM1</span>
+<span id="L421"><a href="#L421" aria-label="Line 421"></a>  <b>have</b> hΛ : modelAndThresholdBoundValue G g k ≤ G^[23] b := power_le_19 hG hStep7 (up hae (<b>by</b> <i>norm_num</i>))</span>
+<span id="L422"><a href="#L422" aria-label="Line 422"></a>  <b>have</b> hBound23 : G (k + modelAndThresholdBoundValue G g k) ≤ G^[25] b :=</span>
+<span id="L423"><a href="#L423" aria-label="Line 423"></a>    power_le_284 hG (power_le_19 hG (up hBound13 (<b>by</b> <i>norm_num</i>)) hΛ)</span>
+<span id="L424"><a href="#L424" aria-label="Line 424"></a>  <b>have</b> proveWeight_le := power_le_19 hG (up hBound22 (<b>by</b> <i>norm_num</i>)) hBound23</span>
+<span id="L425"><a href="#L425" aria-label="Line 425"></a>  <b>have</b> power_le_8 := power_le_19 hG (up hHyp_3517 (<b>by</b> <i>norm_num</i>)) proveWeight_le</span>
+<span id="L426"><a href="#L426" aria-label="Line 426"></a>  <i>exact</i> power_le_19 hG (up ha (<b>by</b> <i>norm_num</i>)) power_le_8</span>
+<span id="L427"><a href="#L427" aria-label="Line 427"></a></span>
+<span id="L428"><a href="#L428" aria-label="Line 428"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#17492" title="Show dependencies">sum_fibreBounds_le_iterate</a> {G : ℕ → ℕ} (hG : IsGrowthBound G) (g d : ℕ) :</span>
+<span id="L429"><a href="#L429" aria-label="Line 429"></a>    (∑ k ∈ Finset.range (d + 1), valuesPerDegree G g k) * (2 * curveModelDegreeBound g) ≤ G^[99] (g + d) := <b>by</b></span>
+<span id="L430"><a href="#L430" aria-label="Line 430"></a>  set b := g + d</span>
+<span id="L431"><a href="#L431" aria-label="Line 431"></a>  <b>have</b> up : ∀ {i j x : ℕ}, x ≤ G^[i] b → i ≤ j → x ≤ G^[j] b := <b>fun</b> hx hij =&gt; power_le_113 hG</span>
+<span id="L432"><a href="#L432" aria-label="Line 432"></a>      hx hij</span>
+<span id="L433"><a href="#L433" aria-label="Line 433"></a>  <b>have</b> hsum : ∑ k ∈ Finset.range (d + 1), valuesPerDegree G g k ≤ (d + 1) * G^[28] b := <b>by</b></span>
+<span id="L434"><a href="#L434" aria-label="Line 434"></a>    <i>calc</i> ∑ k ∈ Finset.range (d + 1), valuesPerDegree G g k ≤ ∑ _k ∈ Finset.range (d + 1), G^[28] b :=</span>
+<span id="L435"><a href="#L435" aria-label="Line 435"></a>          Finset.sum_le_sum <b>fun</b> k hk =&gt; valuesPerDegree_le_iterate hG (<b>by</b> <i>omega</i>)</span>
+<span id="L436"><a href="#L436" aria-label="Line 436"></a>            (<b>by</b> <b>have</b> := Finset.mem_range.1 hk; <i>omega</i>)</span>
+<span id="L437"><a href="#L437" aria-label="Line 437"></a>      _ = (d + 1) * G^[28] b := <b>by</b> <i>rw</i> [Finset.sum_const, Finset.card_range, smul_eq_mul]</span>
+<span id="L438"><a href="#L438" aria-label="Line 438"></a>  <b>have</b> hLe_225 : d + 1 ≤ G^[2] b := power_le_19 hG (up (<b>show</b> d ≤ G^[0] b <b>by</b> <i>simp</i> [b]) (<b>by</b> <i>norm_num</i>))</span>
+<span id="L439"><a href="#L439" aria-label="Line 439"></a>    (power_le_483 hG b (<b>by</b> <i>norm_num</i>))</span>
+<span id="L440"><a href="#L440" aria-label="Line 440"></a>  <b>have</b> hs := power_le_457 hG (up hLe_225 (<b>by</b> <i>norm_num</i>)) (le_refl (G^[28] b))</span>
+<span id="L441"><a href="#L441" aria-label="Line 441"></a>  <b>have</b> hg0 : g ≤ G^[0] b := <b>by</b> <i>simp</i> [b]</span>
+<span id="L442"><a href="#L442" aria-label="Line 442"></a>  <b>have</b> hgg : g * g ≤ G^[1] b := power_le_457 hG hg0 hg0</span>
+<span id="L443"><a href="#L443" aria-label="Line 443"></a>  <b>have</b> hBound14 : g * g * g ≤ G^[2] b := power_le_457 hG hgg (up hg0 (<b>by</b> <i>norm_num</i>))</span>
+<span id="L444"><a href="#L444" aria-label="Line 444"></a>  <b>have</b> h4 : 4 ≤ G^[1] b := power_le_483 hG b le_rfl</span>
+<span id="L445"><a href="#L445" aria-label="Line 445"></a>  <b>have</b> hBound15 : 4 * 4 ≤ G^[2] b := power_le_457 hG h4 h4</span>
+<span id="L446"><a href="#L446" aria-label="Line 446"></a>  <b>have</b> h2 : 2 ≤ G^[1] b := power_le_483 hG b (<b>by</b> <i>norm_num</i>)</span>
+<span id="L447"><a href="#L447" aria-label="Line 447"></a>  <b>have</b> h2n : 2 * curveModelDegreeBound g ≤ G^[4] b := <b>by</b></span>
+<span id="L448"><a href="#L448" aria-label="Line 448"></a>    <b>have</b> hStep8 := power_le_457 hG hBound15 hBound14</span>
+<span id="L449"><a href="#L449" aria-label="Line 449"></a>    <b>have</b> := power_le_457 hG (up h2 (<b>by</b> <i>norm_num</i>)) hStep8</span>
+<span id="L450"><a href="#L450" aria-label="Line 450"></a>    <i>calc</i> 2 * curveModelDegreeBound g = 2 * (12 * (g * g * g)) := <b>by</b> <i>simp</i> only [curveModelDegreeBound]; <i>ring</i></span>
+<span id="L451"><a href="#L451" aria-label="Line 451"></a>      _ ≤ 2 * (4 * 4 * (g * g * g)) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (<b>by</b> <i>norm_num</i>))</span>
+<span id="L452"><a href="#L452" aria-label="Line 452"></a>      _ ≤ _ := this</span>
+<span id="L453"><a href="#L453" aria-label="Line 453"></a>  <b>have</b> hStep9 := power_le_457 hG (hsum.trans hs) (up h2n (<b>by</b> <i>norm_num</i>))</span>
+<span id="L454"><a href="#L454" aria-label="Line 454"></a>  <i>exact</i> up hStep9 (<b>by</b> <i>norm_num</i>)</span>
+<span id="L455"><a href="#L455" aria-label="Line 455"></a></span>
+<span id="L456"><a href="#L456" aria-label="Line 456"></a><b>end</b> UniformCountFromDescent</span>
+<span id="L457"><a href="#L457" aria-label="Line 457"></a></span>
+<span id="L458"><a href="#L458" aria-label="Line 458"></a><b>theorem</b> <a href="../../graph/index.html#17493" title="Show dependencies">uniformRationalPlaces_of_descent</a> : UniformCountFromDescent := <b>by</b></span>
+<span id="L459"><a href="#L459" aria-label="Line 459"></a>  <i>intro</i> hV hM hF G G' hGG' hW hSub hL hK hB F _ _ K _ _ hKc hg2</span>
+<span id="L460"><a href="#L460" aria-label="Line 460"></a>  <i>obtain</i> ⟨hG, hG'⟩ := hGG'</span>
+<span id="L461"><a href="#L461" aria-label="Line 461"></a>  <i>obtain</i> ⟨G₀, t, y, hm, hBound, hAll⟩ := ModelHeightLemmas.exists_nearMinimalModel hM hKc <i>rfl</i> hg2</span>
+<span id="L462"><a href="#L462" aria-label="Line 462"></a>  set n := curveModelDegreeBound (genus F K) <b>with</b> hn</span>
+<span id="L463"><a href="#L463" aria-label="Line 463"></a>  set indexSet := ∑ k ∈ Finset.range (finrank ℚ F + 1), UniformCountFromDescent.valuesPerDegree G (genus F K) k</span>
+<span id="L464"><a href="#L464" aria-label="Line 464"></a>      <b>with</b> hLocal6</span>
+<span id="L465"><a href="#L465" aria-label="Line 465"></a>  <b>have</b> hBound24 : ((<b>fun</b> O : rationalPlaces F K =&gt; residueValue O t) '' Set.univ).encard ≤ indexSet :=</span>
+<span id="L466"><a href="#L466" aria-label="Line 466"></a>    UniformCountFromDescent.encard_image_le_of_finite_subsets _ <b>fun</b> S _ hS =&gt;</span>
+<span id="L467"><a href="#L467" aria-label="Line 467"></a>      UniformCountFromDescent.residueValues_by_fieldDegree hG hF hW hSub hL hK hB hg2 _ G₀ t y <i>rfl</i> hKc <i>rfl</i> hm hBound</span>
+<span id="L468"><a href="#L468" aria-label="Line 468"></a>          hAll S hS</span>
+<span id="L469"><a href="#L469" aria-label="Line 469"></a>  <b>have</b> hfin : ((<b>fun</b> O : rationalPlaces F K =&gt; residueValue O t) '' Set.univ).Finite := Set.finite_of_encard_le_coe</span>
+<span id="L470"><a href="#L470" aria-label="Line 470"></a>      hBound24</span>
+<span id="L471"><a href="#L471" aria-label="Line 471"></a>  <b>have</b> hpos : 0 &lt; finrank F⟮t⟯ K := <b>by</b></span>
+<span id="L472"><a href="#L472" aria-label="Line 472"></a>    <i>rw</i> [← hm.natDegree_eq]</span>
+<span id="L473"><a href="#L473" aria-label="Line 473"></a>    <i>exact</i> hm.natDegree_pos</span>
+<span id="L474"><a href="#L474" aria-label="Line 474"></a>  <b>have</b> hfd : FiniteDimensional F⟮t⟯ K := Module.finite_of_finrank_pos hpos</span>
+<span id="L475"><a href="#L475" aria-label="Line 475"></a>  <b>have</b> hEq5 : ∀ c : F, {O : rationalPlaces F K | residueValue O t = c}.encard ≤ ((2 * n : ℕ) : ℕ∞) := <b>by</b></span>
+<span id="L476"><a href="#L476" aria-label="Line 476"></a>    <i>intro</i> c</span>
+<span id="L477"><a href="#L477" aria-label="Line 477"></a>    <i>refine</i> ((hV F K).2 t hm.transcendental hfd c).trans ?_</span>
+<span id="L478"><a href="#L478" aria-label="Line 478"></a>    <b>have</b> : finrank F⟮t⟯ K ≤ n := <b>by</b></span>
+<span id="L479"><a href="#L479" aria-label="Line 479"></a>      <i>rw</i> [← hm.natDegree_eq]</span>
+<span id="L480"><a href="#L480" aria-label="Line 480"></a>      <i>exact</i> hBound.1</span>
+<span id="L481"><a href="#L481" aria-label="Line 481"></a>    exact_mod_cast (<b>by</b> <i>omega</i> : 2 * finrank F⟮t⟯ K ≤ 2 * n)</span>
+<span id="L482"><a href="#L482" aria-label="Line 482"></a>  <b>have</b> hcover : (Set.univ : Set (rationalPlaces F K)) ⊆ ⋃ c ∈ hfin.toFinset, {O | residueValue O t = c} := <b>by</b></span>
+<span id="L483"><a href="#L483" aria-label="Line 483"></a>    <i>intro</i> O _</span>
+<span id="L484"><a href="#L484" aria-label="Line 484"></a>    <i>exact</i> Set.mem_biUnion (hfin.mem_toFinset.2 ⟨O, <i>trivial</i>, <i>rfl</i>⟩) <i>rfl</i></span>
+<span id="L485"><a href="#L485" aria-label="Line 485"></a>  <b>have</b> hBound25 : (rationalPlaces F K).encard ≤ ((indexSet * (2 * n) : ℕ) : ℕ∞) := <b>by</b></span>
+<span id="L486"><a href="#L486" aria-label="Line 486"></a>    <b>have</b> e1 : (rationalPlaces F K).encard = (Set.univ : Set (rationalPlaces F K)).encard := <b>by</b></span>
+<span id="L487"><a href="#L487" aria-label="Line 487"></a>      <i>rw</i> [Set.encard_univ]</span>
+<span id="L488"><a href="#L488" aria-label="Line 488"></a>      <i>rfl</i></span>
+<span id="L489"><a href="#L489" aria-label="Line 489"></a>    <i>rw</i> [e1]</span>
+<span id="L490"><a href="#L490" aria-label="Line 490"></a>    <i>refine</i> (Set.encard_le_encard hcover).trans ((ModelHeightLemmas.encard_le_8 _ _).trans ?_)</span>
+<span id="L491"><a href="#L491" aria-label="Line 491"></a>    <i>refine</i> (Finset.sum_le_sum <b>fun</b> c _ =&gt; hEq5 c).trans ?_</span>
+<span id="L492"><a href="#L492" aria-label="Line 492"></a>    <i>rw</i> [Finset.sum_const, nsmul_eq_mul]</span>
+<span id="L493"><a href="#L493" aria-label="Line 493"></a>    <b>have</b> hcard : (hfin.toFinset.card : ℕ∞) ≤ indexSet := <b>by</b></span>
+<span id="L494"><a href="#L494" aria-label="Line 494"></a>      <i>rw</i> [← Set.Finite.encard_eq_coe_toFinset_card]</span>
+<span id="L495"><a href="#L495" aria-label="Line 495"></a>      <i>exact</i> hBound24</span>
+<span id="L496"><a href="#L496" aria-label="Line 496"></a>    push_cast</span>
+<span id="L497"><a href="#L497" aria-label="Line 497"></a>    <i>gcongr</i></span>
+<span id="L498"><a href="#L498" aria-label="Line 498"></a>  <i>refine</i> hBound25.trans ?_</span>
+<span id="L499"><a href="#L499" aria-label="Line 499"></a>  exact_mod_cast (UniformCountFromDescent.sum_fibreBounds_le_iterate hG (genus F K) (finrank ℚ F)).trans (hG' _)</span>
+<span id="L500"><a href="#L500" aria-label="Line 500"></a></span>
+<span id="L501"><a href="#L501" aria-label="Line 501"></a><b>end</b> Corollaries.Curves</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

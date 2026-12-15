@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M56066 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>218 lines</span></div>
+<h1>P.M56066</h1>
+<div class="lean-file"><details class="lean-outline"><summary>9 declarations</summary><ul><li><a href="#L14"><span>14</span>posDef_forall</a></li><li><a href="#L41"><span>41</span>posDefValue_mem</a></li><li><a href="#L52"><span>52</span>siegelCoordinates_convex</a></li><li><a href="#L69"><span>69</span>inSiegelUpperHalfSpace_mem_2</a></li><li><a href="#L85"><span>85</span>inSiegelUpperHalfSpace_mem</a></li><li><a href="#L102"><span>102</span>countable_eq</a></li><li><a href="#L116"><span>116</span>linearIndependent_lemma_58</a></li><li><a href="#L125"><span>125</span>exists_segment</a></li><li><a href="#L173"><span>173</span>convexCondition_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M94780.html" title="Open imported module">P.M94780</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> Mathlib</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>namespace</b> Arithmetic.AbelianHeights</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> Matrix Complex Set Filter Topology</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>open</b> <b>scoped</b> Convex</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#48564" title="Show dependencies">posDef_forall</a> {X : <b>Type</b>*} [TopologicalSpace X] {n : <b>Type</b>*} [Fintype n]</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    {f : X → Matrix n n ℝ} (hf : Continuous f) (hs : ∀ x, (f x).IsSymm) {x₀ : X}</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    (h₀ : (f x₀).PosDef) : ∀ᶠ x <b>in</b> 𝓝 x₀, (f x).PosDef := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <b>have</b> hK : IsCompact (Metric.sphere (0 : n → ℝ) 1) := isCompact_sphere 0 1</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <b>have</b> hq : Continuous <b>fun</b> p : X × (n → ℝ) =&gt; p.2 ⬝ᵥ f p.1 *ᵥ p.2 :=</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    continuous_snd.dotProduct ((hf.comp continuous_fst).matrix_mulVec continuous_snd)</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <b>have</b> key : ∀ᶠ x <b>in</b> 𝓝 x₀, ∀ v ∈ Metric.sphere (0 : n → ℝ) 1, 0 &lt; v ⬝ᵥ f x *ᵥ v := <b>by</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    <i>refine</i> hK.eventually_forall_of_forall_eventually <b>fun</b> v hGiven =&gt; ?_</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    <b>have</b> hNonzero : v ≠ 0 := <b>by</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>      <i>rintro</i> <i>rfl</i></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>      <i>simp</i> at hGiven</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    <b>have</b> hpos : 0 &lt; v ⬝ᵥ f x₀ *ᵥ v := <b>by</b> <i>simpa</i> using h₀.dotProduct_mulVec_pos hNonzero</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    <i>exact</i> (hq.tendsto (x₀, v)).eventually (lt_mem_nhds hpos)</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>filter_upwards</i> [key] <b>with</b> x hx</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>refine</i> posDef_iff_dotProduct_mulVec.2 ⟨?_, <b>fun</b> v hGiven =&gt; ?_⟩</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  · <i>change</i> (f x)ᴴ = f x</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <i>rw</i> [conjTranspose_eq_transpose_of_trivial]</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <i>exact</i> hs x</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <b>have</b> hn : 0 &lt; ‖v‖ := norm_pos_iff.2 hGiven</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> hu : ‖v‖⁻¹ • v ∈ Metric.sphere (0 : n → ℝ) 1 := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>rw</i> [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hn.ne']</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <b>have</b> h := hx _ hu</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>rw</i> [smul_dotProduct, mulVec_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul] at h</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <b>have</b> hi : 0 &lt; ‖v‖⁻¹ := inv_pos.2 hn</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <b>have</b> h' := (pos_iff_pos_of_mul_pos ((pos_iff_pos_of_mul_pos h).1 hi)).1 hi</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>simpa</i> using h'</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#48565" title="Show dependencies">posDefValue_mem</a> {g : ℕ} {τ : Matrix (Fin g) (Fin g) ℂ} (h : InSiegelUpperHalfSpace τ) :</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    τ ∈ posDefValue g := <b>by</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>unfold</i> InSiegelUpperHalfSpace at h</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>change</i> ((τ + τᵀ).map Complex.im).PosDef</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>rw</i> [h.1.eq]</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <b>have</b> hEq : (τ + τ).map Complex.im = τ.map Complex.im + τ.map Complex.im := <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <i>ext</i> i j</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <i>simp</i></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>rw</i> [hEq]</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>exact</i> h.2.add h.2</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#48566" title="Show dependencies">siegelCoordinates_convex</a> (g : ℕ) :</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    Convex ℝ {τ : Matrix (Fin g) (Fin g) ℂ | InSiegelUpperHalfSpace τ} := <b>by</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>intro</i> τ₁ h₁ τ₂ h₂ a b ha hb hab</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>simp</i> only [mem_ofPred_eq] at h₁ h₂ ⊢</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <i>unfold</i> InSiegelUpperHalfSpace at h₁ h₂ ⊢</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>refine</i> ⟨(h₁.1.smul a).add (h₂.1.smul b), ?_⟩</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> hEq : (a • τ₁ + b • τ₂).map Complex.im =</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      a • τ₁.map Complex.im + b • τ₂.map Complex.im := <b>by</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    <i>ext</i> i j</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <i>simp</i></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>rw</i> [hEq]</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>rcases</i> ha.eq_or_lt <b>with</b> <i>rfl</i> | ha'</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  · <i>rw</i> [zero_add] at hab</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    subst hab</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <i>simpa</i> using h₂.2</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  · <i>exact</i> (h₁.2.smul ha').add_posSemidef (h₂.2.posSemidef.smul hb)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#48567" title="Show dependencies">inSiegelUpperHalfSpace_mem_2</a> {g : ℕ} {x y : Matrix (Fin g) (Fin g) ℂ} (hx : x.IsSymm)</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    (hy : y.IsSymm) {V : Set (Matrix (Fin g) (Fin g) ℂ)} (hV : IsOpen V) :</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    IsOpen {t : ℂ | x + t • (y - x) ∈ V ∧ InSiegelUpperHalfSpace (x + t • (y - x))} := <b>by</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> hL : Continuous <b>fun</b> t : ℂ =&gt; x + t • (y - x) :=</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    continuous_const.add (continuous_id.smul continuous_const)</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>have</b> hsymm : ∀ t : ℂ, (x + t • (y - x)).IsSymm := <b>fun</b> t =&gt; hx.add ((hy.sub hx).smul t)</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>rw</i> [isOpen_iff_mem_nhds]</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <i>rintro</i> t ⟨htV, htS⟩</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <i>unfold</i> InSiegelUpperHalfSpace at htS</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> h₁ : ∀ᶠ s <b>in</b> 𝓝 t, x + s • (y - x) ∈ V :=</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    hL.continuousAt.preimage_mem_nhds (hV.mem_nhds htV)</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> h₂ : ∀ᶠ s <b>in</b> 𝓝 t, ((x + s • (y - x)).map Complex.im).PosDef :=</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    posDef_forall (hL.matrix_map continuous_im) (<b>fun</b> s =&gt; (hsymm s).map _) htS.2</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <i>filter_upwards</i> [h₁, h₂] <b>with</b> s hs₁ hs₂</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <i>exact</i> ⟨hs₁, hsymm s, hs₂⟩</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#48568" title="Show dependencies">inSiegelUpperHalfSpace_mem</a> {g : ℕ} (x y : Matrix (Fin g) (Fin g) ℂ)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    {V : Set (Matrix (Fin g) (Fin g) ℂ)} (hV : Convex ℝ V) :</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    Convex ℝ {t : ℂ | x + t • (y - x) ∈ V ∧ InSiegelUpperHalfSpace (x + t • (y - x))} := <b>by</b></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <i>intro</i> t₁ ht₁ t₂ ht₂ a b ha hb hab</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <i>obtain</i> <i>rfl</i> : b = 1 - a := <b>by</b> <i>linarith</i></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  <b>have</b> key : x + (a • t₁ + (1 - a) • t₂) • (y - x) =</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>      a • (x + t₁ • (y - x)) + (1 - a) • (x + t₂ • (y - x)) := <b>by</b></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>ext</i> i j</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>simp</i> only [Matrix.add_apply, Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul,</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>      Complex.real_smul]</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    push_cast</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    <i>ring</i></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <i>change</i> x + (a • t₁ + (1 - a) • t₂) • (y - x) ∈ V ∧</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    InSiegelUpperHalfSpace (x + (a • t₁ + (1 - a) • t₂) • (y - x))</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>rw</i> [key]</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>exact</i> ⟨hV ht₁.1 ht₂.1 ha hb hab, siegelCoordinates_convex g ht₁.2 ht₂.2 ha hb hab⟩</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#48569" title="Show dependencies">countable_eq</a> {W : Set ℂ} (hLocal : IsOpen W) (hLocal2 : Convex ℝ W) {h : ℂ → ℂ}</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    (hd : DifferentiableOn ℂ h W) {z₀ : ℂ} (hz₀ : z₀ ∈ W) (hContradiction : h z₀ ≠ 0) :</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    {t | t ∈ W ∧ h t = 0}.Countable := <b>by</b></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>have</b> ha : AnalyticOnNhd ℂ h W := hd.analyticOnNhd hLocal</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <i>apply</i> IsLindelof.countable (HereditarilyLindelofSpace.isLindelof _)</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <i>rw</i> [discreteTopology_subtype_iff]</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>rintro</i> z ⟨hPart, -⟩</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <i>rcases</i> (ha z hPart).eventually_eq_zero_or_eventually_ne_zero <b>with</b> h' | h'</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  · <i>exact</i> (hContradiction (ha.eqOn_zero_of_preconnected_of_eventuallyEq_zero hLocal2.isPreconnected hPart h'</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      hz₀)).elim</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  · <i>rw</i> [inf_principal_eq_bot]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <i>filter_upwards</i> [h'] <b>with</b> w hw hLocal3</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>exact</i> hw hLocal3.2</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#48570" title="Show dependencies">linearIndependent_lemma_58</a> (c : ℝ) (hc : c ≠ 0) :</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    LinearIndependent ℝ ![(c : ℂ), I] := <b>by</b></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <i>rw</i> [LinearIndependent.pair_iff]</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <i>intro</i> s t hst</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <b>have</b> h₁ := congrArg Complex.re hst</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <b>have</b> h₂ := congrArg Complex.im hst</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <i>simp</i> at h₁ h₂</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>exact</i> ⟨<b>by</b> <i>simpa</i> [hc] using h₁, h₂⟩</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#48571" title="Show dependencies">exists_segment</a> {W Z : Set ℂ} (hLocal2 : Convex ℝ W) (hLocal : IsOpen W)</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    (h₀ : (0 : ℂ) ∈ W) (h₁ : (1 : ℂ) ∈ W) (integerInterpolation : Z.Countable) (hNotMem : (0 : ℂ) ∉ Z)</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    (hNotMem2 : (1 : ℂ) ∉ Z) : ∃ m : ℂ, segment ℝ 0 m ∪ segment ℝ m 1 ⊆ W \ Z := <b>by</b></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>have</b> hdisj : ∀ (d : ℝ), d ≠ 0 → ((1 / 2 : ℂ) + (d : ℂ)) ∉ Z →</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>      Set.Countable {t : ℝ | ([(1 / 2 : ℂ) + (d : ℂ) -[ℝ] (1 / 2 : ℂ) + t • I] ∩ Z).Nonempty} := <b>by</b></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>intro</i> d hd hArg</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <i>apply</i> countable_ofPred_nonempty_of_disjoint _ (<b>fun</b> t =&gt; inter_subset_right) integerInterpolation</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    <i>intro</i> t t' htt'</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    <i>apply</i> disjoint_iff_inter_eq_empty.2</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    <b>have</b> N : {(1 / 2 : ℂ) + (d : ℂ)} ∩ Z = ∅ := singleton_inter_eq_empty.2 hArg</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    <i>rw</i> [inter_assoc, inter_comm Z, inter_assoc, inter_self, ← inter_assoc, ← subset_empty_iff,</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>      ← N]</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <i>apply</i> inter_subset_inter_left</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <i>exact</i> (segment_inter_eq_endpoint_of_linearIndependent_of_ne</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>      (linearIndependent_lemma_58 d hd) htt'.symm _).subset</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>have</b> hA := hdisj (-(1 / 2)) (<b>by</b> <i>norm_num</i>) (<b>by</b> convert hNotMem using 1; <i>norm_num</i>)</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <b>have</b> hB := hdisj (1 / 2) (<b>by</b> <i>norm_num</i>) (<b>by</b> convert hNotMem2 using 1; <i>norm_num</i>)</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> hφ : Continuous <b>fun</b> s : ℝ =&gt; (1 / 2 : ℂ) + s • I :=</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    continuous_const.add (continuous_id.smul continuous_const)</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <b>have</b> hc : (1 / 2 : ℂ) ∈ W := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <b>have</b> := hLocal2 h₀ h₁ (<b>by</b> <i>norm_num</i> : (0 : ℝ) ≤ 1 / 2) (<b>by</b> <i>norm_num</i> : (0 : ℝ) ≤ 1 / 2)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>      (<b>by</b> <i>norm_num</i>)</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    convert this using 1</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>rw</i> [Complex.ext_iff]</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    <i>norm_num</i></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> hU : IsOpen ((<b>fun</b> s : ℝ =&gt; (1 / 2 : ℂ) + s • I) ⁻¹' W) := hLocal.preimage hφ</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <b>have</b> hContradiction : ((<b>fun</b> s : ℝ =&gt; (1 / 2 : ℂ) + s • I) ⁻¹' W).Nonempty := ⟨0, <b>by</b> <i>simpa</i> using hc⟩</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <i>obtain</i> ⟨t, ht, hHyp_2550⟩ := ((hA.union hB).dense_compl ℝ).exists_mem_open hU hContradiction</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>simp</i> only [mem_compl_iff, mem_union, not_or, mem_ofPred_eq, not_nonempty_iff_eq_empty] at ht</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <i>simp</i> only [mem_preimage] at hHyp_2550</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>refine</i> ⟨(1 / 2 : ℂ) + t • I, ?_⟩</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <i>rintro</i> z (hz | hz)</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  · <i>refine</i> ⟨hLocal2.segment_subset h₀ hHyp_2550 hz, <b>fun</b> hPart2 =&gt; ?_⟩</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    <b>have</b> hz' : z ∈ [(1 / 2 : ℂ) + ((-(1 / 2) : ℝ) : ℂ) -[ℝ] (1 / 2 : ℂ) + t • I] ∩ Z := <b>by</b></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>      <i>refine</i> ⟨?_, hPart2⟩</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      convert hz using 2</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>      <i>norm_num</i></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <i>rw</i> [ht.1] at hz'</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    <i>exact</i> hz'</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  · <i>refine</i> ⟨hLocal2.segment_subset hHyp_2550 h₁ hz, <b>fun</b> hPart2 =&gt; ?_⟩</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <b>have</b> hz' : z ∈ [(1 / 2 : ℂ) + ((1 / 2 : ℝ) : ℂ) -[ℝ] (1 / 2 : ℂ) + t • I] ∩ Z := <b>by</b></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>      <i>refine</i> ⟨?_, hPart2⟩</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      <i>rw</i> [segment_symm]</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>      convert hz using 2</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>      <i>norm_num</i></span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <i>rw</i> [ht.2] at hz'</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>exact</i> hz'</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a></span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a><b>theorem</b> <a href="../../graph/index.html#48572" title="Show dependencies">convexCondition_holds</a> : ConvexCondition := <b>by</b></span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <i>intro</i> g F hF V hVc hVo</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <i>apply</i> isPreconnected_of_forall_pair</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  <i>rintro</i> x ⟨hxV, hxS, hxF⟩ y ⟨hyV, hyS, hPart3⟩</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  <b>have</b> hStep := hxS</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  <b>have</b> hStep2 := hyS</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  <i>unfold</i> InSiegelUpperHalfSpace at hStep hStep2</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  <b>let</b> W : Set ℂ := {t : ℂ | x + t • (y - x) ∈ V ∧ InSiegelUpperHalfSpace (x + t • (y - x))}</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>  <b>have</b> hLocal : IsOpen W := inSiegelUpperHalfSpace_mem_2 hStep.1 hStep2.1 hVo</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <b>have</b> hLocal2 : Convex ℝ W := inSiegelUpperHalfSpace_mem x y hVc</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  <b>have</b> hMem : (0 : ℂ) ∈ W := <b>by</b></span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <i>change</i> x + (0 : ℂ) • (y - x) ∈ V ∧ InSiegelUpperHalfSpace (x + (0 : ℂ) • (y - x))</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    <i>simpa</i> using ⟨hxV, hxS⟩</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <b>have</b> hW₁ : (1 : ℂ) ∈ W := <b>by</b></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    <i>change</i> x + (1 : ℂ) • (y - x) ∈ V ∧ InSiegelUpperHalfSpace (x + (1 : ℂ) • (y - x))</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    <i>simpa</i> using ⟨hyV, hyS⟩</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>  <b>have</b> hd : DifferentiableOn ℂ (<b>fun</b> t : ℂ =&gt; F (x + t • (y - x))) W := <b>by</b></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    <i>intro</i> t ht</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    <b>have</b> hD := hF _ (posDefValue_mem ht.2) (y - x)</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    <b>have</b> hD' : DifferentiableAt ℂ (<b>fun</b> s : ℂ =&gt; F (x + t • (y - x) + s • (y - x)))</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>        ((<b>fun</b> u : ℂ =&gt; u - t) t) := <b>by</b> <i>simpa</i> using hD</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    <b>have</b> hsub : DifferentiableAt ℂ (<b>fun</b> u : ℂ =&gt; u - t) t := differentiableAt_id.sub_const t</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    <b>have</b> hcomp := hD'.comp (f := <b>fun</b> u : ℂ =&gt; u - t) t hsub</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <b>have</b> heq : (<b>fun</b> u : ℂ =&gt; F (x + u • (y - x))) =</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>        (<b>fun</b> s : ℂ =&gt; F (x + t • (y - x) + s • (y - x))) ∘ (<b>fun</b> u : ℂ =&gt; u - t) := <b>by</b></span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>      <i>funext</i> u</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>      <i>simp</i> only [Function.comp_apply]</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>      <i>congr</i> 1</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>      <i>rw</i> [sub_smul]</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>      abel</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    <i>rw</i> [heq]</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    <i>exact</i> hcomp.differentiableWithinAt</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  <b>have</b> integerInterpolation := countable_eq hLocal hLocal2 hd hMem (<b>by</b> <i>simpa</i> using hxF)</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <i>obtain</i> ⟨m, hm⟩ := exists_segment hLocal2 hLocal hMem hW₁ integerInterpolation</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    (<b>fun</b> h =&gt; hxF (<b>by</b> <i>simpa</i> using h.2)) (<b>fun</b> h =&gt; hPart3 (<b>by</b> <i>simpa</i> using h.2))</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>  <i>refine</i> ⟨(<b>fun</b> t : ℂ =&gt; x + t • (y - x)) '' (segment ℝ 0 m ∪ segment ℝ m 1), ?_, ?_, ?_, ?_⟩</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>  · <i>rintro</i> _ ⟨t, ht, <i>rfl</i>⟩</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    <i>obtain</i> ⟨⟨htV, htS⟩, hPart4⟩ := hm ht</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    <i>exact</i> ⟨htV, htS, <b>fun</b> h =&gt; hPart4 ⟨⟨htV, htS⟩, h⟩⟩</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  · <i>exact</i> ⟨0, Or.inl (left_mem_segment ℝ 0 m), <b>by</b> <i>simp</i>⟩</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  · <i>exact</i> ⟨1, Or.inr (right_mem_segment ℝ m 1), <b>by</b> <i>simp</i>⟩</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  · <i>exact</i> (IsPreconnected.union m (right_mem_segment ℝ 0 m) (left_mem_segment ℝ m 1)</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>      (convex_segment 0 m).isPreconnected (convex_segment m 1).isPreconnected).image _</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>      (continuous_const.add (continuous_id.smul continuous_const)).continuousOn</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a></span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a><b>end</b> Arithmetic.AbelianHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

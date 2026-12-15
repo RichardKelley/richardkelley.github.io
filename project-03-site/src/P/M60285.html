@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M60285 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>110 lines</span></div>
+<h1>P.M60285</h1>
+<div class="lean-file"><details class="lean-outline"><summary>3 declarations</summary><ul><li><a href="#L11"><span>11</span>hasStrictFDerivAtEval_implies</a></li><li><a href="#L25"><span>25</span>exists_hasStrictFDerivAtRange</a></li><li><a href="#L54"><span>54</span>DifferentiableNeZeroLaws.scalarMul_eq_75</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M12102.html" title="Open imported module">P.M12102</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M82021.html" title="Open imported module">P.M82021</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>namespace</b> ThetaUniformization</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>open</b> PeriodLattices.K Matrix MvPolynomial Filter Topology</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>variable</b> {g M : ℕ} {ι : <b>Type</b>} [Fintype ι] {f f' : (Fin g → ℂ) → ι → ℂ} {Λ Λ' : AddSubgroup (Fin g → ℂ)}</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a>  {Ω Ω' : Matrix (Fin g) (Fin g) ℂ}</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#52204" title="Show dependencies">hasStrictFDerivAtEval_implies</a> [DecidableEq ι] (x : ι → ℂ) (P : MvPolynomial ι ℂ) :</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    HasStrictFDerivAt (<b>fun</b> y : ι → ℂ =&gt; eval y P)</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>      (∑ j, eval x (pderiv j P) • ContinuousLinearMap.proj (R := ℂ) (φ := <b>fun</b> _ : ι =&gt; ℂ) j) x := <b>by</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <i>induction</i> P using MvPolynomial.induction_on <b>with</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  | C c =&gt; <i>simpa</i> using hasStrictFDerivAt_const c x</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  | add p q hp hq =&gt; <i>simpa</i> [add_smul, Finset.sum_add_distrib] using hp.fun_add hq</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  | mul_X p v hp =&gt;</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <i>simp</i> only [map_mul, eval_X]</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    convert hp.fun_mul (hasStrictFDerivAt_apply (𝕜 := ℂ) v x) using 1</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    <i>simp</i> only [Derivation.leibniz, pderiv_X, smul_eq_mul, map_add, map_mul, eval_X, add_smul, Finset.sum_add_distrib,</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>      Finset.smul_sum, smul_smul]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    <i>rw</i> [Finset.sum_eq_single v (<b>fun</b> u _ hu =&gt; <b>by</b> <i>simp</i> [hu.symm]) (<b>by</b> <i>simp</i>)]</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <i>simp</i></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#52205" title="Show dependencies">exists_hasStrictFDerivAtRange</a> [DecidableEq ι] {κ : <b>Type</b>} [Fintype κ] (e : κ → ι) {Q : ι → MvPolynomial ι ℂ} {x : ι → ℂ}</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    (hQ : ∀ b ∉ Set.range e, (∀ i ∈ (Q b).vars, i = b ∨ i ∈ Set.range e) ∧ eval x (pderiv b (Q b)) ≠ 0) :</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    ∃ D : (ι → ℂ) ≃L[ℂ] (ι → ℂ), (∀ v k, D v (e k) = v (e k)) ∧</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>      HasStrictFDerivAt (<b>fun</b> (y : ι → ℂ) i =&gt; <b>if</b> i ∈ Set.range e <b>then</b> y i <b>else</b> eval y (Q i))</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>        (D : (ι → ℂ) →L[ℂ] (ι → ℂ)) x := <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <b>let</b> D : (ι → ℂ) →L[ℂ] (ι → ℂ) := ContinuousLinearMap.pi <b>fun</b> i =&gt;</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <b>if</b> i ∈ Set.range e <b>then</b> ContinuousLinearMap.proj i <b>else</b> ∑ j, eval x (pderiv j (Q i)) • ContinuousLinearMap.proj j</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <b>have</b> h1 : ∀ v, ∀ i ∈ Set.range e, D v i = v i := <b>fun</b> v i hi =&gt; <b>by</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    <i>simp</i> only [D, ContinuousLinearMap.pi_apply, ite_eq_left hi, ContinuousLinearMap.proj_apply]</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <b>have</b> h2 : Function.Injective D := (injective_iff_map_eq_zero D).2 <b>fun</b> v hGiven =&gt; <b>by</b></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <b>have</b> h3 : ∀ i ∈ Set.range e, v i = 0 := <b>fun</b> i hi =&gt; <b>by</b> <i>rw</i> [← h1 v i hi, hGiven]; <i>rfl</i></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>funext</i> b</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    by_cases hb : b ∈ Set.range e</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    · <i>exact</i> h3 b hb</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    <b>have</b> h4 := congrFun hGiven b</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    <i>simp</i> only [D, ContinuousLinearMap.pi_apply, ite_eq_right hb, _root_.sum_apply, _root_.smul_apply,</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>      ContinuousLinearMap.proj_apply, smul_eq_mul, Pi.zero_apply] at h4</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    <i>rw</i> [Finset.sum_eq_single b (<b>fun</b> j _ hj =&gt; ?_) (<b>by</b> <i>simp</i>)] at h4</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    · <i>exact</i> (mul_eq_zero.1 h4).resolve_left (hQ b hb).2</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    · by_cases hGiven : j ∈ (Q b).vars</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>      · <i>rw</i> [h3 j (((hQ b hb).1 j hGiven).resolve_left hj), mul_zero]</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>      · <i>rw</i> [pderiv_eq_zero_of_notMem_vars hGiven, map_zero, zero_mul]</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <i>refine</i> ⟨(LinearEquiv.ofInjectiveEndo (D : (ι → ℂ) →ₗ[ℂ] (ι → ℂ)) h2).toContinuousLinearEquiv,</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <b>fun</b> v k =&gt; h1 v _ ⟨k, <i>rfl</i>⟩, ?_⟩</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>change</i> HasStrictFDerivAt _ D x</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>refine</i> hasStrictFDerivAt_pi.2 <b>fun</b> i =&gt; ?_</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  split_ifs</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>exacts</i> [hasStrictFDerivAt_apply i x, hasStrictFDerivAtEval_implies x _]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a><b>theorem</b> <a href="../../graph/index.html#52206" title="Show dependencies">DifferentiableNeZeroLaws.scalarMul_eq_75</a> [DecidableEq ι] (h : DifferentiableNeZeroLaws f Λ) (h' : DifferentiableNeZeroLaws f' Λ') {e : Option (Fin g) → ι}</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    (he : Function.Injective e) {d : ℕ} {Q : ι → MvPolynomial ι ℂ} {w w' : Fin g → ℂ} {c : ℂ} (hw : f w = c • f' w')</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    (hQ : ∀ b ∉ Set.range e, (Q b).IsHomogeneous d ∧ (∀ i ∈ (Q b).vars, i = b ∨ i ∈ Set.range e) ∧</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      (∀ z, eval (f z) (Q b) = 0) ∧ (∀ z, eval (f' z) (Q b) = 0) ∧ eval (f w) (pderiv b (Q b)) ≠ 0) :</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    ∀ᶠ z <b>in</b> 𝓝 w, ∃ z', ∃ a : ℂ, f z = a • f' z' := <b>by</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>have</b> hc : c ≠ 0 := <b>by</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    <i>rintro</i> <i>rfl</i></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <i>exact</i> h.ne_zero w (<b>by</b> <i>simpa</i> using hw)</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>obtain</i> ⟨D, hD, hΦ⟩ := exists_hasStrictFDerivAtRange e (Q := Q) (x := f w) <b>fun</b> b hb =&gt; ⟨(hQ b hb).2.1, (hQ b hb).2.2.2.2⟩</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  set Φ : (ι → ℂ) → ι → ℂ := <b>fun</b> y i =&gt; <b>if</b> i ∈ Set.range e <b>then</b> y i <b>else</b> eval y (Q i) <b>with</b> hLocal</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <b>let</b> G : ℂ × (Fin g → ℂ) → ι → ℂ := <b>fun</b> p =&gt; p.1 • f' p.2</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> hf' : HasStrictFDerivAt f' (fderiv ℂ f' w') w' :=</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    (analyticOnNhd_lemma isOpen_univ h'.differentiable.differentiableOn w' <i>trivial</i>).hasStrictFDerivAt</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <b>let</b> G' : ℂ × (Fin g → ℂ) →L[ℂ] (ι → ℂ) :=</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    c • (fderiv ℂ f' w').comp (.snd ℂ _ _) + (ContinuousLinearMap.fst ℂ ℂ (Fin g → ℂ)).smulRight (f' w')</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>have</b> hG : HasStrictFDerivAt G G' (c, w') :=</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    (hasStrictFDerivAt_fst (𝕜 := ℂ) (p := (c, w'))).fun_smul</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>      (hf'.comp (c, w') (hasStrictFDerivAt_snd (𝕜 := ℂ) (p := (c, w'))))</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> hEq : G (c, w') = f w := hw.symm</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <b>have</b> hZero : ∀ p, ∀ b ∉ Set.range e, Φ (G p) b = 0 := <b>fun</b> p b hb =&gt; <b>by</b></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    <i>simp</i> only [hLocal, ite_eq_right hb, G]</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    <i>rw</i> [eval_eq_2 (hQ b hb).1, (hQ b hb).2.2.2.1, mul_zero]</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> hZero2 : ∀ v, ∀ b ∉ Set.range e, D (G' v) b = 0 := <b>fun</b> v b hb =&gt; <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    <b>have</b> h1 := (hasStrictFDerivAt_pi'.1 ((hEq ▸ hΦ).comp (c, w') hG) b).hasFDerivAt</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>simp</i> only [hZero _ b hb] at h1</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>exact</i> congrArg (· v) (h1.unique (hasFDerivAt_const _ _))</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>let</b> π : (ι → ℂ) →L[ℂ] (Option (Fin g) → ℂ) := .pi <b>fun</b> k =&gt; .proj (e k)</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> hinj : Function.Injective (π.comp G') := (injective_iff_map_eq_zero _).2 <b>fun</b> v hGiven =&gt; <b>by</b></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <b>have</b> h1 : G' v = 0 := D.map_eq_zero_iff.1 &lt;| <i>funext</i> <b>fun</b> b =&gt; <b>by</b></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>      by_cases hb : b ∈ Set.range e</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>      · <i>obtain</i> ⟨k, <i>rfl</i>⟩ := hb</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>        <i>exact</i> (hD _ k).trans (congrFun hGiven k)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>      · <i>exact</i> hZero2 v b hb</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    replace h1 : c • fderiv ℂ f' w' v.2 + v.1 • f' w' = 0 := h1</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <b>have</b> h2 : v.2 = 0 := h'.fderivField_2 w' v.2 (-(c⁻¹ * v.1)) &lt;| <b>by</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      <i>rw</i> [← inv_smul_smul₀ hc (fderiv ℂ f' w' v.2), eq_neg_of_add_eq_zero_left h1, smul_neg, smul_smul, neg_smul]</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>rw</i> [h2, map_zero, smul_zero, zero_add] at h1</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>exact</i> Prod.ext ((smul_eq_zero.1 h1).resolve_right (h'.ne_zero w')) h2</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <b>have</b> hComp := (π.hasStrictFDerivAt.comp (c, w') hG).map_nhds_eq_of_surj &lt;| LinearMap.range_eq_top.2 &lt;|</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (<b>by</b> <i>simp</i> [add_comm])).1 hinj</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <b>have</b> hL := hΦ.eventually_left_inverse</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <b>have</b> hcont : Tendsto f (𝓝 w) (𝓝 (f w)) := h.differentiable.continuous.continuousAt</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>have</b> hLocal2 : Tendsto G (𝓝 (c, w')) (𝓝 (f w)) := hEq ▸ hG.continuousAt.tendsto</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <b>have</b> h1 := image_mem_map (m := <b>fun</b> p =&gt; π (G p)) (hLocal2.eventually hL)</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <i>rw</i> [hComp, hEq] at h1</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>filter_upwards</i> [hcont.eventually hL, (π.continuous.continuousAt.tendsto.comp hcont) h1] <b>with</b> z hz ⟨p, hp, hpz⟩</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>refine</i> ⟨p.2, p.1, ?_⟩</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>rw</i> [← hz]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <i>refine</i> (congrArg _ (<i>funext</i> <b>fun</b> b =&gt; ?_)).trans hp</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  by_cases hb : b ∈ Set.range e</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  · <i>obtain</i> ⟨k, <i>rfl</i>⟩ := hb</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>simp</i> only [hLocal, ite_eq_left (Set.mem_range_self k)]</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <i>exact</i> (congrFun hpz k).symm</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  · <i>rw</i> [hZero p b hb]</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>simp</i> only [hLocal, ite_eq_right hb, (hQ b hb).2.2.1]</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a><b>end</b> ThetaUniformization</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

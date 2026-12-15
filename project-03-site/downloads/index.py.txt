@@ -1,0 +1,114 @@
+"""Index the source of the original project and attach kernel references."""
+import collections as co
+import json
+import re
+
+TOKEN = re.compile(r'[vwfmon][0-9]{6}')
+DECL = re.compile(r"^(?:@\[[^\]]+\]\s+|(?:private|protected|local|scoped|noncomputable|public|unsafe) )*(theorem|lemma|def|abbrev|instance|structure|class|inductive)\s+(?:\(priority := [^)]*\) )?([\w'.]+)?")
+SCOPE = re.compile(r'^(?:@\[expose\] |noncomputable |public )*(section|namespace|end)\b(?:\s+(\S+))?')
+IMPORT = re.compile(r'^(?:public )?import (?:all )?((?:P|Q|Statements)\.\w+)', re.M)
+PRIVATE = re.compile(r'^_(?:private|alt)\.((?:P|Q|Statements)\.\w+)\.\d+\.')
+THEOREM = {'theorem','lemma'}
+
+
+def index(root):
+    modules, items = {}, {}
+    for path in sorted(root.rglob('*.lean')):
+        mod = '.'.join(path.relative_to(root).with_suffix('').parts)
+        text = path.read_text()
+        imports = IMPORT.findall(text)
+        modules[mod] = (imports, text)
+        names, stack = [], []
+        # In a Lean module, declarations outside a public section default
+        # to private. Legacy files default to public.
+        public = [not text.startswith('module\n')]
+        lines = text.splitlines()
+        for i, line in enumerate(lines):
+            if not line or line[0].isspace():
+                continue
+            if match := SCOPE.match(line):
+                kind, scope = match.groups()
+                if kind == 'end':
+                    # "namespace A.B" followed by "end B" leaves A open.
+                    if scope and stack[-1].endswith('.' + scope):
+                        stack[-1] = stack[-1].removesuffix('.' + scope)
+                    else:
+                        stack.pop()
+                        public.pop()
+                else:
+                    stack.append(scope if kind == 'namespace' else '')
+                    public.append(public[-1] or 'public ' in match[0])
+            if match := DECL.match(line):
+                kind, base = match.groups()
+                # A universe binder, as in theorem foo.{u}, is outside the name.
+                if base:
+                    base = base.removesuffix(".")
+                if not base:
+                    assert kind == 'instance', (line, path)
+                    continue
+                ns = '.'.join(x for x in stack if x)
+                name = base[7:] if base.startswith('_root_.') else ns + '.' + base if ns else base
+                private = 'private ' in match[0] or not (public[-1] or 'public ' in match[0])
+                key = '_private.' + mod + '.0.' + name if private else name
+                if key in items:
+                    print('duplicate', key, mod, items[key][0])
+                    key = '_alt.' + mod + '.0.' + key
+                names.append((i,key,kind,ns))
+        for (i,key,kind,ns), (stop,*_) in zip(names,names[1:]+[(len(lines),)]):
+            for j in range(i+1,stop):
+                if lines[j] and not lines[j][0].isspace():
+                    stop = j
+                    break
+            items[key] = mod, i+1, kind, ns, '\n'.join(lines[i:stop]).strip()
+    return modules, items
+
+
+def kernel(folder, items):
+    # Keep separate edges for the declaration's type and its proof or value.
+    raw = {}
+    masks = co.defaultdict(int)
+    files = sorted(folder.glob('*Proved*.json'))
+    if len(files) != 9:
+        raise ValueError("Expected nine extracted solutions")
+    for i, p in enumerate(files):
+        print(p.name, flush=True)
+        data = json.loads(p.read_bytes())
+        # Two independent solutions prove the same named theorem differently.
+        shared = 'w439130.V.w618655.v633830.v036057'
+        other = '_alt.P.M77909.0.' + shared
+        split = any('M77909' in x for x in data.get(shared, [[],[],[]])[2])
+        for key, (_, ty, val) in data.items():
+            if split:
+                if key == shared:
+                    key = other
+                for group in (ty, val):
+                    if shared in group:
+                        group[group.index(shared)] = other
+            masks[key] |= 1 << i
+            if key not in raw:
+                raw[key] = (set(ty), set(val))
+            else:
+                assert raw[key] == (set(ty),set(val)), key
+        del data
+    # Contract compiler-generated proofs, equations, instances, projections
+    # and other helpers until the next source declaration is encountered.
+    graph = {}
+    for name in items.keys() & raw.keys():
+        edges = []
+        for direct in raw[name]:
+            todo = list(direct)
+            seen = {name}
+            targets = set()
+            while todo:
+                dep = todo.pop()
+                if dep in seen:
+                    continue
+                seen.add(dep)
+                if dep in items:
+                    targets.add(dep)
+                elif dep in raw:
+                    t, v = raw[dep]
+                    todo.extend(t | v)
+            edges.append(targets)
+        graph[name] = tuple(edges)
+    return graph, masks

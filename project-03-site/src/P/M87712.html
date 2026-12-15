@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M87712 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>452 lines</span></div>
+<h1>P.M87712</h1>
+<div class="lean-file"><details class="lean-outline"><summary>17 declarations</summary><ul><li><a href="#L13"><span>13</span>submatrixInlValue</a></li><li><a href="#L17"><span>17</span>fromBlocksValue_10</a></li><li><a href="#L27"><span>27</span>inl_eq_57</a></li><li><a href="#L34"><span>34</span>inr_eq_13</a></li><li><a href="#L48"><span>48</span>submatrix_forall</a></li><li><a href="#L58"><span>58</span>linearIndependent_lemma_30</a></li><li><a href="#L67"><span>67</span>exists_add_6</a></li><li><a href="#L77"><span>77</span>auxField_795</a></li><li><a href="#L86"><span>86</span>infinitePlaceLog_eq_zero_3</a></li><li><a href="#L107"><span>107</span>logDet_le_2</a></li><li><a href="#L116"><span>116</span>logDet_le</a></li><li><a href="#L125"><span>125</span>mul_le_97</a></li><li><a href="#L134"><span>134</span>some_eq_23</a></li><li><a href="#L147"><span>147</span>logTangentMinor_lemma_2</a></li><li><a href="#L171"><span>171</span>logTangentMinor_lemma</a></li><li><a href="#L205"><span>205</span>log_le_82</a></li><li><a href="#L292"><span>292</span>logDeterminantBound_of_rows</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M14985.html" title="Open imported module">P.M14985</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M22484.html" title="Open imported module">P.M22484</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>namespace</b> Arithmetic.V.LogTangent</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>open</b> NumberField Module Matrix Arithmetic.V.QuantitativeBounds</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> Fintype (card)</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>namespace</b> LogDeterminantFromDiscriminant</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>variable</b> {F : <b>Type</b>} [Field F]</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>def</b> <a href="../../graph/index.html#75943" title="Show dependencies">submatrixInlValue</a> {σ X κ : <b>Type</b>} {s r : ℕ} (A : Matrix (Fin s) (σ ⊕ X) F) (Γ : Matrix (Fin r) σ F) (g : κ → Fin r) :</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    Matrix (Fin s ⊕ κ) σ F :=</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  Matrix.of (Sum.elim (<b>fun</b> a =&gt; A.submatrix id Sum.inl a) <b>fun</b> c =&gt; Γ (g c))</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>def</b> <a href="../../graph/index.html#75944" title="Show dependencies">fromBlocksValue_10</a> {σ X κ : <b>Type</b>} [Fintype σ] [Fintype κ] [DecidableEq κ] {s : ℕ} (V : Matrix σ X F)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    (T : Matrix (Fin s ⊕ κ) σ F) (D : Matrix (Fin s) (Fin s) F) (y : κ → Fin s → F) : Matrix (Fin s ⊕ κ) X F :=</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  (Matrix.fromBlocks 1 0 (Matrix.of <b>fun</b> c =&gt; y c ᵥ* D⁻¹) 1 : Matrix (Fin s ⊕ κ) (Fin s ⊕ κ) F) *</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    ((Matrix.fromBlocks D 0 0 1 : Matrix (Fin s ⊕ κ) (Fin s ⊕ κ) F) * T * V)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>section</b> specializedDerivativeMatrix</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>variable</b> {σ ι κ : <b>Type</b>} [Fintype σ] [Fintype κ] [DecidableEq κ] {s r : ℕ} (V : Matrix σ (σ ⊕ ι) F)</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  (A : Matrix (Fin s) (σ ⊕ ι) F) (Γ : Matrix (Fin r) σ F) (g : κ → Fin r) (D : Matrix (Fin s) (Fin s) F)</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  (y : κ → Fin s → F)</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>theorem</b> <a href="../../graph/index.html#75945" title="Show dependencies">inl_eq_57</a> (hA : A = A.submatrix id Sum.inl * V) (a : Fin s) :</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    fromBlocksValue_10 V (submatrixInlValue A Γ g) D y (.inl a) = (D * A) a := <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> h : (submatrixInlValue A Γ g).submatrix Sum.inl id = A.submatrix id Sum.inl := <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <i>ext</i> a i</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <i>rfl</i></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>rw</i> [fromBlocksValue_10, fromBlocksInl_eq, h, ← hA]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>theorem</b> <a href="../../graph/index.html#75946" title="Show dependencies">inr_eq_13</a> (hA : A = A.submatrix id Sum.inl * V) (hD : D.det ≠ 0) (c : κ) :</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    fromBlocksValue_10 V (submatrixInlValue A Γ g) D y (.inr c) = (Γ * V) (g c) + y c ᵥ* A := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>have</b> h : (submatrixInlValue A Γ g).submatrix Sum.inl id = A.submatrix id Sum.inl := <b>by</b></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <i>ext</i> a i</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <i>rfl</i></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <b>have</b> h2 : (submatrixInlValue A Γ g * V) (.inr c) = (Γ * V) (g c) := <b>by</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    <i>ext</i> l</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    <i>simp</i> [submatrixInlValue, Matrix.mul_apply]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <i>rw</i> [fromBlocksValue_10, fromBlocksInr_lemma, h, ← hA, h2]</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>show</b> (Γ * V) (g c) + (y c ᵥ* D⁻¹) ᵥ* (D * A) = _</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>rw</i> [Matrix.vecMul_vecMul, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hD.isUnit, Matrix.one_mul]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a><b>end</b> specializedDerivativeMatrix</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a><b>theorem</b> <a href="../../graph/index.html#75947" title="Show dependencies">submatrix_forall</a> {σ X κ : <b>Type</b>} {s : ℕ} (x : X → F) (R : Matrix (Fin s ⊕ κ) X F)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    (e : σ ≃ Fin s ⊕ κ) (I : σ → X) (P : Fin s ⊕ κ → F → <b>Prop</b>)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    (h1 : ∀ a t, P (.inl a) (R (.inl a) (I t) / x (I t))) (h2 : ∀ c t, P (.inr c) (R (.inr c) (I t) / x (I t))) :</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    ∀ i t, P (e i) ((readUnitIdentity_holds x R I).submatrix e id i t) := <b>by</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>intro</i> i t</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>show</b> P (e i) (R (e i) (I t) / x (I t))</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  generalize e i = j</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>rcases</i> j <b>with</b> a | c</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <i>exacts</i> [h1 a t, h2 c t]</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a><b>theorem</b> <a href="../../graph/index.html#75948" title="Show dependencies">linearIndependent_lemma_30</a> {σ X : <b>Type</b>} [Fintype σ] {s : ℕ} (V : Matrix σ X F) (A₀ : Matrix (Fin s) σ F)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    (B : Fin s → X) (hB : ((A₀ * V).submatrix id B).det ≠ 0) : LinearIndependent F <b>fun</b> a =&gt; A₀ a := <b>by</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> h1 : LinearIndependent F <b>fun</b> a =&gt; (A₀ * V).submatrix id B a :=</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    Matrix.linearIndependent_rows_iff_isUnit.mpr ((Matrix.isUnit_iff_isUnit_det _).mpr hB.isUnit)</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>refine</i> LinearIndependent.of_comp ((LinearMap.funLeft F F B).comp (Matrix.vecMulLinear V)) ?_</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  convert h1 using 1</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>funext</i> a j</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>simp</i> [Matrix.vecMulLinear, LinearMap.funLeft, Matrix.mul_apply, Matrix.vecMul, dotProduct]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a><b>theorem</b> <a href="../../graph/index.html#75949" title="Show dependencies">exists_add_6</a> {X : <b>Type</b>} {s : ℕ} (A : Matrix (Fin s) X F) (B : Fin s → X)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    (hB : (A.submatrix id B).det ≠ 0) (ν : X → F) : ∃ y : Fin s → F, ∀ j, (ν + y ᵥ* A) (B j) = 0 := <b>by</b></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>refine</i> ⟨-((ν ∘ B) ᵥ* (A.submatrix id B)⁻¹), <b>fun</b> j =&gt; ?_⟩</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>have</b> h : (ν ∘ B) ᵥ* (A.submatrix id B)⁻¹ ᵥ* A.submatrix id B = ν ∘ B := <b>by</b></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <i>rw</i> [Matrix.vecMul_vecMul, Matrix.nonsing_inv_mul _ hB.isUnit, Matrix.vecMul_one]</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> h2 : ∀ z : Fin s → F, (z ᵥ* A) (B j) = (z ᵥ* A.submatrix id B) j := <b>fun</b> z =&gt; <b>by</b></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    <i>simp</i> [Matrix.vecMul, dotProduct]</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>rw</i> [Pi.add_apply, h2, Matrix.neg_vecMul, h]</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>simp</i></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a><b>theorem</b> <a href="../../graph/index.html#75950" title="Show dependencies">auxField_795</a> {σ X : <b>Type</b>} [Fintype σ] [DecidableEq σ] {x : X → F} {V : Matrix σ X F} {I : σ → X}</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    (h : logTangentMinor x V I ≠ 0) (t : σ) : x (I t) ≠ 0 := <b>by</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <i>intro</i> h0</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>apply</i> h</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <i>unfold</i> logTangentMinor</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <i>exact</i> Matrix.det_eq_zero_of_column_eq_zero t <b>fun</b> i =&gt; <b>by</b> <i>simp</i> [h0]</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a><b>variable</b> [NumberField F]</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a><b>theorem</b> <a href="../../graph/index.html#75951" title="Show dependencies">infinitePlaceLog_eq_zero_3</a> (ψ : F) (hψ : ψ ≠ 0) (S : Finset (FinitePlace F))</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    (hS : ∀ w : FinitePlace F, w ∉ S → w ψ = 1) :</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v ψ) + ∑ w ∈ S, Real.log (w ψ) = 0 := <b>by</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <b>have</b> hGiven : ∀ v : InfinitePlace F, 0 &lt; v ψ := <b>fun</b> v =&gt; v.1.pos hψ</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  <b>have</b> hw : ∀ w : FinitePlace F, 0 &lt; w ψ := <b>fun</b> w =&gt; w.1.pos hψ</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <b>have</b> hfin : ∏ᶠ w : FinitePlace F, w ψ = ∏ w ∈ S, w ψ := <b>by</b></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>apply</i> finprod_eq_prod_of_mulSupport_subset</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>intro</i> w hw'</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    by_contra h</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>exact</i> hw' (hS w h)</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>have</b> hProd_abs_eq_one := NumberField.prod_abs_eq_one hψ</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <i>rw</i> [hfin] at hProd_abs_eq_one</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <b>have</b> h := congrArg Real.log hProd_abs_eq_one</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>rw</i> [Real.log_one, Real.log_mul (Finset.prod_pos <b>fun</b> v _ =&gt; pow_pos (hGiven v) _).ne'</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    (Finset.prod_pos <b>fun</b> w _ =&gt; hw w).ne', Real.log_prod, Real.log_prod] at h</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  · <i>simpa</i> only [Real.log_pow] using h</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  · <i>intro</i> w _</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <i>exact</i> (hw w).ne'</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  · <i>intro</i> v _</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>exact</i> (pow_pos (hGiven v) _).ne'</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a><b>theorem</b> <a href="../../graph/index.html#75952" title="Show dependencies">logDet_le_2</a> (w : FinitePlace F) {ι : <b>Type</b>} [Fintype ι] [DecidableEq ι] (M : Matrix ι ι F) (R : ι → ℝ)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    (hR : ∀ i, 0 &lt; R i) (h : ∀ i j, w (M i j) ≤ R i) (hM : M.det ≠ 0) :</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    Real.log (w M.det) ≤ ∑ i, Real.log (R i) := <b>by</b></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <b>have</b> h1 : w M.det ≤ ∏ i, R i :=</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    det_le_6 w.1 (<b>fun</b> x y =&gt; FinitePlace.add_le w x y) M R h</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <i>rw</i> [← Real.log_prod (<b>fun</b> i _ =&gt; (hR i).ne')]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <i>exact</i> Real.log_le_log (FinitePlace.pos_iff.mpr hM) h1</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>omit [NumberField F] <b>in</b></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a><b>theorem</b> <a href="../../graph/index.html#75953" title="Show dependencies">logDet_le</a> (v : InfinitePlace F) {ι : <b>Type</b>} [Fintype ι] [DecidableEq ι] (M : Matrix ι ι F) (K : ℝ)</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    (h : ∀ i j, v (M i j) ≤ Real.exp K) (hM : M.det ≠ 0) :</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    Real.log (v M.det) ≤ Real.log (card ι).factorial + card ι * K := <b>by</b></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>have</b> h1 : v M.det ≤ (card ι).factorial • Real.exp K ^ card ι := Matrix.det_le (abv := v.1) h</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <i>rw</i> [nsmul_eq_mul] at h1</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <b>have</b> hf : (0 : ℝ) &lt; (card ι).factorial := <b>by</b> exact_mod_cast Nat.factorial_pos _</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> h2 := Real.log_le_log (InfinitePlace.pos_iff.mpr hM) h1</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>rwa</i> [Real.log_mul hf.ne' (<b>by</b> <i>positivity</i>), Real.log_pow, Real.log_exp] at h2</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a><b>theorem</b> <a href="../../graph/index.html#75954" title="Show dependencies">mul_le_97</a> (w : FinitePlace F) {c z : F} {R : ℝ} (hc : c ≠ 0) (h : w (c * z) ≤ R) :</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    w z ≤ (w c)⁻¹ * R := <b>by</b></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> hc' : 0 &lt; w c := FinitePlace.pos_iff.mpr hc</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <i>rw</i> [map_mul] at h</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <i>rw</i> [inv_mul_eq_div, le_div_iff₀ hc', mul_comm]</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <i>exact</i> h</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>omit [NumberField F] <b>in</b></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a><b>theorem</b> <a href="../../graph/index.html#75955" title="Show dependencies">some_eq_23</a> {s : ℕ} (a₀ : Option (Fin s)) {L : ℝ} (hL : 0 ≤ L) :</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    ∑ a : Fin s, (<b>if</b> some a = a₀ <b>then</b> L <b>else</b> 0) ≤ L := <b>by</b></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <i>rcases</i> a₀ <b>with</b> _ | a₁</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  · <i>simpa</i> using hL</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  · <i>rw</i> [Finset.sum_eq_single a₁ (<b>fun</b> b _ hb =&gt; <b>by</b> <i>simp</i> [hb]) (<b>by</b> <i>simp</i>)]</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <i>simp</i></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a></span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a><b>section</b> rationalValuationRings</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a><b>variable</b> {σ ι κ : <b>Type</b>} [Fintype σ] [DecidableEq σ] [Fintype κ] [DecidableEq κ] {s r : ℕ} {x : σ ⊕ ι → F}</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  {V : Matrix σ (σ ⊕ ι) F} {A : Matrix (Fin s) (σ ⊕ ι) F} {Γ : Matrix (Fin r) σ F} {g : κ → Fin r}</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  {e : σ ≃ Fin s ⊕ κ} {C : Matrix (Fin s) (Fin s) F}</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>omit [NumberField F] <b>in</b></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a><b>theorem</b> <a href="../../graph/index.html#75956" title="Show dependencies">logTangentMinor_lemma_2</a> (hA : A = A.submatrix id Sum.inl * V) (hC : C.det ≠ 0)</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    (hT : ((submatrixInlValue A Γ g).submatrix e id).det ≠ 0) (v : InfinitePlace F) {Λ Λ' : ℝ} (hΛ : 0 ≤ Λ)</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    (hNonneg : 0 ≤ Λ') (integerInterpolation : ∀ a l, v ((C * A) a l / x l) ≤ Real.exp Λ')</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    (hNonzero : ControlledModuloRows x A (Γ * V) <b>fun</b> t =&gt; v t ≤ Real.exp Λ) {I : σ → σ ⊕ ι} (hI : logTangentMinor x V I ≠ 0) :</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    Real.log (v (logTangentMinor x V I)) + Real.log (v (C.det * ((submatrixInlValue A Γ g).submatrix e id).det)) ≤</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>      Real.log (card σ).factorial + card σ * (Λ + Λ') := <b>by</b></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>obtain</i> ⟨B, hB, hNonzero⟩ := hNonzero</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  choose y hy using <b>fun</b> c =&gt; exists_add_6 A B hB ((Γ * V) (g c))</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <b>have</b> hM := fromBlocksDet_lemma x V (submatrixInlValue A Γ g) C (Matrix.of <b>fun</b> c =&gt; y c ᵥ* C⁻¹) e I</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <i>change</i> ((readUnitIdentity_holds x (fromBlocksValue_10 V (submatrixInlValue A Γ g) C y) I).submatrix e id).det = _ at hM</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <b>have</b> hb : ∀ i t, v ((readUnitIdentity_holds x (fromBlocksValue_10 V (submatrixInlValue A Γ g) C y) I).submatrix e id i t) ≤ Real.exp (Λ + Λ') := <b>by</b></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    <i>refine</i> <b>fun</b> i t =&gt; submatrix_forall x _ e I (<b>fun</b> _ z =&gt; v z ≤ Real.exp (Λ + Λ')) (<b>fun</b> a t =&gt; ?_) (<b>fun</b> c t =&gt; ?_) i t</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    · <i>rw</i> [inl_eq_57 V A Γ g C y hA]</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      <i>exact</i> (integerInterpolation a (I t)).trans (Real.exp_le_exp.mpr (<b>by</b> <i>linarith</i>))</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    · <i>rw</i> [inr_eq_13 V A Γ g C y hA hC]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>      <i>exact</i> (hNonzero (g c) (y c) (hy c) (I t)).trans (Real.exp_le_exp.mpr (<b>by</b> <i>linarith</i>))</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <b>have</b> hContradiction : ((readUnitIdentity_holds x (fromBlocksValue_10 V (submatrixInlValue A Γ g) C y) I).submatrix e id).det ≠ 0 := <b>by</b></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <i>rw</i> [hM]</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <i>exact</i> mul_ne_zero (mul_ne_zero hC hT) hI</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <b>have</b> h := logDet_le v _ (Λ + Λ') hb hContradiction</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  <i>rw</i> [hM, map_mul, Real.log_mul (InfinitePlace.pos_iff.mpr (mul_ne_zero hC hT)).ne'</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    (InfinitePlace.pos_iff.mpr hI).ne'] at h</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  <i>linarith</i></span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a></span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a><b>theorem</b> <a href="../../graph/index.html#75957" title="Show dependencies">logTangentMinor_lemma</a> (hA : A = A.submatrix id Sum.inl * V) (hC : C.det ≠ 0)</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    (hT : ((submatrixInlValue A Γ g).submatrix e id).det ≠ 0) (w : FinitePlace F) {N : ℕ} (hN : (N : F) ≠ 0) {m : F}</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    (hm : m ≠ 0) (integerInterpolation : ∀ a l, w (N * ((C * A) a l / x l)) ≤ 1) (hNonzero : ControlledModuloRows x A (Γ * V) <b>fun</b> t =&gt; w (m * t) ≤ 1)</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    {I : σ → σ ⊕ ι} (hI : logTangentMinor x V I ≠ 0) :</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    Real.log (w (logTangentMinor x V I)) + Real.log (w (C.det * ((submatrixInlValue A Γ g).submatrix e id).det)) ≤</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>      -(s * Real.log (w (N : F))) - card κ * Real.log (w m) := <b>by</b></span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  <i>obtain</i> ⟨B, hB, hNonzero⟩ := hNonzero</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  choose y hy using <b>fun</b> c =&gt; exists_add_6 A B hB ((Γ * V) (g c))</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  <b>have</b> hM := fromBlocksDet_lemma x V (submatrixInlValue A Γ g) C (Matrix.of <b>fun</b> c =&gt; y c ᵥ* C⁻¹) e I</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  <i>change</i> ((readUnitIdentity_holds x (fromBlocksValue_10 V (submatrixInlValue A Γ g) C y) I).submatrix e id).det = _ at hM</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>  <b>have</b> hN' : 0 &lt; w (N : F) := FinitePlace.pos_iff.mpr hN</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <b>have</b> hm' : 0 &lt; w m := FinitePlace.pos_iff.mpr hm</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  <b>have</b> hb : ∀ i t, w ((readUnitIdentity_holds x (fromBlocksValue_10 V (submatrixInlValue A Γ g) C y) I).submatrix e id i t) ≤</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>      Sum.elim (<b>fun</b> _ =&gt; (w (N : F))⁻¹) (<b>fun</b> _ =&gt; (w m)⁻¹) (e i) := <b>by</b></span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    <i>refine</i> <b>fun</b> i t =&gt; submatrix_forall x _ e I (<b>fun</b> j z =&gt; w z ≤ Sum.elim (<b>fun</b> _ =&gt; (w (N : F))⁻¹) (<b>fun</b> _ =&gt; (w m)⁻¹) j)</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>      (<b>fun</b> a t =&gt; ?_) (<b>fun</b> c t =&gt; ?_) i t</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    · <i>simp</i> only [Sum.elim_inl]</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>      <i>rw</i> [inl_eq_57 V A Γ g C y hA]</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>      <i>exact</i> (mul_le_97 w hN (integerInterpolation a (I t))).trans_eq (mul_one _)</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    · <i>simp</i> only [Sum.elim_inr]</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>      <i>rw</i> [inr_eq_13 V A Γ g C y hA hC]</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>      <i>exact</i> (mul_le_97 w hm (hNonzero (g c) (y c) (hy c) (I t))).trans_eq (mul_one _)</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  <b>have</b> hContradiction : ((readUnitIdentity_holds x (fromBlocksValue_10 V (submatrixInlValue A Γ g) C y) I).submatrix e id).det ≠ 0 := <b>by</b></span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    <i>rw</i> [hM]</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    <i>exact</i> mul_ne_zero (mul_ne_zero hC hT) hI</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  <b>have</b> h := logDet_le_2 w _ _ (<b>fun</b> i =&gt; <b>by</b> <i>rcases</i> e i <b>with</b> a | c &lt;;&gt; <i>simp</i> [hN', hm']) hb hContradiction</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <i>rw</i> [Equiv.sum_comp e (<b>fun</b> j =&gt; Real.log (Sum.elim (<b>fun</b> _ =&gt; (w (N : F))⁻¹) (<b>fun</b> _ =&gt; (w m)⁻¹) j)),</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    Fintype.sum_sum_type] at h</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <i>simp</i> only [Sum.elim_inl, Sum.elim_inr, Real.log_inv, Finset.sum_const, Finset.card_univ, Fintype.card_fin,</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    nsmul_eq_mul] at h</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>  <i>rw</i> [hM, map_mul, Real.log_mul (FinitePlace.pos_iff.mpr (mul_ne_zero hC hT)).ne'</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    (FinitePlace.pos_iff.mpr hI).ne'] at h</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>  <i>linarith</i></span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a></span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a><b>theorem</b> <a href="../../graph/index.html#75958" title="Show dependencies">log_le_82</a> (hA : A = A.submatrix id Sum.inl * V) (hC : C.det ≠ 0)</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    (hT : ((submatrixInlValue A Γ g).submatrix e id).det ≠ 0) (w : FinitePlace F) {m : F} (hm : m ≠ 0)</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    (hNonzero : ControlledModuloRows x A (Γ * V) <b>fun</b> t =&gt; w (m * t) ≤ 1) {q : ℕ} (hq : (q : F) ≠ 0) {weightedMonomialCount hBound : ℝ} (hOneLe : 1 ≤ weightedMonomialCount)</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    (hEq : Real.log (w (q : F))⁻¹ = hBound) (hBound2 : Real.log weightedMonomialCount ≤ hBound) (hlt : ∀ z : F, w z &lt; 1 → w z ≤ weightedMonomialCount⁻¹)</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    {U : Matrix (Fin s) (Fin s) F} {a₀ : Option (Fin s)} (hU : w U.det = 1)</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    (hb : ∀ a l, (some a ≠ a₀ → w ((U * (C * A)) a l / x l) ≤ 1) ∧ w (q * ((U * (C * A)) a l / x l)) ≤ 1 ∧</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>      (w (x l) = 1 → w (q * ((U * (C * A)) a l / x l)) &lt; 1))</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>    {I : σ → σ ⊕ ι} (hI : logTangentMinor x V I ≠ 0) :</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    Real.log (w (logTangentMinor x V I)) + Real.log (w (C.det * ((submatrixInlValue A Γ g).submatrix e id).det)) -</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>      (<b>if</b> ∃ t, w (x (I t)) ≠ 1 <b>then</b> Real.log weightedMonomialCount <b>else</b> 0) ≤ -(card κ * Real.log (w m)) + (hBound - Real.log weightedMonomialCount) := <b>by</b></span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <i>obtain</i> ⟨B, hB, hNonzero⟩ := hNonzero</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>  choose y hy using <b>fun</b> c =&gt; exists_add_6 A B hB ((Γ * V) (g c))</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  <b>have</b> hNonzero2 : U.det ≠ 0 := <b>fun</b> h =&gt; <b>by</b> <i>simp</i> [h] at hU</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>  <b>have</b> hNonzero3 : (U * C).det ≠ 0 := <b>by</b></span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    <i>rw</i> [Matrix.det_mul]</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    <i>exact</i> mul_ne_zero hNonzero2 hC</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>  <b>have</b> hM := fromBlocksDet_lemma x V (submatrixInlValue A Γ g) (U * C) (Matrix.of <b>fun</b> c =&gt; y c ᵥ* (U * C)⁻¹) e I</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>  <i>change</i> ((readUnitIdentity_holds x (fromBlocksValue_10 V (submatrixInlValue A Γ g) (U * C) y) I).submatrix e id).det = _ at hM</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>  <b>have</b> hq' : 0 &lt; w (q : F) := FinitePlace.pos_iff.mpr hq</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  <b>have</b> hm' : 0 &lt; w m := FinitePlace.pos_iff.mpr hm</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <b>have</b> hPositive : 0 &lt; weightedMonomialCount := <b>by</b> <i>linarith</i></span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>  <b>have</b> hb' : ∀ i t, w ((readUnitIdentity_holds x (fromBlocksValue_10 V (submatrixInlValue A Γ g) (U * C) y) I).submatrix e id i t) ≤</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>      Sum.elim (<b>fun</b> a =&gt; <b>if</b> some a = a₀ <b>then</b> (w (q : F))⁻¹ * (<b>if</b> ∀ t, w (x (I t)) = 1 <b>then</b> weightedMonomialCount⁻¹ <b>else</b> 1) <b>else</b> 1)</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>        (<b>fun</b> _ =&gt; (w m)⁻¹) (e i) := <b>by</b></span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>    <i>refine</i> <b>fun</b> i t =&gt; submatrix_forall x _ e I (<b>fun</b> j z =&gt; w z ≤ Sum.elim (<b>fun</b> a =&gt; <b>if</b> some a = a₀ <b>then</b></span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>      (w (q : F))⁻¹ * (<b>if</b> ∀ t, w (x (I t)) = 1 <b>then</b> weightedMonomialCount⁻¹ <b>else</b> 1) <b>else</b> 1) (<b>fun</b> _ =&gt; (w m)⁻¹) j)</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>      (<b>fun</b> a t =&gt; ?_) (<b>fun</b> c t =&gt; ?_) i t</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    · <i>simp</i> only [Sum.elim_inl]</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>      <i>rw</i> [inl_eq_57 V A Γ g (U * C) y hA, Matrix.mul_assoc]</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>      <i>obtain</i> ⟨h1, h2, h3⟩ := hb a (I t)</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>      split_ifs <b>with</b> ha hu</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>      · <i>exact</i> mul_le_97 w hq (hlt _ (h3 (hu t)))</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>      · <i>exact</i> (mul_le_97 w hq h2)</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>      · <i>exact</i> h1 ha</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    · <i>simp</i> only [Sum.elim_inr]</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>      <i>rw</i> [inr_eq_13 V A Γ g (U * C) y hA hNonzero3]</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>      <i>exact</i> (mul_le_97 w hm (hNonzero (g c) (y c) (hy c) (I t))).trans_eq (mul_one _)</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  <b>have</b> hContradiction : ((readUnitIdentity_holds x (fromBlocksValue_10 V (submatrixInlValue A Γ g) (U * C) y) I).submatrix e id).det ≠ 0 := <b>by</b></span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    <i>rw</i> [hM]</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>    <i>exact</i> mul_ne_zero (mul_ne_zero hNonzero3 hT) hI</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  <b>have</b> hpos : ∀ i, 0 &lt; Sum.elim (<b>fun</b> a =&gt; <b>if</b> some a = a₀ <b>then</b> (w (q : F))⁻¹ *</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>      (<b>if</b> ∀ t, w (x (I t)) = 1 <b>then</b> weightedMonomialCount⁻¹ <b>else</b> 1) <b>else</b> 1) (<b>fun</b> _ =&gt; (w m)⁻¹) (e i) := <b>by</b></span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>    <i>intro</i> i</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>    <i>rcases</i> e i <b>with</b> a | c</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    · <i>simp</i> only [Sum.elim_inl]</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>      split_ifs &lt;;&gt; <i>positivity</i></span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>    · <i>simpa</i> using hm'</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>  <b>have</b> h := logDet_le_2 w _ _ hpos hb' hContradiction</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>  <i>rw</i> [Equiv.sum_comp e (<b>fun</b> j =&gt; Real.log (Sum.elim (<b>fun</b> a =&gt; <b>if</b> some a = a₀ <b>then</b> (w (q : F))⁻¹ *</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>      (<b>if</b> ∀ t, w (x (I t)) = 1 <b>then</b> weightedMonomialCount⁻¹ <b>else</b> 1) <b>else</b> 1) (<b>fun</b> _ =&gt; (w m)⁻¹) j)),</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>    Fintype.sum_sum_type] at h</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>  <i>simp</i> only [Sum.elim_inl, Sum.elim_inr, Real.log_inv, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>  <b>have</b> hw : w ((readUnitIdentity_holds x (fromBlocksValue_10 V (submatrixInlValue A Γ g) (U * C) y) I).submatrix e id).det =</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>      w (C.det * ((submatrixInlValue A Γ g).submatrix e id).det) * w (logTangentMinor x V I) := <b>by</b></span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>    <i>rw</i> [hM, Matrix.det_mul]</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>    <i>simp</i> only [map_mul, hU, one_mul]</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>  <i>rw</i> [hw, Real.log_mul (FinitePlace.pos_iff.mpr (mul_ne_zero hC hT)).ne' (FinitePlace.pos_iff.mpr hI).ne'] at h</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>  <b>have</b> hNonneg2 : 0 ≤ Real.log weightedMonomialCount := Real.log_nonneg hOneLe</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>  <b>have</b> hEq2 : ∀ a : Fin s, Real.log (<b>if</b> some a = a₀ <b>then</b> (w (q : F))⁻¹ *</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>      (<b>if</b> ∀ t, w (x (I t)) = 1 <b>then</b> weightedMonomialCount⁻¹ <b>else</b> 1) <b>else</b> 1) = <b>if</b> some a = a₀ <b>then</b></span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>        hBound + (<b>if</b> ∀ t, w (x (I t)) = 1 <b>then</b> -Real.log weightedMonomialCount <b>else</b> 0) <b>else</b> 0 := <b>by</b></span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>    <i>intro</i> a</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>    split_ifs <b>with</b> ha hu</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>    · <i>rw</i> [Real.log_mul (inv_pos.mpr hq').ne' (inv_pos.mpr hPositive).ne', hEq, Real.log_inv]</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>    · <i>rw</i> [mul_one, hEq, add_zero]</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>    · <i>exact</i> Real.log_one</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>  <i>simp</i> only [hEq2] at h</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>  by_cases hu : ∀ t, w (x (I t)) = 1</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>  · <b>have</b> hs := some_eq_23 a₀ (L := hBound + -Real.log weightedMonomialCount) (<b>by</b> <i>linarith</i>)</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>    <i>simp</i> only [hu, implies_true, ↓reduceIte] at h hs</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>    <b>have</b> hNe : ¬ ∃ t, w (x (I t)) ≠ 1 := <b>fun</b> ⟨t, ht⟩ =&gt; ht (hu t)</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>    <i>simp</i> only [hNe, ↓reduceIte]</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>    <i>linarith</i></span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>  · <b>have</b> hs := some_eq_23 a₀ (L := hBound + 0) (<b>by</b> <i>linarith</i>)</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>    <i>simp</i> only [hu, ↓reduceIte] at h hs</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>    <b>have</b> hNe : ∃ t, w (x (I t)) ≠ 1 := <b>by</b></span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>      by_contra h'</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>      push Not at h'</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>      <i>exact</i> hu h'</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>    <i>simp</i> only [hNe, ↓reduceIte]</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>    <i>linarith</i></span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a></span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a><b>end</b> rationalValuationRings</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a></span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a><b>end</b> LogDeterminantFromDiscriminant</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a></span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a><b>open</b> LogDeterminantFromDiscriminant <b>in</b></span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a><b>theorem</b> <a href="../../graph/index.html#75959" title="Show dependencies">logDeterminantBound_of_rows</a> : LogDeterminantFromDiscriminant := <b>by</b></span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>  <i>intro</i> rationalValuationRings F σ ι _ _ _ _ _ s N Λ Λ' x V A C hN hΛ hNonneg hA hC hcomp hLocal a b ha hb</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>  <i>obtain</i> ⟨r, Γ, m, hSubmodule_14, hm0, hPart, hPart2, hPart3⟩ := hcomp</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>  <i>obtain</i> ⟨hPart4, hPart5⟩ := hLocal</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>  <i>obtain</i> ⟨hPart6, hPart7, hw, hD⟩ := rationalValuationRings F</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>  <b>have</b> hli : LinearIndependent F <b>fun</b> a =&gt; A.submatrix id Sum.inl a := <b>by</b></span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>    <i>obtain</i> ⟨B, hB, -⟩ := hPart3 (Classical.arbitrary _)</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>    <i>rw</i> [hA] at hB</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>    <i>exact</i> linearIndependent_lemma_30 V _ B hB</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>  <i>obtain</i> ⟨κ, _, _, g, e, hT⟩ := exists_submatrixDet_3 (A.submatrix id Sum.inl) Γ hli hSubmodule_14</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>  <i>change</i> ((submatrixInlValue A Γ g).submatrix e id).det ≠ 0 at hT</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>  <i>obtain</i> ⟨ψ, hPart8⟩ : ∃ ψ, ψ = C.det * ((submatrixInlValue A Γ g).submatrix e id).det := ⟨_, <i>rfl</i>⟩</span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>  <b>have</b> hψ : ψ ≠ 0 := hPart8 ▸ mul_ne_zero hC hT</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>  <b>have</b> hm : (m : F) ≠ 0 := <b>by</b> <i>simpa</i> using hm0</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>  <b>have</b> hNezero_179 : (N : F) ≠ 0 := <b>by</b> exact_mod_cast hN.ne'</span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>  <b>have</b> hcard : (card σ : ℝ) = s + card κ := <b>by</b></span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>    <i>rw</i> [Fintype.card_congr e, Fintype.card_sum, Fintype.card_fin]</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>    push_cast</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>    <i>ring</i></span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>  <b>have</b> hfin : ((Function.mulSupport <b>fun</b> w : FinitePlace F =&gt; w ψ) ∪</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>      (Function.mulSupport <b>fun</b> w : FinitePlace F =&gt; w (N : F)) ∪</span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a>      (Function.mulSupport <b>fun</b> w : FinitePlace F =&gt; w (m : F)) ∪</span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a>      ⋃ I : {I : σ → σ ⊕ ι // logTangentMinor x V I ≠ 0},</span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>        ((Function.mulSupport <b>fun</b> w : FinitePlace F =&gt; w (logTangentMinor x V I.1)) ∪</span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>          ⋃ t, Function.mulSupport <b>fun</b> w : FinitePlace F =&gt; w (x (I.1 t)))).Finite :=</span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>    (((FinitePlace.hasFiniteMulSupport hψ).union (FinitePlace.hasFiniteMulSupport hNezero_179)).union</span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>      (FinitePlace.hasFiniteMulSupport hm)).union (Set.finite_iUnion <b>fun</b> I =&gt;</span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a>        (FinitePlace.hasFiniteMulSupport I.2).union</span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a>          (Set.finite_iUnion <b>fun</b> t =&gt; FinitePlace.hasFiniteMulSupport (auxField_795 I.2 t)))</span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a>  <b>have</b> hout : ∀ w, w ∉ hfin.toFinset → w ψ = 1 ∧ w (N : F) = 1 ∧ w (m : F) = 1 ∧</span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a>      ∀ I, logTangentMinor x V I ≠ 0 → w (logTangentMinor x V I) = 1 ∧ ∀ t, w (x (I t)) = 1 := <b>by</b></span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>    <i>intro</i> w hw'</span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>    <i>simp</i> only [Set.Finite.mem_toFinset, Set.mem_union, Set.mem_iUnion, Function.mem_mulSupport, not_or,</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a>      not_exists, not_not] at hw'</span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a>    <i>exact</i> ⟨hw'.1.1.1, hw'.1.1.2, hw'.1.2, <b>fun</b> I hI =&gt; ⟨(hw'.2 ⟨I, hI⟩).1, (hw'.2 ⟨I, hI⟩).2⟩⟩</span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>  <i>unfold</i> Arithmetic.V.correctedLocalLogSum</span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a>  <i>rw</i> [finsum_eq_sum_of_support_subset _ (s := hfin.toFinset) ?sub]</span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a>  case sub =&gt;</span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>    <i>intro</i> w hw'</span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>    by_contra hContradiction2</span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a>    <i>obtain</i> ⟨-, -, -, hj⟩ := hout w hContradiction2</span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a>    <i>apply</i> hw'</span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a>    <i>obtain</i> ⟨h1, h2⟩ := hj (b w) (hb w)</span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a>    <i>simp</i> [h1, h2]</span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>  <b>have</b> hinf : ∀ v : InfinitePlace F, Real.log (v (logTangentMinor x V (a v))) ≤</span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>      Real.log (card σ).factorial + card σ * (Λ + Λ') - Real.log (v ψ) := <b>by</b></span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a>    <i>intro</i> v</span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a>    <b>have</b> h := logTangentMinor_lemma_2 hA hC hT v hΛ hNonneg (hPart4 v) (hPart3 v) (ha v)</span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>    <i>rw</i> [← hPart8] at h</span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a>    <i>linarith</i></span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>  <b>have</b> hAll : ∀ w : FinitePlace F, Real.log (w (logTangentMinor x V (b w))) -</span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>      (<b>if</b> ∃ i, w (x (b w i)) ≠ 1 <b>then</b> Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) <b>else</b> 0) ≤</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a>      -Real.log (w ψ) - s * Real.log (w (N : F)) - card κ * Real.log (w (m : F)) +</span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a>        (<b>if</b> w (N : F) = 1 <b>then</b> hPart7 w * Real.log (hPart6 w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)</span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a>          <b>else</b> 0) := <b>by</b></span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a>    <i>intro</i> w</span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a>    <i>obtain</i> ⟨hnpos, hPart9, hnorm, hlt⟩ := hw w</span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a>    <b>have</b> hBound3 : (1 : ℝ) ≤ (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := <b>by</b></span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a>      <b>have</b> h0 : Ideal.absNorm w.maximalIdeal.asIdeal ≠ 0 := <b>by</b></span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a>        <i>rw</i> [Ne, Ideal.absNorm_eq_zero_iff]</span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>        <i>exact</i> w.maximalIdeal.ne_bot</span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a>      exact_mod_cast Nat.one_le_iff_ne_zero.mpr h0</span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a>    by_cases hCase : w (N : F) = 1</span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a>    · <b>have</b> := Fact.mk (hPart6 w).2</span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a>      <b>have</b> hq : ((hPart6 w : ℕ) : F) ≠ 0 := <b>by</b> exact_mod_cast (hPart6 w).2.ne_zero</span>
+<span id="L357"><a href="#L357" aria-label="Line 357"></a>      <b>have</b> hwq : w ((hPart6 w : ℕ) : F) = (((hPart6 w : ℕ) : ℝ)⁻¹) ^ hPart7 w := <b>by</b></span>
+<span id="L358"><a href="#L358" aria-label="Line 358"></a>        <b>have</b> h := hPart9 ((hPart6 w : ℕ) : ℚ)</span>
+<span id="L359"><a href="#L359" aria-label="Line 359"></a>        <i>rw</i> [Rat.cast_natCast] at h</span>
+<span id="L360"><a href="#L360" aria-label="Line 360"></a>        <i>rw</i> [h, padicNorm.padicNorm_p_of_prime]</span>
+<span id="L361"><a href="#L361" aria-label="Line 361"></a>        push_cast</span>
+<span id="L362"><a href="#L362" aria-label="Line 362"></a>        <i>rfl</i></span>
+<span id="L363"><a href="#L363" aria-label="Line 363"></a>      <b>have</b> hHyp_504 : (1 : ℝ) &lt; ((hPart6 w : ℕ) : ℝ) := <b>by</b> exact_mod_cast (hPart6 w).2.one_lt</span>
+<span id="L364"><a href="#L364" aria-label="Line 364"></a>      <b>have</b> hStrict : w ((hPart6 w : ℕ) : F) &lt; 1 := <b>by</b></span>
+<span id="L365"><a href="#L365" aria-label="Line 365"></a>        <i>rw</i> [hwq]</span>
+<span id="L366"><a href="#L366" aria-label="Line 366"></a>        <i>exact</i> pow_lt_one₀ (<b>by</b> <i>positivity</i>) (inv_lt_one_of_one_lt₀ hHyp_504) hnpos.ne'</span>
+<span id="L367"><a href="#L367" aria-label="Line 367"></a>      <i>obtain</i> ⟨U, a₀, hU, hPart10⟩ := (hPart5 w).2 hCase (hPart6 w) (hPart6 w).2 hStrict</span>
+<span id="L368"><a href="#L368" aria-label="Line 368"></a>      <b>have</b> hEq : Real.log (w ((hPart6 w : ℕ) : F))⁻¹ = hPart7 w * Real.log (hPart6 w : ℕ) := <b>by</b></span>
+<span id="L369"><a href="#L369" aria-label="Line 369"></a>        <i>rw</i> [hwq, ← inv_pow, inv_inv, Real.log_pow]</span>
+<span id="L370"><a href="#L370" aria-label="Line 370"></a>      <b>have</b> hBound2 : Real.log (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) ≤ hPart7 w * Real.log (hPart6 w : ℕ) := <b>by</b></span>
+<span id="L371"><a href="#L371" aria-label="Line 371"></a>        <i>rw</i> [← Real.log_pow]</span>
+<span id="L372"><a href="#L372" aria-label="Line 372"></a>        <i>exact</i> Real.log_le_log (<b>by</b> <i>linarith</i>) (<b>by</b> exact_mod_cast hnorm)</span>
+<span id="L373"><a href="#L373" aria-label="Line 373"></a>      <b>have</b> h := log_le_82 hA hC hT w hm (hPart2 w) hq hBound3 hEq hBound2 hlt hU hPart10 (hb w)</span>
+<span id="L374"><a href="#L374" aria-label="Line 374"></a>      <i>rw</i> [← hPart8] at h</span>
+<span id="L375"><a href="#L375" aria-label="Line 375"></a>      <i>simp</i> only [hCase, ↓reduceIte, Real.log_one]</span>
+<span id="L376"><a href="#L376" aria-label="Line 376"></a>      <i>linarith</i></span>
+<span id="L377"><a href="#L377" aria-label="Line 377"></a>    · <b>have</b> h := logTangentMinor_lemma hA hC hT w hNezero_179 hm ((hPart5 w).1 hCase) (hPart2 w) (hb w)</span>
+<span id="L378"><a href="#L378" aria-label="Line 378"></a>      <i>rw</i> [← hPart8] at h</span>
+<span id="L379"><a href="#L379" aria-label="Line 379"></a>      <b>have</b> hNe : 0 ≤ (<b>if</b> ∃ i, w (x (b w i)) ≠ 1 <b>then</b> Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) <b>else</b> 0) := <b>by</b></span>
+<span id="L380"><a href="#L380" aria-label="Line 380"></a>        split_ifs</span>
+<span id="L381"><a href="#L381" aria-label="Line 381"></a>        · <i>exact</i> Real.log_nonneg hBound3</span>
+<span id="L382"><a href="#L382" aria-label="Line 382"></a>        · <i>exact</i> le_rfl</span>
+<span id="L383"><a href="#L383" aria-label="Line 383"></a>      <i>simp</i> only [hCase, ↓reduceIte]</span>
+<span id="L384"><a href="#L384" aria-label="Line 384"></a>      <i>linarith</i></span>
+<span id="L385"><a href="#L385" aria-label="Line 385"></a>  set S := hfin.toFinset</span>
+<span id="L386"><a href="#L386" aria-label="Line 386"></a>  <b>have</b> hEq3 : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := <b>by</b></span>
+<span id="L387"><a href="#L387" aria-label="Line 387"></a>    exact_mod_cast InfinitePlace.sum_mult_eq</span>
+<span id="L388"><a href="#L388" aria-label="Line 388"></a>  <b>have</b> hStep := infinitePlaceLog_eq_zero_3 ψ hψ S <b>fun</b> w hw' =&gt; (hout w hw').1</span>
+<span id="L389"><a href="#L389" aria-label="Line 389"></a>  <b>have</b> hStep2 := infinitePlaceLog_eq_zero_3 (N : F) hNezero_179 S <b>fun</b> w hw' =&gt; (hout w hw').2.1</span>
+<span id="L390"><a href="#L390" aria-label="Line 390"></a>  <b>have</b> hStep3 := infinitePlaceLog_eq_zero_3 (m : F) hm S <b>fun</b> w hw' =&gt; (hout w hw').2.2.1</span>
+<span id="L391"><a href="#L391" aria-label="Line 391"></a>  <i>simp</i> only [InfinitePlace.map_natCast] at hStep2</span>
+<span id="L392"><a href="#L392" aria-label="Line 392"></a>  <i>rw</i> [← Finset.sum_mul, hEq3] at hStep2</span>
+<span id="L393"><a href="#L393" aria-label="Line 393"></a>  <b>have</b> hBound4 : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (m : F)) ≤ finrank ℚ F * Λ := <b>by</b></span>
+<span id="L394"><a href="#L394" aria-label="Line 394"></a>    <i>rw</i> [← hEq3, Finset.sum_mul]</span>
+<span id="L395"><a href="#L395" aria-label="Line 395"></a>    <i>refine</i> Finset.sum_le_sum <b>fun</b> v _ =&gt; mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)</span>
+<span id="L396"><a href="#L396" aria-label="Line 396"></a>    <b>have</b> h1 : v (m : F) ≤ max 1 (house (m : F)) := <b>by</b></span>
+<span id="L397"><a href="#L397" aria-label="Line 397"></a>      <i>refine</i> le_trans ?_ (le_max_right _ _)</span>
+<span id="L398"><a href="#L398" aria-label="Line 398"></a>      <i>rw</i> [← InfinitePlace.norm_embedding_eq]</span>
+<span id="L399"><a href="#L399" aria-label="Line 399"></a>      <i>exact</i> norm_embedding_le_house _ _</span>
+<span id="L400"><a href="#L400" aria-label="Line 400"></a>    <i>exact</i> (Real.log_le_log (InfinitePlace.pos_iff.mpr hm) h1).trans hPart</span>
+<span id="L401"><a href="#L401" aria-label="Line 401"></a>  <b>have</b> hStep4 := hD (S.filter <b>fun</b> w =&gt; w (N : F) = 1)</span>
+<span id="L402"><a href="#L402" aria-label="Line 402"></a>  <i>rw</i> [Finset.sum_filter] at hStep4</span>
+<span id="L403"><a href="#L403" aria-label="Line 403"></a>  <b>have</b> h1 : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (logTangentMinor x V (a v))) ≤</span>
+<span id="L404"><a href="#L404" aria-label="Line 404"></a>      finrank ℚ F * (Real.log (card σ).factorial + card σ * (Λ + Λ')) -</span>
+<span id="L405"><a href="#L405" aria-label="Line 405"></a>        ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v ψ) := <b>by</b></span>
+<span id="L406"><a href="#L406" aria-label="Line 406"></a>    <i>calc</i> _ ≤ ∑ v : InfinitePlace F, (v.mult : ℝ) *</span>
+<span id="L407"><a href="#L407" aria-label="Line 407"></a>          (Real.log (card σ).factorial + card σ * (Λ + Λ') - Real.log (v ψ)) :=</span>
+<span id="L408"><a href="#L408" aria-label="Line 408"></a>          Finset.sum_le_sum <b>fun</b> v _ =&gt; mul_le_mul_of_nonneg_left (hinf v) (Nat.cast_nonneg _)</span>
+<span id="L409"><a href="#L409" aria-label="Line 409"></a>      _ = _ := <b>by</b> <i>simp</i> only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hEq3]</span>
+<span id="L410"><a href="#L410" aria-label="Line 410"></a>  <b>have</b> h2 := Finset.sum_le_sum <b>fun</b> w (_ : w ∈ S) =&gt; hAll w</span>
+<span id="L411"><a href="#L411" aria-label="Line 411"></a>  <b>have</b> h3 : ∑ w ∈ S, (-Real.log (w ψ) - s * Real.log (w (N : F)) - card κ * Real.log (w (m : F)) +</span>
+<span id="L412"><a href="#L412" aria-label="Line 412"></a>      (<b>if</b> w (N : F) = 1 <b>then</b> hPart7 w * Real.log (hPart6 w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)</span>
+<span id="L413"><a href="#L413" aria-label="Line 413"></a>        <b>else</b> 0)) = -∑ w ∈ S, Real.log (w ψ) - s * ∑ w ∈ S, Real.log (w (N : F)) -</span>
+<span id="L414"><a href="#L414" aria-label="Line 414"></a>      card κ * ∑ w ∈ S, Real.log (w (m : F)) + ∑ w ∈ S, (<b>if</b> w (N : F) = 1 <b>then</b></span>
+<span id="L415"><a href="#L415" aria-label="Line 415"></a>        hPart7 w * Real.log (hPart6 w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) <b>else</b> 0) := <b>by</b></span>
+<span id="L416"><a href="#L416" aria-label="Line 416"></a>    <i>simp</i> only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_neg_distrib, Finset.mul_sum]</span>
+<span id="L417"><a href="#L417" aria-label="Line 417"></a>  <b>have</b> hNonneg3 : 0 ≤ Real.log N := Real.log_natCast_nonneg N</span>
+<span id="L418"><a href="#L418" aria-label="Line 418"></a>  <b>have</b> hd : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _</span>
+<span id="L419"><a href="#L419" aria-label="Line 419"></a>  <b>have</b> hBound5 : Real.log (card σ).factorial ≤ card σ * card σ := <b>by</b></span>
+<span id="L420"><a href="#L420" aria-label="Line 420"></a>    <i>rcases</i> Nat.eq_zero_or_pos (card σ) <b>with</b> h0 | hpos</span>
+<span id="L421"><a href="#L421" aria-label="Line 421"></a>    · <i>simp</i> [h0]</span>
+<span id="L422"><a href="#L422" aria-label="Line 422"></a>    · <b>have</b> hle : ((card σ).factorial : ℝ) ≤ (card σ : ℝ) ^ card σ := <b>by</b></span>
+<span id="L423"><a href="#L423" aria-label="Line 423"></a>        exact_mod_cast Nat.factorial_le_pow (card σ)</span>
+<span id="L424"><a href="#L424" aria-label="Line 424"></a>      <i>calc</i> Real.log (card σ).factorial ≤ Real.log ((card σ : ℝ) ^ card σ) :=</span>
+<span id="L425"><a href="#L425" aria-label="Line 425"></a>            Real.log_le_log (<b>by</b> <i>positivity</i>) hle</span>
+<span id="L426"><a href="#L426" aria-label="Line 426"></a>        _ = card σ * Real.log (card σ) := Real.log_pow _ _</span>
+<span id="L427"><a href="#L427" aria-label="Line 427"></a>        _ ≤ card σ * card σ := mul_le_mul_of_nonneg_left</span>
+<span id="L428"><a href="#L428" aria-label="Line 428"></a>            ((Real.log_le_sub_one_of_pos (<b>by</b> <i>positivity</i>)).trans (<b>by</b> <i>linarith</i>)) (Nat.cast_nonneg _)</span>
+<span id="L429"><a href="#L429" aria-label="Line 429"></a>  <b>have</b> hsN : (s : ℝ) * ∑ w ∈ S, Real.log (w (N : F)) = -(s * (finrank ℚ F * Real.log N)) := <b>by</b></span>
+<span id="L430"><a href="#L430" aria-label="Line 430"></a>    <i>rw</i> [<b>show</b> ∑ w ∈ S, Real.log (w (N : F)) = -(finrank ℚ F * Real.log N) <b>by</b> <i>linarith</i>]</span>
+<span id="L431"><a href="#L431" aria-label="Line 431"></a>    <i>ring</i></span>
+<span id="L432"><a href="#L432" aria-label="Line 432"></a>  <b>have</b> hMem : (card κ : ℝ) * ∑ w ∈ S, Real.log (w (m : F)) ≥ -(card κ * (finrank ℚ F * Λ)) := <b>by</b></span>
+<span id="L433"><a href="#L433" aria-label="Line 433"></a>    <i>rw</i> [<b>show</b> ∑ w ∈ S, Real.log (w (m : F)) = -∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (m : F)) <b>by</b></span>
+<span id="L434"><a href="#L434" aria-label="Line 434"></a>      <i>linarith</i>]</span>
+<span id="L435"><a href="#L435" aria-label="Line 435"></a>    <i>nlinarith</i> [Nat.cast_nonneg (α := ℝ) (card κ)]</span>
+<span id="L436"><a href="#L436" aria-label="Line 436"></a>  <b>have</b> hs : (s : ℝ) ≤ card σ := <b>by</b> <i>rw</i> [hcard]; <i>linarith</i> [Nat.cast_nonneg (α := ℝ) (card κ)]</span>
+<span id="L437"><a href="#L437" aria-label="Line 437"></a>  <b>have</b> hk : (card κ : ℝ) ≤ card σ := <b>by</b> <i>rw</i> [hcard]; <i>linarith</i> [Nat.cast_nonneg (α := ℝ) s]</span>
+<span id="L438"><a href="#L438" aria-label="Line 438"></a>  <b>have</b> e1 : (finrank ℚ F : ℝ) * Real.log (card σ).factorial ≤ finrank ℚ F * (card σ * card σ) :=</span>
+<span id="L439"><a href="#L439" aria-label="Line 439"></a>    mul_le_mul_of_nonneg_left hBound5 hd</span>
+<span id="L440"><a href="#L440" aria-label="Line 440"></a>  <b>have</b> e2 : (s : ℝ) * (finrank ℚ F * Real.log N) ≤ card σ * (finrank ℚ F * Real.log N) :=</span>
+<span id="L441"><a href="#L441" aria-label="Line 441"></a>    mul_le_mul_of_nonneg_right hs (mul_nonneg hd hNonneg3)</span>
+<span id="L442"><a href="#L442" aria-label="Line 442"></a>  <b>have</b> hBound6 : (card κ : ℝ) * (finrank ℚ F * Λ) ≤ card σ * (finrank ℚ F * Λ) :=</span>
+<span id="L443"><a href="#L443" aria-label="Line 443"></a>    mul_le_mul_of_nonneg_right hk (mul_nonneg hd hΛ)</span>
+<span id="L444"><a href="#L444" aria-label="Line 444"></a>  <b>have</b> h4 := add_le_add h1 (h2.trans_eq h3)</span>
+<span id="L445"><a href="#L445" aria-label="Line 445"></a>  <i>refine</i> le_trans (le_of_eq ?_) (h4.trans ?_)</span>
+<span id="L446"><a href="#L446" aria-label="Line 446"></a>  · <i>congr</i> 1</span>
+<span id="L447"><a href="#L447" aria-label="Line 447"></a>    <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> w _ =&gt; ?_</span>
+<span id="L448"><a href="#L448" aria-label="Line 448"></a>    <i>congr</i> 1</span>
+<span id="L449"><a href="#L449" aria-label="Line 449"></a>    <i>exact</i> ite_congr <i>rfl</i> (<b>fun</b> _ =&gt; <i>rfl</i>) <b>fun</b> _ =&gt; <i>rfl</i></span>
+<span id="L450"><a href="#L450" aria-label="Line 450"></a>  · <i>linarith</i></span>
+<span id="L451"><a href="#L451" aria-label="Line 451"></a></span>
+<span id="L452"><a href="#L452" aria-label="Line 452"></a><b>end</b> Arithmetic.V.LogTangent</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M17357 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>239 lines</span></div>
+<h1>P.M17357</h1>
+<div class="lean-file"><details class="lean-outline"><summary>17 declarations</summary><ul><li><a href="#L10"><span>10</span>DifferentiableAtIdentity</a></li><li><a href="#L13"><span>13</span>fderivValue</a></li><li><a href="#L16"><span>16</span>fderiv_eq_zero_2</a></li><li><a href="#L19"><span>19</span>analyticAtEval_lemma</a></li><li><a href="#L23"><span>23</span>DifferentiableAtIdentity.contDiffAt_lemma</a></li><li><a href="#L29"><span>29</span>exists_contDiff</a></li><li><a href="#L42"><span>42</span>exists_hasCompactSupport</a></li><li><a href="#L48"><span>48</span>ContDiffOutLaws.integralValue3_eq</a></li><li><a href="#L97"><span>97</span>fderiv_eq_4</a></li><li><a href="#L102"><span>102</span>add_eq_53</a></li><li><a href="#L111"><span>111</span>add_eq_36</a></li><li><a href="#L127"><span>127</span>DifferentiableAtIdentity.fderiv_eq_zero_2</a></li><li><a href="#L142"><span>142</span>continuous_lemma_9</a></li><li><a href="#L148"><span>148</span>ContDiffOutLaws.integralValue3_eq_2</a></li><li><a href="#L165"><span>165</span>symm</a></li><li><a href="#L169"><span>169</span>differentiableAtIdentity_holds</a></li><li><a href="#L196"><span>196</span>exists_isHermitianContDiff</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M63081.html" title="Open imported module">P.M63081</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M11324.html" title="Open imported module">P.M11324</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> <a href="M11525.html" title="Open imported module">P.M11525</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>namespace</b> AddMonoidLemmas.T.FderivLemmas</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> MeasureTheory Metric Filter Topology Complex Matrix</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>variable</b> {g : ℕ} {ρ f f' : (Fin g → ℂ) → ℝ} {r : ℝ} {x : Fin g → ℂ}</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>def</b> <a href="../../graph/index.html#14715" title="Show dependencies">DifferentiableAtIdentity</a> (f : (Fin g → ℂ) → ℝ) (x : Fin g → ℂ) : <b>Prop</b> :=</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>  ∃ F : (Fin g → ℂ) → ℂ, ∀ᶠ y <b>in</b> 𝓝 x, DifferentiableAt ℂ F y ∧ f y = (F y).re</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>noncomputable</b> <b>def</b> <a href="../../graph/index.html#14716" title="Show dependencies">fderivValue</a> (f : (Fin g → ℂ) → ℝ) (x v w : Fin g → ℂ) : ℝ :=</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  fderiv ℝ (<b>fun</b> y =&gt; fderiv ℝ f y w) x v</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>noncomputable</b> <b>def</b> <a href="../../graph/index.html#14717" title="Show dependencies">fderiv_eq_zero_2</a> (f : (Fin g → ℂ) → ℝ) (x v w : Fin g → ℂ) : ℝ :=</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  fderivValue f x v w + fderivValue f x (Complex.I • v) (Complex.I • w)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>theorem</b> <a href="../../graph/index.html#14718" title="Show dependencies">analyticAtEval_lemma</a> {F : (Fin g → ℂ) → ℂ} (h : ∀ᶠ y <b>in</b> 𝓝 x, DifferentiableAt ℂ F y) : AnalyticAt ℂ F x := <b>by</b></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>obtain</i> ⟨U, u1, hPart, hPart2⟩ := _root_.eventually_nhds_iff.1 h</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>exact</i> PeriodLattices.K.analyticOnNhd_lemma hPart (<b>fun</b> y hy =&gt; (u1 y hy).differentiableWithinAt) x hPart2</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>theorem</b> <a href="../../graph/index.html#14719" title="Show dependencies">DifferentiableAtIdentity.contDiffAt_lemma</a> (h : DifferentiableAtIdentity f x) : ContDiffAt ℝ (⊤ : ℕ∞) f x := <b>by</b></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>obtain</i> ⟨F, h⟩ := h</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>exact</i> (reCLM.contDiff.contDiffAt.comp x</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    ((analyticAtEval_lemma (h.mono <b>fun</b> _ k =&gt; k.1)).contDiffAt.restrict_scalars ℝ)).congr_of_eventuallyEq</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>      (h.mono <b>fun</b> _ k =&gt; k.2)</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>theorem</b> <a href="../../graph/index.html#14720" title="Show dependencies">exists_contDiff</a> {n : WithTop ℕ∞} (hn : n ≤ (⊤ : ℕ∞)) {a b : ℝ} (ha : 0 &lt; a) (hb : a &lt; b)</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    (h : ∀ y ∈ ball x b, ContDiffAt ℝ n f y) :</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    ∃ f', ContDiff ℝ n f' ∧ HasCompactSupport f' ∧ ∀ y ∈ ball x a, f' y = f y := <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <b>let</b> χ : ContDiffBump x := ⟨a, (a + b) / 2, ha, <b>by</b> <i>linarith</i>⟩</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>refine</i> ⟨<b>fun</b> y =&gt; χ y * f y, contDiff_iff_contDiffAt.2 <b>fun</b> y =&gt; ?_, χ.hasCompactSupport.mul_right,</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <b>fun</b> y hy =&gt; <b>by</b> <i>simp</i> [χ.one_of_mem_closedBall (ball_subset_closedBall hy)]⟩</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  by_cases k : y ∈ ball x b</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  · <i>exact</i> ((χ.contDiff (n := ⊤)).of_le hn).contDiffAt.mul (h y k)</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  · <i>refine</i> (contDiffAt_const (c := 0)).congr_of_eventuallyEq ?_</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <i>filter_upwards</i> [(isClosed_closedBall (x := x) (ε := (a + b) / 2)).isOpen_compl.mem_nhds</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>      <b>fun</b> e =&gt; k (closedBall_subset_ball (<b>by</b> <i>linarith</i>) e)] <b>with</b> z hz</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    <i>rw</i> [χ.zero_of_le_dist (not_le.1 (mt mem_closedBall.2 hz)).le, zero_mul]</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>theorem</b> <a href="../../graph/index.html#14721" title="Show dependencies">exists_hasCompactSupport</a> {a b : ℝ} (ha : 0 &lt; a) (hb : a &lt; b) (h : ContinuousOn f (ball x b)) :</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    ∃ f', Continuous f' ∧ HasCompactSupport f' ∧ ∀ y ∈ ball x a, f' y = f y := <b>by</b></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>obtain</i> ⟨f', a, b⟩ := exists_contDiff (n := 0) zero_le ha hb <b>fun</b> y hy =&gt;</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    (contDiffOn_zero.2 h).contDiffAt (isOpen_ball.mem_nhds hy)</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <i>exact</i> ⟨f', a.continuous, b⟩</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a><b>theorem</b> <a href="../../graph/index.html#14722" title="Show dependencies">ContDiffOutLaws.integralValue3_eq</a> (h : ContDiffOutLaws ρ r) (hr : 0 &lt; r) (k : ∀ y ∈ ball x (2 * r), DifferentiableAtIdentity f y) : integralValue_3 ρ f x = f x := <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>obtain</i> ⟨u, u1, hPart, hPart2⟩ := exists_contDiff le_rfl hr (<b>by</b> <i>linarith</i> : r &lt; 2 * r) <b>fun</b> y hy =&gt; (k y hy).contDiffAt_lemma</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <b>have</b> powerField_68 := u1.continuous</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <b>have</b> mem : ∀ t : Fin g → ℂ, ‖t‖ &lt; r → ∀ c : ℂ, ‖c‖ ≤ 1 → x - c • t ∈ ball x r := <b>fun</b> t ht c hc =&gt; <b>by</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>rw</i> [mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>exact</i> (mul_le_of_le_one_left (norm_nonneg _) hc).trans_lt ht</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>have</b> logbValue : ∀ c : ℂ, ‖c‖ = 1 → ∫ t, ρ t * u (x - c • t) = integralValue_3 ρ u x := <b>fun</b> c hc =&gt; <b>by</b></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <b>let</b> e := rotation ⟨c, mem_sphere_zero_iff_norm.2 hc⟩</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <b>have</b> m := measurePreserving_pi (<b>fun</b> _ : Fin g =&gt; (volume : Measure ℂ)) (<b>fun</b> _ =&gt; volume)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      <b>fun</b> _ =&gt; e.measurePreserving</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    <b>have</b> := m.integral_comp (Homeomorph.piCongrRight <b>fun</b> _ =&gt; e.toHomeomorph).measurableEmbedding</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      <b>fun</b> t =&gt; ρ t * u (x - t)</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    <i>refine</i> Eq.trans (congrArg (integral _) (<i>funext</i> <b>fun</b> t =&gt; ?_)) this</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <i>rw</i> [← h.logbValue c t hc]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>rfl</i></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>obtain</i> ⟨C, hC⟩ := powerField_68.bounded_above_of_compact_support hPart</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <b>have</b> : IsFiniteMeasure ((volume : Measure ℝ).restrict (Set.uIoc 0 (2 * Real.pi))) :=</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <b>by</b> <i>unfold</i> Set.uIoc; infer_instance</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <b>have</b> hStep := intervalIntegral_integral_swap (μ := volume) (a := 0) (b := 2 * Real.pi)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    (f := <b>fun</b> θ t =&gt; ρ t * u (x - circleMap 0 1 θ • t))</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    (((h.int (f := <b>fun</b> _ =&gt; C) continuous_const).comp_snd _).mono'</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>      (<b>by</b> <b>have</b> := h.contDiffAt_lemma.continuous</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>          <i>exact</i> Continuous.aestronglyMeasurable (<b>by</b> <i>unfold</i> Function.uncurry; fun_prop))</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>      (.of_forall <b>fun</b> p =&gt; <b>by</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>        <i>rw</i> [Function.uncurry, norm_mul, Real.norm_of_nonneg (h.nn _)]</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>        <i>exact</i> mul_le_mul_of_nonneg_left (hC _) (h.nn _)))</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>have</b> ci : ∀ t, ∫ θ <b>in</b> (0 : ℝ)..2 * Real.pi, ρ t * u (x - circleMap 0 1 θ • t) =</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      ρ t * (2 * Real.pi * f x) := <b>fun</b> t =&gt; <b>by</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>rcases</i> le_or_gt r ‖t‖ <b>with</b> e | e</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    · <i>simp</i> [h.out t e]</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <b>have</b> : InnerProductSpace.HarmonicOnNhd (<b>fun</b> c : ℂ =&gt; u (x - c • t)) (closedBall 0 |1|) :=</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>      <b>fun</b> c hc =&gt; <b>by</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>        <b>have</b> m := mem t e c (<b>by</b> <i>simpa</i> using hc)</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>        <i>obtain</i> ⟨F, hF⟩ := k _ (ball_subset_ball (<b>by</b> <i>linarith</i>) m)</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>        <b>have</b> a : AnalyticAt ℂ (<b>fun</b> c : ℂ =&gt; x - c • t) c := <b>by</b> fun_prop</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>        <i>refine</i> (InnerProductSpace.harmonicAt_congr_nhds ?_).2</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>          ((analyticAtEval_lemma (hF.mono <b>fun</b> _ k =&gt; k.1)).fun_comp_of_eq a <i>rfl</i>).harmonicAt_re</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>        <i>filter_upwards</i> [a.continuousAt.eventually hF,</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>          a.continuousAt.eventually (isOpen_ball.mem_nhds m)] <b>with</b> z a b</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>        <i>rw</i> [hPart2 _ b, a.2]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <b>have</b> := this.circleAverage_eq</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>rw</i> [Real.circleAverage, zero_smul, sub_zero, hPart2 x (mem_ball_self hr), smul_eq_mul,</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      inv_mul_eq_iff_eq_mul₀ Real.two_pi_pos.ne'] at this</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>rw</i> [intervalIntegral.integral_const_mul, this]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>simp</i> only [ci, logbValue _ (<b>by</b> <i>simp</i> : ‖circleMap 0 1 _‖ = 1), intervalIntegral.integral_const,</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    integral_mul_const, h.one, one_mul, sub_zero, smul_eq_mul] at hStep</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <i>rw</i> [← mul_left_cancel₀ Real.two_pi_pos.ne' hStep]</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>exact</i> h.congr <b>fun</b> t ht =&gt; (hPart2 _ (<b>by</b> <i>simpa</i> using mem t ht 1 (<b>by</b> <i>simp</i>))).symm</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a><b>theorem</b> <a href="../../graph/index.html#14723" title="Show dependencies">fderiv_eq_4</a> (h : ContDiffAt ℝ (⊤ : ℕ∞) f x) (v w) : fderivValue f x v w = fderiv ℝ (fderiv ℝ f) x v w := <b>by</b></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <i>rw</i> [fderivValue, fderiv_clm_apply ((h.fderiv_right (m := 1) (<b>by</b> norm_cast)).differentiableAt</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    one_ne_zero) (differentiableAt_const _)]</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>simp</i></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a><b>theorem</b> <a href="../../graph/index.html#14724" title="Show dependencies">add_eq_53</a> {l : Fin g → ℂ} (h : ∀ᶠ y <b>in</b> 𝓝 x, f (y + l) = f' y) (v w) :</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    fderiv_eq_zero_2 f (x + l) v w = fderiv_eq_zero_2 f' x v w := <b>by</b></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>have</b> : ∀ v w, fderivValue f (x + l) v w = fderivValue f' x v w := <b>fun</b> v w =&gt; <b>by</b></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>rw</i> [fderivValue, fderivValue, ← fderiv_comp_add_right]</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <i>refine</i> congrArg (<b>fun</b> L : (Fin g → ℂ) →L[ℝ] ℝ =&gt; L v) (EventuallyEq.fderiv_eq ?_)</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <i>filter_upwards</i> [EventuallyEq.fderiv (𝕜 := ℝ) h] <b>with</b> y hy</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>rw</i> [← hy, fderiv_comp_add_right]</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <i>rw</i> [fderiv_eq_zero_2, fderiv_eq_zero_2, this, this]</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a><b>theorem</b> <a href="../../graph/index.html#14725" title="Show dependencies">add_eq_36</a> (h : ContDiffAt ℝ (⊤ : ℕ∞) f x) (h' : ContDiffAt ℝ (⊤ : ℕ∞) f' x) (v w) :</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    fderiv_eq_zero_2 (<b>fun</b> y =&gt; f y + f' y) x v w = fderiv_eq_zero_2 f x v w + fderiv_eq_zero_2 f' x v w := <b>by</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <b>have</b> d : ∀ {f : (Fin g → ℂ) → ℝ}, ContDiffAt ℝ (⊤ : ℕ∞) f x → (∀ᶠ y <b>in</b> 𝓝 x, DifferentiableAt ℝ f y) ∧</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>      ∀ w, DifferentiableAt ℝ (<b>fun</b> y =&gt; fderiv ℝ f y w) x := <b>fun</b> h =&gt;</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    ⟨((h.of_le (m := 1) (<b>by</b> norm_cast)).eventually (<b>by</b> <i>simp</i>)).mono</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>      <b>fun</b> _ k =&gt; k.differentiableAt one_ne_zero, <b>fun</b> w =&gt; ((h.fderiv_right (m := 1)</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>        (<b>by</b> norm_cast)).differentiableAt one_ne_zero).clm_apply</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>          (differentiableAt_const _)⟩</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>have</b> : ∀ v w, fderivValue (<b>fun</b> y =&gt; f y + f' y) x v w = fderivValue f x v w + fderivValue f' x v w := <b>fun</b> v w =&gt; <b>by</b></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>rw</i> [fderivValue, fderivValue, fderivValue, ← _root_.add_apply, ← fderiv_fun_add ((d h).2 w) ((d h').2 w)]</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>refine</i> congrArg (<b>fun</b> L : (Fin g → ℂ) →L[ℝ] ℝ =&gt; L v) (EventuallyEq.fderiv_eq ?_)</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <i>filter_upwards</i> [(d h).1, (d h').1] <b>with</b> y a b</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>rw</i> [fderiv_fun_add a b, _root_.add_apply]</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <i>rw</i> [fderiv_eq_zero_2, fderiv_eq_zero_2, fderiv_eq_zero_2, this, this]</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>ring</i></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a><b>theorem</b> <a href="../../graph/index.html#14726" title="Show dependencies">DifferentiableAtIdentity.fderiv_eq_zero_2</a> (h : DifferentiableAtIdentity f x) (v w) : fderiv_eq_zero_2 f x v w = 0 := <b>by</b></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <i>obtain</i> ⟨F, h⟩ := h</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>have</b> a := analyticAtEval_lemma (h.mono <b>fun</b> _ k =&gt; k.1)</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <b>have</b> : ∀ v w, fderivValue f x v w = (fderiv ℂ (fderiv ℂ F) x v w).re := <b>fun</b> v w =&gt; <b>by</b></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <b>have</b> e : (<b>fun</b> y =&gt; fderiv ℝ f y w) =ᶠ[𝓝 x] <b>fun</b> y =&gt; (fderiv ℂ F y w).re := <b>by</b></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>      <i>filter_upwards</i> [h.eventually_nhds] <b>with</b> y hy</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>      <i>rw</i> [EventuallyEq.fderiv_eq (hy.mono <b>fun</b> _ k =&gt; k.2)]</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>      <i>exact</i> congrArg (· w) (reCLM.hasFDerivAt.comp y</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>        (hy.self_of_nhds.1.hasFDerivAt.restrictScalars ℝ)).fderiv</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    <i>rw</i> [fderivValue, e.fderiv_eq]</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <i>refine</i> (congrArg (· v) (reCLM.hasFDerivAt.comp x ((a.fderiv.differentiableAt.hasFDerivAt.clm_apply</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>      (hasFDerivAt_const w x)).restrictScalars ℝ)).fderiv).trans ?_</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <i>simp</i></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <i>simp</i> [FderivLemmas.fderiv_eq_zero_2, this]</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a><b>theorem</b> <a href="../../graph/index.html#14727" title="Show dependencies">continuous_lemma_9</a> (h : ContDiff ℝ (⊤ : ℕ∞) f) (v w) : Continuous <b>fun</b> x =&gt; fderiv_eq_zero_2 f x v w := <b>by</b></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <b>have</b> : ∀ v w, Continuous <b>fun</b> x =&gt; fderivValue f x v w := <b>fun</b> v w =&gt;</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    (((h.fderiv_right (m := 1) (<b>by</b> norm_cast)).clm_apply contDiff_const).continuous_fderiv</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>      one_ne_zero).clm_apply continuous_const</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <i>exact</i> (this _ _).add (this _ _)</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a></span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a><b>theorem</b> <a href="../../graph/index.html#14728" title="Show dependencies">ContDiffOutLaws.integralValue3_eq_2</a> (h : ContDiffOutLaws ρ r) (hf : ContDiff ℝ (⊤ : ℕ∞) f) (hc : HasCompactSupport f) (x v w) :</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    fderiv_eq_zero_2 (integralValue_3 ρ f) x v w = integralValue_3 ρ (<b>fun</b> y =&gt; fderiv_eq_zero_2 f y v w) x := <b>by</b></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> d : ∀ {f : (Fin g → ℂ) → ℝ}, ContDiff ℝ 1 f → HasCompactSupport f → ∀ x w,</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>      fderiv ℝ (integralValue_3 ρ f) x w = integralValue_3 ρ (<b>fun</b> y =&gt; fderiv ℝ f y w) x := <b>fun</b> hf hc x w =&gt;</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    (congrArg (· w) (hc.hasFDerivAt_convolution_right (ContinuousLinearMap.mul ℝ ℝ)</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>      h.contDiffAt_lemma.continuous.locallyIntegrable hf x).fderiv).trans</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>      (convolution_precompR_apply _ h.contDiffAt_lemma.continuous.locallyIntegrable (hc.fderiv ℝ)</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>        (hf.continuous_fderiv one_ne_zero) x w)</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>have</b> c : ∀ w, ContDiff ℝ 1 <b>fun</b> y =&gt; fderiv ℝ f y w := <b>fun</b> w =&gt;</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    (hf.fderiv_right (m := 1) (<b>by</b> norm_cast)).clm_apply contDiff_const</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <b>have</b> : ∀ v w, fderivValue (integralValue_3 ρ f) x v w = integralValue_3 ρ (<b>fun</b> y =&gt; fderivValue f y v w) x := <b>fun</b> v w =&gt; <b>by</b></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <i>simp</i> only [fderivValue, d (hf.of_le (<b>by</b> norm_cast)) hc]</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <i>exact</i> d (c w) (hc.fderiv_apply ℝ w) x v</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  <i>rw</i> [fderiv_eq_zero_2, this, this, ← h.add]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  · <i>rfl</i></span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  all_goals <i>exact</i> ((c _).continuous_fderiv one_ne_zero).clm_apply continuous_const</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a></span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a><b>theorem</b> <a href="../../graph/index.html#14729" title="Show dependencies">symm</a> (h : ContDiffAt ℝ (⊤ : ℕ∞) f x) (v w) :</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    fderiv ℝ (fderiv ℝ f) x v w = fderiv ℝ (fderiv ℝ f) x w v :=</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  (h.isSymmSndFDerivAt (<b>by</b> <i>simp</i>)).eq v w</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a></span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a><b>theorem</b> <a href="../../graph/index.html#14730" title="Show dependencies">differentiableAtIdentity_holds</a> (hr : 0 &lt; r) (h : ∀ y ∈ ball x r, ContDiffAt ℝ (⊤ : ℕ∞) f y)</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    (k : ∀ y ∈ ball x r, ∀ v w, fderiv_eq_zero_2 f y v w = 0) : DifferentiableAtIdentity f x := <b>by</b></span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  <b>let</b> J : (Fin g → ℂ) →L[ℝ] (Fin g → ℂ) := (-Complex.I) • ContinuousLinearMap.id ℝ _</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <b>have</b> d : ∀ y ∈ ball x r, HasFDerivAt (fderiv ℝ f) (fderiv ℝ (fderiv ℝ f) y) y := <b>fun</b> y hy =&gt;</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    (((h y hy).fderiv_right (m := 1) (<b>by</b> norm_cast)).differentiableAt</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>      one_ne_zero).hasFDerivAt</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <b>have</b> d' := <b>fun</b> y hy =&gt; (d y hy).clm_comp (hasFDerivAt_const J y)</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  <i>obtain</i> ⟨u, hu⟩ := (convex_ball x r).exists_forall_hasFDerivAt_of_fderiv_symmetric isOpen_ball</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    (ω := <b>fun</b> y =&gt; (fderiv ℝ f y).comp J)</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    (<b>fun</b> y hy =&gt; (d' y hy).differentiableAt.differentiableWithinAt) <b>fun</b> y hy v w =&gt; <b>by</b></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>      <b>have</b> := k y hy (Complex.I • v) w</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>      <i>rw</i> [fderiv_eq_zero_2, fderiv_eq_4 (h y hy), fderiv_eq_4 (h y hy), smul_smul, I_mul_I, neg_one_smul,</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>        symm (h y hy)] at this</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>      <i>rw</i> [(d' y hy).fderiv]</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>      <i>simp</i> only [map_neg, _root_.neg_apply] at this</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>      <i>simp</i> [J]</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>      <i>linarith</i></span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <i>refine</i> ⟨<b>fun</b> y =&gt; f y + Complex.I * u y, ?_⟩</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  <i>filter_upwards</i> [ball_mem_nhds x hr] <b>with</b> y hy</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>  <i>refine</i> ⟨?_, <b>by</b> <i>simp</i>⟩</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>  <b>have</b> := (ofRealCLM.hasFDerivAt.comp y ((h y hy).differentiableAt (<b>by</b> <i>simp</i>)).hasFDerivAt).add</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    ((ofRealCLM.hasFDerivAt.comp y (hu y hy)).const_mul Complex.I)</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>  <i>refine</i> (hasFDerivAt_of_restrictScalars ℝ (f' := StrongDual.extendRCLike (fderiv ℝ f y)) this</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    ?_).differentiableAt</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  <i>ext</i> v : 1</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  <i>simp</i> [J, StrongDual.extendRCLike_apply, sub_eq_add_neg]</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a></span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a><b>theorem</b> <a href="../../graph/index.html#14731" title="Show dependencies">exists_isHermitianContDiff</a> (B : (Fin g → ℂ) →L[ℝ] (Fin g → ℂ) →L[ℝ] ℝ) (h₁ : ∀ v w, B v w = B w v)</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    (h₂ : ∀ v w, B (Complex.I • v) (Complex.I • w) = B v w) : ∃ H : Matrix (Fin g) (Fin g) ℂ, H.IsHermitian ∧</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>      ContDiff ℝ (⊤ : ℕ∞) (<b>fun</b> z =&gt; -(Real.pi / 2 * (starValue H z z).re)) ∧</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>      ∀ y v w, fderiv_eq_zero_2 (<b>fun</b> z =&gt; -(Real.pi / 2 * (starValue H z z).re)) y v w = -B v w := <b>by</b></span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <b>have</b> h₃ : ∀ v w, B (Complex.I • v) w = -B v (Complex.I • w) := <b>fun</b> v w =&gt; <b>by</b></span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <i>rw</i> [← h₂, smul_smul, I_mul_I, neg_one_smul, map_neg, _root_.neg_apply]</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>  <b>let</b> e : Fin g → Fin g → ℂ := <b>fun</b> i =&gt; Pi.single i 1</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>  <b>let</b> H : Matrix (Fin g) (Fin g) ℂ := .of <b>fun</b> j k =&gt;</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    (2 * Real.pi : ℝ)⁻¹ • ((B (e k) (e j) : ℂ) + Complex.I * B (e k) (Complex.I • e j))</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  <b>have</b> k : ∀ z, -(Real.pi / 2 * (starValue H z z).re) = -(1 / 4) * B z z := <b>fun</b> z =&gt; <b>by</b></span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    <b>have</b> hEq : z = ∑ i, ((z i).re • e i + (z i).im • Complex.I • e i) := <b>by</b></span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>      <i>funext</i> j</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>      <i>simp</i> [e, Pi.single_apply, Finset.sum_add_distrib]</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    <b>have</b> : (starValue H z z).re = (2 * Real.pi)⁻¹ * B z z := <b>by</b></span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>      conv_rhs =&gt; <i>rw</i> [hEq]</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>      <i>simp</i> only [starValue, dotProduct, mulVec, map_sum, _root_.sum_apply, Finset.mul_sum, re_sum,</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>        map_add, map_smul, _root_.add_apply, _root_.smul_apply, smul_eq_mul, h₂, h₃ (e _) (e _)]</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>      <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> j _ =&gt; ?_</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>      <i>rw</i> [← Finset.sum_add_distrib, Finset.mul_sum]</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>      <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> k _ =&gt; ?_</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>      <i>simp</i> [H]</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>      <i>ring</i></span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    <i>rw</i> [this]</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    <i>field_simp</i></span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    <i>ring</i></span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>  <i>refine</i> ⟨H, ?_, ?_, <b>fun</b> y v w =&gt; ?_⟩</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>  · <i>ext</i> j k</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>    <b>have</b> := h₃ (e k) (e j)</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    <i>rw</i> [h₁] at this</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>    <i>simp</i> [H, this, h₁ (e k) (e j)]</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>  · <i>simp</i> only [k]</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    <i>exact</i> contDiff_const.mul (B.contDiff.clm_apply contDiff_id)</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>  · <b>have</b> d : ∀ y w, fderiv ℝ (<b>fun</b> z =&gt; -(1 / 4) * B z z) y w = -(1 / 2) * B y w := <b>fun</b> y w =&gt; <b>by</b></span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>      erw [((B.hasFDerivAt.clm_apply (hasFDerivAt_id y)).const_mul (-(1 / 4))).fderiv]</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>      <i>simp</i> [h₁ w y]</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>      <i>ring</i></span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    <b>have</b> : ∀ v w, fderivValue (<b>fun</b> z =&gt; -(1 / 4) * B z z) y v w = -(1 / 2) * B v w := <b>fun</b> v w =&gt; <b>by</b></span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>      <i>simp</i> only [fderivValue, d]</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>      <i>rw</i> [((B.hasFDerivAt.clm_apply (hasFDerivAt_const w y)).const_mul (-(1 / 2))).fderiv]</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>      <i>simp</i></span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>    <i>simp</i> only [k, fderiv_eq_zero_2, this, h₂]</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    <i>ring</i></span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a></span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a><b>end</b> AddMonoidLemmas.T.FderivLemmas</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

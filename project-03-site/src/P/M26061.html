@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M26061 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>162 lines</span></div>
+<h1>P.M26061</h1>
+<div class="lean-file"><details class="lean-outline"><summary>8 declarations</summary><ul><li><a href="#L6"><span>6</span>curveLiftCost</a></li><li><a href="#L7"><span>7</span>curveComparisonCost</a></li><li><a href="#L8"><span>8</span>curvePrimeSelectionCost</a></li><li><a href="#L10"><span>10</span>curveRuleThreshold</a></li><li><a href="#L20"><span>20</span>curveVanishing_of_rules</a></li><li><a href="#L63"><span>63</span>selectPrimeForCurveRules</a></li><li><a href="#L95"><span>95</span>goodPrimeWithCurveLengths</a></li><li><a href="#L145"><span>145</span>rationalWittVanishing</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M95433.html" title="Open imported module">P.M95433</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M02305.html" title="Open imported module">P.M02305</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> <a href="M98521.html" title="Open imported module">P.M98521</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>namespace</b> Arithmetic.CurveHeights</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>def</b> <a href="../../graph/index.html#22038" title="Show dependencies">curveLiftCost</a> (m : ℕ) : ℕ := (100 * m ^ 3) ^ 12</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>def</b> <a href="../../graph/index.html#22039" title="Show dependencies">curveComparisonCost</a> (c n E k : ℕ) : ℕ := (k + 1) * QuantitativeVanishing.comparisonConstant c n E ^ 2</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>def</b> <a href="../../graph/index.html#22040" title="Show dependencies">curvePrimeSelectionCost</a> (a s n k : ℕ) : ℕ :=</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a>  curveComparisonCost ((2 * s + 3) * a) n (QuantitativeVanishing.precisionCost s k) (VanishingBounds.parameterCost a s n k)</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>def</b> <a href="../../graph/index.html#22041" title="Show dependencies">curveRuleThreshold</a> (a s n k : ℕ) : ℕ := (curveLiftCost (curvePrimeSelectionCost a s n k) + 1) * VanishingBounds.parameterCost a s n k</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>end</b> Arithmetic.CurveHeights</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>open</b> <b>scoped</b> NNReal BigOperators</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>namespace</b> Arithmetic.VanishingRules.LengthComparison</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>open</b> EntropyGeometry EntropyGeometry.WittVanishing.TruncatedWittPolynomials MvPolynomial QuantitativeVanishing Arithmetic.E Arithmetic.E.AuxiliaryCoordinates</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>variable</b> [AuxiliaryCoordinateData] {ι κ φ : <b>Type</b>} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} {e : ℝ}</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>theorem</b> <a href="../../graph/index.html#22042" title="Show dependencies">curveVanishing_of_rules</a> (span : DepPrimeBound) {J₀ Q : ℕ} (hι : Fintype.card ι ≤ k) (hκ : Fintype.card κ ≤ k)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    (hφ : Fintype.card φ ≤ k) (hn : 0 &lt; n) (hnk : n ≤ k) (hL : CountCoordinateDepthLaws ι κ φ n s k) (he : 0 ≤ e)</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    (filteredMatrixValue : (2 * s + 8) * e ≤ powerValue_2 k s) (unitValue_9 : (8 * (k : ℝ) ^ 4 + 2) ^ s * (32 * k ^ 4 + 1 + 1 / powerValue_2 k s) ≤ AuxiliaryCoordinateData.sz k)</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    (hF : ∀ x : AuxiliaryCoordinateDataSpace ι φ s k, (auxiliaryVanishingSystem ι κ φ n s k x).WellFormed → (∀ l, (auxiliaryVanishingSystem ι κ φ n s k x).τ l ≤ 1) →</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>      HasOrderSlack (auxiliaryVanishingSystem ι κ φ n s k x) (stageOrder e) e → GoodPrimeWithLengths (auxiliaryVanishingSystem ι κ φ n s k x) (stageOrder e) e J₀ Q) :</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    ParameterizedVanishing ι κ φ n s k (max J₀ ((Q + 1) * AuxiliaryCoordinateData.sz k)) ((Q + 1) * AuxiliaryCoordinateData.sz k) := <b>by</b></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>intro</i> J pl w g τ γ M hJ' hτ hArg hM hArg2</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <b>have</b> hHyp_3383 : (J₀ : ℝ) ≤ J := (Nat.cast_le.2 (le_max_left _ _)).trans hJ'</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <b>have</b> hThreshold : (((Q + 1) * AuxiliaryCoordinateData.sz k : ℕ) : ℝ) ≤ J := (Nat.cast_le.2 (le_max_right _ _)).trans hJ'</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> hs := hL.le</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <b>have</b> hLe_1192 : 1 ≤ k := le_trans hn hnk</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>obtain</i> ⟨hk, hwf⟩ := auxiliaryVanishingSystemBound_holds_2 ι κ φ n s k hι hκ hφ hn hnk hL</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <b>have</b> hOneLe : 1 ≤ AuxiliaryCoordinateData.sz k := le_trans hLe_1192 hk.le</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> hStrict : (0 : ℝ) &lt; J :=</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    lt_of_lt_of_le (<b>by</b> exact_mod_cast Nat.mul_pos (Nat.succ_pos _) hOneLe) hThreshold</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>obtain</i> ⟨x, hA, hG, -⟩ := powerValue3IdentityCriterion_holds ι φ s k hι hφ hLe_1192 hs g τ γ (<b>fun</b> j f =&gt; logAbsMaxOne (w j f) / J) hτ</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    (<b>fun</b> j hj =&gt; ⟨<b>fun</b> f =&gt; ⟨((hArg j hj).1 f).1, div_nonneg (Real.log_nonneg (le_max_left _ _)) hStrict.le, <b>by</b></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>      <i>rw</i> [div_le_iff₀ hStrict]; <i>linarith</i> [((hArg j hj).1 f).2.2.2]⟩, (hArg j hj).2.2.1, (hArg j hj).2.2.2⟩)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <b>have</b> hM' : logAbsMaxOne M ≤ ((auxiliaryVanishingSystem ι κ φ n s k x).k : ℝ) * J :=</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    hArg2.trans (mul_le_mul_of_nonneg_right (<b>by</b> exact_mod_cast hk.le) hStrict.le)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>obtain</i> ⟨q, hq, hPart, hPart2, hContraHyp_3⟩ := hF x (hwf x) (auxiliaryVanishingSystemBound_2_holds ι κ φ n s k x hLe_1192) (hasOrderSlack_of_precision hLe_1192 he filteredMatrixValue x) J hHyp_3383 M hM hM'</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>refine</i> ⟨q, hq, hPart, hPart2, ?_⟩</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <i>intro</i> y ex ρ hArg3 hρ hArg4</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>obtain</i> ⟨p, hp, N, hPart3, hkp, hHyp_4572, hPart4, hPart5⟩ := hContraHyp_3 _ _</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    (multivariateIdentity_7_holds logJacobianHeightsBound_holds ι κ φ n s k hι hκ hφ hn hnk hL Q J pl w g τ γ M q y ex ρ x hThreshold hτ</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>      (<b>fun</b> j hj =&gt; ⟨(hArg j hj).1, (hArg j hj).2.1⟩) hPart hArg3 (<b>fun</b> i =&gt; (hρ i).1) hArg4 hA)</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <i>refine</i> ⟨p, hp, hPart3, lt_trans hk hkp, ?_⟩</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <i>intro</i> z hz</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>have</b> hpq : ¬ (p : ℤ) ∣ q := <b>fun</b> h =&gt; hPart3 (Dvd.dvd.mul_right h M)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>obtain</i> ⟨hrep, hPart6⟩ := representsScaledTupleIdentity_holds ι κ φ n s k pl w y ex ρ q p z hp.out hpq (<b>fun</b> i =&gt; (hρ i).2) hArg4 hz</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>obtain</i> ⟨len, matrixFunctionalLaws_holds, rules⟩ := hPart5 _ hrep</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>exact</i> vanishing_of_length_gap span hι hκ hφ hn hnk hL (<b>fun</b> c =&gt; ⟨(hρ c).1.1, hPart6 c⟩)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (<b>fun</b> j _ f =&gt; <b>by</b> <i>rw</i> [totalDegree_X]; <i>exact</i> hLe_1192) hkp hHyp_4572 hPart4 (<b>fun</b> _ _ =&gt; Int.ModEq.refl _) he filteredMatrixValue unitValue_9 matrixFunctionalLaws_holds</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    (dq := <b>fun</b> i f =&gt; logAbsMaxOne (w i f) / J) (<b>fun</b> _ _ =&gt; <i>rfl</i>) hG rules hA</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a><b>end</b> Arithmetic.VanishingRules.LengthComparison</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a><b>namespace</b> Arithmetic.CurveHeights</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a><b>open</b> QuantitativeVanishing</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>section</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a><b>open</b> EntropyGeometry EntropyGeometry.AsymptoticFiltrations E E.FiltrationScales E.SimultaneousLifting</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>theorem</b> <a href="../../graph/index.html#22043" title="Show dependencies">selectPrimeForCurveRules</a> (T : VanishingSystem) (orderThreshold : T.V → ℝ) (s : WittVanishing.FiltrationScales) (m : ℕ) (J : ℝ) (hyp : RuleEstimates.WellFormedLaws T s m)</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    (hl : ∀ r ∈ T.rules, 0 ≤ orderThreshold r.z ∧ orderThreshold r.z ≤ T.k) (hThreshold : primeSelectionBound T.n m ≤ J) :</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    PrimeSelectionForRules T orderThreshold s m (curveLiftCost m) J := <b>by</b></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <i>obtain</i> ⟨auxField_81⟩ := G.binaryFiltrationModelCondition_holds</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <i>obtain</i> ⟨A⟩ := arithmeticFiltrationModel_lemma auxField_81</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <i>obtain</i> ⟨d⟩ := arithmeticDegree_lemma A</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>obtain</i> ⟨-, n0, hQ, hPart7⟩ := power_le_56 hyp</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>have</b> hBound : 10 ^ 6 * (maxValue 2000 T.n + 1) ^ 3 ≤ (100 * m ^ 3) ^ 200 := <b>by</b></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    generalize 100 * m ^ 3 = Q at hQ hPart7</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    <b>have</b> h₁ : maxValue 2000 T.n + 1 ≤ Q * Q := le_trans (<b>by</b> <i>unfold</i> maxValue; <i>omega</i>) (Nat.mul_le_mul_right Q hQ)</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    <i>calc</i> 10 ^ 6 * (maxValue 2000 T.n + 1) ^ 3 ≤ Q ^ 3 * (Q * Q) ^ 3 :=</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>          Nat.mul_le_mul (le_trans (<b>by</b> <i>norm_num</i>) (Nat.pow_le_pow_left hQ 3)) (Nat.pow_le_pow_left h₁ 3)</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      _ = Q ^ 9 := <b>by</b> <i>ring</i></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>      _ ≤ Q ^ 200 := Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) (<b>by</b> <i>norm_num</i>)</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <i>obtain</i> ⟨t, hPart8, hK, depth⟩ := exists_admissible_scale T.n (((100 * m ^ 3 : ℕ) : ℝ) ^ 200) J n0</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    (one_le_pow₀ (<b>by</b> exact_mod_cast le_trans (<b>by</b> <i>norm_num</i>) hQ)) (le_of_eq_of_le (<b>by</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>      <i>simp</i> only [primeSelectionBound, Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat]) hThreshold)</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> hT : 10 ^ 6 * ((maxValue 2000 T.n : ℝ) + 1) ^ 3 ≤ t := <b>by</b></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <i>refine</i> le_trans ?_ hPart8</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>rw</i> [← Nat.cast_pow (100 * m ^ 3)]</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>refine</i> le_trans (le_of_eq ?_) (Nat.cast_le.2 hBound)</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    push_cast</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>norm_num</i></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>obtain</i> ⟨s₁, s₂⟩ := upperBoundCornerLaws.auxField_225 varRuleEstimatesLaws_holds T.n _ _ _ _ J t (logLaws_holds hT hK (log_le_26 n0 hT hK depth)) hQ hPart7 hPart8</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>obtain</i> ⟨S, num, auxField_574, sizes⟩ :=</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    primeFamily_of_liftBound @simultaneousLiftBound d (LinarithLemmas_3.arithmeticDegreeCondition_lemma d) T.n J t _ n0 hT hK depth s₁ s₂</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <i>exact</i> primeSelectionForRules_holds ⟨num, auxField_574, hQ, n0, hPart7, hPart8, sizes⟩ hyp hl ((Nat.cast_nonneg _).trans hThreshold) le_rfl</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a><b>end</b></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a><b>section</b></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a><b>open</b> EntropyGeometry EntropyGeometry.AsymptoticFiltrations E</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a><b>theorem</b> <a href="../../graph/index.html#22044" title="Show dependencies">goodPrimeWithCurveLengths</a> (T : VanishingSystem) (orderThreshold : T.V → ℝ) (c E : ℕ) (wf : T.WellFormed) (hτ : ∀ l, T.τ l ≤ 1)</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    (hc : Fintype.card T.ι ≤ c) (hE : 4 ≤ E) (sp : HasOrderSlack T orderThreshold (1 / E)) :</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    GoodPrimeWithLengths T orderThreshold (1 / E) (primeSelectionBound T.n (curveComparisonCost c T.n E T.k)) (curveLiftCost (curveComparisonCost c T.n E T.k)) := <b>by</b></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <i>intro</i> J hThreshold M hM hArg2</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>obtain</i> ⟨s, hPart9, hPart10, hPart11, sF, matrixFunctionalLaws_holds⟩ := filtrationLengthComparison T.dep T.n c E wf.ne wf.dep hc hE</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <b>have</b> hBound2 : 4 ≤ comparisonConstant c T.n E := <b>by</b></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <b>have</b> pos : 0 &lt; comparisonConstant c T.n E := Nat.pos_of_ne_zero <b>fun</b> h =&gt; <b>by</b></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      <i>rw</i> [h, Nat.cast_zero, zero_mul] at sF</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>      <i>exact</i> absurd sF (<b>by</b> <i>norm_num</i>)</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>exact</i> Nat.le_of_dvd pos ((Dvd.intro _ <i>rfl</i>).mul_right _)</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>unfold</i> curveComparisonCost at hThreshold ⊢</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  generalize comparisonConstant c T.n E = F at *</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <b>have</b> hBound3 : (4 : ℝ) ≤ E := <b>by</b> exact_mod_cast hE</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <b>have</b> he : (0 : ℝ) ≤ 1 / E := <b>by</b> <i>positivity</i></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <b>have</b> hHyp_3660 : (1 : ℝ) / E ≤ 1 / 4 := one_div_le_one_div_of_le (<b>by</b> <i>norm_num</i>) hBound3</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  generalize (1 : ℝ) / E = e at *</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <b>have</b> hLt_65 : (0 : ℝ) &lt; T.k := Nat.cast_pos.2 wf.card.2.2</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <b>have</b> hBound4 : (4 : ℝ) ≤ F := <b>by</b> exact_mod_cast hBound2</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <b>have</b> hm : (((T.k + 1) * F ^ 2 : ℕ) : ℝ) = (T.k + 1) * F * F := <b>by</b> push_cast; <i>ring</i></span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <b>have</b> hBound5 : 4 * ((T.k : ℝ) + 1) ≤ (T.k + 1) * F := <b>by</b> <i>nlinarith</i></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <b>have</b> hBound6 : (F : ℝ) ≤ ((T.k + 1) * F ^ 2 : ℕ) := <b>by</b> <i>rw</i> [hm]; <i>nlinarith</i></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <b>have</b> km : (T.k : ℝ) + 1 ≤ ((T.k + 1) * F ^ 2 : ℕ) := <b>by</b> <i>rw</i> [hm]; <i>nlinarith</i></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>have</b> hNonneg : 0 ≤ J := (Nat.cast_nonneg _).trans hThreshold</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <i>obtain</i> ⟨q, hq, hPart, hPart2, hy⟩ :=</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    selectPrimeForCurveRules (rulesValue e T) (<b>fun</b> v =&gt; (1 - e) * orderThreshold v - e) s ((T.k + 1) * F ^ 2) J</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    ⟨wellFormed_lemma wf he hHyp_3660 sp, hτ, Nat.cast_le.1 ((le_add_of_nonneg_right zero_le_one).trans km), hPart9.trans hBound6, hPart10, hPart11,</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>      sF.trans (mul_le_mul_of_nonneg_right hBound6 s.divPos_pos.le)⟩</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    (<b>fun</b> r' hr' =&gt; <b>by</b></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>      <i>obtain</i> ⟨r, hr, <i>rfl</i>⟩ := List.mem_map.1 hr'</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      <i>exact</i> mul_nonneg_3 he hHyp_3660 (sp r hr).1 (sp r hr).2.1)</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    hThreshold M hM (hArg2.trans (mul_le_mul_of_nonneg_right (<b>by</b> <i>linarith</i>) hNonneg))</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <i>refine</i> ⟨q, hq, hPart, hPart2, <b>fun</b> y a hV =&gt; ?_⟩</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>obtain</i> ⟨p, hp, hp0, W, ζ, σ, X, hPart12, ex, un, hPart13, hPart14, rules⟩ := hy y a (isScaledTuple_holds hV)</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>have</b> σ1 : 1 ≤ σ := <b>by</b> <i>linarith</i></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>have</b> hDivPos_pos := s.divPos_pos</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <b>have</b> low : ((T.k : ℝ) + 1) * F ≤ s.N * σ :=</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <i>calc</i> ((T.k : ℝ) + 1) * F ≤ (T.k + 1) * F * (F * s.N) := le_mul_of_one_le_right (<b>by</b> <i>positivity</i>) sF</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>      _ = s.N * ((T.k + 1) * F * F) := <b>by</b> <i>ring</i></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>      _ ≤ s.N * σ := mul_le_mul_of_nonneg_left (hm ▸ hPart13) hDivPos_pos.le</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <b>have</b> high : s.N * σ ≤ σ := mul_le_of_le_one_left (<b>by</b> <i>linarith</i>) hPart11</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <i>refine</i> ⟨p, hp, (1 - e) * (s.N * σ), hPart12, ?_, <b>by</b> <i>nlinarith</i>, ?_, <b>fun</b> y' hy' =&gt; ?_⟩</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  · exact_mod_cast (km.trans hPart13).trans ((le_self_pow₀ σ1 (<b>by</b> <i>norm_num</i>)).trans hPart14)</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  · <i>exact</i> (pow_le_pow_left₀ (mul_nonneg (<b>by</b> <i>linarith</i>) (<b>by</b> <i>positivity</i>)) (<b>by</b> <i>nlinarith</i>) 3).trans hPart14</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  · <b>have</b> law := matrixFunctionalLaws_holds p W ζ σ X y' T.k wf.card.2.2 ex un hPart13 hPart14</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <i>refine</i> ⟨_, law, lengthInequalities_holds he hHyp_3660 (<b>by</b> <i>linarith</i>) ?_ law.nonneg (rules y' hy')⟩</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>rw</i> [hm, mul_one_div, mul_one_div, div_le_div_iff₀ (<b>by</b> <i>positivity</i>) hLt_65, ← mul_assoc, mul_comm (F : ℝ)]</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <i>exact</i> mul_le_mul_of_nonneg_right (<b>by</b> <i>nlinarith</i>) (<b>by</b> <i>linarith</i>)</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a><b>end</b></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a><b>open</b> VanishingRules VanishingRules.LengthComparison <b>in</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a><b>theorem</b> <a href="../../graph/index.html#22045" title="Show dependencies">rationalWittVanishing</a> (ι κ φ : <b>Type</b>) [Fintype ι] [Fintype κ] [Fintype φ] (n s a k : ℕ) (hι : Fintype.card ι ≤ a)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    (hκ : Fintype.card κ ≤ a) (hφ : Fintype.card φ ≤ a) (ha : 0 &lt; a) (hak : a ≤ k) (hn : 0 &lt; n) (hnk : n ≤ k)</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    (hs : s ≤ k) : E.ParameterizedVanishing ι κ φ n s k (max (primeSelectionBound n (curvePrimeSelectionCost a s n k)) (curveRuleThreshold a s n k))</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>      (curveRuleThreshold a s n k) := <b>by</b></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  letI := VanishingBounds.parameterCostOmegaValue_2 a s n</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> hk : 1 ≤ k := hn.trans_le hnk</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <b>have</b> auxField_790 : CountCoordinateDepthLaws ι κ φ n s k :=</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    VanishingBounds.countCoordinateDepthLaws_holds hι hκ hφ ha hak hn hnk hs (E := (4 * s + 14) * ((2 * s + 3) * a * n) + 10 * (s + 2)) <i>rfl</i></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>      le_rfl (min_le_left (BoundedSpan.factorialBound_2 (Fintype.card ι) n (powerValue2Value_2 k s)) (mulValue_18 (Fintype.card ι) n (powerValue2Value_2 k s)))</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>have</b> four : 4 ≤ precisionCost s k := le_trans (<b>by</b> <i>omega</i>) (Nat.le_self_pow (<b>by</b> <i>omega</i>) (2 * k + 2))</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>refine</i> curveVanishing_of_rules (VanishingBounds.lengthComparison_lemma a s n BoundedSpan.depPrimeBound_2_holds) (hι.trans hak)</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    (hκ.trans hak) (hφ.trans hak) hn hnk auxField_790</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    (<b>by</b> <i>positivity</i>) (precisionCost_sufficient hk hs) (stageError_le_size hk a s n)</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    <b>fun</b> x wf hτ sp =&gt; goodPrimeWithCurveLengths _ _ ((2 * s + 3) * a) (precisionCost s k) wf hτ ?_ four sp</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <b>show</b> Fintype.card (AuxiliaryCoordinate ι κ φ s) ≤ _</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>  <i>exact</i> VanishingBounds.auxiliaryCoordinate_le hι hκ hφ ha</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a><b>end</b> Arithmetic.CurveHeights</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M10951 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>167 lines</span></div>
+<h1>P.M10951</h1>
+<div class="lean-file"><details class="lean-outline"><summary>9 declarations</summary><ul><li><a href="#L16"><span>16</span>exists_sym_5</a></li><li><a href="#L50"><span>50</span>singleValue_18</a></li><li><a href="#L54"><span>54</span>singleValue_22</a></li><li><a href="#L58"><span>58</span>bijective_lemma_8</a></li><li><a href="#L70"><span>70</span>det_eq_4</a></li><li><a href="#L142"><span>142</span>addSubgroupValue_eq</a></li><li><a href="#L145"><span>145</span>sym_eq_14</a></li><li><a href="#L147"><span>147</span>denseRange_implies</a></li><li><a href="#L150"><span>150</span>exists_sym</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M52004.html" title="Open imported module">P.M52004</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M06476.html" title="Open imported module">P.M06476</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> <a href="M82723.html" title="Open imported module">P.M82723</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>import</b> <a href="M73764.html" title="Open imported module">P.M73764</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>import</b> <a href="M12673.html" title="Open imported module">P.M12673</a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> GaloisUniformization</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> AbelianUniformization ProjectiveGroupLaws PeriodLattices.K Matrix</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>variable</b> {n : <b>Type</b>} [Fintype n] [DecidableEq n] {M : NumberSubfield} [NumberField M] {E : ℚ → AlgebraicNumbers} {θ : AddSubgroupSpace n → AlgebraicNumbers}</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>  {Φ : algebraicNumbersValue_2 M →* AddMonoid.End (AddSubgroupSpace n ⧸ addSubgroupZmultiplesValue n)} {e : AlgebraicNumbers →+* ℂ} {Ω : Matrix n n ℂ} {c : ℂ} {l : ℕ}</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  {L : AddSubgroup (AddSubgroupSpace n)} {R : Finset (AddSubgroupSpace n)} {F : V n → ℂ}</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>section</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>open</b> Complex</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>theorem</b> <a href="../../graph/index.html#9141" title="Show dependencies">exists_sym_5</a> (h : IsSymmPosDefCondition Ω) : ∃ J : V n → V n, (∀ a, fromColsValue Ω (J a) = Complex.I • fromColsValue Ω a) ∧</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    (∀ a b, sym (J a) (J b) = sym a b ∧ sym (J a) b = sym (J b) a) ∧</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>      ∀ a ≠ 0, 0 &lt; sym (J a) a := <b>by</b></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>obtain</i> ⟨E, hE⟩ := h.exists_dim</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  choose J hThreshold using <b>fun</b> a =&gt; E.surjective (Complex.I • fromColsValue Ω a)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>rw</i> [hE] at hThreshold</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <b>have</b> d := sym_eq_11 h.1</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <b>have</b> im : ∀ a b : V n, (isSymmValue a.1 ⬝ᵥ fromColsValue Ω b).im = a.1 ⬝ᵥ Ω.map im *ᵥ b.1 := <b>fun</b> a b =&gt; <b>by</b></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    <i>rw</i> [isSymmValue_eq_6, ← isSymmValue_eq_5]</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    <i>simp</i> [fromColsValue, isSymmValue]</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>refine</i> ⟨J, hThreshold, <b>fun</b> a b =&gt; ?_, <b>fun</b> a ha =&gt; ?_⟩</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  · <b>have</b> e₁ := d (J a) (J b)</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <b>have</b> e₂ := d (J a) b</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <b>have</b> e₃ := d (J b) a</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <i>simp</i> only [hThreshold, dotProduct_smul, smul_eq_mul] at e₁ e₂ e₃</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <b>have</b> : (sym (J a) (J b) : ℂ) = sym a b + Complex.I * (sym (J a) b - sym (J b) a) := <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>      linear_combination -e₁ + Complex.I * e₂ - Complex.I * e₃ + d a b +</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>        (isSymmValue b.1 ⬝ᵥ fromColsValue Ω a - isSymmValue a.1 ⬝ᵥ fromColsValue Ω b) * I_mul_I</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>exact</i> ⟨<b>by</b> <i>simpa</i> using congrArg Complex.re this, <b>by</b> <i>simpa</i> [sub_eq_zero] using (congrArg Complex.im this).symm⟩</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  · <b>have</b> e₁ := congrArg Complex.re (d (J a) a)</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <b>have</b> e₂ := im (J a) (J a)</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <i>simp</i> only [hThreshold, dotProduct_smul, smul_eq_mul, add_re, I_mul_re, I_mul_im, ofReal_re, im] at e₁ e₂</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <b>have</b> p := <b>fun</b> x =&gt; h.2.posSemidef.dotProduct_mulVec_nonneg x</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    <i>simp</i> only [star_trivial] at p</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    <i>refine</i> (add_nonneg (p a.1) (p (J a).1)).lt_of_ne' (<b>fun</b> q =&gt; ha ?_) |&gt;.trans_eq (<b>by</b> <i>linarith</i>)</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    <b>have</b> z : ∀ x : n → ℝ, x ⬝ᵥ Ω.map Complex.im *ᵥ x = 0 → x = 0 := <b>fun</b> x e =&gt; by_contra <b>fun</b> n =&gt;</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>      (h.2.dotProduct_mulVec_pos n).ne' e</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    <b>have</b> a1 := z a.1 (<b>by</b> <i>linarith</i> [p a.1, p (J a).1])</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    <b>have</b> a2 := z (J a).1 (<b>by</b> <i>linarith</i> [p a.1, p (J a).1])</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    <i>refine</i> Prod.ext a1 (<i>funext</i> <b>fun</b> i =&gt; ?_)</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <b>have</b> := (congrArg (<b>fun</b> v =&gt; (v i).im) (hThreshold a)).symm</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <i>simpa</i> [fromColsValue, a1, a2, isSymmValue, mulVec, dotProduct] using this</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a><b>variable</b> (Ω) <b>in</b></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a><b>noncomputable</b> <b>def</b> <a href="../../graph/index.html#9142" title="Show dependencies">singleValue_18</a> (T : V n → V n) : Matrix n n ℂ :=</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  (Matrix.of <b>fun</b> j =&gt; fromColsValue Ω (T (Pi.single j 1, 0)))ᵀ</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a><b>variable</b> (Ω) <b>in</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a><b>noncomputable</b> <b>def</b> <a href="../../graph/index.html#9143" title="Show dependencies">singleValue_22</a> (T : V n → V n) : Matrix n n ℂ :=</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  (Matrix.of <b>fun</b> j =&gt; fromColsValue Ω (T (0, Pi.single j 1)))ᵀ</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>omit [DecidableEq n] <b>in</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a><b>theorem</b> <a href="../../graph/index.html#9144" title="Show dependencies">bijective_lemma_8</a> {T : V n →ₗ[ℝ] V n} (hs : ∀ a b, sym (T a) (T b) = sym a b) :</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    Function.Bijective T := <b>by</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> : Function.Injective T := (injective_iff_map_eq_zero T).2 <b>fun</b> a ha =&gt; <b>by</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <b>have</b> e := hs a (-a.2, a.1)</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>rw</i> [ha] at e</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    <i>simp</i> only [sym, Prod.fst_zero, Prod.snd_zero, zero_dotProduct, dotProduct_neg, sub_neg_eq_add,</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>      sub_zero] at e</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <b>have</b> h₁ : 0 ≤ a.1 ⬝ᵥ a.1 := Finset.sum_nonneg <b>fun</b> _ _ =&gt; mul_self_nonneg _</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <b>have</b> h₂ : 0 ≤ a.2 ⬝ᵥ a.2 := Finset.sum_nonneg <b>fun</b> _ _ =&gt; mul_self_nonneg _</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>exact</i> Prod.ext (dotProduct_self_eq_zero.1 (<b>by</b> <i>linarith</i>)) (dotProduct_self_eq_zero.1 (<b>by</b> <i>linarith</i>))</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <i>exact</i> ⟨this, LinearMap.injective_iff_surjective.1 this⟩</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a><b>theorem</b> <a href="../../graph/index.html#9145" title="Show dependencies">det_eq_4</a> (h : IsSymmPosDefCondition Ω) {T₀ : V n →ₗ[ℝ] V n} (k : ∀ a b, sym (T₀ a) (T₀ b) = sym a b) :</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    (singleValue_22 Ω T₀).det ≠ 0 ∧ IsSymmPosDefCondition ((singleValue_22 Ω T₀)⁻¹ * singleValue_18 Ω T₀) ∧</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      ∀ a, fromColsValue Ω (T₀ a) = singleValue_22 Ω T₀ *ᵥ fromColsValue ((singleValue_22 Ω T₀)⁻¹ * singleValue_18 Ω T₀) a := <b>by</b></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>obtain</i> ⟨T, <i>rfl</i>⟩ : ∃ T : V n ≃ₗ[ℝ] V n, T₀ = T := ⟨.ofBijective T₀ (bijective_lemma_8 k), <i>rfl</i>⟩</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  replace k : ∀ a b, sym (T a) (T b) = sym a b := k</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>obtain</i> ⟨J, hPart, hPart2, hPart3⟩ := exists_sym_5 h</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <i>obtain</i> ⟨E, hE⟩ := h.exists_dim</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>let</b> φ := T.trans E.toLinearEquiv</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> hEq : ∀ a, φ a = fromColsValue Ω (T a) := <b>fun</b> a =&gt; congrFun hE _</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>let</b> K := <b>fun</b> a =&gt; T.symm (J (T a))</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> φK : ∀ a, φ (K a) = Complex.I • φ a := <b>fun</b> a =&gt; <b>by</b> <i>rw</i> [hEq, hEq, T.apply_symm_apply, hPart]</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> k' : ∀ a b, sym (T.symm a) b = sym a (T b) := <b>fun</b> a b =&gt; <b>by</b></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>rw</i> [← k, T.apply_symm_apply]</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <b>have</b> hEq2 : ∀ a b, sym (K a) (K b) = sym a b ∧ sym (K a) b = sym (K b) a := <b>fun</b> a b =&gt;</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    ⟨<b>by</b> <i>rw</i> [k', T.apply_symm_apply, (hPart2 _ _).1, k], <b>by</b> <i>rw</i> [k', k', (hPart2 _ _).2]⟩</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> hNonzero : ∀ a ≠ 0, 0 &lt; sym (K a) a := <b>fun</b> a ha =&gt; k' _ _ ▸ hPart3 _ (<b>by</b> <i>simpa</i> using ha)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <b>have</b> e : ∀ a : V n, φ a = singleValue_18 Ω T.toLinearMap *ᵥ isSymmValue a.1 + singleValue_22 Ω T.toLinearMap *ᵥ isSymmValue a.2 :=</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <b>fun</b> a =&gt; <b>by</b></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>      conv_lhs =&gt; <i>rw</i> [<b>show</b> a = ∑ i, a.1 i • (Pi.single i 1, 0) + ∑ i, a.2 i • (0, Pi.single i 1) <b>by</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>        <i>ext</i> i &lt;;&gt; <i>simp</i> [Prod.fst_sum, Prod.snd_sum, Pi.single_apply]]</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      <i>simp</i> only [map_add, map_sum, map_smul]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>      <i>simp</i> only [hEq]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      <i>ext</i> i</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>      <i>simp</i> [singleValue_18, singleValue_22, mulVec, dotProduct, isSymmValue, mul_comm]</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  generalize singleValue_18 Ω T.toLinearMap = A, singleValue_22 Ω T.toLinearMap = N at e ⊢</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <b>have</b> c0 : isSymmValue (0 : n → ℝ) = 0 := UnitAddTorusLemmas.isSymmValue_eq_zero</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>have</b> u : IsUnit N := mulVec_injective_iff_isUnit.1 ((injective_iff_map_eq_zero N.mulVecLin).2</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <b>fun</b> v q =&gt; <b>by</b></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      <b>have</b> s : v = isSymmValue (<b>fun</b> i =&gt; (v i).re) + Complex.I • isSymmValue <b>fun</b> i =&gt; (v i).im := <b>by</b></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>        <i>ext</i> i</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>        <i>simp</i> [isSymmValue, mul_comm Complex.I]</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      generalize (<b>fun</b> i =&gt; (v i).re) = x, (<b>fun</b> i =&gt; (v i).im) = y at s</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      subst s</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>      <b>have</b> z : (0, x) + K (0, y) = 0 := φ.map_eq_zero_iff.1 (<b>by</b></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>        <i>rw</i> [map_add, φK, e, e]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>        <i>simpa</i> [c0, mulVec_add, mulVec_smul] using q)</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      <b>have</b> hZero : ((0, y) : V n) = 0 := by_contra <b>fun</b> m =&gt; (hNonzero _ m).ne' (<b>by</b></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>        <i>rw</i> [eq_neg_of_add_eq_zero_right z]</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>        <i>simp</i> [sym])</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>      <i>obtain</i> <i>rfl</i> : y = 0 := congrArg Prod.snd hZero</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      <i>simp</i> only [mulVecLin_apply, c0, smul_zero, add_zero] at q ⊢</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      <b>have</b> : φ (0, x) = 0 := <b>by</b> <i>rw</i> [e, c0, mulVec_zero, zero_add, q]</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>      <i>rw</i> [<b>show</b> x = 0 <b>from</b> congrArg Prod.snd (φ.map_eq_zero_iff.1 this), c0])</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <b>have</b> u' := (isUnit_iff_isUnit_det _).1 u</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <b>have</b> p : ∀ a, N *ᵥ fromColsValue (N⁻¹ * A) a = φ a := <b>fun</b> a =&gt; <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <i>rw</i> [fromColsValue, mulVec_add, mulVec_mulVec, mul_nonsing_inv_cancel_left _ _ u', e]</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  generalize N⁻¹ * A = W at p</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>have</b> w : ∀ x, K (0, W.map im *ᵥ x) = (x, -(W.map Complex.re *ᵥ x)) := <b>fun</b> x =&gt;</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    φ.injective (<b>by</b></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>      <i>rw</i> [φK, ← p, ← p, ← mulVec_smul]</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      <i>congr</i> 1</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>      <i>ext</i> i</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      <i>apply</i> Complex.ext &lt;;&gt; <i>simp</i> [fromColsValue, isSymmValue, mulVec, dotProduct])</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <b>have</b> s1 : ∀ i j, (W i j).re = (W j i).re ∧ (W i j).im = (W j i).im := <b>fun</b> i j =&gt; <b>by</b></span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <b>have</b> := hEq2 (0, W.map im *ᵥ Pi.single i 1) (0, W.map im *ᵥ Pi.single j 1)</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <i>simp</i> only [w] at this</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    <i>simpa</i> [sym, sub_eq_zero, neg_add_eq_zero] using this</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>refine</i> ⟨u'.ne_zero, ⟨Matrix.ext <b>fun</b> i j =&gt; Complex.ext (s1 j i).1 (s1 j i).2,</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    .of_dotProduct_mulVec_pos (Matrix.ext <b>fun</b> i j =&gt; <b>by</b> <i>simpa</i> using (s1 j i).2) <b>fun</b> x hx =&gt; ?_⟩,</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <b>fun</b> a =&gt; (hEq a).symm.trans (p a).symm⟩</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <b>have</b> := hNonzero (0, W.map im *ᵥ x) <b>fun</b> q =&gt; hx (<b>by</b></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <b>have</b> := w x</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    <i>rw</i> [q] at this</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    <b>have</b> z : φ (K 0) = 0 := <b>by</b> <i>rw</i> [φK, map_zero, smul_zero]</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    <i>rw</i> [φ.map_eq_zero_iff.1 z] at this</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    <i>exact</i> (congrArg Prod.fst this).symm)</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <i>rw</i> [w] at this</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <i>simpa</i> [sym] using this</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a><b>end</b></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a></span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>omit [Fintype n] [DecidableEq n] <b>in</b></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a><b>theorem</b> <a href="../../graph/index.html#9146" title="Show dependencies">addSubgroupValue_eq</a> (a b : AddSubgroupSpace n) : addSubgroupValue (a + b) = addSubgroupValue a + addSubgroupValue b := <b>by</b> <i>ext</i> &lt;;&gt; <i>simp</i> [addSubgroupValue]</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>omit [DecidableEq n] <b>in</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a><b>theorem</b> <a href="../../graph/index.html#9147" title="Show dependencies">sym_eq_14</a> (a b : AddSubgroupSpace n) : sym (addSubgroupValue a) (addSubgroupValue b) = subValue_2 a b := <b>by</b> <i>simp</i> [sym, subValue_2, addSubgroupValue, dotProduct]</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a><b>theorem</b> <a href="../../graph/index.html#9148" title="Show dependencies">denseRange_implies</a> : DenseRange (addSubgroupValue : AddSubgroupSpace n → V n) :=</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  denseIsRat_lemma.mono <b>fun</b> _ =&gt; ProjectiveGroupLawsLemmas.exists_projectiveGroupLaws</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a><b>theorem</b> <a href="../../graph/index.html#9149" title="Show dependencies">exists_sym</a> {T : AddSubgroupSpace n ≃ₗ[ℚ] AddSubgroupSpace n} (h : ∀ a b, subValue_2 (T a) (T b) = subValue_2 a b) :</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    ∃ T' : V n →L[ℝ] V n, (∀ a, T' (addSubgroupValue a) = addSubgroupValue (T a)) ∧ ∀ a b, sym (T' a) (T' b) = sym a b := <b>by</b></span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <b>let</b> r : AddSubgroupSpace n →ₗ[ℚ] V n := (AddMonoidHom.mk' addSubgroupValue addSubgroupValue_eq).toRatLinearMap</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <b>let</b> b := (Pi.basisFun ℝ n).prod (Pi.basisFun ℝ n)</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>let</b> b' := (Pi.basisFun ℚ n).prod (Pi.basisFun ℚ n)</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <b>let</b> T' := LinearMap.toContinuousLinearMap (b.constr ℝ <b>fun</b> i =&gt; addSubgroupValue (T (b' i)))</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>have</b> e : ∀ a, T' (addSubgroupValue a) = addSubgroupValue (T a) := LinearMap.congr_fun (b'.ext</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    (f₁ := (T'.toLinearMap.restrictScalars ℚ).comp r) (f₂ := r.comp T.toLinearMap) <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>      <b>have</b> : addSubgroupValue (b' i) = b i := <b>by</b></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>        <i>rcases</i> i <b>with</b> i | i &lt;;&gt; <i>ext</i> j &lt;;&gt; <i>simp</i> [addSubgroupValue, b, b', Pi.single_apply, apply_ite]</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      <i>change</i> b.constr ℝ _ (addSubgroupValue (b' i)) = _</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>      <i>rw</i> [this, b.constr_basis]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>      <i>rfl</i>)</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <i>refine</i> ⟨T', e, <b>fun</b> x y =&gt; denseRange_implies.induction_on₂ (p := <b>fun</b> x y =&gt; sym (T' x) (T' y) = sym x y)</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    (isClosed_eq (<b>by</b> <i>unfold</i> sym; fun_prop) (<b>by</b> <i>unfold</i> sym; fun_prop)) (<b>fun</b> a b =&gt; ?_) x y⟩</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <i>rw</i> [e, e, sym_eq_14, sym_eq_14, h]</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a></span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a><b>end</b> GaloisUniformization</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

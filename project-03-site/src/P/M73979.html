@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M73979 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>82 lines</span></div>
+<h1>P.M73979</h1>
+<div class="lean-file"><details class="lean-outline"><summary>5 declarations</summary><ul><li><a href="#L10"><span>10</span>aeval_eq_133</a></li><li><a href="#L19"><span>19</span>evalAeval_eq_20</a></li><li><a href="#L30"><span>30</span>polynomialAeval_lemma_6</a></li><li><a href="#L42"><span>42</span>exists_polynomialInjective</a></li><li><a href="#L48"><span>48</span>separatingProjectionBound_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M40232.html" title="Open imported module">P.M40232</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>namespace</b> Arithmetic.AbelianHeights.ThetaHeight.FrobeniusSectionConstruction</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>open</b> MvPolynomial Finset</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>variable</b> {σ R S S' : <b>Type</b>} [CommRing R] [CommRing S] [CommRing S']</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#64405" title="Show dependencies">aeval_eq_133</a> [Algebra R S] [Algebra R S'] (j : S →ₐ[R] S') (c : S') (x : σ → S) {w : σ → ℕ} {n : ℕ}</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    {P : MvPolynomial σ R} (hP : P.IsWeightedHomogeneous w n) :</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    aeval (<b>fun</b> i =&gt; c ^ w i * j (x i)) P = c ^ n * j (aeval x P) := <b>by</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  <i>rw</i> [aeval_def, eval₂_eq, aeval_def, eval₂_eq, map_sum, mul_sum]</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <i>refine</i> sum_congr <i>rfl</i> <b>fun</b> d hd =&gt; ?_</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <i>rw</i> [← hP (mem_support_iff.1 hd), Finsupp.weight_apply, Finsupp.sum, ← prod_pow_eq_pow_sum, map_mul, AlgHom.commutes,</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    map_prod, mul_left_comm, ← prod_mul_distrib]</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>simp</i> only [mul_pow, ← pow_mul, map_pow, smul_eq_mul, mul_comm (d _)]</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#64406" title="Show dependencies">evalAeval_eq_20</a> (j : S →+* S') (c : S') (t : σ → S) (y : S) {wt m : ℕ} {q : Polynomial (MvPolynomial σ ℤ)}</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    (hq : ∀ i, q.coeff i = 0 ∨ ∃ d, d + i * wt = m ∧ (q.coeff i).IsHomogeneous d) :</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    q.eval₂ (aeval <b>fun</b> i =&gt; c ^ 1 * j (t i)).toRingHom (c ^ wt * j y) = c ^ m * j (q.eval₂ (aeval t).toRingHom y) := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>rw</i> [Polynomial.eval₂_eq_sum_range, Polynomial.eval₂_eq_sum_range, map_sum, mul_sum]</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>refine</i> sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; ?_</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>obtain</i> h | ⟨d, <i>rfl</i>, h⟩ := hq i</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  · <i>simp</i> [h]</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  · <i>refine</i> (congrArg (· * _) (aeval_eq_133 j.toIntAlgHom c t h)).trans ?_</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <i>simp</i> only [map_mul, map_pow, RingHom.toIntAlgHom_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <i>ring</i></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#64407" title="Show dependencies">polynomialAeval_lemma_6</a> [Algebra R S] (x : σ → S) (w : σ → ℕ) (n : ℕ) (P : MvPolynomial σ R) :</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    (aeval (<b>fun</b> i =&gt; Polynomial.X ^ w i * Polynomial.CAlgHom (R := R) (x i)) P).coeff n =</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>      aeval x (weightedHomogeneousComponent w n P) := <b>by</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  classical</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>induction</i> P using MvPolynomial.induction_on' <b>with</b></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  | add P Q hP hQ =&gt; <i>simp</i> only [map_add, Polynomial.coeff_add, hP, hQ]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  | monomial d r =&gt;</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <b>have</b> h := isWeightedHomogeneous_monomial w d r <i>rfl</i></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <i>rw</i> [aeval_eq_133 _ _ _ h, weightedHomogeneousComponent_of_mem h, Polynomial.CAlgHom_apply, mul_comm,</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>      Polynomial.coeff_C_mul_X_pow]</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    split_ifs &lt;;&gt; <i>simp</i></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#64408" title="Show dependencies">exists_polynomialInjective</a> (R S : <b>Type</b>) [CommRing R] [CommRing S] [Algebra R S] : ∃ (S' : <b>Type</b>) (_ : CommRing S')</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    (_ : Algebra R S') (j : Polynomial S →ₐ[R] S') (c : S'ˣ), Function.Injective j ∧ j Polynomial.X = c :=</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  ⟨Localization.Away (Polynomial.X : Polynomial S), inferInstance, inferInstance, IsScalarTower.toAlgHom _ _ _,</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    (IsLocalization.Away.algebraMap_isUnit Polynomial.X).unit,</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    IsLocalization.injective _ (Submonoid.powers_le.2 Polynomial.monic_X.mem_nonZeroDivisors), <i>rfl</i>⟩</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a><b>public</b> <b>theorem</b> <a href="../../graph/index.html#64409" title="Show dependencies">separatingProjectionBound_holds</a> : SeparatingProjectionBound := <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>intro</i> ι α β γ K _ _ _ _ s ρ n w θ u v π p _ _ G e P hG hP</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>refine</i> ⟨_, weightedHomogeneousComponent_isWeightedHomogeneous _ P, <b>fun</b> S _ _ t y D hD hF =&gt; ?_⟩</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>obtain</i> ⟨S', _, _, j, c, inj, hc⟩ := exists_polynomialInjective (EntropyGeometry.PrimePowerFiltrations.FpBar p) S</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>let</b> i := j.comp Polynomial.CAlgHom</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>obtain</i> ⟨h₁, h₂, h₃⟩ := π.homogeneous</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>have</b> F₀ := evalAeval_eq_20 i.toRingHom c t y (q := π.F) (wt := π.wt) (m := π.F.natDegree * π.wt) <b>fun</b> l =&gt;</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    (lt_or_ge π.F.natDegree l).imp Polynomial.coeff_eq_zero_of_natDegree_lt <b>fun</b> h =&gt;</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>      ⟨_, <b>by</b> <i>rw</i> [← add_mul, Nat.sub_add_cancel h], h₂ l h⟩</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> F₁ := evalAeval_eq_20 i.toRingHom c t y (q := π.F.derivative) (wt := π.wt) (m := (π.F.natDegree - 1) * π.wt)</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    <b>fun</b> l =&gt; (lt_or_ge π.F.natDegree (l + 1)).imp</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      (<b>fun</b> h =&gt; <b>by</b> <i>rw</i> [Polynomial.coeff_derivative, Polynomial.coeff_eq_zero_of_natDegree_lt h, zero_mul]) <b>fun</b> h =&gt;</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>        ⟨(π.F.natDegree - (l + 1)) * π.wt, <b>by</b> <i>rw</i> [← add_mul]; <i>congr</i> 1; <i>omega</i>, <b>by</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>          <i>rw</i> [Polynomial.coeff_derivative, mul_comm]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>          <i>simpa</i> using (h₂ _ h).C_mul (l + 1 : ℤ)⟩</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>have</b> key := hP S' _ _ (c ^ π.Δ.totalDegree * Units.map (i : S →* S') D)</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    ((aeval_eq_133 i.toRingHom.toIntAlgHom c t h₁).trans (<b>by</b> <i>simp</i> [hD])) (<b>by</b> <i>rw</i> [hF, map_zero, mul_zero] at F₀; <i>exact</i> F₀)</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> x : (<b>fun</b> o =&gt; (c ^ π.Δ.totalDegree * Units.map (i : S →* S') D)⁻¹.1 * (π.num o).eval₂</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      (aeval <b>fun</b> l =&gt; c.1 ^ 1 * i.toRingHom (t l)).toRingHom (c.1 ^ π.wt * i.toRingHom y)) =</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      <b>fun</b> o =&gt; c.1 ^ (o.elim 1 <b>fun</b> _ =&gt; 0) * i (D⁻¹.1 * (π.num o).eval₂ (aeval t).toRingHom y) := <i>funext</i> <b>fun</b> o =&gt; <b>by</b></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <i>rw</i> [evalAeval_eq_20 _ _ _ _ (h₃ o), Units.inv_mul_eq_iff_eq_mul, Units.val_mul, Units.coe_map, mul_mul_mul_comm,</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>      MonoidHom.coe_coe, ← map_mul, Units.mul_inv_cancel_left, pow_add, Units.val_pow_eq_pow_val]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    <i>rfl</i></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  replace key := key.trans (congrArg₂ (· * ·) F₁ ((congrArg (aeval · G) x).trans (aeval_eq_133 i c _ hG)))</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>rw</i> [← polynomialAeval_lemma_6, @inj (aeval _ P) (Polynomial.C (π.F.derivative.eval₂ (aeval t).toRingHom y *</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    aeval (<b>fun</b> o =&gt; D⁻¹.1 * (π.num o).eval₂ (aeval t).toRingHom y) G) *</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>      Polynomial.X ^ (e + (π.F.natDegree - 1) * π.wt)), Polynomial.coeff_C_mul_X_pow, if_pos <i>rfl</i>]</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>rw</i> [comp_aeval_apply, map_mul, map_mul, map_mul, map_pow, hc]</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <i>refine</i> (congrArg (aeval · P) (<i>funext</i> <b>fun</b> o =&gt; ?_)).trans (key.trans ?_)</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  · <i>rw</i> [map_mul, map_pow, hc]</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>cases</i> o &lt;;&gt; <i>rfl</i></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  · <i>simp</i> only [i, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, AlgHom.comp_apply, Polynomial.CAlgHom_apply]</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>ring</i></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a><b>end</b> Arithmetic.AbelianHeights.ThetaHeight.FrobeniusSectionConstruction</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

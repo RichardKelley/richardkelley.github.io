@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M86498 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>125 lines</span></div>
+<h1>P.M86498</h1>
+<div class="lean-file"><details class="lean-outline"><summary>5 declarations</summary><ul><li><a href="#L14"><span>14</span>BaseCompatData</a></li><li><a href="#L32"><span>32</span>compat_le</a></li><li><a href="#L36"><span>36</span>conePairingCondition_holds_15</a></li><li><a href="#L39"><span>39</span>exists_tendstoAtTopCondition</a></li><li><a href="#L56"><span>56</span>exists_continuousWithinAtUniv</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M29647.html" title="Open imported module">P.M29647</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> Filter Topology MeasureTheory Set</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> <b>scoped</b> NNReal BigOperators</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>namespace</b> EntropyGeometry.PrimePowerFiltrations.SymmLemmas_2</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> MetricCone HadamardSpace PointHyperplaneFiltrations</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>variable</b> {K : <b>Type</b>} [Field K] {p : ℕ} [Fact p.Prime] {M : FiniteDimensionSystem.{0} K} {a : DimensionPreservingAction (FinitaryLinearGroup p) M}</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>structure</b> <a href="../../graph/index.html#74889" title="Show dependencies">BaseCompatData</a> (X P₀ : PointHyperplaneFiltrations a) (lo : ℝ) (D : Set ℝ) <b>where</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  E : ℝ → PointHyperplaneFiltrations a</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  Q : ℝ → PointHyperplaneFiltrations a</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  auxField_361 : IsCrossCompatible P₀ X</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  base : ∀ t ∈ D, IsCrossCompatible (E t) X</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  membershipField_20 : ∀ t ∈ D, IsCrossCompatible (E t) P₀</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  compat : ∀ s ∈ D, ∀ t ∈ D, IsCrossCompatible (E s) (E t)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  mono : ∀ s ∈ D, ∀ t ∈ D, s ≤ t → Le (E s) (E t)</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  conePairing_eq_zero : ∀ s ∈ D, ∀ t ∈ D, s ≤ t → basisPairing (E s) (E t) = basisPairing (E s) (E s)</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  bot : ∀ t ∈ D, t &lt; lo → basisPairing (E t) (E t) = 0</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  top : ∀ t ∈ D, p * lo ≤ t → Eqv (E t) P₀</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  sum : ∀ t ∈ D, ConePairingConditionIdentity P₀ (((p : ℝ≥0) - 1) • E t) (Q t)</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  lower : ∀ t ∈ D, Le ((min t (p * lo)).toNNReal • X) (Q t)</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  upper : ∀ t ∈ D, lo ≤ t → Le (Q t) ((p * t).toNNReal • X)</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>namespace</b> BaseCompatData</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>variable</b> [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>variable</b> {X P₀ : PointHyperplaneFiltrations a} {lo : ℝ} {D : Set ℝ} (R : BaseCompatData X P₀ lo D)</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a><b>theorem</b> <a href="../../graph/index.html#74890" title="Show dependencies">compat_le</a> {s t} (hs : s ∈ D) (ht : t ∈ D) (h : s ≤ t) : basisPairing (R.E s) (R.E s) ≤ basisPairing (R.E t) (R.E t) := <b>by</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> h₁ := (R.mono s hs t ht h).leAddOfNonnegRight_le (R.compat s hs t ht) (conePairingCondition_holds _)</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>rwa</i> [R.conePairing_eq_zero s hs t ht h] at h₁</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>omit [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] <b>in</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a><b>theorem</b> <a href="../../graph/index.html#74891" title="Show dependencies">conePairingCondition_holds_15</a> {t} (ht : t ∈ D) {W} (h₀ : IsCrossCompatible P₀ W) (h : IsCrossCompatible (R.E t) W) : IsCrossCompatible (R.Q t) W :=</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  (R.sum t ht).conePairingCondition_holds_2 h₀ (conePairingCondition_holds_4 h _)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>theorem</b> <a href="../../graph/index.html#74892" title="Show dependencies">exists_tendstoAtTopCondition</a> {u : ℕ → ℝ} (hu : Antitone u) (hD : ∀ k, u k ∈ D) :</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    ∃ Y, TendstoAtTopCondition (<b>fun</b> k =&gt; R.E (u k)) Y ∧ ∀ W, (∀ k, IsCrossCompatible (R.E (u k)) W) → IsCrossCompatible Y W := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <b>let</b> G : ℕ → ℝ := <b>fun</b> k =&gt; basisPairing (R.E (u k)) (R.E (u k))</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>have</b> hG : Antitone G := <b>fun</b> i j h =&gt; R.compat_le (hD j) (hD i) (hu h)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>have</b> hlim := tendsto_atTop_ciInf hG ⟨0, <b>by</b> <i>rintro</i> _ ⟨k, <i>rfl</i>⟩; <i>exact</i> positivity_nonneg _⟩</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>have</b> hLocal : CauchySeq <b>fun</b> k =&gt; (R.E (u k)).f 0 := <b>by</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    <i>refine</i> Metric.cauchySeq_iff'.2 <b>fun</b> ε hε =&gt; ?_</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <i>obtain</i> ⟨N, hN⟩ := Metric.cauchySeq_iff'.1 hlim.cauchySeq (ε ^ 2) (<b>by</b> <i>positivity</i>)</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <i>refine</i> ⟨N, <b>fun</b> k hk =&gt; lt_of_pow_lt_pow_left₀ 2 hε.le ?_⟩</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <b>have</b> h₁ := (abs_lt.1 (hN k hk)).1</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <i>rw</i> [dist_eq_13, R.conePairing_eq_zero _ (hD k) _ (hD N) (hu hk)]</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    <i>simp</i> only [G] at h₁</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <i>linarith</i></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>obtain</i> ⟨Y, h₁, h₂, h₃⟩ := exists_tendstoAtTop_2 _ (<b>fun</b> m k =&gt; R.compat _ (hD m) _ (hD k)) hLocal</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>exact</i> ⟨Y, ⟨h₁, h₂⟩, h₃⟩</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>include R <b>in</b></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a><b>theorem</b> <a href="../../graph/index.html#74893" title="Show dependencies">exists_continuousWithinAtUniv</a> (hD : Dense D) : ∃ R' : BaseCompatData X P₀ lo univ,</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    ∀ t, ContinuousWithinAt (<b>fun</b> t =&gt; basisPairing (R'.E t) (R'.E t)) (Ici t) t := <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  choose u hu hLocal2 hut using <b>fun</b> t =&gt; hD.exists_seq_strictAnti_tendsto t</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  choose E hE hLocal3 using <b>fun</b> t =&gt; R.exists_tendstoAtTopCondition (hu t).antitone <b>fun</b> k =&gt; (hLocal2 t k).2</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> uD : ∀ t k, u t k ∈ D := <b>fun</b> t k =&gt; (hLocal2 t k).2</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <b>have</b> hStrict : ∀ t k, t &lt; u t k := <b>fun</b> t k =&gt; (hLocal2 t k).1</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <b>have</b> ev : ∀ {t d}, t &lt; d → ∀ᶠ k <b>in</b> atTop, u t k &lt; d := <b>fun</b> {t d} h =&gt; (hut t).eventually (gt_mem_nhds h)</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>have</b> hMem : ∀ t, ∀ d ∈ D, IsCrossCompatible (E t) (R.E d) := <b>fun</b> t d hd =&gt; hLocal3 t _ <b>fun</b> k =&gt; R.compat _ (uD t k) d hd</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <b>have</b> hAll : ∀ s t, IsCrossCompatible (E s) (E t) := <b>fun</b> s t =&gt; hLocal3 s _ <b>fun</b> k =&gt; (hMem t _ (uD s k)).symm</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> c₀ : ∀ t, IsCrossCompatible (E t) P₀ := <b>fun</b> t =&gt; hLocal3 t _ <b>fun</b> k =&gt; R.membershipField_20 _ (uD t k)</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <b>have</b> inlField_5 : ∀ t m k, IsCrossCompatible (R.E (u t m)) (R.E (u t k)) := <b>fun</b> t m k =&gt; R.compat _ (uD t m) _ (uD t k)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <b>have</b> le₁ : ∀ t, ∀ d ∈ D, t &lt; d → Le (E t) (R.E d) := <b>fun</b> t d hd h =&gt;</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    eventuallyAtTop_lemma ((ev h).mono <b>fun</b> k hk =&gt; R.mono _ (uD t k) d hd hk.le) (inlField_5 t)</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>      (<b>fun</b> m _ =&gt; R.compat _ (uD t m) d hd) (<b>fun</b> _ _ =&gt; conePairingCondition_holds _) (hE t) (tendstoAtTopCondition_holds _)</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>have</b> le₂ : ∀ t, ∀ d ∈ D, d ≤ t → Le (R.E d) (E t) := <b>fun</b> t d hd h =&gt;</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    eventuallyAtTop_lemma (.of_forall <b>fun</b> k =&gt; R.mono d hd _ (uD t k) (h.trans (hStrict t k).le)) (<b>fun</b> _ _ =&gt; conePairingCondition_holds _)</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      (<b>fun</b> _ k =&gt; R.compat d hd _ (uD t k)) (inlField_5 t) (tendstoAtTopCondition_holds _) (hE t)</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <b>have</b> hMem2 : ∀ t, ∀ d ∈ D, t &lt; d → basisPairing (E t) (R.E d) = basisPairing (E t) (E t) := <b>fun</b> t d hd h =&gt;</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    tendsto_nhds_unique ((hE t).basisPairing _) ((hE t).coneNorm_eq_24.congr'</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      ((ev h).mono <b>fun</b> k hk =&gt; (R.conePairing_eq_zero _ (uD t k) d hd hk.le).symm))</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> sq₁ : ∀ t, ∀ d ∈ D, t &lt; d → basisPairing (E t) (E t) ≤ basisPairing (R.E d) (R.E d) := <b>fun</b> t d hd h =&gt;</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    le_of_tendsto (hE t).coneNorm_eq_24 ((ev h).mono <b>fun</b> k hk =&gt; R.compat_le (uD t k) hd hk.le)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> hs : ∀ t, IsCrossCompatible P₀ (((p : ℝ≥0) - 1) • E t) := <b>fun</b> t =&gt; conePairingCondition_holds_5 (c₀ t).symm _</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>have</b> hQ : ∀ t, TendstoAtTopCondition (<b>fun</b> k =&gt; R.Q (u t k)) (P₀.box _ (hs t)) := <b>fun</b> t =&gt;</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    tendstoAtTopCondition_holds_2 (<b>fun</b> k =&gt; R.sum _ (uD t k)) (conePairingConditionIdentity_holds _) (tendstoAtTopCondition_holds _) (tendstoAtTopCondition_holds_3 tendsto_const_nhds (hE t))</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> hAll2 : ∀ t k, IsCrossCompatible (R.Q (u t k)) X := <b>fun</b> t k =&gt; R.conePairingCondition_holds_15 (uD t k) R.auxField_361 (R.base _ (uD t k))</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <b>have</b> hAll3 : ∀ t m k, IsCrossCompatible (R.Q (u t m)) (R.Q (u t k)) := <b>fun</b> t m k =&gt;</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    R.conePairingCondition_holds_15 (uD t m) (R.conePairingCondition_holds_15 (uD t k) (conePairingCondition_holds _) (R.membershipField_20 _ (uD t k))).symm</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>      (R.conePairingCondition_holds_15 (uD t k) (R.membershipField_20 _ (uD t m)).symm (inlField_5 t k m)).symm</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>let</b> R' : BaseCompatData X P₀ lo univ :=</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    { E := E</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>      Q := <b>fun</b> t =&gt; P₀.box _ (hs t)</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>      auxField_361 := R.auxField_361</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      base := <b>fun</b> t _ =&gt; hLocal3 t _ <b>fun</b> k =&gt; R.base _ (uD t k)</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      membershipField_20 := <b>fun</b> t _ =&gt; c₀ t</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>      compat := <b>fun</b> s _ t _ =&gt; hAll s t</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      mono := <b>fun</b> s _ t _ h =&gt; <b>by</b></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>        <i>rcases</i> h.eq_or_lt <b>with</b> <i>rfl</i> | h</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>        · <i>exact</i> Le.addZero_lemma _</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>        · <i>obtain</i> ⟨d, hd, h₁, h₂⟩ := hD.exists_between h</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>          <i>exact</i> (le₁ s d hd h₁).trans (le₂ t d hd h₂.le) (hAll s t)</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>      conePairing_eq_zero := <b>fun</b> s _ t _ h =&gt; <b>by</b></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>        <b>have</b> := (hE t).basisPairing (E s)</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>        <i>simp</i> only [conePairingComm_eq _ (E s), hMem2 s _ (uD t _) (h.trans_lt (hStrict t _))] at this</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>        <i>exact</i> (tendsto_nhds_unique tendsto_const_nhds this).symm</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      bot := <b>fun</b> t _ h =&gt; <b>by</b></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>        <i>obtain</i> ⟨d, hd, h₁, h₂⟩ := hD.exists_between h</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>        <i>exact</i> le_antisymm ((sq₁ t d hd h₁).trans (R.bot d hd h₂).le) (positivity_nonneg _)</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>      top := <b>fun</b> t _ h =&gt; <b>by</b></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>        <b>have</b> h₁ := <b>fun</b> k =&gt; R.top _ (uD t k) (h.trans (hStrict t k).le)</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>        <i>obtain</i> ⟨hf, hh⟩ := hE t</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>        <i>simp</i> only [(h₁ _).1] at hf</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>        <i>simp</i> only [(h₁ _).2] at hh</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>        <i>exact</i> ⟨(tendsto_nhds_unique tendsto_const_nhds hf).symm, (tendsto_nhds_unique tendsto_const_nhds hh).symm⟩</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      sum := <b>fun</b> t _ =&gt; conePairingConditionIdentity_holds _</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      lower := <b>fun</b> t _ =&gt;</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>        eventuallyAtTop_lemma (.of_forall <b>fun</b> k =&gt; R.lower _ (uD t k)) (<b>fun</b> _ _ =&gt; (conePairingCondition_holds X).smul _ _)</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>          (<b>fun</b> _ k =&gt; conePairingCondition_holds_4 (hAll2 t k).symm _) (hAll3 t)</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>          (tendstoAtTopCondition_holds_3 ((continuous_real_toNNReal.tendsto _).comp ((hut t).min tendsto_const_nhds)) (tendstoAtTopCondition_holds X)) (hQ t)</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      upper := <b>fun</b> t _ h =&gt;</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>        eventuallyAtTop_lemma (.of_forall <b>fun</b> k =&gt; R.upper _ (uD t k) (h.trans (hStrict t k).le)) (hAll3 t)</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>          (<b>fun</b> m _ =&gt; conePairingCondition_holds_5 (hAll2 t m) _) (<b>fun</b> _ _ =&gt; (conePairingCondition_holds X).smul _ _) (hQ t)</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>          (tendstoAtTopCondition_holds_3 ((continuous_real_toNNReal.tendsto _).comp ((hut t).const_mul _)) (tendstoAtTopCondition_holds X)) }</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <i>refine</i> ⟨R', <b>fun</b> t =&gt; tendsto_order.2 ⟨<b>fun</b> c hc =&gt; ?_, <b>fun</b> c hc =&gt; ?_⟩⟩</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  · <i>filter_upwards</i> [self_mem_nhdsWithin] <b>with</b> s hs using hc.trans_le (R'.compat_le <i>trivial</i> <i>trivial</i> hs)</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  · <i>obtain</i> ⟨k, hk⟩ := ((hE t).coneNorm_eq_24.eventually (gt_mem_nhds hc)).exists</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <i>filter_upwards</i> [nhdsWithin_le_nhds (gt_mem_nhds (hStrict t k))] <b>with</b> s hs using (sq₁ s _ (uD t k) hs).trans_lt hk</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a><b>end</b> BaseCompatData</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a><b>end</b> EntropyGeometry.PrimePowerFiltrations.SymmLemmas_2</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

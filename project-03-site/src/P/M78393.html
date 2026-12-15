@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M78393 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>131 lines</span></div>
+<h1>P.M78393</h1>
+<div class="lean-file"><details class="lean-outline"><summary>5 declarations</summary><ul><li><a href="#L7"><span>7</span>exists_polynomialDegree_2</a></li><li><a href="#L28"><span>28</span>exists_polynomialDegree</a></li><li><a href="#L62"><span>62</span>exists_updatePolynomial</a></li><li><a href="#L91"><span>91</span>exists_piecewiseMultivariate</a></li><li><a href="#L114"><span>114</span>exists_multivariateEval</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> Mathlib</span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>namespace</b> AlgebraicRelations</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> MvPolynomial Filter Topology</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68376" title="Show dependencies">exists_polynomialDegree_2</a> {h : ℂ → ℂ} {K : ℝ} {e : ℕ} (hK : 0 ≤ K) (hd : Differentiable ℂ h)</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a>    (hb : ∀ s, ‖h s‖ ≤ K * (1 + ‖s‖) ^ e) : ∃ p : Polynomial ℂ, p.degree &lt; (e + 1 : ℕ) ∧ ∀ s, h s = p.eval s := <b>by</b></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a>  <b>have</b> zero (n : ℕ) (hn : e &lt; n) : iteratedDeriv n h 0 = 0 := <b>by</b></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>    <b>have</b> lim : Tendsto (<b>fun</b> R : ℝ =&gt; n.factorial * (K * 2 ^ e) / R) atTop (𝓝 0) := tendsto_id.const_div_atTop _</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    <i>refine</i> norm_le_zero_iff.1 (ge_of_tendsto lim ?_)</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    <i>filter_upwards</i> [eventually_ge_atTop 1] <b>with</b> R hR</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    <b>have</b> hPositive : 0 &lt; R := zero_lt_one.trans_le hR</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    <i>refine</i> (Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le (C := K * 2 ^ e * R ^ e) n hPositive hd.diffContOnCl</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>      <b>fun</b> z hz =&gt; (hb z).trans ?_).trans ?_</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    · <i>rw</i> [mem_sphere_zero_iff_norm.1 hz, mul_assoc, ← mul_pow]</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>      <i>gcongr</i></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>      <i>linarith</i></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    · <i>rw</i> [div_le_div_iff₀ (pow_pos hPositive n) hPositive, ← mul_assoc, mul_assoc, ← pow_succ]</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>      <i>gcongr</i></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>      <i>exact</i> hn</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>refine</i> ⟨∑ i : Fin (e + 1), Polynomial.C ((i.1.factorial : ℂ)⁻¹ * iteratedDeriv i h 0) * Polynomial.X ^ i.1,</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    Polynomial.degree_sum_fin_lt _, <b>fun</b> s =&gt; ?_⟩</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>rw</i> [← Complex.taylorSeries_eq_of_entire' 0 s hd, tsum_eq_sum (s := Finset.range (e + 1)) <b>fun</b> n hn =&gt; <b>by</b></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    <i>rw</i> [zero n (<b>by</b> <i>simpa</i> using hn), mul_zero, zero_mul], Finset.sum_range]</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>simp</i> [Polynomial.eval_finsetSum]</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68377" title="Show dependencies">exists_polynomialDegree</a> {K : ℝ} {e : ℕ} (hK : 0 ≤ K) {S : Set ℂ} (hS : S.Finite) {h : ℂ → ℂ}</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    (hd : ∀ s ∉ S, DifferentiableAt ℂ h s) (hb : ∀ s ∉ S, ‖h s‖ ≤ K * (1 + ‖s‖) ^ e) :</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    ∃ p : Polynomial ℂ, p.degree &lt; (e + 1 : ℕ) ∧ ∀ s ∉ S, h s = p.eval s := <b>by</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>induction</i> S, hS using Set.Finite.induction_on generalizing h <b>with</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  | empty =&gt;</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    <i>obtain</i> ⟨p, hp, eq⟩ := exists_polynomialDegree_2 hK (<b>fun</b> s =&gt; hd s id) <b>fun</b> s =&gt; hb s id</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>exact</i> ⟨p, hp, <b>fun</b> s _ =&gt; eq s⟩</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  | @insert c S hc hS ih =&gt;</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <b>have</b> eqvIsUniformLaws_2_holds : Sᶜ ∈ 𝓝 c := hS.isClosed.isOpen_compl.mem_nhds hc</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <b>have</b> ball : Sᶜ ∩ Metric.ball c 1 ∈ 𝓝 c := inter_mem eqvIsUniformLaws_2_holds (Metric.ball_mem_nhds c one_pos)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <b>have</b> off {s : ℂ} (h₁ : s ∉ S) (h₂ : s ≠ c) : s ∉ insert c S := <b>fun</b> q =&gt; q.elim h₂ h₁</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    <b>have</b> hStep := (Complex.differentiableOn_update_limUnder_of_bddAbove ball</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      (<b>fun</b> s hs =&gt; (hd s (off hs.1.1 hs.2)).differentiableWithinAt) ⟨K * (1 + (‖c‖ + 1)) ^ e, <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>        <i>rintro</i> - ⟨s, hs, <i>rfl</i>⟩</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>        <i>refine</i> (hb s (off hs.1.1 hs.2)).trans ?_</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>        <b>have</b> := norm_le_of_mem_closedBall (Metric.ball_subset_closedBall hs.1.2)</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>        <i>gcongr</i>⟩).differentiableAt ball</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    <i>refine</i> (ih (h := Function.update h c (limUnder (𝓝[≠] c) h)) (<b>fun</b> s hs =&gt; ?_) <b>fun</b> s hs =&gt; ?_).imp</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>      <b>fun</b> p hp =&gt; ⟨hp.1, <b>fun</b> s hs =&gt; <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>        <i>rw</i> [← hp.2 s <b>fun</b> q =&gt; hs (Or.inr q), Function.update_of_ne <b>fun</b> q =&gt; hs (Or.inl q)]⟩</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    · <i>obtain</i> <i>rfl</i> | ne := eq_or_ne s c</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      · <i>exact</i> hStep</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      · <i>refine</i> (hd s (off hs ne)).congr_of_eventuallyEq ?_</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>        <i>filter_upwards</i> [isOpen_ne.mem_nhds ne] <b>with</b> t ht using Function.update_of_ne ht ..</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    · <i>obtain</i> <i>rfl</i> | ne := eq_or_ne s c</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>      · <b>have</b> cont : Continuous <b>fun</b> t : ℂ =&gt; K * (1 + ‖t‖) ^ e := <b>by</b> fun_prop</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>        <i>refine</i> le_of_tendsto_of_tendsto (b := 𝓝[≠] s) (hStep.continuousAt.norm.mono_left nhdsWithin_le_nhds)</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>          (cont.continuousAt.mono_left nhdsWithin_le_nhds) ?_</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>        <i>filter_upwards</i> [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds eqvIsUniformLaws_2_holds] <b>with</b> t h₁ h₂</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>        <i>rw</i> [Function.update_of_ne h₁]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>        <i>exact</i> hb t (off h₂ h₁)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      · <i>rw</i> [Function.update_of_ne ne]</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>        <i>exact</i> hb s (off hs ne)</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68378" title="Show dependencies">exists_updatePolynomial</a> {τ : <b>Type</b>} [Fintype τ] [DecidableEq τ] {D : MvPolynomial τ ℂ}</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    {a : (τ → ℂ) → ℂ} {K : ℝ} {e : ℕ} (hd : ∀ u, eval u D ≠ 0 → DifferentiableAt ℂ a u)</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    (hb : ∀ u, eval u D ≠ 0 → ‖a u‖ ≤ K * (1 + ‖u‖) ^ e) {v : τ → ℂ} (hGiven : eval v D ≠ 0) (i : τ) :</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    ∃ p : Polynomial ℂ, p.degree &lt; (e + 1 : ℕ) ∧</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      ∀ s, eval (Function.update v i s) D ≠ 0 → a (Function.update v i s) = p.eval s := <b>by</b></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <b>have</b> hK : 0 ≤ K := nonneg_of_mul_nonneg_left ((norm_nonneg _).trans (hb v hGiven)) (<b>by</b> <i>positivity</i>)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <b>let</b> d : Polynomial ℂ := aeval (Function.update (<b>fun</b> k =&gt; Polynomial.C (v k)) i Polynomial.X) D</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>have</b> value (s : ℂ) : d.eval s = eval (Function.update v i s) D := <b>by</b></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    <i>rw</i> [← Polynomial.coe_aeval_eq_eval, ← AlgHom.comp_apply, comp_aeval, aeval_eq_eval]</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <i>refine</i> congrArg (eval · D) (<i>funext</i> <b>fun</b> k =&gt; ?_)</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    <i>obtain</i> <i>rfl</i> | ne := eq_or_ne k i</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    · <i>simp</i></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    · <i>simp</i> [ne]</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>have</b> d0 : d ≠ 0 := <b>fun</b> q =&gt; hGiven (<b>by</b> <i>simpa</i> [q] using (value (v i)).symm)</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> fin : {s | eval (Function.update v i s) D = 0}.Finite :=</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    (Polynomial.finite_setOfPred_isRoot d0).subset <b>fun</b> s hs =&gt; (value s).trans hs</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <i>refine</i> exists_polynomialDegree (K := K * (1 + ‖v‖) ^ e) (h := <b>fun</b> s =&gt; a (Function.update v i s))</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    (<b>by</b> <i>positivity</i>) fin (<b>fun</b> s hs =&gt; (hd _ hs).comp s (hasDerivAt_update v i s).differentiableAt) <b>fun</b> s hs =&gt; ?_</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> size : ‖Function.update v i s‖ ≤ ‖v‖ + ‖s‖ := <b>by</b></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <i>refine</i> (pi_norm_le_iff_of_nonneg (<b>by</b> <i>positivity</i>)).2 <b>fun</b> k =&gt; ?_</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>obtain</i> <i>rfl</i> | ne := eq_or_ne k i</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    · <i>simp</i></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    · <i>rw</i> [Function.update_of_ne ne]</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>      <i>exact</i> (norm_le_pi_norm v k).trans (le_add_of_nonneg_right (norm_nonneg s))</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>refine</i> (hb _ hs).trans ?_</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <i>rw</i> [mul_assoc, ← mul_pow]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <i>gcongr</i></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <i>nlinarith</i> [mul_nonneg (norm_nonneg v) (norm_nonneg s)]</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68379" title="Show dependencies">exists_piecewiseMultivariate</a> {τ : <b>Type</b>} [Fintype τ] [DecidableEq τ] {T : τ → Set ℂ}</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    (hT : ∀ i, (T i).Infinite) {a : (τ → ℂ) → ℂ} {n : ℕ} (h : ∀ v, (∀ k, v k ∈ T k) → ∀ i, ∃ p : Polynomial ℂ,</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>      p.degree &lt; n ∧ ∀ s ∈ T i, a (Function.update v i s) = p.eval s) (J : Finset τ) {b : τ → ℂ}</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    (hb : ∀ k, b k ∈ T k) : ∃ q : MvPolynomial τ ℂ, ∀ u, (∀ k, u k ∈ T k) → a (J.piecewise u b) = eval u q := <b>by</b></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>induction</i> J using Finset.induction_on generalizing b <b>with</b></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  | empty =&gt; <i>exact</i> ⟨C (a b), <b>fun</b> u _ =&gt; <b>by</b> <i>simp</i>⟩</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  | insert i J hi ih =&gt;</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>obtain</i> ⟨N, hN, card⟩ := (hT i).exists_subset_card_eq n</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <b>have</b> mem (s : N) (k : τ) : Function.update b i s k ∈ T k := <b>by</b></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      <i>obtain</i> <i>rfl</i> | ne := eq_or_ne k i</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      · <i>simpa</i> using hN s.2</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      · <i>simpa</i> [ne] using hb k</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    choose q hq using <b>fun</b> s : N =&gt; ih (mem s)</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>refine</i> ⟨∑ s : N, q s * (Lagrange.basis N id s).toMvPolynomial i, <b>fun</b> u hu =&gt; ?_⟩</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>obtain</i> ⟨p, hp, eq⟩ := h (J.piecewise u b) (<b>fun</b> k =&gt; <b>by</b> by_cases c : k ∈ J &lt;;&gt; <i>simp</i> [c, hu k, hb k]) i</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <b>have</b> hCongrArg := congrArg (Polynomial.eval (u i))</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      (Lagrange.eq_interpolate (f := p) (s := N) (v := id) (Set.injOn_id _) (card ▸ hp))</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>rw</i> [Finset.piecewise_insert, eq _ (hu i), hCongrArg, Lagrange.interpolate_apply, Polynomial.eval_finsetSum,</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>      ← Finset.sum_coe_sort, map_sum]</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> s _ =&gt; ?_</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>rw</i> [map_mul, ← hq s u hu, ← Finset.update_piecewise_of_notMem _ _ _ hi, eq _ (hN s.2)]</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <i>simp</i></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a></span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a><b>theorem</b> <a href="../../graph/index.html#68380" title="Show dependencies">exists_multivariateEval</a> {τ : <b>Type</b>} [Fintype τ] {D : MvPolynomial τ ℂ} {a : (τ → ℂ) → ℂ} {C : ℝ} {e : ℕ}</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    (hd : ∀ u, eval u D ≠ 0 → DifferentiableAt ℂ a u) (hb : ∀ u, eval u D ≠ 0 → ‖a u‖ ≤ C * (1 + ‖u‖) ^ e)</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    {u₀ : τ → ℂ} (h₀ : eval u₀ D ≠ 0) : ∃ q : MvPolynomial τ ℂ, ∀ᶠ u <b>in</b> 𝓝 u₀, a u = eval u q := <b>by</b></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  classical</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <i>obtain</i> ⟨ρ, hPart, sub⟩ := Metric.mem_nhds_iff.1 ((MvPolynomial.continuous_eval D).continuousAt.eventually_ne h₀)</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>have</b> good {u : τ → ℂ} (hu : ∀ k, u k ∈ Metric.ball (u₀ k) ρ) : eval u D ≠ 0 := sub ((dist_pi_lt_iff hPart).2 hu)</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <i>obtain</i> ⟨q, hq⟩ := exists_piecewiseMultivariate (T := <b>fun</b> k =&gt; Metric.ball (u₀ k) ρ) (a := a) (n := e + 1)</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    (<b>fun</b> k =&gt; infinite_of_mem_nhds _ (Metric.ball_mem_nhds _ hPart)) (<b>fun</b> v hGiven i =&gt; <b>by</b></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      <i>obtain</i> ⟨p, hp, eq⟩ := exists_updatePolynomial hd hb (good hGiven) i</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>      <i>refine</i> ⟨p, hp, <b>fun</b> s hs =&gt; eq s (good <b>fun</b> k =&gt; ?_)⟩</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      <i>obtain</i> <i>rfl</i> | ne := eq_or_ne k i</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>      · <i>simpa</i> using hs</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      · <i>simpa</i> [ne] using hGiven k) Finset.univ <b>fun</b> k =&gt; Metric.mem_ball_self hPart</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>refine</i> ⟨q, ?_⟩</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <i>filter_upwards</i> [Metric.ball_mem_nhds u₀ hPart] <b>with</b> u hu</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <i>simpa</i> using hq u ((dist_pi_lt_iff hPart).1 hu)</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a><b>end</b> AlgebraicRelations</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

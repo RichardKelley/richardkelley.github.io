@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M46471 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>227 lines</span></div>
+<h1>P.M46471</h1>
+<div class="lean-file"><details class="lean-outline"><summary>4 declarations</summary><ul><li><a href="#L14"><span>14</span>exists_isIdempotentElemIdeal</a></li><li><a href="#L31"><span>31</span>exists_tensorProduct</a></li><li><a href="#L69"><span>69</span>algebraMapPolynomial_eq</a></li><li><a href="#L217"><span>217</span>aevalEtaleIdentity_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M65371.html" title="Open imported module">P.M65371</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>namespace</b> Arithmetic.SmoothCurve</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> FunctionFieldModelsAtPrimes</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>namespace</b> aevalEtaleIdentity_holds</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>open</b> Polynomial TensorProduct IntermediateField</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>theorem</b> <a href="../../graph/index.html#39740" title="Show dependencies">exists_isIdempotentElemIdeal</a> {T : <b>Type</b>} [CommRing T] [IsArtinianRing T] [IsReduced T]</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    (I : Ideal T) : ∃ f, IsIdempotentElem f ∧ I = Ideal.span {f} := <b>by</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>refine</i> (I.isIdempotentElem_iff_of_fg (IsNoetherian.noetherian I)).1 ?_</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <b>show</b> I * I = I</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>refine</i> le_antisymm Ideal.mul_le_left <b>fun</b> x hx =&gt; ?_</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>obtain</i> ⟨n, y, hy⟩ := IsArtinian.exists_pow_succ_smul_dvd x (1 : T)</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>simp</i> only [Nat.succ_eq_add_one, smul_eq_mul, mul_one] at hy</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <b>have</b> h0 : x * (1 - x * y) = 0 := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    <i>apply</i> IsReduced.eq_zero</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <i>refine</i> ⟨n + 1, ?_⟩</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    <i>calc</i> (x * (1 - x * y)) ^ (n + 1) = (x ^ n - x ^ (n + 1) * y) * (x * (1 - x * y) ^ n) := <b>by</b></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>          <i>rw</i> [mul_pow]; <i>ring</i></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>      _ = 0 := <b>by</b> <i>rw</i> [hy, sub_self, zero_mul]</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <b>have</b> : x = x * (x * y) := <b>by</b> linear_combination h0</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>rw</i> [this]</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>exact</i> Ideal.mul_mem_mul hx (I.mul_mem_right y hx)</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>theorem</b> <a href="../../graph/index.html#39741" title="Show dependencies">exists_tensorProduct</a> {R S K : <b>Type</b>} [CommRing R] [IsDomain R] [IsIntegrallyClosed R]</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    [CommRing S] [Algebra R S] [Algebra.Smooth R S] [Field K] [Algebra R K] [IsFractionRing R K]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    (t : K ⊗[R] S) (p : S[X]) (hp : p.Monic)</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    (h : p.eval₂ (Algebra.TensorProduct.includeRight : S →ₐ[R] K ⊗[R] S).toRingHom t = 0) :</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    ∃ s : S, t = 1 ⊗ₜ s := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>have</b> hEq : algebraMap S (S ⊗[R] K) = (Algebra.TensorProduct.comm R K S).toRingHom.comp</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>      (Algebra.TensorProduct.includeRight : S →ₐ[R] K ⊗[R] S).toRingHom :=</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    RingHom.ext <b>fun</b> s =&gt; <b>by</b> <i>simp</i></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <b>have</b> hStep := Polynomial.hom_eval₂ (p := p)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    (f := (Algebra.TensorProduct.includeRight : S →ₐ[R] K ⊗[R] S).toRingHom)</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    (g := (Algebra.TensorProduct.comm R K S).toRingHom) t</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>have</b> hint : IsIntegral S (Algebra.TensorProduct.comm R K S t) := ⟨p, hp, <b>by</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    <i>rw</i> [hEq]</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    <i>exact</i> hStep.symm.trans (<b>by</b> <i>rw</i> [h, map_zero])⟩</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>obtain</i> ⟨y, hy⟩ := (TensorProduct.toIntegralClosure_bijective_of_smooth (R := R) (S := S)</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    (B := K)).2 ⟨_, hint⟩</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <b>have</b> key : ∀ y : S ⊗[R] integralClosure R K, ∃ s : S,</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>      ((TensorProduct.toIntegralClosure R S K y : integralClosure S (S ⊗[R] K)) : S ⊗[R] K) =</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>        s ⊗ₜ 1 := <b>by</b></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    <i>intro</i> y</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <i>induction</i> y using TensorProduct.induction_on <b>with</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    | zero =&gt; <i>exact</i> ⟨0, <b>by</b> <i>simp</i>⟩</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    | tmul s q =&gt;</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>      <i>obtain</i> ⟨r, hr⟩ := (IsIntegrallyClosed.isIntegral_iff (R := R) (K := K)).1 q.2</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>      <i>refine</i> ⟨r • s, ?_⟩</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>      <i>simp</i> only [TensorProduct.toIntegralClosure, AlgHom.coe_codRestrict,</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>        Algebra.TensorProduct.map_tmul, AlgHom.coe_id, id_eq, Subalgebra.coe_val]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>      <i>rw</i> [← hr, Algebra.algebraMap_eq_smul_one, ← TensorProduct.smul_tmul]</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    | add a b ha hb =&gt;</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>      <i>obtain</i> ⟨s₁, h₁⟩ := ha</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      <i>obtain</i> ⟨s₂, h₂⟩ := hb</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      <i>exact</i> ⟨s₁ + s₂, <b>by</b> <i>simp</i> [h₁, h₂, TensorProduct.add_tmul]⟩</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>obtain</i> ⟨s, hs⟩ := key y</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>refine</i> ⟨s, (Algebra.TensorProduct.comm R K S).injective ?_⟩</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> : Algebra.TensorProduct.comm R K S t = s ⊗ₜ 1 := <b>by</b> <i>rw</i> [← hs, hy]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <i>rw</i> [this]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <i>simp</i></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a><b>theorem</b> <a href="../../graph/index.html#39742" title="Show dependencies">algebraMapPolynomial_eq</a> {k B L : <b>Type</b>} [Field k] [CommRing B] [Algebra k B] [Algebra k[X] B]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    [IsScalarTower k k[X] B] [Algebra.Etale k[X] B] [Field L] [Algebra k L] (χ : B →ₐ[k] L)</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    (hLocal : Transcendental k (χ (algebraMap k[X] B Polynomial.X))) (hfr : IsFractionRing χ.range L) :</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    FiniteTypeLaws χ.range ∧ TranscendentalCondition k (χ (algebraMap k[X] B Polynomial.X)) ∧</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      FiniteDimensional k⟮χ (algebraMap k[X] B Polynomial.X)⟯ L ∧</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>        ∃ e, IsIdempotentElem e ∧ RingHom.ker χ = Ideal.span {e} := <b>by</b></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  set x := χ (algebraMap k[X] B Polynomial.X) <b>with</b> hx</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> hinj : Function.Injective (aeval x : k[X] →ₐ[k] L) := transcendental_iff_injective.1 hLocal</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  letI : Algebra k[X] k⟮x⟯ := (aeval (AdjoinSimple.gen k x)).toRingHom.toAlgebra</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  letI : Algebra k[X] L := (aeval x).toRingHom.toAlgebra</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>have</b> hcoe : ∀ p : k[X], ((algebraMap k[X] k⟮x⟯ p : k⟮x⟯) : L) = aeval x p := <b>fun</b> p =&gt;</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    (Polynomial.aeval_algHom_apply k⟮x⟯.val (AdjoinSimple.gen k x) p).symm</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  haveI : IsScalarTower k[X] k⟮x⟯ L := IsScalarTower.of_algebraMap_eq <b>fun</b> p =&gt; (hcoe p).symm</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <b>have</b> hLocal2 : Function.Injective (algebraMap k[X] k⟮x⟯) := <b>fun</b> p q h =&gt;</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    hinj (<b>by</b> <i>rw</i> [← hcoe, ← hcoe, h])</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  haveI : FaithfulSMul k[X] k⟮x⟯ := (faithfulSMul_iff_algebraMap_injective _ _).2 hLocal2</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  haveI : IsFractionRing k[X] k⟮x⟯ := IsFractionRing.of_field _ _ <b>fun</b> y =&gt; <b>by</b></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>obtain</i> ⟨r, hr, s, hs, e⟩ := IntermediateField.mem_adjoin_iff_div.1 y.2</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>rw</i> [Algebra.adjoin_singleton_eq_range_aeval] at hr hs</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <i>obtain</i> ⟨p, <i>rfl</i>⟩ := hr</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>obtain</i> ⟨q, <i>rfl</i>⟩ := hs</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>refine</i> ⟨p, q, Subtype.ext ?_⟩</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>rw</i> [IntermediateField.coe_div, hcoe, hcoe]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>exact</i> e</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> hχ : ∀ p : k[X], χ (algebraMap k[X] B p) = aeval x p := <b>fun</b> p =&gt; <b>by</b></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <b>have</b> := Polynomial.aeval_algHom_apply (χ.comp (IsScalarTower.toAlgHom k k[X] B)) Polynomial.X p</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>simp</i> only [aeval_X_left_apply, AlgHom.comp_apply, IsScalarTower.coe_toAlgHom'] at this</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    <i>exact</i> this.symm</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <b>let</b> auxMap : B →ₐ[k[X]] L := { χ.toRingHom <b>with</b> commutes' := <b>fun</b> p =&gt; hχ p }</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <b>let</b> φ : k⟮x⟯ ⊗[k[X]] B →ₐ[k⟮x⟯] L :=</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    Algebra.TensorProduct.lift (Algebra.ofId _ _) auxMap <b>fun</b> _ _ =&gt; Commute.all _ _</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <b>have</b> hφ : ∀ b, φ (1 ⊗ₜ b) = χ b := <b>fun</b> b =&gt; <b>by</b> <i>simp</i> [φ, auxMap]</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  haveI : Module.Finite k⟮x⟯ (k⟮x⟯ ⊗[k[X]] B) := Algebra.FormallyUnramified.finite_of_free _ _</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  haveI : IsReduced (k⟮x⟯ ⊗[k[X]] B) := Algebra.FormallyUnramified.isReduced_of_field k⟮x⟯ _</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  haveI : IsArtinianRing (k⟮x⟯ ⊗[k[X]] B) := IsArtinianRing.of_finite k⟮x⟯ _</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <i>obtain</i> ⟨f, hf, hPart⟩ := exists_isIdempotentElemIdeal (RingHom.ker φ)</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>have</b> hsurj : Function.Surjective φ := <b>by</b></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <i>intro</i> y</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <i>obtain</i> ⟨a, b, -, <i>rfl</i>⟩ := IsFractionRing.div_surjective (A := χ.range) y</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <b>have</b> mem : ∀ c : χ.range, (c : L) ∈ φ.range := <b>fun</b> c =&gt; <b>by</b></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>      <i>obtain</i> ⟨b', hb'⟩ := c.2</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      <i>exact</i> ⟨1 ⊗ₜ b', (hφ b').trans hb'⟩</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <b>have</b> alg : ∀ c ∈ φ.range, IsAlgebraic k⟮x⟯ c := <b>by</b></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>      <i>rintro</i> _ ⟨t, <i>rfl</i>⟩</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>      <i>exact</i> ((Algebra.IsIntegral.isIntegral (R := k⟮x⟯) t).map φ).isAlgebraic</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>obtain</i> ⟨t, ht⟩ := φ.range.mul_mem (mem a)</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      (Subalgebra.inv_mem_of_algebraic (A := φ.range) (x := ⟨_, mem b⟩) (alg _ (mem b)))</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <i>exact</i> ⟨t, ht.trans (div_eq_mul_inv _ _).symm⟩</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  haveI : FiniteDimensional k⟮x⟯ L := Module.Finite.of_surjective φ.toLinearMap hsurj</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  haveI : Algebra.FormallyUnramified k⟮x⟯ L := .of_surjective φ hsurj</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  haveI : Algebra.IsSeparable k⟮x⟯ L := Algebra.FormallyUnramified.isSeparable k⟮x⟯ L</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <b>have</b> incl : Function.Injective</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>      (Algebra.TensorProduct.includeRight : B →ₐ[k[X]] k⟮x⟯ ⊗[k[X]] B) :=</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    Algebra.TensorProduct.includeRight_injective hLocal2</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>obtain</i> ⟨e, <i>rfl</i>⟩ := exists_tensorProduct f (Polynomial.X * (Polynomial.X - C 1))</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    (monic_X.mul (monic_X_sub_C 1)) (<b>by</b></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <i>simp</i> only [eval₂_mul, eval₂_X, eval₂_sub, eval₂_one, map_one]</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    <i>rw</i> [mul_sub, hf.eq, mul_one, sub_self])</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> he : IsIdempotentElem e := incl (<b>by</b></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <b>have</b> := hf.eq</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <i>rw</i> [Algebra.TensorProduct.tmul_mul_tmul, mul_one] at this</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>simpa</i> using this)</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <b>have</b> hmem : ∀ t, t ∈ RingHom.ker φ ↔ t = (1 ⊗ₜ e) * t := <b>fun</b> t =&gt; <b>by</b></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    <i>rw</i> [hPart, Ideal.mem_span_singleton']</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    <i>constructor</i></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    · <i>rintro</i> ⟨a, <i>rfl</i>⟩</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      <i>rw</i> [mul_comm a, ← mul_assoc, hf.eq]</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    · <i>intro</i> h</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>      <i>exact</i> ⟨t, <b>by</b> <i>rw</i> [mul_comm]; <i>exact</i> h.symm⟩</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <b>have</b> hZero : χ e = 0 := <b>by</b></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <b>have</b> := (hmem (1 ⊗ₜ e)).2 hf.eq.symm</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>rwa</i> [RingHom.mem_ker, hφ] at this</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <b>have</b> hEq2 : RingHom.ker χ = Ideal.span {e} := <b>by</b></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <i>ext</i> b</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>rw</i> [RingHom.mem_ker, Ideal.mem_span_singleton']</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <i>constructor</i></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    · <i>intro</i> hb</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>      <b>have</b> h1 : (1 ⊗ₜ b : k⟮x⟯ ⊗[k[X]] B) ∈ RingHom.ker φ := <b>by</b> <i>rw</i> [RingHom.mem_ker, hφ, hb]</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>      <i>rw</i> [hmem, Algebra.TensorProduct.tmul_mul_tmul, one_mul] at h1</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>      <i>exact</i> ⟨b, <b>by</b> <i>rw</i> [mul_comm]; <i>exact</i> (incl (<b>by</b> <i>simpa</i> using h1)).symm⟩</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    · <i>rintro</i> ⟨a, <i>rfl</i>⟩</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>      <i>rw</i> [map_mul, hZero, mul_zero]</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  haveI : Algebra.FiniteType k B := Algebra.FiniteType.trans (S := k[X]) inferInstance inferInstance</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  haveI toGaussianFiltrationModelValue_2 : Algebra.FiniteType k χ.range :=</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    Algebra.FiniteType.of_surjective χ.rangeRestrict χ.rangeRestrict_surjective</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  haveI := hfr</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <b>have</b> hr : Function.Surjective χ.rangeRestrict := χ.rangeRestrict_surjective</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>have</b> hk : RingHom.ker χ = (⊥ : Ideal χ.range).comap χ.rangeRestrict := <b>by</b></span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <i>rw</i> [← RingHom.ker_eq_comap_bot, AlgHom.ker_rangeRestrict]</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  haveI : (RingHom.ker χ).IsPrime := RingHom.ker_isPrime χ</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <b>have</b> hP : (RingHom.ker χ).under k[X] = ⊥ := <b>by</b></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <i>ext</i> p</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>simp</i> only [Ideal.under, Ideal.mem_comap, RingHom.mem_ker, hχ, Ideal.mem_bot]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <i>exact</i> ⟨<b>fun</b> h =&gt; hinj (<b>by</b> <i>rw</i> [h, map_zero]), <b>fun</b> h =&gt; <b>by</b> <i>rw</i> [h, map_zero]⟩</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <b>have</b> dim : Ring.DimensionLEOne χ.range := ⟨<b>fun</b> {Q} hQ hQp =&gt; <b>by</b></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <i>obtain</i> ⟨M, hM, hPart2⟩ := Ideal.exists_le_maximal Q hQp.ne_top</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    haveI := hQp.comap χ.rangeRestrict</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    haveI : (M.comap χ.rangeRestrict).IsPrime := hM.isPrime.comap _</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <b>have</b> hComap_mono := Ideal.comap_mono (f := χ.rangeRestrict) hPart2</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    <b>have</b> hBound : RingHom.ker χ ≤ Q.comap χ.rangeRestrict := hk ▸ Ideal.comap_mono bot_le</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <b>have</b> hContradiction : RingHom.ker χ ≠ Q.comap χ.rangeRestrict := <b>fun</b> h =&gt;</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>      hQ (Ideal.comap_injective_of_surjective _ hr (hk ▸ h).symm)</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <b>have</b> hNe : (Q.comap χ.rangeRestrict).under k[X] ≠ ⊥ := <b>fun</b> h =&gt;</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>      hContradiction (Algebra.QuasiFinite.eq_of_le_of_under_eq (R := k[X]) _ _ hBound (<b>by</b> <i>rw</i> [hP, h]))</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    <b>have</b> hmax : ((Q.comap χ.rangeRestrict).under k[X]).IsMaximal :=</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>      Ideal.IsPrime.isMaximal inferInstance hNe</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    <b>have</b> heq := hmax.eq_of_le (Ideal.IsPrime.ne_top inferInstance)</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>      (Ideal.comap_mono (f := algebraMap k[X] B) hComap_mono)</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <b>have</b> := Algebra.QuasiFinite.eq_of_le_of_under_eq (R := k[X]) _ _ hComap_mono heq</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    <i>rw</i> [Ideal.comap_injective_of_surjective _ hr this]</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    <i>exact</i> hM⟩</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  <b>have</b> hEq3 : ∀ {y : L}, IsIntegral χ.range y → ∃ c : χ.range, algebraMap χ.range L c = y := <b>by</b></span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <i>rintro</i> y ⟨p, hp, hpy⟩</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>    <i>obtain</i> ⟨t, <i>rfl</i>⟩ := hsurj y</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    <i>obtain</i> ⟨q, hq, -, hqm⟩ := Polynomial.lifts_and_natDegree_eq_and_monic</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>      (f := χ.rangeRestrict.toRingHom) ((mem_lifts p).2 (map_surjective _ hr p)) hp</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    set E : k⟮x⟯ ⊗[k[X]] B := 1 ⊗ₜ e <b>with</b> hE</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    <b>have</b> hZero2 : φ E = 0 := <b>by</b> <i>rw</i> [hE, hφ, hZero]</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    <b>have</b> hφt : φ ((1 - E) * t) = φ t := <b>by</b> <i>rw</i> [map_mul, map_sub, map_one, hZero2, sub_zero, one_mul]</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    set u := q.eval₂ (Algebra.TensorProduct.includeRight : B →ₐ[k[X]] k⟮x⟯ ⊗[k[X]] B).toRingHom</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>      ((1 - E) * t) <b>with</b> hu</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    <b>have</b> hMem : u ∈ RingHom.ker φ := <b>by</b></span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>      <i>rw</i> [RingHom.mem_ker, hu]</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>      <b>have</b> hcomp : φ.toRingHom.comp</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>          (Algebra.TensorProduct.includeRight : B →ₐ[k[X]] k⟮x⟯ ⊗[k[X]] B).toRingHom =</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>            (algebraMap χ.range L).comp χ.rangeRestrict.toRingHom :=</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>        RingHom.ext <b>fun</b> b =&gt; <b>by</b> <i>simp</i> [hφ]</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>      <b>have</b> := Polynomial.hom_eval₂ q</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>        (Algebra.TensorProduct.includeRight : B →ₐ[k[X]] k⟮x⟯ ⊗[k[X]] B).toRingHom</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>        φ.toRingHom ((1 - E) * t)</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>      <i>rw</i> [hcomp, ← Polynomial.eval₂_map, hq] at this</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>      <b>have</b> h2 : φ.toRingHom ((1 - E) * t) = φ t := hφt</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>      <i>rw</i> [h2, hpy] at this</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>      <i>exact</i> this</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    <b>have</b> hZero3 : (1 - E) * E = 0 := <b>by</b> <i>rw</i> [sub_mul, one_mul, hf.eq, sub_self]</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    <b>have</b> hu' : u = E * u := (hmem u).1 hMem</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>    <i>obtain</i> ⟨b, hb⟩ := exists_tensorProduct ((1 - E) * t) (Polynomial.X * q) (monic_X.mul hqm) (<b>by</b></span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>      <i>rw</i> [eval₂_mul, eval₂_X, ← hu]</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>      linear_combination ((1 - E) * t) * hu' + (t * u) * hZero3)</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    <i>refine</i> ⟨χ.rangeRestrict b, ?_⟩</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    <i>rw</i> [← hφt, hb, hφ]</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    <i>rfl</i></span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  <i>refine</i> ⟨⟨toGaussianFiltrationModelValue_2, (isDedekindDomain_iff χ.range L).2</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>    ⟨inferInstance, Algebra.FiniteType.isNoetherianRing k _, dim, hEq3⟩, hfr⟩,</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    ⟨hLocal, inferInstance⟩, inferInstance, e, he, hEq2⟩</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a></span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a><b>end</b> aevalEtaleIdentity_holds</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a></span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a><b>theorem</b> <a href="../../graph/index.html#39743" title="Show dependencies">aevalEtaleIdentity_holds</a> : AevalEtaleIdentity := <b>by</b></span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>  <i>intro</i> k B L _ _ _ _ _ z χ hz hLocal hfr</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>  <b>let</b> _ : Algebra (Polynomial k) B := (Polynomial.aeval z).toRingHom.toAlgebra</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>  <b>have</b> _ : Algebra.Etale (Polynomial k) B := hz</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>  <b>have</b> _ : IsScalarTower k (Polynomial k) B :=</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>    IsScalarTower.of_algebraMap_eq <b>fun</b> c =&gt; <b>by</b> <i>simp</i> [RingHom.algebraMap_toAlgebra]</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>  <b>have</b> hz' : algebraMap (Polynomial k) B Polynomial.X = z := Polynomial.aeval_X z</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  <b>have</b> := aevalEtaleIdentity_holds.algebraMapPolynomial_eq χ (hz' ▸ hLocal) hfr</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <i>rwa</i> [hz'] at this</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a></span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a><b>end</b> Arithmetic.SmoothCurve</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M50386 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>356 lines</span></div>
+<h1>P.M50386</h1>
+<div class="lean-file"><details class="lean-outline"><summary>18 declarations</summary><ul><li><a href="#L12"><span>12</span>ResidueFieldSpace_2</a></li><li><a href="#L14"><span>14</span>isAlgClosed_lemma</a></li><li><a href="#L33"><span>33</span>isSeparable_lemma_5</a></li><li><a href="#L63"><span>63</span>residueFieldToAlgebraValue_2</a></li><li><a href="#L66"><span>66</span>letI_lemma_7</a></li><li><a href="#L77"><span>77</span>multivariate_eq_one</a></li><li><a href="#L88"><span>88</span>exists_valuationSubring_11</a></li><li><a href="#L101"><span>101</span>letI_lemma_43</a></li><li><a href="#L161"><span>161</span>letI_lemma_5</a></li><li><a href="#L194"><span>194</span>valuationSubringCompValue</a></li><li><a href="#L197"><span>197</span>valuationSubring_eq_3</a></li><li><a href="#L202"><span>202</span>residueFieldToAlgebraValue</a></li><li><a href="#L205"><span>205</span>letI_lemma_10</a></li><li><a href="#L244"><span>244</span>qbarAlgebraMap_eq</a></li><li><a href="#L248"><span>248</span>comapValue2_le</a></li><li><a href="#L258"><span>258</span>letI_lemma_36</a></li><li><a href="#L283"><span>283</span>univ_eq_9</a></li><li><a href="#L341"><span>341</span>qbarUnivIdentity_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M53833.html" title="Open imported module">P.M53833</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M09236.html" title="Open imported module">P.M09236</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> Arithmetic.AbelianHeights.MultiplicationMaps.ValuationSubringLemmas</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> Dual IsLocalRing Polynomial GaussFrameRefinement</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> <b>scoped</b> NNReal</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>abbrev</b> <a href="../../graph/index.html#43642" title="Show dependencies">ResidueFieldSpace_2</a> (s : PlaceData) : <b>Type</b> := ResidueField s.v.valuationSubring</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>theorem</b> <a href="../../graph/index.html#43643" title="Show dependencies">isAlgClosed_lemma</a> (s : PlaceData) : IsAlgClosed (ResidueFieldSpace_2 s) := <b>by</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <i>refine</i> IsAlgClosed.of_exists_root _ <b>fun</b> p hp hirr =&gt; ?_</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>obtain</i> ⟨P, hPp, hPdeg, hPart⟩ := Polynomial.lifts_and_natDegree_eq_and_monic</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    ((Polynomial.mem_lifts p).2 (Polynomial.map_surjective _ residue_surjective p)) hp</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <b>have</b> hinj : Function.Injective (algebraMap s.v.valuationSubring Qbar) := Subtype.val_injective</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <b>have</b> hBound : (P.map (algebraMap s.v.valuationSubring Qbar)).degree ≠ 0 := <b>by</b></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    <i>refine</i> (Polynomial.natDegree_pos_iff_degree_pos.1 ?_).ne'</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    <i>rw</i> [Polynomial.natDegree_map_eq_of_injective hinj, hPdeg]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    <i>exact</i> Irreducible.natDegree_pos hirr</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>obtain</i> ⟨r, hr⟩ := IsAlgClosed.exists_root _ hBound</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <b>have</b> hint : IsIntegral s.v.valuationSubring r := ⟨P, hPart, <b>by</b> <i>rw</i> [← Polynomial.eval_map]; <i>exact</i> hr⟩</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>obtain</i> ⟨r', <i>rfl</i>⟩ := IsIntegrallyClosed.isIntegral_iff.1 hint</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>refine</i> ⟨residue _ r', ?_⟩</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <b>have</b> h0 : P.eval r' = 0 := <b>by</b></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <i>apply</i> hinj</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <i>rw</i> [map_zero, ← Polynomial.eval₂_hom, ← Polynomial.eval_map]</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <i>exact</i> hr</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>rw</i> [← hPp, Polynomial.eval_map, Polynomial.eval₂_hom, h0, map_zero]</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>theorem</b> <a href="../../graph/index.html#43644" title="Show dependencies">isSeparable_lemma_5</a> {K Y : <b>Type</b>} [Field K] [Field Y] [Algebra K Y] (L : IntermediateField K Y)</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    (p : Y[X]) (hp : ∀ i, p.coeff i ∈ L) {t : Y} (h0 : p.eval t = 0) (h1 : p.derivative.eval t ≠ 0) :</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    IsSeparable L t := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>obtain</i> ⟨hPart2, hPart3⟩ := (Polynomial.mem_lifts p).1</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    ((Polynomial.lifts_iff_coeff_lifts (f := algebraMap L Y) p).2 <b>fun</b> n =&gt; ⟨⟨p.coeff n, hp n⟩, <i>rfl</i>⟩)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <b>have</b> hNonzero : hPart2 ≠ 0 := <b>by</b></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    <i>rintro</i> <i>rfl</i></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    <i>rw</i> [Polynomial.map_zero] at hPart3</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    <i>rw</i> [← hPart3] at h1</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    <i>simp</i> at h1</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>have</b> hZero : aeval t hPart2 = 0 := <b>by</b> <i>rw</i> [aeval_def, ← eval_map, hPart3, h0]</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>have</b> hint : IsIntegral L t := (isAlgebraic_iff_isIntegral).1 ⟨hPart2, hNonzero, hZero⟩</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>obtain</i> ⟨r, hr⟩ := minpoly.dvd L t hZero</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <b>have</b> hm0 : ((minpoly L t).map (algebraMap L Y)).eval t = 0 := <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <i>rw</i> [eval_map, ← aeval_def, minpoly.aeval]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>have</b> hd : ((minpoly L t).map (algebraMap L Y)).derivative.eval t ≠ 0 := <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <i>intro</i> h</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    <i>apply</i> h1</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <i>rw</i> [← hPart3, hr, Polynomial.map_mul, Polynomial.derivative_mul, eval_add, eval_mul, eval_mul, h, hm0,</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>      zero_mul, zero_mul, add_zero]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> hContradiction : (minpoly L t).derivative ≠ 0 := <b>by</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    <i>intro</i> h</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <i>apply</i> hd</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>rw</i> [Polynomial.derivative_map, h, Polynomial.map_zero, eval_zero]</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>exact</i> (Polynomial.separable_iff_derivative_ne_zero (minpoly.irreducible hint)).2 hContradiction</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a><b>section</b> Valued</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>variable</b> {X : <b>Type</b>} [Field X] [Algebra Qbar X] (s : PlaceData) (v : Valuation X ℝ≥0)</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  (hc : ∀ c, v (algebraMap Qbar X c) = s.v c) {g : ℕ}</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>abbrev</b> <a href="../../graph/index.html#43645" title="Show dependencies">residueFieldToAlgebraValue_2</a> : Algebra (ResidueFieldSpace_2 s) (ResidueField v.valuationSubring) :=</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  (ResidueField.map (qbarAlgebraMapValue s v hc)).toAlgebra</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a><b>theorem</b> <a href="../../graph/index.html#43646" title="Show dependencies">letI_lemma_7</a> (U : Fin g → X) (hU : ∀ i, v (U i) ≤ 1) (P : MvPolynomial (Fin g) s.v.valuationSubring)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    (h : v (MvPolynomial.aeval U (P.map s.v.valuationSubring.subtype)) ≤ 1) :</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    letI := residueFieldToAlgebraValue_2 s v hc</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    residue v.valuationSubring ⟨_, h⟩ = MvPolynomial.aeval (residueValuationSubringValue_2 v U hU) (P.map (residue _)) := <b>by</b></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  letI := residueFieldToAlgebraValue_2 s v hc</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> he : (⟨_, h⟩ : v.valuationSubring) =</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      MvPolynomial.eval₂ (qbarAlgebraMapValue s v hc) (<b>fun</b> i =&gt; (⟨U i, hU i⟩ : v.valuationSubring)) P :=</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    Subtype.ext (valuationSubring_eq s v hc U hU P).symm</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>rw</i> [he, MvPolynomial.eval₂_comp_left, MvPolynomial.aeval_def, MvPolynomial.eval₂_map]</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>congr</i> 1</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a><b>theorem</b> <a href="../../graph/index.html#43647" title="Show dependencies">multivariate_eq_one</a> (U : Fin g → X) (hG : MultivariateAevalIdentity s.v v U) (P : MvPolynomial (Fin g) s.v.valuationSubring)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    {d} (hd : s.v (P.coeff d : Qbar) = 1) : v (MvPolynomial.aeval U (P.map s.v.valuationSubring.subtype)) = 1 := <b>by</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <i>rw</i> [hG]</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>refine</i> le_antisymm (Finset.sup_le <b>fun</b> d' _ =&gt; ?_) (Finset.le_sup_of_le (b := d) ?_ ?_)</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  · <i>rw</i> [MvPolynomial.coeff_map]; <i>exact</i> (P.coeff d').2</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  · <i>rw</i> [MvPolynomial.mem_support_iff, MvPolynomial.coeff_map]</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>intro</i> h0</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>rw</i> [<b>show</b> (P.coeff d : Qbar) = s.v.valuationSubring.subtype (P.coeff d) <b>from</b> <i>rfl</i>, h0, map_zero] at hd</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>exact</i> zero_ne_one hd</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  · <i>rw</i> [MvPolynomial.coeff_map]; <i>exact</i> hd.ge</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a><b>theorem</b> <a href="../../graph/index.html#43648" title="Show dependencies">exists_valuationSubring_11</a> (U : Fin g → X) (hG : MultivariateAevalIdentity s.v v U) (P : MvPolynomial (Fin g) Qbar)</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    (h : v (MvPolynomial.aeval U P) ≤ 1) :</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    ∃ P' : MvPolynomial (Fin g) s.v.valuationSubring, P = P'.map s.v.valuationSubring.subtype := <b>by</b></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <b>have</b> hmem : P ∈ Set.range (MvPolynomial.map s.v.valuationSubring.subtype) := <b>by</b></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>rw</i> [MvPolynomial.mem_range_map_iff_coeffs_subset]</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>intro</i> a ha</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>obtain</i> ⟨d, hd, <i>rfl</i>⟩ := MvPolynomial.mem_coeffs_iff.1 ha</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>refine</i> ⟨⟨_, ?_⟩, <i>rfl</i>⟩</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    <i>rw</i> [hG] at h</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <i>exact</i> (Finset.le_sup (f := <b>fun</b> d =&gt; s.v (P.coeff d)) hd).trans h</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <i>obtain</i> ⟨P', hP'⟩ := hmem</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>exact</i> ⟨P', hP'.symm⟩</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a><b>theorem</b> <a href="../../graph/index.html#43649" title="Show dependencies">letI_lemma_43</a> (U : Fin g → X) (hU : ∀ i, v (U i) ≤ 1) (hG : MultivariateAevalIdentity s.v v U) {y : X}</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    (hy : y ∈ IntermediateField.adjoin Qbar (Set.range U)) (hy1 : v y ≤ 1) :</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    letI := residueFieldToAlgebraValue_2 s v hc</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    residue v.valuationSubring ⟨y, hy1⟩ ∈</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>      IntermediateField.adjoin (ResidueFieldSpace_2 s) (Set.range (residueValuationSubringValue_2 v U hU)) := <b>by</b></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  letI := residueFieldToAlgebraValue_2 s v hc</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  set L := IntermediateField.adjoin (ResidueFieldSpace_2 s) (Set.range (residueValuationSubringValue_2 v U hU))</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <b>have</b> hAll : ∀ (P : MvPolynomial (Fin g) s.v.valuationSubring) h,</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>      residue v.valuationSubring ⟨MvPolynomial.aeval U (P.map s.v.valuationSubring.subtype), h⟩ ∈ L := <b>by</b></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <i>intro</i> P h</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>rw</i> [letI_lemma_7 s v hc U hU P h]</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <i>refine</i> IntermediateField.algebra_adjoin_le_adjoin _ _ ?_</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <i>rw</i> [Algebra.adjoin_range_eq_range_aeval]</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>exact</i> ⟨_, <i>rfl</i>⟩</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <i>obtain</i> ⟨r, hr, t, ht, <i>rfl</i>⟩ := IntermediateField.mem_adjoin_iff_div.1 hy</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <i>rw</i> [Algebra.adjoin_range_eq_range_aeval] at hr ht</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <i>obtain</i> ⟨P, <i>rfl</i>⟩ := hr</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <i>obtain</i> ⟨Q, <i>rfl</i>⟩ := ht</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  by_cases hQ : Q = 0</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  · <b>have</b> : (⟨_, hy1⟩ : v.valuationSubring) = 0 := Subtype.ext (<b>by</b> <i>simp</i> [hQ])</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>rw</i> [this, map_zero]</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <i>exact</i> zero_mem L</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>obtain</i> ⟨c, Q', hc0, hPart4, d, hd⟩ := RestrictGaussValuation.exists_valuationSubring_2 s.v Q hQ</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <b>have</b> hStep := multivariate_eq_one s v U hG Q' hd</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <b>have</b> hEq : MvPolynomial.aeval U Q = algebraMap Qbar X c * MvPolynomial.aeval U (Q'.map s.v.valuationSubring.subtype) := <b>by</b></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    <i>rw</i> [hPart4, map_mul, MvPolynomial.aeval_C]</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> hvc : 0 &lt; s.v c := pos_iff_ne_zero.2 ((Valuation.ne_zero_iff _).2 hc0)</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>have</b> hEq2 : v (MvPolynomial.aeval U Q) = s.v c := <b>by</b> <i>rw</i> [hEq, map_mul, hStep, mul_one, hc]</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>have</b> hNonzero2 : MvPolynomial.aeval U Q ≠ 0 := <b>by</b></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>intro</i> h0; <i>rw</i> [h0, map_zero] at hEq2; <i>exact</i> hvc.ne' hEq2.symm</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <b>have</b> hP1 : v (MvPolynomial.aeval U (MvPolynomial.C c⁻¹ * P)) ≤ 1 := <b>by</b></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    <b>have</b> hy' : v (MvPolynomial.aeval U P) ≤ s.v c := <b>by</b></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>      <b>have</b> h2 : v (MvPolynomial.aeval U P / MvPolynomial.aeval U Q) ≤ 1 := hy1</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>      <i>rw</i> [map_div₀, hEq2, div_le_one hvc] at h2</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      <i>exact</i> h2</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    <i>rw</i> [map_mul, MvPolynomial.aeval_C, map_mul, hc, map_inv₀]</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <i>exact</i> (inv_mul_le_one₀ hvc).2 hy'</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <i>obtain</i> ⟨P', hPart5⟩ := exists_valuationSubring_11 s v U hG _ hP1</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <b>have</b> hEq3 : MvPolynomial.aeval U P = algebraMap Qbar X c * MvPolynomial.aeval U (P'.map s.v.valuationSubring.subtype) := <b>by</b></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>rw</i> [← hPart5, map_mul, MvPolynomial.aeval_C, ← mul_assoc, ← map_mul, mul_inv_cancel₀ hc0, map_one, one_mul]</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <b>have</b> hNonzero3 : algebraMap Qbar X c ≠ 0 := (_root_.map_ne_zero _).2 hc0</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> hBound2 : v (MvPolynomial.aeval U (P'.map s.v.valuationSubring.subtype)) ≤ 1 := <b>by</b></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>rw</i> [← hPart5]; <i>exact</i> hP1</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <b>have</b> hBound3 : v (MvPolynomial.aeval U (Q'.map s.v.valuationSubring.subtype)) ≤ 1 := hStep.le</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <b>have</b> hmul : (⟨_, hy1⟩ : v.valuationSubring) * ⟨_, hBound3⟩ = ⟨_, hBound2⟩ := <b>by</b></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    <i>apply</i> Subtype.ext</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <i>change</i> MvPolynomial.aeval U P / MvPolynomial.aeval U Q * _ = _</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>rw</i> [hEq3, hEq, mul_div_mul_left _ _ hNonzero3, div_mul_cancel₀]</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    <i>intro</i> h0</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <i>rw</i> [h0, map_zero] at hStep</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>exact</i> zero_ne_one hStep</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <b>have</b> hres := congrArg (residue v.valuationSubring) hmul</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>rw</i> [map_mul] at hres</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>have</b> hContradiction : residue v.valuationSubring ⟨_, hBound3⟩ ≠ 0 := <b>by</b></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    <i>rw</i> [Ne, GaussFrameRefinement.residueValuationSubring_iff]</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <i>exact</i> <b>fun</b> h =&gt; (lt_irrefl _ (hStep ▸ h))</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <i>rw</i> [← eq_div_iff hContradiction] at hres</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <i>rw</i> [hres]</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <i>exact</i> div_mem (hAll P' hBound2) (hAll Q' hBound3)</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a><b>theorem</b> <a href="../../graph/index.html#43650" title="Show dependencies">letI_lemma_5</a> (U : Fin g → X) (hU : ∀ i, v (U i) ≤ 1) (hG : MultivariateAevalIdentity s.v v U) {x : X}</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    (hx : v x ≤ 1) (q : X[X]) (hq : ∀ i, q.coeff i ∈ IntermediateField.adjoin Qbar (Set.range U))</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    (hHyp_504 : ∀ i, v (q.coeff i) ≤ 1) (h0 : v (q.eval x) &lt; 1) (h1 : v (q.derivative.eval x) = 1) :</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    letI := residueFieldToAlgebraValue_2 s v hc</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    IsSeparable (IntermediateField.adjoin (ResidueFieldSpace_2 s) (Set.range (residueValuationSubringValue_2 v U hU)))</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>      (residue v.valuationSubring ⟨x, hx⟩) := <b>by</b></span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  letI := residueFieldToAlgebraValue_2 s v hc</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>  <i>obtain</i> ⟨q', hq'⟩ := (Polynomial.mem_lifts q).1</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    ((Polynomial.lifts_iff_coeff_lifts (f := algebraMap v.valuationSubring X) q).2</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>      <b>fun</b> n =&gt; ⟨⟨q.coeff n, hHyp_504 n⟩, <i>rfl</i>⟩)</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  <b>have</b> hAll2 : ∀ (p : v.valuationSubring[X]) (z : v.valuationSubring),</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>      ((p.eval z : v.valuationSubring) : X) = (p.map (algebraMap v.valuationSubring X)).eval (z : X) := <b>by</b></span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    <i>intro</i> p z</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    <i>rw</i> [Polynomial.eval_map]</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    <i>exact</i> (Polynomial.eval₂_hom (algebraMap v.valuationSubring X) z).symm</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  <i>refine</i> isSeparable_lemma_5 _ (q'.map (residue _)) (<b>fun</b> i =&gt; ?_) ?_ ?_</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  · <i>rw</i> [Polynomial.coeff_map]</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    <b>have</b> hEq4 : ((q'.coeff i : v.valuationSubring) : X) = q.coeff i := <b>by</b></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>      <i>rw</i> [← hq', Polynomial.coeff_map]; <i>rfl</i></span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <b>have</b> : q'.coeff i = ⟨q.coeff i, hHyp_504 i⟩ := Subtype.ext hEq4</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <i>rw</i> [this]</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>    <i>exact</i> letI_lemma_43 s v hc U hU hG (hq i) (hHyp_504 i)</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  · <i>rw</i> [Polynomial.eval_map, Polynomial.eval₂_hom, GaussFrameRefinement.residueValuationSubring_iff, hAll2, hq']</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <i>exact</i> h0</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>  · <i>rw</i> [Polynomial.derivative_map, Polynomial.eval_map, Polynomial.eval₂_hom, Ne, GaussFrameRefinement.residueValuationSubring_iff, hAll2,</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>      ← Polynomial.derivative_map, hq', h1]</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    <i>exact</i> lt_irrefl _</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a></span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a><b>end</b> Valued</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a></span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a><b>section</b> Embedding</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a><b>variable</b> {E Ω : <b>Type</b>} [Field E] [Field Ω] (w : Valuation Ω ℝ≥0) (f : E →+* Ω) {g : ℕ}</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a></span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a><b>def</b> <a href="../../graph/index.html#43651" title="Show dependencies">valuationSubringCompValue</a> : (w.comap f).valuationSubring →+* w.valuationSubring :=</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  (f.comp (w.comap f).valuationSubring.subtype).codRestrict w.valuationSubring <b>fun</b> a =&gt; a.2</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a></span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a><b>theorem</b> <a href="../../graph/index.html#43652" title="Show dependencies">valuationSubring_eq_3</a> (a : (w.comap f).valuationSubring) : ((valuationSubringCompValue w f a : w.valuationSubring) : Ω) = f a := <i>rfl</i></span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a></span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a><b>instance</b> : IsLocalHom (valuationSubringCompValue w f) :=</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  ⟨<b>fun</b> a ha =&gt; (GaussFrameRefinement.isUnit_iff_3 (w.comap f) a).2 ((GaussFrameRefinement.isUnit_iff_3 w _).1 ha)⟩</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a></span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a><b>abbrev</b> <a href="../../graph/index.html#43653" title="Show dependencies">residueFieldToAlgebraValue</a> : Algebra (ResidueField (w.comap f).valuationSubring) (ResidueField w.valuationSubring) :=</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>  (ResidueField.map (valuationSubringCompValue w f)).toAlgebra</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a></span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a><b>theorem</b> <a href="../../graph/index.html#43654" title="Show dependencies">letI_lemma_10</a> (t : Fin g → Ω) (ht : ∀ i, w (t i) ≤ 1)</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    (h : letI := f.toAlgebra; MultivariateAevalIdentity (w.comap f) w t) :</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    letI := residueFieldToAlgebraValue w f</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    AlgebraicIndependent (ResidueField (w.comap f).valuationSubring) (residueValuationSubringValue_2 w t ht) := <b>by</b></span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>  letI := residueFieldToAlgebraValue w f</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  <i>rw</i> [algebraicIndependent_iff]</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  <i>intro</i> Q hQ</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  <i>obtain</i> ⟨P, <i>rfl</i>⟩ := MvPolynomial.map_surjective _ residue_surjective Q</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  by_contra hContradiction</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <i>obtain</i> ⟨d, hd⟩ := MvPolynomial.ne_zero_iff.1 hContradiction</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <i>rw</i> [MvPolynomial.coeff_map, Ne, GaussFrameRefinement.residueValuationSubring_iff, not_lt] at hd</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>  <b>have</b> hcoe : ((MvPolynomial.eval₂ (valuationSubringCompValue w f) (<b>fun</b> i =&gt; (⟨t i, ht i⟩ : w.valuationSubring)) P :</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>      w.valuationSubring) : Ω) =</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>        (letI := f.toAlgebra; MvPolynomial.aeval t (P.map (w.comap f).valuationSubring.subtype)) := <b>by</b></span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    letI := f.toAlgebra</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    <i>rw</i> [MvPolynomial.aeval_def, MvPolynomial.eval₂_map]</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>    <i>exact</i> MvPolynomial.eval₂_comp_left w.valuationSubring.subtype (valuationSubringCompValue w f) _ P</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>  <b>have</b> hres : residue _ (MvPolynomial.eval₂ (valuationSubringCompValue w f) (<b>fun</b> i =&gt; (⟨t i, ht i⟩ : w.valuationSubring)) P) =</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>      MvPolynomial.aeval (residueValuationSubringValue_2 w t ht) (P.map (residue _)) := <b>by</b></span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    <i>rw</i> [MvPolynomial.aeval_def, MvPolynomial.eval₂_map, MvPolynomial.eval₂_comp_left]</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>    <i>congr</i> 1</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>  <i>rw</i> [← hres, GaussFrameRefinement.residueValuationSubring_iff, hcoe] at hQ</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>  letI := f.toAlgebra</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>  <i>rw</i> [h] at hQ</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>  <i>refine</i> absurd hQ (not_lt.2 (le_trans hd (Finset.le_sup_of_le (b := d) ?_ ?_)))</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>  · <i>rw</i> [MvPolynomial.mem_support_iff, MvPolynomial.coeff_map]</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>    <i>intro</i> h0</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    <i>rw</i> [<b>show</b> ((P.coeff d : (w.comap f).valuationSubring) : E) =</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>      (w.comap f).valuationSubring.subtype (P.coeff d) <b>from</b> <i>rfl</i>, h0, map_zero] at hd</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>    <i>exact</i> absurd hd (<b>by</b> <i>simp</i>)</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>  · <i>rw</i> [MvPolynomial.coeff_map]</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>    <i>rfl</i></span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a></span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a><b>end</b> Embedding</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a></span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a><b>section</b> Free</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a><b>variable</b> {F E Ω : <b>Type</b>} [Field F] [Field E] [Field Ω] [Algebra Qbar F] [Algebra Qbar E] [Algebra Qbar Ω]</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  (s : PlaceData) (w : Valuation Ω ℝ≥0) (a : F →ₐ[Qbar] Ω) (b : E →ₐ[Qbar] Ω)</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a></span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a><b>theorem</b> <a href="../../graph/index.html#43655" title="Show dependencies">qbarAlgebraMap_eq</a> (hW : QbarAlgebraMapIdentity s w) (c : Qbar) : comapValue_2 w a (algebraMap Qbar F c) = s.v c := <b>by</b></span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  <b>show</b> w (a (algebraMap Qbar F c)) = _</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>  <i>rw</i> [a.commutes, hW.1]</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a></span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a><b>theorem</b> <a href="../../graph/index.html#43656" title="Show dependencies">comapValue2_le</a> {n : ℕ} (x : Fin n → F)</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    (hx : ∀ c : Fin n → Qbar, w (a (∑ i, c i • x i)) = Finset.univ.sup <b>fun</b> i =&gt; s.v (c i)) (i : Fin n) :</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>    comapValue_2 w a (x i) ≤ 1 := <b>by</b></span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>  <b>have</b> h := hx (Pi.single i 1)</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>  <b>have</b> hs : ∑ j, (Pi.single i (1 : Qbar) : Fin n → Qbar) j • x j = x i := <b>by</b> <i>simp</i> [Pi.single_apply]</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>  <i>rw</i> [hs] at h</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>  <b>show</b> w (a (x i)) ≤ 1</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>  <i>rw</i> [h]</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>  <i>exact</i> Finset.sup_le <b>fun</b> j _ =&gt; <b>by</b> by_cases hj : j = i &lt;;&gt; <i>simp</i> [hj]</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a></span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a><b>theorem</b> <a href="../../graph/index.html#43657" title="Show dependencies">letI_lemma_36</a> (hW : QbarAlgebraMapIdentity s w) {n : ℕ} (x : Fin n → F)</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>    (hx : ∀ c : Fin n → Qbar, w (a (∑ i, c i • x i)) = Finset.univ.sup <b>fun</b> i =&gt; s.v (c i))</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>    (h1 : ∀ i, comapValue_2 w a (x i) ≤ 1) :</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>    letI := residueFieldToAlgebraValue_2 s (comapValue_2 w a) (qbarAlgebraMap_eq s w a hW)</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>    LinearIndependent (ResidueFieldSpace_2 s) (residueValuationSubringValue_2 (comapValue_2 w a) x h1) := <b>by</b></span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>  letI := residueFieldToAlgebraValue_2 s (comapValue_2 w a) (qbarAlgebraMap_eq s w a hW)</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>  <i>rw</i> [Fintype.linearIndependent_iff]</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>  <i>intro</i> γ hγ i</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>  choose c hc using <b>fun</b> j =&gt; residue_surjective (γ j)</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>  <b>have</b> hsum : residue (comapValue_2 w a).valuationSubring</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>      (∑ j, qbarAlgebraMapValue s (comapValue_2 w a) (qbarAlgebraMap_eq s w a hW) (c j) * ⟨x j, h1 j⟩) = 0 := <b>by</b></span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>    <i>rw</i> [map_sum, ← hγ]</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>    <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> j _ =&gt; ?_</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>    <i>rw</i> [map_mul, Algebra.smul_def, ← hc j, RingHom.algebraMap_toAlgebra, ResidueField.map_residue]</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>  <i>rw</i> [GaussFrameRefinement.residueValuationSubring_iff] at hsum</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>  <b>have</b> hcoe : ((∑ j, qbarAlgebraMapValue s (comapValue_2 w a) (qbarAlgebraMap_eq s w a hW) (c j) * ⟨x j, h1 j⟩ :</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>      (comapValue_2 w a).valuationSubring) : F) = ∑ j, (c j : Qbar) • x j := <b>by</b></span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>    <i>rw</i> [AddSubmonoidClass.coe_finset_sum]</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>    <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> j _ =&gt; <b>by</b> <i>rw</i> [Algebra.smul_def]; <i>rfl</i></span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>  <i>rw</i> [hcoe] at hsum</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>  <b>have</b> hlt : Finset.univ.sup (<b>fun</b> j =&gt; s.v (c j : Qbar)) &lt; 1 := (hx <b>fun</b> j =&gt; (c j : Qbar)) ▸ hsum</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>  <i>rw</i> [← hc i]</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>  <i>exact</i> (GaussFrameRefinement.residueValuationSubring_iff s.v (c i)).2</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>    (lt_of_le_of_lt (Finset.le_sup (f := <b>fun</b> j =&gt; s.v (c j : Qbar)) (Finset.mem_univ i)) hlt)</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a></span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a><b>theorem</b> <a href="../../graph/index.html#43658" title="Show dependencies">univ_eq_9</a> (hW : QbarAlgebraMapIdentity s w) {n : ℕ} (x : Fin n → F) (h1 : ∀ i, w (a (x i)) ≤ 1)</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>    (H : letI := residueFieldToAlgebraValue w (b : E →+* Ω)</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>      LinearIndependent (ResidueField (w.comap (b : E →+* Ω)).valuationSubring)</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>        (residueValuationSubringValue_2 w (<b>fun</b> i =&gt; a (x i)) h1))</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>    (e : Fin n → E) : w (∑ i, a (x i) * b (e i)) = Finset.univ.sup <b>fun</b> i =&gt; w (b (e i)) := <b>by</b></span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>  letI := residueFieldToAlgebraValue w (b : E →+* Ω)</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>  set M := Finset.univ.sup <b>fun</b> i =&gt; w (b (e i)) <b>with</b> hM</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>  by_cases hNonneg_160 : M = 0</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>  · <b>have</b> he : ∀ i, b (e i) = 0 := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>      <b>have</b> h := Finset.le_sup (f := <b>fun</b> i =&gt; w (b (e i))) (Finset.mem_univ i)</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>      <i>simp</i> only [← hM, hNonneg_160, nonpos_iff_eq_zero, Valuation.zero_iff] at h</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>      <i>exact</i> h</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>    <i>simp</i> [he, hNonneg_160]</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>  <b>have</b> hContradiction : (Finset.univ : Finset (Fin n)).Nonempty := <b>by</b></span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>    by_contra h</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>    <i>rw</i> [Finset.not_nonempty_iff_eq_empty] at h</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>    <i>exact</i> hNonneg_160 (<b>by</b> <i>simp</i> [hM, h])</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>  <i>obtain</i> ⟨j, -, hj⟩ := Finset.exists_mem_eq_sup _ hContradiction <b>fun</b> i =&gt; w (b (e i))</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>  <i>obtain</i> ⟨c, hc⟩ := hW.2 (b (e j))</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>  <b>have</b> hc0 : c ≠ 0 := <b>by</b></span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>    <i>rintro</i> <i>rfl</i></span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>    <i>rw</i> [map_zero, ← hj] at hc</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>    <i>exact</i> hNonneg_160 hc</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>  <b>have</b> hvc : 0 &lt; s.v c := pos_iff_ne_zero.2 ((Valuation.ne_zero_iff _).2 hc0)</span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>  <b>have</b> hEq5 : M = s.v c := hj.trans hc</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>  set e' : Fin n → E := <b>fun</b> i =&gt; algebraMap Qbar E c⁻¹ * e i <b>with</b> hHyp_3660</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>  <b>have</b> hEq6 : ∀ i, b (e' i) = algebraMap Qbar Ω c⁻¹ * b (e i) := <b>fun</b> i =&gt; <b>by</b> <i>rw</i> [hHyp_3660, map_mul, b.commutes]</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>  <b>have</b> hHyp_4661 : ∀ i, w.comap (b : E →+* Ω) (e' i) ≤ 1 := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>    <b>show</b> w (b (e' i)) ≤ 1</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>    <i>rw</i> [hEq6, map_mul, hW.1, map_inv₀]</span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a>    <i>exact</i> (inv_mul_le_one₀ hvc).2 (hEq5 ▸ Finset.le_sup (f := <b>fun</b> i =&gt; w (b (e i))) (Finset.mem_univ i))</span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a>  <b>have</b> hj1 : w (b (e' j)) = 1 := <b>by</b> <i>rw</i> [hEq6, map_mul, hW.1, map_inv₀, hc, inv_mul_cancel₀ hvc.ne']</span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>  <b>have</b> hle : w (∑ i, a (x i) * b (e' i)) ≤ 1 :=</span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>    w.map_sum_le <b>fun</b> i _ =&gt; <b>by</b> <i>rw</i> [map_mul]; <i>exact</i> mul_le_one' (h1 i) (hHyp_4661 i)</span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>  <b>have</b> hLe_226 : ¬ w (∑ i, a (x i) * b (e' i)) &lt; 1 := <b>by</b></span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>    <i>intro</i> hlt</span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a>    <b>have</b> h0 : residue w.valuationSubring ⟨_, hle⟩ = 0 := (GaussFrameRefinement.residueValuationSubring_iff w _).2 hlt</span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a>    <b>have</b> hsum : (⟨_, hle⟩ : w.valuationSubring) =</span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a>        ∑ i, valuationSubringCompValue w (b : E →+* Ω) ⟨e' i, hHyp_4661 i⟩ * ⟨a (x i), h1 i⟩ := <b>by</b></span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a>      <i>apply</i> Subtype.ext</span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>      <i>rw</i> [AddSubmonoidClass.coe_finset_sum]</span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>      <b>show</b> (∑ i, a (x i) * b (e' i)) = _</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a>      <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; mul_comm (a (x i)) (b (e' i))</span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a>    <i>rw</i> [hsum, map_sum] at h0</span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>    <b>have</b> h2 := Fintype.linearIndependent_iff.1 H (<b>fun</b> i =&gt; residue _ ⟨e' i, hHyp_4661 i⟩)</span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a>      (Eq.trans (Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; <b>by</b></span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a>        <i>rw</i> [Algebra.smul_def, RingHom.algebraMap_toAlgebra, ResidueField.map_residue, map_mul]) h0) j</span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>    <i>rw</i> [GaussFrameRefinement.residueValuationSubring_iff] at h2</span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>    <i>exact</i> lt_irrefl _ (hj1 ▸ h2)</span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a>  <b>have</b> hcc : algebraMap Qbar Ω c * algebraMap Qbar Ω c⁻¹ = 1 := <b>by</b></span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a>    <i>rw</i> [← map_mul, mul_inv_cancel₀ hc0, map_one]</span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a>  <b>have</b> hsum : ∑ i, a (x i) * b (e i) = algebraMap Qbar Ω c * ∑ i, a (x i) * b (e' i) := <b>by</b></span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a>    <i>rw</i> [Finset.mul_sum]</span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>    <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; ?_</span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>    <i>rw</i> [hEq6]</span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a>    linear_combination -(a (x i) * b (e i)) * hcc</span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a>  <i>rw</i> [hsum, map_mul, hW.1, le_antisymm hle (not_lt.1 hLe_226), mul_one, hEq5]</span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a></span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a><b>theorem</b> <a href="../../graph/index.html#43659" title="Show dependencies">qbarUnivIdentity_holds</a> (hW : QbarAlgebraMapIdentity s w)</span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>    (H : ∀ (n : ℕ) (x : Fin n → F) (h1 : ∀ i, comapValue_2 w a (x i) ≤ 1),</span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>      (letI := residueFieldToAlgebraValue_2 s (comapValue_2 w a) (qbarAlgebraMap_eq s w a hW);</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a>        LinearIndependent (ResidueFieldSpace_2 s) (residueValuationSubringValue_2 (comapValue_2 w a) x h1)) →</span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a>      letI := residueFieldToAlgebraValue w (b : E →+* Ω);</span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a>      LinearIndependent (ResidueField (w.comap (b : E →+* Ω)).valuationSubring)</span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a>        (residueValuationSubringValue_2 w (<b>fun</b> i =&gt; a (x i)) h1)) :</span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a>    QbarUnivIdentity s w a b := <b>by</b></span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a>  <i>intro</i> n x hx e</span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a>  <b>have</b> h1 := comapValue2_le s w a x hx</span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a>  <i>exact</i> univ_eq_9 s w a b hW x h1</span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>    (H n x h1 (letI_lemma_36 s w a hW x hx h1)) e</span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a></span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a><b>end</b> Free</span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a></span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a><b>end</b> Arithmetic.AbelianHeights.MultiplicationMaps.ValuationSubringLemmas</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

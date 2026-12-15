@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M51659 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>117 lines</span></div>
+<h1>P.M51659</h1>
+<div class="lean-file"><details class="lean-outline"><summary>7 declarations</summary><ul><li><a href="#L10"><span>10</span>exists_analyticAt_5</a></li><li><a href="#L28"><span>28</span>DifferentiableNeZeroLaws.exists_isCompact_5</a></li><li><a href="#L43"><span>43</span>DifferentiableNeZeroLaws.continuous_implies_4</a></li><li><a href="#L47"><span>47</span>DifferentiableNeZeroLaws.scalarMul_eq_135</a></li><li><a href="#L72"><span>72</span>DifferentiableNeZeroLaws.scalarMul_eq_113</a></li><li><a href="#L88"><span>88</span>DifferentiableNeZeroLaws.exists_analyticAt</a></li><li><a href="#L110"><span>110</span>DifferentiableNeZeroLaws.isClosed_eq_2</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M12102.html" title="Open imported module">P.M12102</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>namespace</b> ThetaUniformization</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> PeriodLattices.K Matrix MvPolynomial Filter Topology</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>variable</b> {g M : ℕ} {ι : <b>Type</b>} [Fintype ι] {f f' : (Fin g → ℂ) → ι → ℂ} {Λ Λ' : AddSubgroup (Fin g → ℂ)}</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a>  {Ω Ω' : Matrix (Fin g) (Fin g) ℂ}</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#44764" title="Show dependencies">exists_analyticAt_5</a> {E F : <b>Type</b>} [NormedAddCommGroup E] [NormedSpace ℂ E]</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    [FiniteDimensional ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F] [FiniteDimensional ℂ F] {Φ : E → F} {e : E}</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    (hΦ : AnalyticAt ℂ Φ e) (hinj : ∀ v, fderiv ℂ Φ e v = 0 → v = 0) :</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    ∃ r : F → E, AnalyticAt ℂ r (Φ e) ∧ ∀ᶠ y <b>in</b> 𝓝 e, r (Φ y) = y := <b>by</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <b>have</b> := FiniteDimensional.complete ℂ E</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <b>have</b> := FiniteDimensional.complete ℂ F</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>obtain</i> ⟨L, hL⟩ := LinearMap.exists_leftInverse_of_injective (fderiv ℂ Φ e : E →ₗ[ℂ] F)</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    (LinearMap.ker_eq_bot'.2 hinj)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <b>let</b> L' : F →L[ℂ] E := LinearMap.toContinuousLinearMap L</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <b>have</b> hA : AnalyticAt ℂ (L' ∘ Φ) e := (L'.analyticAt _).comp hΦ</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <b>have</b> hD : HasStrictFDerivAt (L' ∘ Φ) ((ContinuousLinearEquiv.refl ℂ E : E ≃L[ℂ] E) : E →L[ℂ] E) e := <b>by</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    <i>refine</i> (L'.hasStrictFDerivAt.comp e hΦ.hasStrictFDerivAt).congr_fderiv ?_</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    <i>ext</i> v</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <i>exact</i> LinearMap.congr_fun hL v</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <b>have</b> hS := (hD.toOpenPartialHomeomorph _).analyticAt_symm' hD.mem_toOpenPartialHomeomorph_source hA</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    hD.hasFDerivAt.fderiv</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>exact</i> ⟨(hD.toOpenPartialHomeomorph _).symm ∘ L', AnalyticAt.comp hS (L'.analyticAt _), hD.eventually_left_inverse⟩</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#44765" title="Show dependencies">DifferentiableNeZeroLaws.exists_isCompact_5</a> (h : DifferentiableNeZeroLaws f Λ) (R : ℝ) : ∃ T : Set (ℂ × (Fin g → ℂ)), IsCompact T ∧</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    ∀ x, ‖x‖ &lt; R → (∃ z, ∃ a : ℂ, x = a • f z) → ∃ y ∈ T, y.1 • f y.2 = x := <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>obtain</i> ⟨K, hK, hPart⟩ := h.compact</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>obtain</i> ⟨m, hm, hPart2⟩ := hK.exists_forall_le' h.differentiable.continuous.norm.continuousOn</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <b>fun</b> z _ =&gt; norm_pos_iff.2 (h.ne_zero z)</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>refine</i> ⟨Metric.closedBall 0 (R / m) ×ˢ K, (isCompact_closedBall _ _).prod hK, ?_⟩</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>rintro</i> _ hx ⟨z, a, <i>rfl</i>⟩</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>obtain</i> ⟨w, hw, hzw⟩ := hPart z</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>obtain</i> ⟨c, hc⟩ := (h.fibre z w).2 hzw</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>rw</i> [hc, smul_smul] at hx ⊢</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>refine</i> ⟨(a * c, w), ⟨?_, hw⟩, <i>rfl</i>⟩</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>rw</i> [mem_closedBall_zero_iff, le_div_iff₀ hm]</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>exact</i> (mul_le_mul_of_nonneg_left (hPart2 w hw) (norm_nonneg _)).trans ((norm_smul _ _).ge.trans hx.le)</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>omit [Fintype ι] <b>in</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#44766" title="Show dependencies">DifferentiableNeZeroLaws.continuous_implies_4</a> (h : DifferentiableNeZeroLaws f Λ) : Continuous <b>fun</b> y : ℂ × (Fin g → ℂ) =&gt; y.1 • f y.2 :=</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  continuous_fst.smul (h.differentiable.continuous.comp continuous_snd)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>omit [Fintype ι] <b>in</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#44767" title="Show dependencies">DifferentiableNeZeroLaws.scalarMul_eq_135</a> (h : DifferentiableNeZeroLaws f Λ) {w z : Fin g → ℂ} {c a : ℂ} (hc : c ≠ 0)</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    (hz : a • f z = c • f w) {N : Set (ℂ × (Fin g → ℂ))} (hN : N ∈ 𝓝 (c, w)) :</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    ∀ᶠ y <b>in</b> 𝓝 (a, z), ∃ y' ∈ N, y'.1 • f y'.2 = y.1 • f y.2 := <b>by</b></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <b>have</b> ha : a ≠ 0 := <b>fun</b> e =&gt; smul_ne_zero hc (h.ne_zero w) (<b>by</b> <i>rw</i> [← hz, e, zero_smul])</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <b>have</b> hΛ : z - w ∈ Λ := (h.fibre z w).1 ⟨a⁻¹ * c, <b>by</b> <i>rw</i> [mul_smul, ← hz, inv_smul_smul₀ ha]⟩</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>obtain</i> ⟨i, hi⟩ := Function.ne_iff.1 (h.ne_zero w)</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> hHyp_4331 : f w i ≠ 0 := hi</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>have</b> hf : Continuous <b>fun</b> u =&gt; f u i := (continuous_apply i).comp h.differentiable.continuous</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> hshift : Continuous <b>fun</b> y : ℂ × (Fin g → ℂ) =&gt; y.2 - (z - w) := continuous_snd.sub continuous_const</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> hden : f (z - (z - w)) i ≠ 0 := <b>by</b> <i>rwa</i> [sub_sub_cancel]</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> hcd : ContinuousAt (<b>fun</b> y : ℂ × (Fin g → ℂ) =&gt; f (y.2 - (z - w)) i) (a, z) := (hf.comp hshift).continuousAt</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> hθ : ContinuousAt (<b>fun</b> y : ℂ × (Fin g → ℂ) =&gt; (y.1 * f y.2 i / f (y.2 - (z - w)) i, y.2 - (z - w))) (a, z) :=</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    ((continuous_fst.mul (hf.comp continuous_snd)).continuousAt.div hcd hden).prodMk</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>      hshift.continuousAt</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <b>have</b> hEq : (a * f z i / f (z - (z - w)) i, z - (z - w)) = (c, w) := <b>by</b></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <b>have</b> := congrFun hz i</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    <i>simp</i> only [Pi.smul_apply, smul_eq_mul] at this</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>rw</i> [sub_sub_cancel, this, mul_div_cancel_right₀ _ hHyp_4331]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>filter_upwards</i> [hθ.preimage_mem_nhds (<b>show</b> N ∈ 𝓝 (_, _) <b>by</b> <i>rwa</i> [hEq]), hcd.eventually_ne hden] <b>with</b> y hy hy1</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <i>refine</i> ⟨_, hy, ?_⟩</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <i>obtain</i> ⟨b, hb⟩ := (h.fibre y.2 (y.2 - (z - w))).2 (<b>by</b> <i>rwa</i> [sub_sub_cancel])</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <b>have</b> hEq2 : f y.2 i = b * f (y.2 - (z - w)) i := congrFun hb i</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  dsimp only</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>rw</i> [hEq2, ← mul_assoc, mul_div_cancel_right₀ _ hy1, mul_smul, ← hb]</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#44768" title="Show dependencies">DifferentiableNeZeroLaws.scalarMul_eq_113</a> (h : DifferentiableNeZeroLaws f Λ) (w : Fin g → ℂ) {c : ℂ} (hc : c ≠ 0)</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    {N : Set (ℂ × (Fin g → ℂ))} (hN : N ∈ 𝓝 (c, w)) :</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    ∀ᶠ x <b>in</b> 𝓝 (c • f w), (∃ z, ∃ a : ℂ, x = a • f z) → ∃ y ∈ N, y.1 • f y.2 = x := <b>by</b></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>obtain</i> ⟨T, hT, hPart3⟩ := h.exists_isCompact_5 (‖c • f w‖ + 1)</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>let</b> V := interior {y : ℂ × (Fin g → ℂ) | ∃ y' ∈ N, y'.1 • f y'.2 = y.1 • f y.2}</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> hDiff := ((hT.diff (isOpen_interior : IsOpen V)).image h.continuous_implies_4).isClosed</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> hx0 : c • f w ∉ (<b>fun</b> y : ℂ × (Fin g → ℂ) =&gt; y.1 • f y.2) '' (T \ V) := <b>by</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>rintro</i> ⟨y, hy, e⟩</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>exact</i> hy.2 (mem_interior_iff_mem_nhds.2 (h.scalarMul_eq_135 hc e hN))</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <i>filter_upwards</i> [hDiff.isOpen_compl.mem_nhds hx0,</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    continuous_norm.continuousAt.eventually_lt continuousAt_const (lt_add_one ‖c • f w‖)] <b>with</b> x hx hR hcone</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <i>obtain</i> ⟨y, hy, <i>rfl</i>⟩ := hPart3 x hR hcone</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <b>have</b> hV : y ∈ V := not_not.1 <b>fun</b> hV =&gt; hx ⟨y, ⟨hy, hV⟩, <i>rfl</i>⟩</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> := interior_subset hV</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>exact</i> this</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a><b>theorem</b> <a href="../../graph/index.html#44769" title="Show dependencies">DifferentiableNeZeroLaws.exists_analyticAt</a> (h : DifferentiableNeZeroLaws f Λ) (w : Fin g → ℂ) {c : ℂ} (hc : c ≠ 0) :</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    ∃ (p : (ι → ℂ) → Fin g → ℂ) (q : (ι → ℂ) → ℂ), AnalyticAt ℂ p (c • f w) ∧ AnalyticAt ℂ q (c • f w) ∧</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      p (c • f w) = w ∧ ∀ᶠ x <b>in</b> 𝓝 (c • f w), (∃ z, ∃ a : ℂ, x = a • f z) → x = q x • f (p x) := <b>by</b></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <b>have</b> hf : AnalyticAt ℂ f w :=</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    analyticOnNhd_lemma isOpen_univ h.differentiable.differentiableOn w (Set.mem_univ w)</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> hD := (hasFDerivAt_fst (𝕜 := ℂ) (p := (c, w))).smul</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    ((h.differentiable w).hasFDerivAt.comp (c, w) hasFDerivAt_snd)</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>obtain</i> ⟨r, hr, hPart4⟩ := exists_analyticAt_5 (Φ := <b>fun</b> y : ℂ × (Fin g → ℂ) =&gt; y.1 • f y.2) (e := (c, w))</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    (analyticAt_fst.smul (AnalyticAt.comp hf analyticAt_snd)) (<b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>      <i>rintro</i> ⟨a, t⟩ hGiven</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      <i>rw</i> [<b>show</b> fderiv ℂ (<b>fun</b> y : ℂ × (Fin g → ℂ) =&gt; y.1 • f y.2) (c, w) = _ <b>from</b> hD.fderiv] at hGiven</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>      <b>have</b> hrel : c • fderiv ℂ f w t + a • f w = 0 := <b>by</b> <i>simpa</i> using hGiven</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      <b>have</b> ht : t = 0 := h.fderivField_2 w t (c⁻¹ * -a) (<b>by</b></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>        <i>rw</i> [mul_smul, neg_smul, ← eq_neg_of_add_eq_zero_left hrel, inv_smul_smul₀ hc])</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      <b>have</b> ha : a = 0 := <b>by</b> <i>simpa</i> [ht, h.ne_zero w] using hrel</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>      <i>rw</i> [ha, ht, Prod.mk_zero_zero])</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <i>refine</i> ⟨<b>fun</b> x =&gt; (r x).2, <b>fun</b> x =&gt; (r x).1, analyticAt_snd.comp hr, analyticAt_fst.comp hr,</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    congrArg Prod.snd hPart4.self_of_nhds, ?_⟩</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <i>filter_upwards</i> [h.scalarMul_eq_113 w hc hPart4] <b>with</b> x hx hcone</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <i>obtain</i> ⟨y, hy, <i>rfl</i>⟩ := hx hcone</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>rw</i> [<b>show</b> r (y.1 • f y.2) = y <b>from</b> hy]</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a><b>theorem</b> <a href="../../graph/index.html#44770" title="Show dependencies">DifferentiableNeZeroLaws.isClosed_eq_2</a> (h : DifferentiableNeZeroLaws f Λ) : IsClosed {x | ∃ z, ∃ a : ℂ, x = a • f z} := <b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <i>refine</i> isClosed_of_closure_subset <b>fun</b> x hx =&gt; ?_</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <i>obtain</i> ⟨T, hT, hPart3⟩ := h.exists_isCompact_5 (‖x‖ + 1)</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <i>obtain</i> ⟨y, -, <i>rfl</i>⟩ := closure_minimal (<b>fun</b> u hu =&gt; hPart3 u hu.1 hu.2) (hT.image h.continuous_implies_4).isClosed</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    ((isOpen_lt continuous_norm continuous_const).inter_closure ⟨lt_add_one ‖x‖, hx⟩)</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <i>exact</i> ⟨y.2, y.1, <i>rfl</i>⟩</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a><b>end</b> ThetaUniformization</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

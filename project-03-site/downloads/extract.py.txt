@@ -1,0 +1,102 @@
+"""Read verified MIT project-03 solution exports. Requires zstd and orjson."""
+import argparse
+from array import array
+from concurrent.futures import ProcessPoolExecutor
+from hashlib import sha256
+from pathlib import Path
+import re
+import subprocess
+import urllib.request
+
+import orjson
+
+BASE = 'https://math.mit.edu/~drew/alpoge-anon-claude/exports/project-03/'
+MANIFEST = Path(__file__).with_name('exports.sha256')
+PROJECT = re.compile(r'^W\.F$|[vw]\d{6}|^_private\.(?:P|Q|Statements)\.|^(?:EffectiveMordell(?:Sharp)?|EffectiveRidout|ErdosSzemeredi|FueterPolyaExplicit|HeightConjecture|SkolemPositivity|SkolemProblem|UniformMordellCountSharp)\.')
+
+
+def extract(task):
+    folder, digest, filename = task
+    name = filename.split('.')[0]
+    archive = folder / (name + '.zst')
+    if not archive.exists():
+        urllib.request.urlretrieve(BASE + filename + '.zst', archive)
+    print('Reading', name, flush=True)
+    # Three signed offsets per expression, zero for unused slots. A negative
+    # offset denotes a Name. Expression zero is a Sort and references nothing.
+    expr = array('i')
+    names = ['']
+    graph = {}
+
+    def references(root):
+        todo = [root]
+        seen = set()
+        refs = set()
+        while todo:
+            i = todo.pop()
+            if i in seen or i == 0:
+                continue
+            seen.add(i)
+            if i < 0:
+                refs.add(names[-i])
+            else:
+                todo.extend(expr[3*i:3*i+3])
+        return sorted(refs)
+
+    checksum = sha256()
+    with subprocess.Popen(['zstd', '-dc', archive], stdout=subprocess.PIPE,
+                          bufsize=2**20) as proc:
+        for line in proc.stdout:
+            checksum.update(line)
+            rec = orjson.loads(line)
+            if 'ie' in rec:
+                assert rec.pop('ie') * 3 == len(expr)
+                kind, e = next(iter(rec.items()))
+                if kind == 'app':
+                    kids = e['fn'], e['arg'], 0
+                elif kind == 'const':
+                    kids = -e['name'], 0, 0
+                elif kind in ('lam', 'forallE', 'letE'):
+                    kids = e['type'], e['body'], e.get('value', 0)
+                elif kind == 'proj':
+                    kids = -e['typeName'], e['struct'], 0
+                else:
+                    assert kind in ('sort', 'natVal', 'strVal', 'bvar'), kind
+                    kids = 0, 0, 0
+                expr.extend(kids)
+            elif 'in' in rec:
+                assert rec.pop('in') == len(names)
+                kind, val = next(iter(rec.items()))
+                prefix = names[val['pre']]
+                s = val['str'] if kind == 'str' else str(val['i'])
+                names.append(prefix + '.' + s if prefix else s)
+            elif 'il' not in rec and 'meta' not in rec:
+                kind, val = next(iter(rec.items()))
+                if kind == 'inductive':
+                    entries = val['ctors'] + val['types'] + val['recs']
+                else:
+                    assert kind in ('thm', 'def', 'opaque', 'axiom', 'quot'), kind
+                    entries = [val]
+                for d in entries:
+                    key = names[d['name']]
+                    if PROJECT.search(key):
+                        value = set(references(d.get('value', 0)))
+                        for rule in d.get('rules', []):
+                            value.update(references(rule['rhs']))
+                        graph[key] = kind, references(d['type']), sorted(value)
+        assert proc.wait() == 0
+    if checksum.hexdigest() != digest:
+        raise ValueError(f'Bad SHA-256 for {archive}')
+    (folder / (name + '.json')).write_bytes(orjson.dumps(graph))
+    print('Verified', name, len(graph), flush=True)
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('cache', type=Path)
+    p.add_argument('-j', type=int, default=2)
+    args = p.parse_args()
+    args.cache.mkdir(exist_ok=True, parents=True)
+    with ProcessPoolExecutor(args.j) as pool:
+        list(pool.map(extract, [(args.cache, *line.split()) for line in
+                                MANIFEST.read_text().splitlines()]))

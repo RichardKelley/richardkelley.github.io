@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M14960 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>163 lines</span></div>
+<h1>P.M14960</h1>
+<div class="lean-file"><details class="lean-outline"><summary>8 declarations</summary><ul><li><a href="#L9"><span>9</span>coeffSingle_eq</a></li><li><a href="#L37"><span>37</span>coeff_eq_100</a></li><li><a href="#L40"><span>40</span>supportCoeffSum2_eq_zero</a></li><li><a href="#L43"><span>43</span>supportCoeffSum2_le_3</a></li><li><a href="#L46"><span>46</span>monomial_eq_19</a></li><li><a href="#L53"><span>53</span>supportCoeffSum2_le_11</a></li><li><a href="#L95"><span>95</span>exp_le_108</a></li><li><a href="#L101"><span>101</span>coeffLog_le</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M54746.html" title="Open imported module">P.M54746</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M94382.html" title="Open imported module">P.M94382</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> <a href="M66195.html" title="Open imported module">P.M66195</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.PlaneModel</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> NumberField Polynomial IntermediateField Module D</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12575" title="Show dependencies">coeffSingle_eq</a> {R : <b>Type</b>*} [CommRing R] (G : MvPolynomial (Fin 2) R) (j k : ℕ) :</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>    ((multivariateEvalValue G).coeff j).coeff k = G.coeff (Finsupp.single 0 k + Finsupp.single 1 j) := <b>by</b></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>  <i>refine</i> MvPolynomial.induction_on' G (<b>fun</b> u a =&gt; ?_) (<b>fun</b> p q hp hq =&gt; ?_)</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  · <b>have</b> hu : multivariateEvalValue (MvPolynomial.monomial u a) = C (C a * X ^ u 0) * X ^ u 1 := <b>by</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>      <i>rw</i> [multivariateEvalValue, MvPolynomial.eval₂_monomial, Finsupp.prod_fintype _ _ (<b>fun</b> _ =&gt; pow_zero _),</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>        Fin.prod_univ_two]</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>      <i>simp</i> only [RingHom.coe_comp, Function.comp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>        C_mul, C_pow]</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>      <i>ring</i></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <b>have</b> key : u = Finsupp.single 0 k + Finsupp.single 1 j ↔ u 0 = k ∧ u 1 = j := <b>by</b></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>      <i>constructor</i></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>      · <i>rintro</i> <i>rfl</i></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>        <i>simp</i></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>      · <i>rintro</i> ⟨h0, h1⟩</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>        <i>ext</i> i</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>        fin_cases i &lt;;&gt; <i>simp</i> [h0, h1]</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    <i>rw</i> [hu, coeff_C_mul_X_pow, MvPolynomial.coeff_monomial]</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    by_cases h1 : j = u 1</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    · <i>rw</i> [ite_eq_left h1, coeff_C_mul_X_pow]</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>      by_cases h0 : k = u 0</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>      · <i>rw</i> [ite_eq_left h0, ite_eq_left (key.mpr ⟨h0.symm, h1.symm⟩)]</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>      · <i>rw</i> [ite_eq_right h0, ite_eq_right <b>fun</b> h =&gt; h0 (key.mp h).1.symm]</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    · <i>rw</i> [ite_eq_right h1, coeff_zero, ite_eq_right <b>fun</b> h =&gt; h1 (key.mp h).2.symm]</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  · <i>rw</i> [multivariateEvalValue, MvPolynomial.eval₂_add, ← multivariateEvalValue, ← multivariateEvalValue, coeff_add, coeff_add, hp, hq]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    <i>simp</i></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a><b>variable</b> {K : <b>Type</b>} [Field K] [NumberField K]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12576" title="Show dependencies">coeff_eq_100</a> (n : ℕ) : house (((n : 𝓞 K) : K)) = n := <b>by</b></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>simpa</i> using house_intCast (K := K) (n : ℤ)</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12577" title="Show dependencies">supportCoeffSum2_eq_zero</a> : supportCoeffSum_2 (0 : (𝓞 K)[X][X]) = 0 := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>simp</i> [supportCoeffSum_2]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12578" title="Show dependencies">supportCoeffSum2_le_3</a> : supportCoeffSum_2 (1 : (𝓞 K)[X][X]) ≤ 1 := <b>by</b></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>simpa</i> using max_le_2 (1 : (𝓞 K)[X][X]) 0</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12579" title="Show dependencies">monomial_eq_19</a> (n : ℕ) (a : 𝓞 K) : supportCoeffSum_2 (C (monomial n a)) = house (a : K) := <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <i>rw</i> [supportCoeff_eq]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <i>rw</i> [Finset.sum_subset (support_monomial_subset n a) <b>fun</b> m _ hm =&gt; <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <i>rw</i> [notMem_support_iff.mp hm]</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    <i>simp</i> [house]]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>rw</i> [Finset.sum_singleton, coeff_monomial_same]</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12580" title="Show dependencies">supportCoeffSum2_le_11</a> (δ e : ℕ) (p : (𝓞 K)[X]) {M : ℝ}</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    (hM : ∀ k, house ((p.coeff k : 𝓞 K) : K) ≤ M) :</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    supportCoeffSum_2 (C (rangeCoeffSum_2 δ (e : 𝓞 K) p)) ≤ (δ + 1) * M * (e + 1) ^ δ := <b>by</b></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> hNonneg_160 : 0 ≤ M := (house_nonneg _).trans (hM 0)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> he : (0 : ℝ) ≤ e := e.cast_nonneg</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> hBound : supportCoeffSum_2 (C (C (e : 𝓞 K) * X + 1)) ≤ e + 1 := <b>by</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <i>calc</i> supportCoeffSum_2 (C (C (e : 𝓞 K) * X + 1)) = supportCoeffSum_2 (C (monomial 1 (e : 𝓞 K)) + 1) := <b>by</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>          <i>rw</i> [C_mul_X_eq_monomial, map_add, map_one]</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      _ ≤ supportCoeffSum_2 (C (monomial 1 (e : 𝓞 K))) + supportCoeffSum_2 1 := supportCoeffSum2_le _ _</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      _ ≤ e + 1 := <b>by</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>          <i>rw</i> [monomial_eq_19, coeff_eq_100]</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>          <i>linarith</i> [supportCoeffSum2_le_3 (K := K)]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> hX (m : ℕ) : supportCoeffSum_2 (C (X : (𝓞 K)[X]) ^ m) ≤ 1 := <b>by</b></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <i>refine</i> (max_le_2 _ m).trans ?_</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>rw</i> [← monomial_one_one_eq_X, monomial_eq_19]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <b>have</b> h1 : house (1 : K) = 1 := <b>by</b> <i>simpa</i> using coeff_eq_100 (K := K) 1</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <i>simp</i> [h1]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>rw</i> [rangeCoeffSum_2, map_sum]</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>calc</i> supportCoeffSum_2 (∑ k ∈ Finset.range (δ + 1), C (C (p.coeff k) * (C (e : 𝓞 K) * X + 1) ^ k * X ^ (δ - k)))</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      ≤ ∑ k ∈ Finset.range (δ + 1),</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>          supportCoeffSum_2 (C (C (p.coeff k) * (C (e : 𝓞 K) * X + 1) ^ k * X ^ (δ - k))) :=</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>        Finset.le_sum_of_subadditive supportCoeffSum_2 supportCoeffSum2_eq_zero.le supportCoeffSum2_le _ _</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    _ ≤ ∑ _k ∈ Finset.range (δ + 1), M * (e + 1) ^ δ := Finset.sum_le_sum <b>fun</b> k hk =&gt; <b>by</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>        <b>have</b> hBound2 : supportCoeffSum_2 (C (C (e : 𝓞 K) * X + 1) ^ k) ≤ (e + 1) ^ δ :=</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>          (max_le_2 _ k).trans &lt;| (pow_le_pow_left₀ (<b>by</b> <i>positivity</i>)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>            (max_le (<b>by</b> <i>linarith</i>) hBound) k).trans</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>            (pow_le_pow_right₀ (<b>by</b> <i>linarith</i>) (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)))</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>        <i>rw</i> [map_mul, map_mul, map_pow, map_pow]</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>        <i>calc</i> _ ≤ supportCoeffSum_2 (C (C (p.coeff k))) * supportCoeffSum_2 (C (C (e : 𝓞 K) * X + 1) ^ k) *</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>              supportCoeffSum_2 (C X ^ (δ - k)) :=</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>              (supportCoeffSum2_le_2 _ _).trans (mul_le_mul_of_nonneg_right (supportCoeffSum2_le_2 _ _) (supportCoeffSum2_nonneg _))</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>          _ ≤ M * (e + 1) ^ δ * 1 := <b>by</b></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>              <i>refine</i> mul_le_mul (mul_le_mul ?_ hBound2 (supportCoeffSum2_nonneg _) hNonneg_160) (hX _) (supportCoeffSum2_nonneg _)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>                (<b>by</b> <i>positivity</i>)</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>              <i>rw</i> [← monomial_zero_left (a := p.coeff k), monomial_eq_19]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>              <i>exact</i> hM k</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>          _ = M * (e + 1) ^ δ := mul_one _</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    _ = (δ + 1) * M * (e + 1) ^ δ := <b>by</b></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>        <i>rw</i> [Finset.sum_const, Finset.card_range, nsmul_eq_mul]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>        push_cast</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>        <i>ring</i></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#12581" title="Show dependencies">exp_le_108</a> (δ : ℝ) (hδ : 0 ≤ δ) : 2 * δ ^ 2 + δ + 1 ≤ Real.exp (δ + 1) := <b>by</b></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>have</b> h := Real.sum_le_exp_of_nonneg (x := δ + 1) (<b>by</b> <i>linarith</i>) 4</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <i>simp</i> only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial] at h</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  push_cast at h</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>nlinarith</i> [mul_nonneg (sq_nonneg (δ - 3)) hδ]</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a><b>theorem</b> <a href="../../graph/index.html#12582" title="Show dependencies">coeffLog_le</a> (G₀ : MvPolynomial (Fin 2) (𝓞 K)) {δ : ℕ} (hδ : G₀.totalDegree ≤ δ) {L : ℝ}</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    (hL : 0 ≤ L) (hG : ∀ auxField_81, Real.log (max 1 (house ((G₀.coeff auxField_81 : 𝓞 K) : K))) ≤ L) {e : ℕ} (he : e ≤ 2 * δ ^ 2 + δ)</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    (i j : ℕ) :</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    Real.log (max 1 (house ((((natDegreeRangeValue δ (e : 𝓞 K) G₀).coeff i).coeff j : 𝓞 K) : K))) ≤ (δ + 2) ^ 3 * (L + 1) := <b>by</b></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  set N := (multivariateEvalValue G₀).natDegree <b>with</b> hN</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <b>have</b> hBound3 : N ≤ δ := (natDegreeTotalDegree_le G₀).trans hδ</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <b>have</b> hd : (0 : ℝ) ≤ δ := δ.cast_nonneg</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <b>have</b> he0 : (0 : ℝ) ≤ e := e.cast_nonneg</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <b>have</b> hLocal (m k : ℕ) : house ((((multivariateEvalValue G₀).coeff m).coeff k : 𝓞 K) : K) ≤ Real.exp L := <b>by</b></span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <b>have</b> h := hG (Finsupp.single 0 k + Finsupp.single 1 m)</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>rw</i> [← coeffSingle_eq, Real.log_le_iff_le_exp (lt_of_lt_of_le zero_lt_one (le_max_left _ _))] at h</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <i>exact</i> (le_max_right _ _).trans h</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  set B : ℝ := (δ + 1) * Real.exp L * (e + 1) ^ δ <b>with</b> hB</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <b>have</b> hB1 : 1 ≤ B := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <b>have</b> h1 : 1 ≤ ((e : ℝ) + 1) ^ δ := one_le_pow₀ (<b>by</b> <i>linarith</i>)</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <b>have</b> h2 : 1 ≤ Real.exp L := Real.one_le_exp hL</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <b>have</b> h3 : (1 : ℝ) ≤ δ + 1 := <b>by</b> <i>linarith</i></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <i>calc</i> (1 : ℝ) = 1 * 1 * 1 := <b>by</b> <i>ring</i></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>      _ ≤ B := mul_le_mul (mul_le_mul h3 h2 zero_le_one (<b>by</b> <i>linarith</i>)) h1 zero_le_one (<b>by</b> <i>positivity</i>)</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <b>have</b> hS (m : ℕ) : supportCoeffSum_2 (C (rangeCoeffSum_2 δ (e : 𝓞 K) ((multivariateEvalValue G₀).coeff m))) ≤ B :=</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    supportCoeffSum2_le_11 δ e _ (hLocal m)</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> hcoeff : (natDegreeRangeValue δ (e : 𝓞 K) G₀).coeff i = (<b>if</b> i = N <b>then</b> 1 <b>else</b> 0) +</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>      (<b>if</b> i ∈ Finset.range N <b>then</b> rangeCoeffSum_2 δ (e : 𝓞 K) ((multivariateEvalValue G₀).coeff i) *</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>        rangeCoeffSum_2 δ (e : 𝓞 K) (multivariateEvalValue G₀).leadingCoeff ^ (N - 1 - i) <b>else</b> 0) := <b>by</b></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <i>rw</i> [natDegreeRangeValue, coeff_add, coeff_X_pow, finsetSum_coeff]</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    simp_rw [coeff_C_mul_X_pow]</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    <i>rw</i> [Finset.sum_ite_eq]</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>have</b> hq : supportCoeffSum_2 (C ((natDegreeRangeValue δ (e : 𝓞 K) G₀).coeff i)) ≤ B ^ δ := <b>by</b></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <i>rw</i> [hcoeff]</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>rcases</i> lt_trichotomy i N <b>with</b> h | h | h</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    · <i>rw</i> [ite_eq_right h.ne, ite_eq_left (Finset.mem_range.mpr h), zero_add, map_mul, map_pow]</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>      <i>calc</i> _ ≤ supportCoeffSum_2 (C (rangeCoeffSum_2 δ (e : 𝓞 K) ((multivariateEvalValue G₀).coeff i))) *</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>            supportCoeffSum_2 (C (rangeCoeffSum_2 δ (e : 𝓞 K) (multivariateEvalValue G₀).leadingCoeff) ^ (N - 1 - i)) := supportCoeffSum2_le_2 _ _</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>        _ ≤ B * B ^ (N - 1 - i) := mul_le_mul (hS i)</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>            ((max_le_2 _ _).trans (pow_le_pow_left₀ (<b>by</b> <i>positivity</i>) (max_le hB1 (hS N)) _))</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>            (supportCoeffSum2_nonneg _) (<b>by</b> <i>positivity</i>)</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>        _ = B ^ (N - 1 - i + 1) := (pow_succ' B _).symm</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>        _ ≤ B ^ δ := pow_le_pow_right₀ hB1 (<b>by</b> <i>omega</i>)</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    · <i>rw</i> [ite_eq_left h, ite_eq_right (<b>by</b> <i>simp</i> [h]), add_zero, map_one]</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>      <i>exact</i> supportCoeffSum2_le_3.trans (one_le_pow₀ hB1)</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    · <i>rw</i> [ite_eq_right h.ne', ite_eq_right (<b>by</b> <i>simp</i>; <i>omega</i>), add_zero, map_zero, supportCoeffSum2_eq_zero]</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>      <i>positivity</i></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <b>have</b> hh : house ((((natDegreeRangeValue δ (e : 𝓞 K) G₀).coeff i).coeff j : 𝓞 K) : K) ≤ B ^ δ := <b>by</b></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <b>have</b> h := coeff_le (C ((natDegreeRangeValue δ (e : 𝓞 K) G₀).coeff i)) 0 j</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>rw</i> [coeff_C_zero] at h</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    <i>exact</i> h.trans hq</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <b>have</b> h1 : Real.log (δ + 1) ≤ δ := <b>by</b></span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>linarith</i> [Real.log_le_sub_one_of_pos (x := (δ : ℝ) + 1) (<b>by</b> <i>positivity</i>)]</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <b>have</b> h2 : Real.log (e + 1) ≤ δ + 1 := <b>by</b></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <i>rw</i> [Real.log_le_iff_le_exp (<b>by</b> <i>positivity</i>)]</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <b>have</b> : (e : ℝ) ≤ 2 * δ ^ 2 + δ := <b>by</b> exact_mod_cast he</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <i>linarith</i> [exp_le_108 (δ : ℝ) hd]</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>calc</i> Real.log (max 1 (house ((((natDegreeRangeValue δ (e : 𝓞 K) G₀).coeff i).coeff j : 𝓞 K) : K)))</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>      ≤ Real.log (B ^ δ) := Real.log_le_log (<b>by</b> <i>positivity</i>) (max_le (one_le_pow₀ hB1) hh)</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    _ = δ * (Real.log (δ + 1) + L + δ * Real.log (e + 1)) := <b>by</b></span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>        <i>rw</i> [Real.log_pow, hB, Real.log_mul (<b>by</b> <i>positivity</i>) (<b>by</b> <i>positivity</i>),</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>          Real.log_mul (<b>by</b> <i>positivity</i>) (<b>by</b> <i>positivity</i>), Real.log_exp, Real.log_pow]</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    _ ≤ δ * (δ + L + δ * (δ + 1)) := <b>by</b> <i>gcongr</i></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    _ ≤ (δ + 2) ^ 3 * (L + 1) := <b>by</b></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>        <i>nlinarith</i> [mul_nonneg (pow_nonneg hd 3) hL, mul_nonneg (pow_nonneg hd 2) hL, mul_nonneg hd hL,</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>          pow_nonneg hd 2, pow_nonneg hd 3]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a></span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a><b>end</b> Arithmetic.PlaneModel</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M90545 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>228 lines</span></div>
+<h1>P.M90545</h1>
+<div class="lean-file"><details class="lean-outline"><summary>2 declarations</summary><ul><li><a href="#L10"><span>10</span>exists_compAlgebraMap_2</a></li><li><a href="#L34"><span>34</span>exists_multivariateEval_6</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> Mathlib</span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> Arithmetic.FunctionFieldModels</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#78604" title="Show dependencies">exists_compAlgebraMap_2</a> {R S k : <b>Type</b>*} [CommRing R] [CommRing S]</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    [Algebra R S] [Algebra.IsIntegral R S] [Field k] [IsAlgClosed k] (ev : R →+* k)</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    (hNotZero : Function.Surjective ev) (hBound2 : RingHom.ker (algebraMap R S) ≤ RingHom.ker ev) :</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    ∃ ψ : S →+* k, ψ.comp (algebraMap R S) = ev := <b>by</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <b>have</b> : (RingHom.ker ev).IsMaximal := RingHom.ker_isMaximal_of_surjective ev hNotZero</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <i>obtain</i> ⟨Q, hQ, hPart⟩ := Ideal.exists_ideal_over_maximal_of_isIntegral (RingHom.ker ev) hBound2</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <b>have</b> := hQ</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <b>let</b> : Field (S ⧸ Q) := Ideal.Quotient.field Q</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <b>let</b> e₁ : R ⧸ Q.comap (algebraMap R S) ≃+* k :=</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    (Ideal.quotEquivOfEq hPart).trans (RingHom.quotientKerEquivOfSurjective hNotZero)</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <b>have</b> he₁ : ∀ r : R, e₁.symm (ev r) = Ideal.Quotient.mk _ r := <b>fun</b> r =&gt; <b>by</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    <i>rw</i> [RingEquiv.symm_apply_eq]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    <i>rfl</i></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <b>let</b> g : k →+* S ⧸ Q := (Ideal.quotientMap Q (algebraMap R S) le_rfl).comp e₁.symm.toRingHom</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <b>have</b> hg : g.IsIntegral :=</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    RingHom.IsIntegral.trans _ _ (RingHom.isIntegral_of_surjective _ e₁.symm.surjective)</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>      (RingHom.IsIntegral.quotient _ <b>fun</b> x =&gt; Algebra.IsIntegral.isIntegral x)</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <b>let</b> e := RingEquiv.ofBijective g (IsAlgClosed.ringHom_bijective_of_isIntegral g hg)</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>refine</i> ⟨e.symm.toRingHom.comp (Ideal.Quotient.mk Q), RingHom.ext <b>fun</b> r =&gt; ?_⟩</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>change</i> e.symm (Ideal.Quotient.mk Q (algebraMap R S r)) = ev r</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>rw</i> [RingEquiv.symm_apply_eq]</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>change</i> _ = Ideal.quotientMap Q (algebraMap R S) le_rfl (e₁.symm (ev r))</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>rw</i> [he₁, Ideal.quotientMap_mk]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>theorem</b> <a href="../../graph/index.html#78605" title="Show dependencies">exists_multivariateEval_6</a> {A : <b>Type</b>*} [CommRing A] [IsDomain A] [Algebra ℂ A] [Algebra.FiniteType ℂ A]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    {s : ℕ} (z : Fin s → A) (hz : AlgebraicIndependent ℂ z)</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    (halg : Algebra.IsAlgebraic (Algebra.adjoin ℂ (Set.range z)) A) (P : A)</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    (μ : Polynomial (MvPolynomial (Fin s) ℂ)) (hμ : Polynomial.eval₂ (MvPolynomial.aeval z).toRingHom P μ = 0)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    (hirr : Irreducible (μ.map (algebraMap (MvPolynomial (Fin s) ℂ) (FractionRing (MvPolynomial (Fin s) ℂ))))) :</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    ∃ h : MvPolynomial (Fin s) ℂ, h ≠ 0 ∧ ∀ z₀ : Fin s → ℂ, MvPolynomial.eval z₀ h ≠ 0 → ∀ p₀ : ℂ,</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      (μ.map (MvPolynomial.eval z₀)).eval p₀ = 0 → ∃ φ : A →ₐ[ℂ] ℂ, (∀ i, φ (z i) = z₀ i) ∧ φ P = p₀ := <b>by</b></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  classical</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  set ι : MvPolynomial (Fin s) ℂ →ₐ[ℂ] A := MvPolynomial.aeval z <b>with</b> hLocal</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>have</b> hι : Function.Injective ι := hz</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>let</b> _ : Algebra (MvPolynomial (Fin s) ℂ) A := ι.toRingHom.toAlgebra</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <b>have</b> hAll : ∀ a : A, IsAlgebraic (MvPolynomial (Fin s) ℂ) a := <b>fun</b> a =&gt;</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    IsAlgebraic.of_ringHom_of_comp_eq</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>      (hz.aevalEquiv.toRingEquiv.toRingHom : MvPolynomial (Fin s) ℂ →+* Algebra.adjoin ℂ (Set.range z))</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>      (RingHom.id A) (halg.isAlgebraic a) hz.aevalEquiv.surjective Function.injective_id</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      (RingHom.ext <b>fun</b> p =&gt; hz.algebraMap_aevalEquiv p)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>obtain</i> ⟨T, hT⟩ := Algebra.FiniteType.out (R := ℂ) (A := A)</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  choose y hy0 hLocal2 using <b>fun</b> a : A =&gt; (hAll a).exists_integral_multiple</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>have</b> hμ0 : μ ≠ 0 := <b>by</b></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>rintro</i> <i>rfl</i></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    <i>exact</i> hirr.ne_zero (Polynomial.map_zero _)</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>refine</i> ⟨μ.leadingCoeff * ∏ t ∈ T, y t, mul_ne_zero (Polynomial.leadingCoeff_ne_zero.2 hμ0)</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    (Finset.prod_ne_zero_iff.2 <b>fun</b> t _ =&gt; hy0 t), ?_⟩</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  set h := μ.leadingCoeff * ∏ t ∈ T, y t</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> formHeightWithDiscriminant : h ≠ 0 := mul_ne_zero (Polynomial.leadingCoeff_ne_zero.2 hμ0)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    (Finset.prod_ne_zero_iff.2 <b>fun</b> t _ =&gt; hy0 t)</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>intro</i> z₀ hz₀ p₀ hp₀</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <i>obtain</i> ⟨j, hj⟩ : ∃ j : Localization.Away h →+* Localization.Away (ι h),</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      ∀ b, j (algebraMap _ _ b) = algebraMap A _ (ι b) :=</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    ⟨IsLocalization.Away.lift h (g := (algebraMap A (Localization.Away (ι h))).comp ι.toRingHom)</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>      (IsLocalization.Away.algebraMap_isUnit (ι h)), <b>fun</b> b =&gt; IsLocalization.Away.lift_eq _ _ _⟩</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>obtain</i> ⟨hPart2, hPart3⟩ : ∃ hPart2 : Localization.Away h →+* ℂ,</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      ∀ b, hPart2 (algebraMap _ _ b) = MvPolynomial.eval z₀ b :=</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    ⟨IsLocalization.Away.lift h (g := MvPolynomial.eval z₀) hz₀.isUnit,</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>      <b>fun</b> b =&gt; IsLocalization.Away.lift_eq _ _ _⟩</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>let</b> auxValue := algebraMap A (Localization.Away (ι h)) P</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>let</b> _ : Algebra (Polynomial (Localization.Away h)) (Localization.Away (ι h)) :=</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    (Polynomial.eval₂RingHom j auxValue).toAlgebra</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> hAll2 : ∀ r, algebraMap (Polynomial (Localization.Away h)) (Localization.Away (ι h)) r =</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      r.eval₂ j auxValue := <b>fun</b> _ =&gt; <i>rfl</i></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>have</b> hC : ∀ b, algebraMap (Polynomial (Localization.Away h)) (Localization.Away (ι h))</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      (Polynomial.C (algebraMap _ _ b)) = algebraMap A _ (ι b) := <b>by</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>intro</i> b</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    <i>rw</i> [hAll2, Polynomial.eval₂_C, hj]</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> hunit : ∀ b, IsUnit (algebraMap (MvPolynomial (Fin s) ℂ) (Localization.Away h) b) →</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>      ∃ r, algebraMap (Polynomial (Localization.Away h)) (Localization.Away (ι h)) r *</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>        algebraMap A _ (ι b) = 1 := <b>by</b></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <i>intro</i> b hb</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>refine</i> ⟨Polynomial.C ↑hb.unit⁻¹, ?_⟩</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>rw</i> [hAll2, Polynomial.eval₂_C, ← hj, ← map_mul, hb.val_inv_mul, map_one]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <b>have</b> hintA : ∀ a : A, IsIntegral (Polynomial (Localization.Away h))</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>      (algebraMap A (Localization.Away (ι h)) a) := <b>by</b></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>intro</i> a</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <b>have</b> ha : a ∈ Algebra.adjoin ℂ (T : Set A) := hT ▸ Algebra.mem_top</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <i>induction</i> ha using Algebra.adjoin_induction <b>with</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    | mem t ht =&gt;</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      <b>have</b> hLocal3 : IsIntegral (Polynomial (Localization.Away h))</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>          (algebraMap A (Localization.Away (ι h)) (y t • t)) :=</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>        (hLocal2 t).map_of_comp_eq (Polynomial.C.comp (algebraMap (MvPolynomial (Fin s) ℂ) (Localization.Away h))) _</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>          (RingHom.ext <b>fun</b> b =&gt; hC b)</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>      <i>obtain</i> ⟨r, hr⟩ := hunit (y t) (IsLocalization.Away.isUnit_of_dvd h</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>        (Dvd.dvd.mul_left (Finset.dvd_prod_of_mem y ht) _))</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      <i>refine</i> IsIntegral.of_mul_unit hr ?_</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>      <i>rw</i> [← map_mul, mul_comm]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      <i>exact</i> hLocal3</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    | algebraMap c =&gt;</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      <b>have</b> : algebraMap A (Localization.Away (ι h)) (algebraMap ℂ A c) =</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>          algebraMap (Polynomial (Localization.Away h)) _</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>            (Polynomial.C (algebraMap _ _ (MvPolynomial.C c : MvPolynomial (Fin s) ℂ))) := <b>by</b></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>        <i>rw</i> [hC, hLocal, MvPolynomial.aeval_C]</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>      <i>rw</i> [this]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>      <i>exact</i> isIntegral_algebraMap</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    | add a b _ _ ha hb =&gt;</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      <i>rw</i> [map_add _ a b]</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>      <i>exact</i> ha.add hb</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    | mul a b _ _ ha hb =&gt;</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      <i>rw</i> [map_mul _ a b]</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      <i>exact</i> ha.mul hb</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <b>have</b> hint : Algebra.IsIntegral (Polynomial (Localization.Away h)) (Localization.Away (ι h)) := <b>by</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <i>refine</i> ⟨<b>fun</b> x =&gt; ?_⟩</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>obtain</i> ⟨⟨a, ⟨_, n, <i>rfl</i>⟩⟩, <i>rfl</i>⟩ := IsLocalization.mk'_surjective (Submonoid.powers (ι h)) x</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    dsimp only</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <i>obtain</i> ⟨r, hr⟩ := hunit (h ^ n) (<b>by</b></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>      <i>rw</i> [map_pow]</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>      <i>exact</i> (IsLocalization.Away.algebraMap_isUnit h).pow n)</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <i>rw</i> [map_pow ι] at hr</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>refine</i> IsIntegral.of_mul_unit hr ?_</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    convert hintA a using 1</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <i>exact</i> IsLocalization.mk'_spec _ _ _</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <b>let</b> ev : Polynomial (Localization.Away h) →+* ℂ := Polynomial.eval₂RingHom hPart2 p₀</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <b>have</b> hEq : ∀ b, ev (Polynomial.C (algebraMap _ _ b)) = MvPolynomial.eval z₀ b := <b>by</b></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <i>intro</i> b</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    <i>simp</i> [ev, hPart3]</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> hsurj : Function.Surjective ev := <b>fun</b> c =&gt;</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    ⟨_, (hEq (MvPolynomial.C c)).trans (MvPolynomial.eval_C c)⟩</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>have</b> hLocal4 : Function.Injective (algebraMap (MvPolynomial (Fin s) ℂ) (Localization.Away h)) :=</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    IsLocalization.injective _ (powers_le_nonZeroDivisors_of_noZeroDivisors formHeightWithDiscriminant)</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <b>have</b> : IsDomain (Localization.Away h) :=</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors formHeightWithDiscriminant)</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <b>have</b> hℓ : IsUnit (algebraMap (MvPolynomial (Fin s) ℂ) (Localization.Away h) μ.leadingCoeff) :=</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    IsLocalization.Away.isUnit_of_dvd h (dvd_mul_right _ _)</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  set μ' := Polynomial.C (↑hℓ.unit⁻¹ : Localization.Away h) *</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    μ.map (algebraMap _ (Localization.Away h)) <b>with</b> hμ'</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <b>have</b> hLocal5 : μ'.Monic := Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one (<b>by</b></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <i>rw</i> [Polynomial.leadingCoeff_map_of_injective hLocal4, hℓ.val_inv_mul])</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <b>have</b> hEq2 : μ'.degree = μ.degree := <b>by</b></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>rw</i> [hμ', Polynomial.degree_C_mul (Units.ne_zero _),</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>      Polynomial.degree_map_eq_of_injective hLocal4]</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> hZero : ev μ' = 0 := <b>by</b></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>change</i> Polynomial.eval₂ hPart2 p₀ μ' = 0</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <i>rw</i> [hμ', Polynomial.eval₂_mul, Polynomial.eval₂_map,</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>      <b>show</b> hPart2.comp (algebraMap _ _) = MvPolynomial.eval z₀ <b>from</b> RingHom.ext hPart3,</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>      ← Polynomial.eval_map (MvPolynomial.eval z₀), hp₀, mul_zero]</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <b>have</b> hZero2 : algebraMap _ (Localization.Away (ι h)) μ' = 0 := <b>by</b></span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>rw</i> [hAll2, hμ', Polynomial.eval₂_mul, Polynomial.eval₂_map,</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>      <b>show</b> j.comp (algebraMap _ _) = (algebraMap A _).comp ι.toRingHom <b>from</b> RingHom.ext hj,</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>      ← Polynomial.hom_eval₂, hμ, map_zero, mul_zero]</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <b>have</b> hBound2 : RingHom.ker (algebraMap (Polynomial (Localization.Away h)) (Localization.Away (ι h))) ≤</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>      RingHom.ker ev := <b>by</b></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    <i>intro</i> f hf</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    <i>rw</i> [RingHom.mem_ker] at hf ⊢</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    <b>have</b> hStep := Polynomial.modByMonic_add_div f μ'</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    set r := f.modByMonic μ'</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <b>have</b> hr0 : algebraMap _ (Localization.Away (ι h)) r = 0 := <b>by</b></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>      <i>rw</i> [← hStep, map_add (algebraMap _ (Localization.Away (ι h))),</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>        map_mul (algebraMap _ (Localization.Away (ι h))), hZero2, zero_mul, add_zero] at hf</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      <i>exact</i> hf</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>suffices</i> r = 0 <b>by</b></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>      <i>rw</i> [← hStep, map_add ev, map_mul ev, hZero, zero_mul, add_zero, this, map_zero]</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    by_contra hContradiction</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <b>have</b> hInjective := IsFractionRing.injective A (FractionRing A)</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <b>have</b> hInjective2 := IsFractionRing.injective (MvPolynomial (Fin s) ℂ)</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>      (FractionRing (MvPolynomial (Fin s) ℂ))</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <i>obtain</i> ⟨κ, hκ⟩ : ∃ κ : FractionRing (MvPolynomial (Fin s) ℂ) →+* FractionRing A,</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>        ∀ b, κ (algebraMap _ _ b) = algebraMap A _ (ι b) :=</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>      ⟨IsFractionRing.lift (g := (algebraMap A (FractionRing A)).comp ι.toRingHom)</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>        (hInjective.comp hι), <b>fun</b> b =&gt; IsFractionRing.lift_algebraMap _ _⟩</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>obtain</i> ⟨σ, hσ⟩ : ∃ σ : Localization.Away h →+* FractionRing (MvPolynomial (Fin s) ℂ),</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>        ∀ b, σ (algebraMap _ _ b) = algebraMap _ _ b :=</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>      ⟨IsLocalization.Away.lift h (g := algebraMap _ (FractionRing (MvPolynomial (Fin s) ℂ)))</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>        ((map_ne_zero_iff _ hInjective2).2 formHeightWithDiscriminant).isUnit, <b>fun</b> b =&gt; IsLocalization.Away.lift_eq _ _ _⟩</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    <b>have</b> hNonzero : ι h ≠ 0 := <b>fun</b> e =&gt; formHeightWithDiscriminant (hι (<b>by</b> <i>rw</i> [e, map_zero]))</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    <i>obtain</i> ⟨τ, hτ⟩ : ∃ τ : Localization.Away (ι h) →+* FractionRing A,</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>        ∀ a, τ (algebraMap _ _ a) = algebraMap A _ a :=</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>      ⟨IsLocalization.Away.lift (ι h) (g := algebraMap A (FractionRing A))</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>        ((map_ne_zero_iff _ hInjective).2 hNonzero).isUnit, <b>fun</b> a =&gt; IsLocalization.Away.lift_eq _ _ _⟩</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <b>have</b> hcomm : κ.comp σ = τ.comp j := IsLocalization.ringHom_ext (Submonoid.powers h)</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>      (RingHom.ext <b>fun</b> b =&gt; <b>by</b> <i>simp</i> only [RingHom.comp_apply, hσ, hκ, hj, hτ])</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>    <b>have</b> hLocal6 : Function.Injective σ := <b>by</b></span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>      <i>rw</i> [injective_iff_map_eq_zero]</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>      <i>intro</i> x hx</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>      <i>obtain</i> ⟨⟨b, m⟩, <i>rfl</i>⟩ := IsLocalization.mk'_surjective (Submonoid.powers h) x</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>      dsimp only at hx ⊢</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>      <b>have</b> e := congrArg σ (IsLocalization.mk'_spec (Localization.Away h) b m)</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>      <i>rw</i> [map_mul, hx, zero_mul, hσ, eq_comm, map_eq_zero_iff _ hInjective2] at e</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>      <i>rw</i> [e, IsLocalization.mk'_zero]</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    <b>let</b> _ : Algebra (FractionRing (MvPolynomial (Fin s) ℂ)) (FractionRing A) := κ.toAlgebra</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    <b>have</b> hμK : Polynomial.aeval (algebraMap A (FractionRing A) P)</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>        (μ.map (algebraMap _ (FractionRing (MvPolynomial (Fin s) ℂ)))) = 0 := <b>by</b></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>      <i>rw</i> [Polynomial.aeval_def, Polynomial.eval₂_map]</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>      <i>change</i> Polynomial.eval₂ (κ.comp _) _ μ = 0</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>      <i>rw</i> [<b>show</b> κ.comp (algebraMap _ _) = (algebraMap A (FractionRing A)).comp ι.toRingHom <b>from</b></span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>        RingHom.ext hκ, ← Polynomial.hom_eval₂, hμ, map_zero]</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    <b>have</b> hZero3 : Polynomial.aeval (algebraMap A (FractionRing A) P) (r.map σ) = 0 := <b>by</b></span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>      <i>rw</i> [Polynomial.aeval_def, Polynomial.eval₂_map]</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>      <i>change</i> Polynomial.eval₂ (κ.comp σ) _ r = 0</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>      <i>rw</i> [hcomm, ← hτ P, ← Polynomial.hom_eval₂, ← hAll2, hr0, map_zero]</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <b>have</b> hBound := Polynomial.degree_le_of_dvd (minpoly.dvd _ _ hZero3)</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>      ((Polynomial.map_ne_zero_iff hLocal6).2 hContradiction)</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    <i>rw</i> [← minpoly.eq_of_irreducible hirr hμK,</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>      Polynomial.degree_mul_C (inv_ne_zero (Polynomial.leadingCoeff_ne_zero.2 hirr.ne_zero)),</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>      Polynomial.degree_map_eq_of_injective hInjective2,</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>      Polynomial.degree_map_eq_of_injective hLocal6] at hBound</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    <b>have</b> hlt := Polynomial.degree_modByMonic_lt f hLocal5</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    <i>rw</i> [hEq2] at hlt</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    <i>exact</i> lt_irrefl _ (hBound.trans_lt hlt)</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  <i>obtain</i> ⟨ψ, hψ⟩ := exists_compAlgebraMap_2 ev hsurj hBound2</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  <b>have</b> hEq3 : ∀ b, ψ (algebraMap A (Localization.Away (ι h)) (ι b)) = MvPolynomial.eval z₀ b := <b>by</b></span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>    <i>intro</i> b</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    <i>rw</i> [← hC, ← RingHom.comp_apply, hψ, hEq]</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <i>refine</i> ⟨{ ψ.comp (algebraMap A (Localization.Away (ι h))) <b>with</b> commutes' := <b>fun</b> c =&gt; ?_ },</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    <b>fun</b> i =&gt; ?_, ?_⟩</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>  · <i>change</i> ψ (algebraMap A _ (algebraMap ℂ A c)) = c</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>    <i>rw</i> [<b>show</b> algebraMap ℂ A c = ι (MvPolynomial.C c) <b>by</b> <i>rw</i> [hLocal, MvPolynomial.aeval_C], hEq3,</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>      MvPolynomial.eval_C]</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>  · <i>change</i> ψ (algebraMap A _ (z i)) = z₀ i</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    <i>rw</i> [<b>show</b> z i = ι (MvPolynomial.X i) <b>by</b> <i>rw</i> [hLocal, MvPolynomial.aeval_X], hEq3,</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>      MvPolynomial.eval_X]</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>  · <i>change</i> ψ (algebraMap A _ P) = p₀</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>    <i>rw</i> [<b>show</b> algebraMap A (Localization.Away (ι h)) P =</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>      algebraMap (Polynomial (Localization.Away h)) _ Polynomial.X <b>from</b></span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>        (Polynomial.eval₂_X _ _).symm, ← RingHom.comp_apply, hψ]</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>    <i>simp</i> [ev]</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a></span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a><b>end</b> Arithmetic.FunctionFieldModels</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

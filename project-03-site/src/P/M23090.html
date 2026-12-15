@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M23090 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>127 lines</span></div>
+<h1>P.M23090</h1>
+<div class="lean-file"><details class="lean-outline"><summary>5 declarations</summary><ul><li><a href="#L13"><span>13</span>algebraMapLetIValue</a></li><li><a href="#L20"><span>20</span>algebraMap_eq_38</a></li><li><a href="#L24"><span>24</span>injective_lemma_97</a></li><li><a href="#L44"><span>44</span>toOverPresheaf_lemma</a></li><li><a href="#L53"><span>53</span>abelianVarietyImplication_5_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M72842.html" title="Open imported module">P.M72842</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Arithmetic.AbelianHeights.Neron.NeronCenterExists</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> CategoryTheory AlgebraicGeometry NumberField TensorProduct</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>section</b> Tensor</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>variable</b> {R L B K : <b>Type</b>} [CommRing R] [Field L] [CommRing B] [Field K] [Algebra R L] [Algebra R B] [Algebra L K]</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>def</b> <a href="../../graph/index.html#19625" title="Show dependencies">algebraMapLetIValue</a> (ι : B →+* K) (hι : ∀ r, ι (algebraMap R B r) = algebraMap L K (algebraMap R L r)) :</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    L ⊗[R] B →+* K :=</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  letI : Algebra R K := ((algebraMap L K).comp (algebraMap R L)).toAlgebra</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  (Algebra.TensorProduct.productMap</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    ({ algebraMap L K <b>with</b> commutes' := <b>fun</b> _ =&gt; <i>rfl</i> } : L →ₐ[R] K)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    ({ ι <b>with</b> commutes' := hι } : B →ₐ[R] K)).toRingHom</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#19626" title="Show dependencies">algebraMap_eq_38</a> (ι : B →+* K) (hι) (c : L)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    (b : B) : algebraMapLetIValue (L := L) ι hι (c ⊗ₜ[R] b) = algebraMap L K c * ι b := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>simp</i> [algebraMapLetIValue]</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#19627" title="Show dependencies">injective_lemma_97</a> [IsFractionRing R L] (ι : B →+* K)</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    (hι : ∀ r : R, ι (algebraMap R B r) = algebraMap L K (algebraMap R L r)) (hinj : Function.Injective ι) :</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    Function.Injective (algebraMapLetIValue (L := L) ι hι) := <b>by</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>rw</i> [injective_iff_map_eq_zero]</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>intro</i> t ht</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>obtain</i> ⟨m, b, <i>rfl</i>⟩ := exists_isLocalization (R := L) (nonZeroDivisors R) t</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>rw</i> [algebraMap_eq_38] at ht</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <b>have</b> hu : IsLocalization.mk' L (1 : R) m ≠ 0 := <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <i>intro</i> h0</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    <b>have</b> := IsLocalization.mk'_spec L (1 : R) m</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>rw</i> [h0, zero_mul] at this</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <i>exact</i> zero_ne_one (this.trans (map_one _))</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>have</b> hb : ι b = 0 := <b>by</b></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <i>rcases</i> mul_eq_zero.mp ht <b>with</b> h | h</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    · <i>exact</i> absurd ((map_eq_zero _).mp h) hu</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    · <i>exact</i> h</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>rw</i> [(map_eq_zero_iff ι hinj).mp hb, TensorProduct.tmul_zero]</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>end</b> Tensor</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#19628" title="Show dependencies">toOverPresheaf_lemma</a> {L : <b>Type</b>} [Field L] (A : AbelianVariety L) (V : A.toOver.left.Opens)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    (hξ : genericPoint A.toOver.left ∈ V) (e) (c : Γ(Spec (.of L), ⊤)) :</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    A.toOver.left.presheaf.germ V _ hξ (A.toOver.hom.appLE ⊤ V e c) =</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>      algebraMap L A.functionFieldAux ((Scheme.ΓSpecIso (.of L)).hom c) := <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>show</b> _ = A.toOver.left.germToFunctionField ⊤</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    (A.toOver.hom.appTop ((Scheme.ΓSpecIso (.of L)).inv ((Scheme.ΓSpecIso (.of L)).hom c)))</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>rw</i> [Iso.hom_inv_id_apply, Scheme.Hom.appLE, CommRingCat.comp_apply, TopCat.Presheaf.germ_res_apply]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>rfl</i></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a><b>public</b> <b>theorem</b> <a href="../../graph/index.html#19629" title="Show dependencies">abelianVarietyImplication_5_holds</a> : AbelianVarietyImplication_5 := <b>by</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  classical</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>intro</i> hC L R _ _ _ _ _ _ S _ A 𝒩 hN O hO hR hL</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <i>obtain</i> ⟨x₀⟩ := (inferInstance : Nonempty A.toOver.left)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>obtain</i> ⟨_, ⟨V, hV, <i>rfl</i>⟩, hxV, -⟩ :=</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    A.toOver.left.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x₀) isOpen_univ</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  haveI : Nonempty V := ⟨⟨x₀, hxV⟩⟩</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> hξ : genericPoint A.toOver.left ∈ V :=</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    ((genericPoint_spec A.toOver.left).mem_open_set_iff V.isOpen).mpr ⟨x₀, <i>trivial</i>, hxV⟩</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <b>have</b> hBound : V ≤ A.toOver.hom ⁻¹ᵁ ⊤ := le_top</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>have</b> hft := A.toOver.hom.finiteType_appLE (isAffineOpen_top (Spec (.of L))) hV hBound</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  letI := (A.toOver.hom.appLE ⊤ V hBound).hom.toAlgebra</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>obtain</i> ⟨s, hs⟩ := hft.out</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <i>obtain</i> ⟨B, _, _, ι, hPart, hinj, hι, hPart2, hF⟩ :=</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    hC L R A.functionFieldAux S O hO hR hL (s.image (A.toOver.left.germToFunctionField V))</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  haveI : IsFractionRing R L := IsFractionRing.isFractionRing_of_isDomain_of_isLocalization (M := S) R L</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>let</b> ψ := algebraMapLetIValue (L := L) ι hι</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>have</b> hψ : Function.Injective ψ := injective_lemma_97 ι hι hinj</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> hrange : ∀ t : Γ(A.toOver.left, V), A.toOver.left.presheaf.germ V _ hξ t ∈ ψ.range := <b>by</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    <i>intro</i> t</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    <b>have</b> ht : t ∈ (⊤ : Subalgebra Γ(Spec (.of L), ⊤) Γ(A.toOver.left, V)) := <i>trivial</i></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    <i>rw</i> [← hs] at ht</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    <i>induction</i> ht using Algebra.adjoin_induction <b>with</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    | mem x hx =&gt;</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>      <i>obtain</i> ⟨c, hc, b, hb⟩ := hF _ (Finset.mem_image_of_mem _ hx)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>      <i>refine</i> ⟨c⁻¹ ⊗ₜ[R] b, ?_⟩</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>      <i>rw</i> [algebraMap_eq_38, ← hb, ← mul_assoc, ← map_mul, inv_mul_cancel₀ hc, map_one, one_mul]</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    | algebraMap c =&gt;</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      <i>refine</i> ⟨(Scheme.ΓSpecIso (.of L)).hom c ⊗ₜ[R] 1, ?_⟩</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>      <i>rw</i> [algebraMap_eq_38, map_one, mul_one]</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>      <i>exact</i> (toOverPresheaf_lemma A V hξ hBound c).symm</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    | add x y _ _ hx hy =&gt; <i>rw</i> [map_add]; <i>exact</i> add_mem hx hy</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    | mul x y _ _ hx hy =&gt; <i>rw</i> [map_mul]; <i>exact</i> mul_mem hx hy</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <b>let</b> e := RingEquiv.ofBijective ψ.rangeRestrict</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    ⟨<b>fun</b> a b h =&gt; hψ (congrArg Subtype.val h), ψ.rangeRestrict_surjective⟩</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <b>let</b> ρ : Γ(A.toOver.left, V) →+* L ⊗[R] B :=</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    e.symm.toRingHom.comp ((A.toOver.left.presheaf.germ V _ hξ).hom.codRestrict ψ.range hrange)</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  <b>have</b> hρ : ∀ t, ψ (ρ t) = A.toOver.left.presheaf.germ V _ hξ t := <b>fun</b> t =&gt;</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    congrArg Subtype.val (e.apply_symm_apply _)</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <b>let</b> y := Spec.map (CommRingCat.ofHom (algebraMap R B))</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> hy : Smooth y := HasRingHomProperty.Spec_iff.mpr (RingHom.smooth_algebraMap.mpr hPart)</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <b>let</b> j := Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeRight.toRingHom : B →+* L ⊗[R] B))</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <b>let</b> y' := Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom : L →+* L ⊗[R] B))</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>have</b> hpb : IsPullback j y' y (Spec.map (CommRingCat.ofHom (algebraMap R L))) :=</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    (isPullback_SpecMap_of_isPushout _ _ _ _ (CommRingCat.isPushout_tensorProduct R L B)).flip</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <b>let</b> φ := Spec.map (CommRingCat.ofHom ρ) ≫ hV.fromSpec</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>have</b> hφ : φ ≫ A.toOver.hom = y' := <b>by</b></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <b>have</b> k := IsAffineOpen.SpecMap_appLE_fromSpec A.toOver.hom (isAffineOpen_top (Spec (.of L))) hV hBound</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <i>rw</i> [IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec_inv] at k</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <i>simp</i> only [φ, Category.assoc]</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <i>rw</i> [← k, ← Spec.map_comp_assoc, ← Spec.map_comp]</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>congr</i> 1</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>ext</i> c</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <i>apply</i> hψ</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <i>change</i> ψ (ρ _) = ψ (c ⊗ₜ[R] 1)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>rw</i> [hρ]</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <i>exact</i> (toOverPresheaf_lemma A V hξ hBound ((Scheme.ΓSpecIso (.of L)).inv c)).trans</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      (<b>by</b> <i>rw</i> [algebraMap_eq_38, map_one, mul_one]; <i>simp</i>)</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <i>obtain</i> ⟨f, ⟨-, hf⟩, -⟩ := hN (Spec (.of B)) (Spec (.of (L ⊗[R] B))) y y' j hy hpb φ hφ</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <b>let</b> ι' : B →+* O := ι.codRestrict O hPart2</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <i>refine</i> ⟨Spec.map (CommRingCat.ofHom ι') ≫ f, ?_⟩</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <b>have</b> h1 : CommRingCat.ofHom ι' ≫ CommRingCat.ofHom O.val.toRingHom =</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      CommRingCat.ofHom (Algebra.TensorProduct.includeRight.toRingHom : B →+* L ⊗[R] B) ≫</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>        CommRingCat.ofHom ψ := <b>by</b></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <i>ext</i> b</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <i>change</i> ι b = ψ (1 ⊗ₜ[R] b)</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <i>rw</i> [algebraMap_eq_38, map_one, one_mul]</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <b>have</b> h2 : CommRingCat.ofHom ρ ≫ CommRingCat.ofHom ψ = A.toOver.left.presheaf.germ V _ hξ := <b>by</b></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>ext</i> t</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <i>exact</i> hρ t</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>rw</i> [← Spec.map_comp_assoc, h1, Spec.map_comp, Category.assoc, hf,</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    ← IsAffineOpen.fromSpecStalk_eq_fromSpecStalk hV hξ]</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>simp</i> only [φ, IsAffineOpen.fromSpecStalk, ← h2, Spec.map_comp, Category.assoc]</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a><b>end</b> Arithmetic.AbelianHeights.Neron.NeronCenterExists</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

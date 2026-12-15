@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M01826 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>69 lines</span></div>
+<h1>P.M01826</h1>
+<div class="lean-file"><details class="lean-outline"><summary>6 declarations</summary><ul><li><a href="#L9"><span>9</span>inrUnivValue_3</a></li><li><a href="#L12"><span>12</span>polynomialSizeLe_holds_27</a></li><li><a href="#L30"><span>30</span>pderivInr_eq_zero</a></li><li><a href="#L34"><span>34</span>univFilter_eq_6</a></li><li><a href="#L44"><span>44</span>finrankMinpoly_eq_zero</a></li><li><a href="#L55"><span>55</span>finrankMinpoly_ne_zero</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M47429.html" title="Open imported module">P.M47429</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>namespace</b> Arithmetic.V.LogTangent.SimpleRootLiftConstruction</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> MvPolynomial Arithmetic.V.QuantitativeBounds</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>variable</b> {σ τ : <b>Type</b>} (d : ℕ)</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>def</b> <a href="../../graph/index.html#1537" title="Show dependencies">inrUnivValue_3</a> (n : ℕ) (s : σ) (v : τ) : MvPolynomial ((σ × Fin d) ⊕ τ) ℤ :=</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>  X (.inr v) ^ n + ∑ k ∈ Finset.univ.filter (<b>fun</b> k : Fin d =&gt; (k : ℕ) &lt; n), X (.inl (s, k)) * X (.inr v) ^ (k : ℕ)</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>theorem</b> <a href="../../graph/index.html#1538" title="Show dependencies">polynomialSizeLe_holds_27</a> (hB : PolynomialSizeRules) {n : ℕ} (hn : n ≤ d) (s : σ) (v : τ) :</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    PolynomialSizeLe (2 * d + 1) (inrUnivValue_3 d n s v) := <b>by</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <b>have</b> mono : ∀ {g g' : ℕ} {P : MvPolynomial ((σ × Fin d) ⊕ τ) ℤ}, g ≤ g' → PolynomialSizeLe g P → PolynomialSizeLe g' P :=</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    <b>fun</b> h hP =&gt; (hB _ Unit _ _ _ 0).1 h hP</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <b>have</b> hX : ∀ i, PolynomialSizeLe 1 (X i : MvPolynomial ((σ × Fin d) ⊕ τ) ℤ) := (hB _ Unit 0 0 0 0).2.2.1</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <b>have</b> hAll : ∀ {g : ℕ} {P : MvPolynomial ((σ × Fin d) ⊕ τ) ℤ}, PolynomialSizeLe g P → ∀ k, PolynomialSizeLe (k * g) (P ^ k) :=</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <b>fun</b> hP =&gt; (hB _ Unit _ 0 _ 0).2.2.2.2.2.2.2.1 hP</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <b>have</b> hxv : ∀ k, PolynomialSizeLe k (X (.inr v) ^ k : MvPolynomial ((σ × Fin d) ⊕ τ) ℤ) := <b>fun</b> k =&gt; <b>by</b></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    <i>simpa</i> using hAll (hX (.inr v)) k</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <b>have</b> hAll2 : ∀ k : Fin d, PolynomialSizeLe d (X (.inl (s, k)) * X (.inr v) ^ (k : ℕ) : MvPolynomial ((σ × Fin d) ⊕ τ) ℤ) :=</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    <b>fun</b> k =&gt; mono (<b>by</b> <i>omega</i>) ((hB _ Unit 1 k _ _).2.2.2.2.2.2.1 (hX _) (hxv k))</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <b>have</b> hsum := ((hB ((σ × Fin d) ⊕ τ) (Fin d) d 0 0 0).2.2.2.2.2.2.2.2.2.2.2.2.1</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    (Finset.univ.filter <b>fun</b> k : Fin d =&gt; (k : ℕ) &lt; n) _ <b>fun</b> k _ =&gt; hAll2 k).1</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <b>have</b> hcard : (Finset.univ.filter <b>fun</b> k : Fin d =&gt; (k : ℕ) &lt; n).card ≤ d :=</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    (Finset.card_filter_le _ _).trans (<b>by</b> <i>simp</i>)</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <b>have</b> h1 : PolynomialSizeLe (2 * d) (X (.inr v) ^ n : MvPolynomial ((σ × Fin d) ⊕ τ) ℤ) := mono (<b>by</b> <i>omega</i>) (hxv n)</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>exact</i> (hB _ Unit (2 * d) 0 _ _).2.2.2.2.2.1 h1 (mono (<b>by</b> <i>omega</i>) hsum)</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>theorem</b> <a href="../../graph/index.html#1539" title="Show dependencies">pderivInr_eq_zero</a> (n : ℕ) (s : σ) {u v : τ} (h : u ≠ v) : pderiv (.inr u) (inrUnivValue_3 d n s v) = 0 := <b>by</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  classical</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>simp</i> [inrUnivValue_3, Derivation.leibniz_pow, Derivation.leibniz, pderiv_X, Ne.symm h]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>theorem</b> <a href="../../graph/index.html#1540" title="Show dependencies">univFilter_eq_6</a> {M : <b>Type</b>} [AddCommMonoid M] {n : ℕ} (hn : n ≤ d) (g : ℕ → M) :</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    ∑ k ∈ Finset.univ.filter (<b>fun</b> k : Fin d =&gt; (k : ℕ) &lt; n), g k = ∑ i ∈ Finset.range n, g i := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>rw</i> [Finset.sum_filter, Fin.sum_univ_eq_sum_range (<b>fun</b> i =&gt; <b>if</b> i &lt; n <b>then</b> g i <b>else</b> 0), ← Finset.sum_filter]</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>congr</i> 1</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>ext</i> i</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>simp</i> only [Finset.mem_filter, Finset.mem_range]</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>omega</i></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>variable</b> {F : <b>Type</b>} [Field F] [NumberField F]</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>theorem</b> <a href="../../graph/index.html#1541" title="Show dependencies">finrankMinpoly_eq_zero</a> (x : σ → F) (s : σ) (v : τ) (w : τ → F) (hw : w v = x s) :</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    aeval (Sum.elim (<b>fun</b> k : σ × Fin (Module.finrank ℚ F) =&gt; algebraMap ℚ F ((minpoly ℚ (x k.1)).coeff k.2)) w)</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>      (inrUnivValue_3 (Module.finrank ℚ F) (minpoly ℚ (x s)).natDegree s v) = 0 := <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <b>have</b> hm := minpoly.monic (Algebra.IsIntegral.isIntegral (R := ℚ) (x s))</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>have</b> hn := minpoly.natDegree_le (A := ℚ) (x s)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <b>have</b> h0 := minpoly.aeval ℚ (x s)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>rw</i> [hm.as_sum] at h0</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>simp</i> only [inrUnivValue_3, map_add, map_sum, map_mul, map_pow, aeval_X, Sum.elim_inl, Sum.elim_inr, hw]</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>rw</i> [univFilter_eq_6 _ hn (<b>fun</b> k =&gt; algebraMap ℚ F ((minpoly ℚ (x s)).coeff k) * x s ^ k)]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>simpa</i> [Polynomial.aeval_def, Polynomial.eval₂_finsetSum] using h0</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a><b>theorem</b> <a href="../../graph/index.html#1542" title="Show dependencies">finrankMinpoly_ne_zero</a> (x : σ → F) (s : σ) (v : τ) (w : τ → F) (hw : w v = x s) :</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    aeval (Sum.elim (<b>fun</b> k : σ × Fin (Module.finrank ℚ F) =&gt; algebraMap ℚ F ((minpoly ℚ (x k.1)).coeff k.2)) w)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      (pderiv (.inr v) (inrUnivValue_3 (Module.finrank ℚ F) (minpoly ℚ (x s)).natDegree s v)) ≠ 0 := <b>by</b></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  classical</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>have</b> hm := minpoly.monic (Algebra.IsIntegral.isIntegral (R := ℚ) (x s))</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> hn := minpoly.natDegree_le (A := ℚ) (x s)</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <b>have</b> hsep := (Algebra.IsSeparable.isSeparable ℚ (x s)).aeval_derivative_ne_zero (minpoly.aeval ℚ (x s))</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>rw</i> [hm.as_sum] at hsep</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>simp</i> only [inrUnivValue_3, map_add, map_sum, Derivation.leibniz_pow, Derivation.leibniz, pderiv_X, Pi.single_apply]</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>simp</i> [hw]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>rw</i> [univFilter_eq_6 _ hn (<b>fun</b> k =&gt; ((minpoly ℚ (x s)).coeff k : F) * ((k : F) * x s ^ (k - 1)))]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <i>simp</i> [Polynomial.derivative_X_pow] at hsep</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  convert hsep using 3</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a><b>end</b> Arithmetic.V.LogTangent.SimpleRootLiftConstruction</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

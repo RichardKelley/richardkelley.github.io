@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M10051 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>152 lines</span></div>
+<h1>P.M10051</h1>
+<div class="lean-file"><details class="lean-outline"><summary>3 declarations</summary><ul><li><a href="#L15"><span>15</span>minorBoundDet_le</a></li><li><a href="#L25"><span>25</span>exists_injectiveCol</a></li><li><a href="#L68"><span>68</span>minorBoundIdentity_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M82179.html" title="Open imported module">P.M82179</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> Mathlib.LinearAlgebra.Matrix.Rank</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>import</b> Mathlib.LinearAlgebra.Matrix.AbsoluteValue</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>import</b> Mathlib.LinearAlgebra.Matrix.Adjugate</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>import</b> Mathlib.LinearAlgebra.Matrix.NonsingularInverse</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>namespace</b> Arithmetic.Roth.Subspace</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>open</b> Matrix</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8586" title="Show dependencies">minorBoundDet_le</a> {ρ L H : ℕ} (hρ : ρ ≤ L) (N : Matrix (Fin ρ) (Fin ρ) ℤ)</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    (hN : ∀ i j, |N i j| ≤ (H + 1 : ℤ)) : |N.det| ≤ (minorBound L H : ℤ) := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <b>have</b> h := Matrix.det_le (abv := AbsoluteValue.abs) hN</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>simp</i> only [AbsoluteValue.abs_apply, Fintype.card_fin, nsmul_eq_mul] at h</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>refine</i> h.trans ?_</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>unfold</i> minorBound</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <b>have</b> h1 : ρ.factorial ≤ L.factorial := Nat.factorial_le hρ</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <b>have</b> h2 : (H + 1) ^ ρ ≤ (H + 1) ^ L := Nat.pow_le_pow_right (Nat.succ_pos H) hρ</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  exact_mod_cast Nat.mul_le_mul h1 h2</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#8587" title="Show dependencies">exists_injectiveCol</a> {L D : ℕ} (A : Matrix (Fin L) (Fin D) ℚ) :</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    ∃ (ρ : ℕ) (R : Fin ρ → Fin L) (S : Fin ρ → Fin D), Function.Injective R ∧</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>      Function.Injective S ∧ (A.submatrix R S).det ≠ 0 ∧</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>      ∀ d, A.col d ∈ Submodule.span ℚ (Set.range <b>fun</b> i =&gt; A.col (S i)) := <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> h0 : ∃ (κ : <b>Type</b>) (a : κ → Fin D), Function.Injective a ∧</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>      Submodule.span ℚ (Set.range (A.col ∘ a)) = Submodule.span ℚ (Set.range A.col) ∧</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>      LinearIndependent ℚ (A.col ∘ a) := exists_linearIndependent' ℚ A.col</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>obtain</i> ⟨κ, a, ha, hHyp_1148, hli⟩ := h0</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> : Finite κ := Finite.of_injective a ha</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <b>let</b> _ : Fintype κ := Fintype.ofFinite κ</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <b>let</b> e : Fin (Fintype.card κ) ≃ κ := (Fintype.equivFin κ).symm</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>let</b> S : Fin (Fintype.card κ) → Fin D := a ∘ e</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <b>have</b> hLocal : Function.Injective S := ha.comp e.injective</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <b>have</b> hLocal2 : LinearIndependent ℚ (A.col ∘ S) := hli.comp e e.injective</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <b>have</b> hrange : Set.range (<b>fun</b> i =&gt; A.col (S i)) = Set.range (A.col ∘ a) :=</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    e.surjective.range_comp (A.col ∘ a)</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <b>let</b> B : Matrix (Fin L) (Fin (Fintype.card κ)) ℚ := A.submatrix id S</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>have</b> hEq : B.col = A.col ∘ S := <b>by</b> <i>ext</i> j i; <i>simp</i> [B]</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>have</b> hrank : B.rank = Fintype.card κ := <b>by</b></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    <i>rw</i> [Matrix.rank_eq_finrank_span_cols, hEq, finrank_span_eq_card hLocal2, Fintype.card_fin]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <b>have</b> htop : Submodule.span ℚ (Set.range B.row) = ⊤ := <b>by</b></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <i>apply</i> Submodule.eq_top_of_finrank_eq</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <i>rw</i> [← Matrix.rank_eq_finrank_span_row, hrank, Module.finrank_fin_fun]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>have</b> h1 : ∃ (μ : <b>Type</b>) (b : μ → Fin L), Function.Injective b ∧</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>      Submodule.span ℚ (Set.range (B.row ∘ b)) = Submodule.span ℚ (Set.range B.row) ∧</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      LinearIndependent ℚ (B.row ∘ b) := exists_linearIndependent' ℚ B.row</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>obtain</i> ⟨μ, b, hb, hPart, hPart2⟩ := h1</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>have</b> : Finite μ := Finite.of_injective b hb</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>let</b> _ : Fintype μ := Fintype.ofFinite μ</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>let</b> bas := Module.Basis.mk hPart2 (hPart.trans htop).ge</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> hcard : Fintype.card (Fin (Fintype.card κ)) = Fintype.card μ := <b>by</b></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>rw</i> [← Module.finrank_eq_card_basis bas, Module.finrank_fin_fun, Fintype.card_fin]</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>let</b> e2 : Fin (Fintype.card κ) ≃ μ := Fintype.equivOfCardEq hcard</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>refine</i> ⟨Fintype.card κ, b ∘ e2, S, hb.comp e2.injective, hLocal, ?_, ?_⟩</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  · <b>have</b> hEq2 : (A.submatrix (b ∘ e2) S).row = (B.row ∘ b) ∘ e2 := <b>by</b> <i>ext</i> i j; <i>simp</i> [B]</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    <b>have</b> hLocal3 : LinearIndependent ℚ (A.submatrix (b ∘ e2) S).row := <b>by</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      <i>rw</i> [hEq2]; <i>exact</i> hPart2.comp e2 e2.injective</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>exact</i> ((Matrix.isUnit_iff_isUnit_det _).mp</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      (Matrix.linearIndependent_rows_iff_isUnit.mp hLocal3)).ne_zero</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  · <i>intro</i> d</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <i>rw</i> [hrange, hHyp_1148]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <i>exact</i> Submodule.subset_span ⟨d, <i>rfl</i>⟩</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a><b>theorem</b> <a href="../../graph/index.html#8588" title="Show dependencies">minorBoundIdentity_holds</a> : MinorBoundIdentity := <b>by</b></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>intro</i> L D H C' hC</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>let</b> A : Matrix (Fin L) (Fin D) ℚ := <b>fun</b> r d =&gt; (C' r d : ℚ)</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>obtain</i> ⟨ρ, R, S, hR, hS, hPart3, hSubmodule_14⟩ := exists_injectiveCol A</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> hρ : ρ ≤ L := <b>by</b> <i>simpa</i> using Fintype.card_le_of_injective R hR</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <b>let</b> N : Matrix (Fin ρ) (Fin ρ) ℤ := <b>fun</b> i j =&gt; C' (R i) (S j)</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>let</b> auxValue : Matrix (Fin ρ) (Fin ρ) ℚ := A.submatrix R S</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>have</b> hEq3 : (Int.castRingHom ℚ).mapMatrix N = auxValue := <b>by</b> <i>ext</i> i j; <i>rfl</i></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> hBound : ∀ i j, |N i j| ≤ (H + 1 : ℤ) := <b>fun</b> i j =&gt; (hC _ _).trans (<b>by</b> <i>linarith</i>)</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> hEq4 : ((N.det : ℤ) : ℚ) = auxValue.det := <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>rw</i> [← hEq3]; <i>exact</i> (Int.castRingHom ℚ).map_det N</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>have</b> hadj : ∀ i j, ((N.adjugate i j : ℤ) : ℚ) = auxValue.adjugate i j := <b>by</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>intro</i> i j</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <i>rw</i> [← hEq3, ← RingHom.map_adjugate]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <i>simp</i></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <b>have</b> hBound2 : ∀ i j, |N.adjugate i j| ≤ (minorBound L H : ℤ) := <b>by</b></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>intro</i> i j</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>rw</i> [adjugate_apply]</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>apply</i> minorBoundDet_le hρ</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>intro</i> k l</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <i>rw</i> [updateRow_apply]</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    split_ifs</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    · <i>rw</i> [Pi.single_apply]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>      split_ifs</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      · <i>simp</i></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>      · <i>simp</i>; <i>positivity</i></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    · <i>exact</i> hBound k l</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>refine</i> ⟨N.det, <b>fun</b> h =&gt; hPart3 (<b>by</b> <i>rw</i> [← hEq4, h, Int.cast_zero]),</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    minorBoundDet_le hρ N hBound, ?_⟩</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <i>rintro</i> v V hGiven ⟨t, ht⟩</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <b>have</b> hMem : (<b>fun</b> r =&gt; (v r : ℚ)) ∈ Submodule.span ℚ (Set.range <b>fun</b> i =&gt; A.col (S i)) := <b>by</b></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <b>have</b> : (<b>fun</b> r =&gt; (v r : ℚ)) = ∑ d, t d • A.col d := <b>by</b></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      <i>ext</i> r; <i>simp</i> [ht r, Finset.sum_apply, A, mul_comm]; <i>rfl</i></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <i>rw</i> [this]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <i>exact</i> Submodule.sum_mem _ <b>fun</b> d _ =&gt; Submodule.smul_mem _ _ (hSubmodule_14 d)</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <i>obtain</i> ⟨u, hu⟩ := (Submodule.mem_span_range_iff_exists_fun ℚ).mp hMem</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>have</b> hvu : ∀ r, (v r : ℚ) = ∑ i, A r (S i) * u i := <b>by</b></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>intro</i> r</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <b>have</b> := congrFun hu r</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <i>simp</i> only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, col_apply] at this</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>rw</i> [← this]</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; mul_comm _ _</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <b>let</b> w : Fin ρ → ℤ := <b>fun</b> i =&gt; ∑ j, N.adjugate i j * v (R j)</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <b>have</b> hEq5 : (<b>fun</b> j =&gt; (v (R j) : ℚ)) = auxValue *ᵥ u := <b>by</b></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <i>ext</i> j; <i>simp</i> [mulVec, dotProduct, hvu, auxValue]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <b>have</b> hw : ∀ i, (w i : ℚ) = auxValue.det * u i := <b>by</b></span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>intro</i> i</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <b>have</b> key : auxValue.adjugate *ᵥ (<b>fun</b> j =&gt; (v (R j) : ℚ)) = auxValue.det • u := <b>by</b></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>      <i>rw</i> [hEq5, mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec]</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <b>have</b> := congrFun key i</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <i>simp</i> only [mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at this</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <i>rw</i> [← this]</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>simp</i> [w, hadj]</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <b>have</b> hwb : ∀ i, |w i| ≤ (L : ℤ) * minorBound L H * V := <b>by</b></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <i>intro</i> i</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>calc</i> |w i| ≤ ∑ j, |N.adjugate i j * v (R j)| := Finset.abs_sum_le_sum_abs _ _</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      _ ≤ ∑ _j : Fin ρ, (minorBound L H : ℤ) * V :=</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>          Finset.sum_le_sum <b>fun</b> j _ =&gt; <b>by</b></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>            <i>rw</i> [abs_mul]</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>            <i>exact</i> mul_le_mul (hBound2 i j) (hGiven _) (abs_nonneg _) (<b>by</b> <i>positivity</i>)</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>      _ = (ρ : ℤ) * minorBound L H * V := <b>by</b> <i>simp</i> [Finset.sum_const]; <i>ring</i></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>      _ ≤ (L : ℤ) * minorBound L H * V := <b>by</b> <i>gcongr</i></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <b>let</b> y : Fin D → ℤ := <b>fun</b> d =&gt; ∑ i, <b>if</b> S i = d <b>then</b> w i <b>else</b> 0</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <i>refine</i> ⟨y, <b>fun</b> r =&gt; ?_, <b>fun</b> d =&gt; ?_⟩</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  · <b>have</b> h1 : ∑ d, C' r d * y d = ∑ i, C' r (S i) * w i := <b>by</b></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>      <i>simp</i> only [y, Finset.mul_sum, mul_ite, mul_zero]</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>      <i>rw</i> [Finset.sum_comm]</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      <i>simp</i></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    <i>rw</i> [h1]</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <b>have</b> h2 : ((∑ i, C' r (S i) * w i : ℤ) : ℚ) = ((N.det * v r : ℤ) : ℚ) := <b>by</b></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>      <i>rw</i> [Int.cast_sum, Int.cast_mul, hEq4, hvu r, Finset.mul_sum]</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>      simp_rw [Int.cast_mul, hw]</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>      <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; <b>by</b> <i>rw</i> [<b>show</b> A r (S i) = (C' r (S i) : ℚ) <b>from</b> <i>rfl</i>]; <i>ring</i></span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    exact_mod_cast h2</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  · by_cases h : ∃ i, S i = d</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    · <i>obtain</i> ⟨i, <i>rfl</i>⟩ := h</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>      <b>have</b> : y (S i) = w i := <b>by</b> <i>simp</i> [y, hS.eq_iff]</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>      <i>rw</i> [this]</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>      exact_mod_cast hwb i</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    · push Not at h</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>      <b>have</b> : y d = 0 := <b>by</b> <i>simp</i> [y, h]</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>      <i>rw</i> [this, abs_zero]</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>      <i>positivity</i></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a></span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a><b>end</b> Arithmetic.Roth.Subspace</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

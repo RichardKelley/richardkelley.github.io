@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M19976 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>224 lines</span></div>
+<h1>P.M19976</h1>
+<div class="lean-file"><details class="lean-outline"><summary>8 declarations</summary><ul><li><a href="#L16"><span>16</span>ringHomEval_iff_3</a></li><li><a href="#L24"><span>24</span>eval_ne_zero_4</a></li><li><a href="#L30"><span>30</span>exists_multivariateAeval_11</a></li><li><a href="#L47"><span>47</span>exists_multivariate_5</a></li><li><a href="#L82"><span>82</span>algebraicIndependent_lemma_26</a></li><li><a href="#L109"><span>109</span>exists_thetaCharacteristic_50</a></li><li><a href="#L138"><span>138</span>isAlgebraic_lemma_3</a></li><li><a href="#L197"><span>197</span>thetaFunctionFieldRange_mem</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M55660.html" title="Open imported module">P.M55660</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M41047.html" title="Open imported module">P.M41047</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> <a href="M76969.html" title="Open imported module">P.M76969</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>import</b> <a href="M06372.html" title="Open imported module">P.M06372</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> ThetaUniformization</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> PeriodLattices.K Matrix Arithmetic.AbelianHeights MvPolynomial MeasureTheory</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>variable</b> {g M : ℕ} {L F : <b>Type</b>} [Field L] [Field F] [Algebra L F] {ρ : MvPolynomial (ThetaCharacteristic g M) L →ₐ[L] F}</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>  {τ : Matrix (Fin g) (Fin g) ℂ}</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>section</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>variable</b> {ι : <b>Type</b>} {θ : (Fin g → ℂ) → ι → ℂ}</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#16876" title="Show dependencies">ringHomEval_iff_3</a> {i : L →+* ℂ} {P : MvPolynomial ι L} :</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    P ∈ RingHom.ker (eval₂Hom ((Pi.constRingHom (Fin g → ℂ) ℂ).comp i) <b>fun</b> c z =&gt; θ z c) ↔</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>      ∀ z, eval (θ z) (map i P) = 0 := <b>by</b></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>rw</i> [RingHom.mem_ker, funext_iff]</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>refine</i> forall_congr' <b>fun</b> z =&gt; Eq.congr_left ?_</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>rw</i> [eval_map]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>exact</i> eval₂_comp_left (Pi.evalRingHom (<b>fun</b> _ =&gt; ℂ) z) _ _ P</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#16877" title="Show dependencies">eval_ne_zero_4</a> [Fintype ι] (hθ : Differentiable ℂ θ) {G : MvPolynomial ι ℂ}</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    (h : ¬ ∀ z, eval (θ z) G = 0) : ∀ᵐ z, eval (θ z) G ≠ 0 := <b>by</b></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>rw</i> [ae_iff]</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>simpa</i> only [ne_eq, not_not] using volume_eq_zero (f := <b>fun</b> z =&gt; eval (θ z) G)</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    (<b>fun</b> z =&gt; (AnalyticOnNhd.eval_mvPolynomial G _ <i>trivial</i>).differentiableAt.comp z (hθ z)) <b>fun</b> e =&gt; h (congrFun e)</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#16878" title="Show dependencies">exists_multivariateAeval_11</a> [Fintype ι] (hθ : Differentiable ℂ θ) :</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    ∃ (K : <b>Type</b>) (_ : Field K) (_ : Algebra ℂ K) (x : ι → K),</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>      ∀ G : MvPolynomial ι ℂ, aeval x G = 0 ↔ ∀ z, eval (θ z) G = 0 := <b>by</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>let</b> I := RingHom.ker (eval₂Hom ((Pi.constRingHom (Fin g → ℂ) ℂ).comp (RingHom.id ℂ)) <b>fun</b> c z =&gt; θ z c)</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <b>have</b> mem (G) : G ∈ I ↔ ∀ z, eval (θ z) G = 0 := <b>by</b> <i>rw</i> [ringHomEval_iff_3, MvPolynomial.map_id]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <b>have</b> : I.IsPrime := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>refine</i> ⟨(Ideal.ne_top_iff_one _).2 <b>fun</b> e =&gt; <b>by</b> <i>simpa</i> using (mem 1).1 e 0, <b>fun</b> {P Q} e =&gt; ?_⟩</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <i>simp</i> only [mem, map_mul, mul_eq_zero] at e ⊢</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    by_contra o</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    <i>rw</i> [not_or] at o</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    <i>obtain</i> ⟨z, h₁, h₂⟩ := ((eval_ne_zero_4 hθ o.1).and (eval_ne_zero_4 hθ o.2)).exists</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    <i>exact</i> (e z).elim h₁ h₂</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>let</b> π := (IsScalarTower.toAlgHom ℂ (_ ⧸ I) (FractionRing (_ ⧸ I))).comp (Ideal.Quotient.mkₐ ℂ I)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>refine</i> ⟨_, inferInstance, inferInstance, <b>fun</b> c =&gt; π (X c), <b>fun</b> G =&gt; ?_⟩</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>rw</i> [← comp_aeval_apply, aeval_X_left_apply, ← mem]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>exact</i> (FaithfulSMul.algebraMap_eq_zero_iff (_ ⧸ I) _).trans Ideal.Quotient.eq_zero_iff_mem</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#16879" title="Show dependencies">exists_multivariate_5</a> {F' : <b>Type</b>} [Field F'] [Algebra L F'] (ρ : MvPolynomial ι L →ₐ[L] F)</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    (ρ' : MvPolynomial ι L →ₐ[L] F') (h : RingHom.ker ρ = RingHom.ker ρ') {o : ι} (S : IntermediateField L F)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    (hS : S = .adjoin L (Set.range <b>fun</b> c =&gt; ρ (X c) / ρ (X o))) :</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    ∃ φ : S →ₐ[L] F', (∀ k P Q, k.1 = ρ P / ρ Q → φ k = ρ' P / ρ' Q) ∧</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>      ∀ k : S, ∃ PQ : MvPolynomial ι L × MvPolynomial ι L, ρ PQ.2 ≠ 0 ∧ k.1 = ρ PQ.1 / ρ PQ.2 := <b>by</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <b>have</b> : (RingHom.ker ρ).IsPrime := RingHom.ker_isPrime ρ</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>let</b> R := MvPolynomial ι L ⧸ RingHom.ker ρ</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>let</b> m : R →ₐ[L] F := Ideal.kerLiftAlg ρ</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>let</b> m' : R →ₐ[L] F' := (Ideal.kerLiftAlg ρ').comp (Ideal.quotientEquivAlgOfEq L h).toAlgHom</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> hm : Function.Injective m := Ideal.kerLiftAlg_injective ρ</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> hm' : Function.Injective m' :=</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    (Ideal.kerLiftAlg_injective ρ').comp (Ideal.quotientEquivAlgOfEq L h).injective</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>let</b> a : FractionRing R →ₐ[L] F := IsFractionRing.liftAlgHom hm</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>let</b> a' : FractionRing R →ₐ[L] F' := IsFractionRing.liftAlgHom hm'</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <b>let</b> r (P Q : MvPolynomial ι L) : FractionRing R :=</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    algebraMap R _ (Ideal.Quotient.mk _ P) / algebraMap R _ (Ideal.Quotient.mk _ Q)</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>have</b> ha (P Q) : a (r P Q) = ρ P / ρ Q := <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>simp</i> only [a, r, map_div₀, IsFractionRing.liftAlgHom_apply, IsFractionRing.lift_algebraMap]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <i>rfl</i></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <b>have</b> ha' (P Q) : a' (r P Q) = ρ' P / ρ' Q := <b>by</b></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>simp</i> only [a', r, map_div₀, IsFractionRing.liftAlgHom_apply, IsFractionRing.lift_algebraMap]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <i>rfl</i></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>have</b> hle : S ≤ a.fieldRange := <b>by</b></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    <i>rw</i> [hS, IntermediateField.adjoin_le_iff]</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <i>rintro</i> _ ⟨c, <i>rfl</i>⟩</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    <i>exact</i> ⟨_, ha _ _⟩</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>refine</i> ⟨(a'.comp (AlgEquiv.ofInjectiveField a).symm.toAlgHom).comp (IntermediateField.inclusion hle),</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    <b>fun</b> k P Q e =&gt; (congrArg a' ((AlgEquiv.symm_apply_eq (AlgEquiv.ofInjectiveField a)).mpr</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      (Subtype.ext (e.trans (ha P Q).symm)))).trans (ha' P Q), <b>fun</b> k =&gt; ?_⟩</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <i>obtain</i> ⟨t, ht⟩ := hle k.2</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <i>obtain</i> ⟨p, q, hq, <i>rfl</i>⟩ := IsFractionRing.div_surjective (A := R) t</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <i>obtain</i> ⟨p, <i>rfl</i>⟩ := Ideal.Quotient.mk_surjective p</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <i>obtain</i> ⟨q, <i>rfl</i>⟩ := Ideal.Quotient.mk_surjective q</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>exact</i> ⟨(p, q), <b>fun</b> e =&gt; nonZeroDivisors.ne_zero hq (Ideal.Quotient.eq_zero_iff_mem.2 e), ht.symm.trans (ha p q)⟩</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#16880" title="Show dependencies">algebraicIndependent_lemma_26</a> {K : <b>Type</b>} [Field K] [Algebra ℂ K] {x : Option ι → K} (x₀ : x none ≠ 0)</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    (free : ∀ (H : MvPolynomial (Option ι) ℂ) n, H.IsHomogeneous n → aeval x H = 0 → H = 0) :</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    AlgebraicIndependent ℂ <b>fun</b> j =&gt; x (some j) / x none := <b>by</b></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> key (G : MvPolynomial ι ℂ) : ∃ (n : ℕ) (H : MvPolynomial (Option ι) ℂ), H.IsHomogeneous n ∧</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>      aeval (<b>fun</b> o : Option ι =&gt; o.elim 1 X) H = G ∧</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>        aeval x H = x none ^ n * aeval (<b>fun</b> j =&gt; x (some j) / x none) G := <b>by</b></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <i>induction</i> G using MvPolynomial.induction_on <b>with</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    | C a =&gt; <i>exact</i> ⟨0, C a, isHomogeneous_C _ _, <b>by</b> <i>simp</i>, <b>by</b> <i>simp</i>⟩</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    | add P Q hP hQ =&gt;</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>      <i>obtain</i> ⟨n, H, h₁, h₂, h₃⟩ := hP</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      <i>obtain</i> ⟨m, H', k₁, k₂, k₃⟩ := hQ</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>      <i>refine</i> ⟨n + m, H * X none ^ m + X none ^ n * H',</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>        (h₁.mul (isHomogeneous_X_pow _ _)).add ((isHomogeneous_X_pow _ _).mul k₁), <b>by</b> <i>simp</i> [← h₂, ← k₂], ?_⟩</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>      <i>simp</i> only [map_add, map_mul, map_pow, aeval_X, h₃, k₃]</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      <i>ring</i></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    | mul_X P j hP =&gt;</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>      <i>obtain</i> ⟨n, H, h₁, h₂, h₃⟩ := hP</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>      <i>refine</i> ⟨n + 1, H * X (some j), h₁.mul (isHomogeneous_X _ _), <b>by</b> <i>simp</i> [← h₂], ?_⟩</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>      <i>simp</i> only [map_mul, aeval_X, h₃]</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      <i>field_simp</i></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>      <i>ring</i></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <i>refine</i> algebraicIndependent_iff.2 <b>fun</b> G hG =&gt; ?_</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <i>obtain</i> ⟨n, H, h₁, h₂, h₃⟩ := key G</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>rw</i> [← h₂, free H n h₁ (<b>by</b> <i>rw</i> [h₃, hG, mul_zero]), map_zero]</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a><b>end</b></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#16881" title="Show dependencies">exists_thetaCharacteristic_50</a> (hM : M ≠ 0) (h₂ : Even M) (h : IsSymmPosDefCondition τ) :</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    ∃ f : Option (Fin g) → ThetaCharacteristic g M, ∀ w : Option (Fin g) → ℂ, (∀ o, w o ≠ 0) →</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      ∀ (H : MvPolynomial (Option (Fin g)) ℂ) n, H.IsHomogeneous n →</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>        (∀ z, eval (<b>fun</b> o =&gt; w o * riemannTheta M τ z (f o)) H = 0) → H = 0 := <b>by</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <i>obtain</i> ⟨f, free⟩ := EvalLemmas.exists_isHomogeneous_3 (p := computableValue 2 τ) (symValue 2 τ) (EvalLemmas.evalIsHomogeneousCondition_2_holds h even_two id)</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    (<b>fun</b> n Q =&gt; evalIsHomogeneousCondition_holds g 2 n τ Q h) <b>fun</b> a =&gt; Function.ne_iff.1 (isSymmPosDefConditionCondition_2_holds g τ h a)</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <i>obtain</i> ⟨m, <i>rfl</i>⟩ := h₂.two_dvd</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <b>have</b> m₀ : 0 &lt; m := Nat.pos_of_ne_zero (right_ne_zero_of_mul hM)</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>let</b> e (b : IsSymmSpace (Fin g) 2) : IsSymmSpace (Fin g) (2 * m) := (<b>fun</b> i =&gt; ⟨b.1 i * m, Nat.mul_lt_mul_of_pos_right (b.1 i).2 m₀⟩,</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <b>fun</b> i =&gt; ⟨b.2 i * m, Nat.mul_lt_mul_of_pos_right (b.2 i).2 m₀⟩)</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>have</b> he (b) : quotientValue (e b) = quotientValue b := <b>by</b></span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>ext</i> i &lt;;&gt; <i>simp</i> only [e, quotientValue, Nat.cast_mul, mul_div_mul_right _ _ (Nat.cast_ne_zero (R := ℝ).2 m₀.ne')]</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <i>refine</i> ⟨e ∘ f, <b>fun</b> w w₀ H n hH zero =&gt; ?_⟩</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>let</b> v (o : Option (Fin g)) : ℂ := w o * isSymmValueValue_3 (e (f o))</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <b>have</b> v₀ (o) : v o ≠ 0 := mul_ne_zero (w₀ o) (expNeZero_ne_zero _)</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <b>have</b> k := free (aeval (<b>fun</b> o =&gt; C (v o) * X o) H) (1 * n)</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    (hH.aeval _ <b>fun</b> o =&gt; (isHomogeneous_X _ o).C_mul _) <b>fun</b> a =&gt; <b>by</b></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      <i>obtain</i> ⟨d, d₀, hd⟩ := exists_riemannTheta (M := 2 * m) h a</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>      <b>have</b> z := zero (fromColsValue τ a)</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>      <i>rw</i> [<b>show</b> (<b>fun</b> o =&gt; w o * riemannTheta (2 * m) τ (fromColsValue τ a) ((e ∘ f) o)) =</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>          d • <b>fun</b> o =&gt; v o * computableValue 2 τ a (f o) <b>from</b> <i>funext</i> <b>fun</b> o =&gt; <b>by</b></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>        <i>simp</i> only [Function.comp_apply, hd, v, computableValue_eq h, he, Pi.smul_apply, smul_eq_mul]</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>        <i>ring</i>, eval_eq_2 hH] at z</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>      <i>rw</i> [← aeval_eq_eval, comp_aeval_apply]</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>      <i>simpa</i> using (mul_eq_zero.1 z).resolve_left (pow_ne_zero _ d₀)</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <b>have</b> l := congrArg (aeval <b>fun</b> o =&gt; (C (v o)⁻¹ * X o : MvPolynomial (Option (Fin g)) ℂ)) k</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <i>rw</i> [comp_aeval_apply, map_zero] at l</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <i>simpa</i> [← mul_assoc, ← C_mul, v₀] using l</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a><b>theorem</b> <a href="../../graph/index.html#16882" title="Show dependencies">isAlgebraic_lemma_3</a> (hM : 0 &lt; M) (h₂ : Even M) {δ : ℕ} (hδ : ThetaFunctionFieldIdentity hM ρ δ) {s : L →+* ℂ}</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    {σ : ThetaCharacteristic g M ≃ ThetaCharacteristic g M} {ε : ThetaCharacteristic g M → ℂ} (h : InSiegelUpperHalfSpace τ) (hε : ∀ c, ‖ε c‖ = 1)</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    (ker : RingHom.ker ρ = twistedThetaRelationIdeal L s τ M σ ε) {k : thetaFunctionField hM ρ} {c : ℂ}</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    (hc : ∀ᵐ z, evalTwistedThetaQuotient s τ σ ε ρ (k : F) z = c) : IsAlgebraic L k := <b>by</b></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> ε₀ (c) : ε c ≠ 0 := norm_ne_zero_iff.1 ((hε c).trans_ne one_ne_zero)</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <b>have</b> hθ : Differentiable ℂ <b>fun</b> z c =&gt; ε c * riemannTheta M τ z (σ c) :=</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    differentiable_pi.2 <b>fun</b> c =&gt; (riemannTheta_lemma h (σ c)).const_mul _</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <i>obtain</i> ⟨K, _, _, x, hx⟩ := exists_multivariateAeval_11 hθ</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <b>let</b> _ := s.toAlgebra</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <b>let</b> _ : Algebra L K := ((algebraMap ℂ K).comp s).toAlgebra</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  <b>have</b> : IsScalarTower L ℂ K := .of_algebraMap_eq' <i>rfl</i></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <b>have</b> up (P : MvPolynomial (ThetaCharacteristic g M) L) : aeval x (map s P) = aeval x P := aeval_map_algebraMap ℂ x P</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> mem (P) : ρ P = 0 ↔ aeval x (map s P) = 0 := <b>by</b></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>rw</i> [← RingHom.mem_ker, ker, hx]</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <i>exact</i> ringHomEval_iff_3 (θ := <b>fun</b> z c =&gt; ε c * riemannTheta M τ z (σ c))</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>obtain</i> ⟨φ, hφ, rep⟩ := exists_multivariate_5 ρ (aeval x) (Ideal.ext <b>fun</b> P =&gt; (mem P).trans (up P).congr_left)</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    (thetaFunctionField hM ρ) <i>rfl</i></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <b>have</b> x₀ (b) : x b ≠ 0 := <b>fun</b> e =&gt; riemannTheta_ne_zero h (σ b) (<i>funext</i> <b>fun</b> z =&gt; <b>by</b></span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <i>simpa</i> [ε₀] using (hx (X b)).1 ((aeval_X _ _).trans e) z)</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <b>have</b> value : φ k = algebraMap ℂ K c := <b>by</b></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    <i>obtain</i> ⟨p, q⟩ := (rep k).choose_spec</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <b>have</b> q₀ := mt (mem _).2 p</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <b>have</b> e : aeval x (map s (rep k).choose.1 - C c * map s (rep k).choose.2) = 0 := <b>by</b></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>      by_contra n</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>      <i>obtain</i> ⟨z, ⟨z₁, z₂⟩, z₃⟩ :=</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>        (((eval_ne_zero_4 hθ (mt (hx _).2 n)).and (eval_ne_zero_4 hθ (mt (hx _).2 q₀))).and hc).exists</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>      <i>rw</i> [evalTwistedThetaQuotient, dite_eq_left (rep k), evalTwistedThetaPolynomial, evalTwistedThetaPolynomial, ← eval_map, ← eval_map,</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>        div_eq_iff z₂] at z₃</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>      <i>exact</i> z₁ (<b>by</b> <i>rw</i> [map_sub, map_mul, eval_C, z₃, sub_self])</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <i>rw</i> [map_sub, map_mul, aeval_C, sub_eq_zero] at e</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    <i>rw</i> [hφ k _ _ q, ← up, ← up, e, mul_div_cancel_right₀ _ q₀]</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  <i>obtain</i> ⟨f, free⟩ := exists_thetaCharacteristic_50 hM.ne' h₂ h</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  <b>have</b> ind := algebraicIndependent_lemma_26 (x := <b>fun</b> o =&gt; x (σ.symm (f o))) (x₀ _) <b>fun</b> H n hH e =&gt;</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    free (<b>fun</b> o =&gt; ε (σ.symm (f o))) (<b>fun</b> o =&gt; ε₀ _) H n hH <b>fun</b> z =&gt; <b>by</b></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>      <i>simpa</i> [eval_rename, Function.comp_def] using</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>        (hx (rename (<b>fun</b> o =&gt; σ.symm (f o)) H)).1 ((aeval_rename _ _ _).trans e) z</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <b>let</b> a (j : Fin (g + 1)) : ThetaCharacteristic g M → L := Pi.single (σ.symm (f (finSuccEquiv g j))) 1</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <b>have</b> ratio (j) : φ (algebraMapSum hM ρ (a j)) = x (σ.symm (f (finSuccEquiv g j))) / x (zeroThetaCharacteristic hM) := <b>by</b></span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    <i>rw</i> [← aeval_X (R := L) x, ← aeval_X (R := L) x (zeroThetaCharacteristic hM)]</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>refine</i> hφ _ _ _ ?_</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    <i>simp</i> [algebraMapSum, a, Pi.single_apply, apply_ite, thetaCoordinateRatio]</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  <b>let</b> u (j : Fin g) : thetaFunctionField hM ρ := algebraMapSum hM ρ (a j.succ) / algebraMapSum hM ρ (a 0)</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  <b>have</b> hu : φ ∘ u = <b>fun</b> j =&gt; x (σ.symm (f (some j))) / x (σ.symm (f none)) := <i>funext</i> <b>fun</b> j =&gt; <b>by</b></span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <i>simp</i> only [Function.comp_apply, u, map_div₀, ratio, finSuccEquiv_zero, finSuccEquiv_succ,</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>      div_div_div_cancel_right₀ (x₀ _)]</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  <b>have</b> : IsScalarTower L L (thetaFunctionField hM ρ) := .of_algebraMap_eq <b>fun</b> _ =&gt; <i>rfl</i></span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>  <i>obtain</i> ⟨fin, -⟩ := hδ L (thetaFunctionField hM ρ) a (<b>by</b> <i>simp</i> [IntermediateField.adjoin_univ])</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    (.of_comp φ (hu ▸ ind.restrictScalars s.injective))</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <i>rw</i> [← isAlgebraic_algHom_iff φ φ.injective, value]</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  <i>refine</i> IsAlgebraic.algebraMap (by_contra <b>fun</b> t =&gt; ?_)</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>  <b>have</b> both : AlgebraicIndependent L (Sum.elim u <b>fun</b> _ : Unit =&gt; k) := <b>by</b></span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    <i>refine</i> .of_comp φ ?_</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    convert ((algebraicIndependent_unique_type_iff (x := <b>fun</b> _ : Unit =&gt; c)).2 t).sumElim_comp ind using 1</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    <i>rw</i> [Sum.comp_elim, hu]</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    <i>exact</i> congrArg _ (<i>funext</i> <b>fun</b> _ =&gt; value)</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  <b>have</b> tr := both.transcendental_adjoin (s := Set.range .inl) (i := .inr ()) (<b>by</b> <i>simp</i>)</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  <i>rw</i> [← Set.range_comp, Sum.elim_comp_inl] at tr</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  <i>exact</i> tr (IntermediateField.isAlgebraic_adjoin_iff.1 (.of_finite _ _))</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a></span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a><b>theorem</b> <a href="../../graph/index.html#16883" title="Show dependencies">thetaFunctionFieldRange_mem</a> (hM : 0 &lt; M) {i : L →+* ℂ} (h : InSiegelUpperHalfSpace τ) (ker : IsThetaCone L i τ M F ρ)</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    (intermediateFieldBasisCondition_holds : Ideal.map (map i) (thetaRelationIdeal L i τ M) = thetaRelationIdeal ℂ (RingHom.id ℂ) τ M)</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    {k : thetaFunctionField hM ρ} (hk : IsAlgebraic L k) : k ∈ Set.range (algebraMap L (thetaFunctionField hM ρ)) := <b>by</b></span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <i>obtain</i> ⟨K, _, _, x, hx⟩ := exists_multivariateAeval_11 (θ := riemannTheta M τ)</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    (differentiable_pi.2 (riemannTheta_lemma h))</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>  <b>let</b> _ := i.toAlgebra</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>  <b>let</b> _ : Algebra L K := ((algebraMap ℂ K).comp i).toAlgebra</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>  <b>have</b> : IsScalarTower L ℂ K := .of_algebraMap_eq' <i>rfl</i></span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  <b>have</b> up (P : MvPolynomial (ThetaCharacteristic g M) L) : aeval x (map i P) = aeval x P := aeval_map_algebraMap ℂ x P</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <b>have</b> mem (P) : ρ P = 0 ↔ aeval x (map i P) = 0 := <b>by</b></span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    <i>rw</i> [← RingHom.mem_ker, ker, hx]</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    <i>exact</i> ringHomEval_iff_3 (θ := riemannTheta M τ)</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>  <i>obtain</i> ⟨φ, hφ, rep⟩ := exists_multivariate_5 ρ (aeval x) (Ideal.ext <b>fun</b> P =&gt; (mem P).trans (up P).congr_left)</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    (thetaFunctionField hM ρ) <i>rfl</i></span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  <i>obtain</i> ⟨⟨P, Q⟩, p, q⟩ := rep k</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  <i>obtain</i> ⟨c, hc⟩ := minpoly.mem_range_of_degree_eq_one ℂ (φ k) (IsAlgClosed.degree_eq_one_of_irreducible ℂ</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    (minpoly.irreducible ((hk.algHom φ).tower_top ℂ).isIntegral))</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <i>rw</i> [hφ k _ _ q, ← up, ← up, eq_div_iff (mt (mem _).2 p)] at hc</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <i>obtain</i> ⟨a, ha⟩ := exists_mul_13 i (I := thetaRelationIdeal L i τ M) (P := P) (Q := Q) (c := c) (<b>by</b></span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    <i>rw</i> [intermediateFieldBasisCondition_holds]</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>    <i>refine</i> (ringHomEval_iff_3 (θ := riemannTheta M τ)).2 ?_</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    <i>rw</i> [MvPolynomial.map_id, ← hx, map_sub, map_mul, aeval_C, hc, sub_self])</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>  <i>rw</i> [← ker, RingHom.mem_ker, map_sub, map_mul, sub_eq_zero] at ha</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>  <i>refine</i> ⟨a, Subtype.ext ?_⟩</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>  <i>rw</i> [q, ha, mul_div_cancel_right₀ _ p]</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>  <i>exact</i> (ρ.commutes a).symm</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a></span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a><b>end</b> ThetaUniformization</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

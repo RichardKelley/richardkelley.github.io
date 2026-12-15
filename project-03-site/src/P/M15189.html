@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M15189 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>294 lines</span></div>
+<h1>P.M15189</h1>
+<div class="lean-file"><details class="lean-outline"><summary>15 declarations</summary><ul><li><a href="#L16"><span>16</span>memOrInvMem_eq</a></li><li><a href="#L31"><span>31</span>genericPoint_iff_2</a></li><li><a href="#L34"><span>34</span>localRingGenericPoint_mem</a></li><li><a href="#L43"><span>43</span>exists_localRingToSubring_2</a></li><li><a href="#L49"><span>49</span>localRingInjective_implies</a></li><li><a href="#L60"><span>60</span>exists_localRingToSubring</a></li><li><a href="#L69"><span>69</span>exists_regularFunctionsOn</a></li><li><a href="#L76"><span>76</span>ring</a></li><li><a href="#L87"><span>87</span>localRing_iff</a></li><li><a href="#L91"><span>91</span>regularFunctionSpace_eq</a></li><li><a href="#L98"><span>98</span>finiteType_lemma_2</a></li><li><a href="#L121"><span>121</span>isFractionRingField_lemma</a></li><li><a href="#L132"><span>132</span>isDedekindDomain_lemma</a></li><li><a href="#L214"><span>214</span>genericPoint_mem_3</a></li><li><a href="#L241"><span>241</span>deriveSmoothCurveCondition_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M65371.html" title="Open imported module">P.M65371</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>namespace</b> Arithmetic.SmoothCurve</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> FunctionFieldModelsAtPrimes</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>namespace</b> deriveSmoothCurveCondition_holds</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> AlgebraicGeometry CategoryTheory TopologicalSpace</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>variable</b> {F : <b>Type</b>} [Field F] (C : SmoothCurve F)</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>lemma</b> <a href="../../graph/index.html#12816" title="Show dependencies">memOrInvMem_eq</a> {K : <b>Type</b>} [Field K] {V W : ValuationSubring K}</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    (h : ValuationIdentity W (V : Set K)) : V = W := <b>by</b></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>refine</i> le_antisymm (<b>fun</b> f hf =&gt; h.1 hf) (<b>fun</b> f hf =&gt; ?_)</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>rcases</i> V.mem_or_inv_mem f <b>with</b> hV | hV</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  · <i>exact</i> hV</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  · by_cases h0 : f = 0</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    · <i>rw</i> [h0]; <i>exact</i> V.zero_mem</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <b>have</b> hW : f⁻¹ ∈ W := h.1 hV</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    <b>have</b> hu : IsUnit (⟨f⁻¹, hW⟩ : W) :=</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>      ⟨⟨⟨f⁻¹, hW⟩, ⟨f, hf⟩, Subtype.ext (inv_mul_cancel₀ h0),</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>        Subtype.ext (mul_inv_cancel₀ h0)⟩, <i>rfl</i>⟩</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <b>have</b> h1 := (W.valuation_eq_one_iff _).1 hu</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <i>simpa</i> using h.2 f⁻¹ hV h1</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>lemma</b> <a href="../../graph/index.html#12817" title="Show dependencies">genericPoint_iff_2</a> (U : C.X.Opens) : genericPoint C.X ∈ U ↔ (U : Set C.X).Nonempty := <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>rw</i> [← SetLike.mem_coe, (genericPoint_spec C.X).mem_open_set_iff U.isOpen, Set.univ_inter]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>lemma</b> <a href="../../graph/index.html#12818" title="Show dependencies">localRingGenericPoint_mem</a> (hL : SmoothCurveCondition) (f : C.field) :</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    f ∈ localRing (genericPoint C.X) := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>obtain</i> ⟨-, e, he⟩ := hL F C</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <b>have</b> htop : (e (genericPoint C.X)).1 = ⊤ := <b>by</b></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    by_contra h</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    <i>exact</i> ((he _).2 h).2 <i>rfl</i></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>rw</i> [← (he _).1, htop]</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <i>exact</i> ValuationSubring.mem_top f</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a><b>lemma</b> <a href="../../graph/index.html#12819" title="Show dependencies">exists_localRingToSubring_2</a> (hL : SmoothCurveCondition) (W : ValuationSubring C.field) (hW : Over F W) :</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    ∃ x, localRing x = W.toSubring := <b>by</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>obtain</i> ⟨-, e, he⟩ := hL F C</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <i>refine</i> ⟨e.symm ⟨W, hW⟩, ?_⟩</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <i>rw</i> [← (he _).1, Equiv.apply_symm_apply]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a><b>lemma</b> <a href="../../graph/index.html#12820" title="Show dependencies">localRingInjective_implies</a> (hL : SmoothCurveCondition) :</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    Function.Injective (localRing : C.X → Subring C.field) := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>intro</i> x y h</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>obtain</i> ⟨-, e, he⟩ := hL F C</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>apply</i> e.injective</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>apply</i> Subtype.ext</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>apply</i> ValuationSubring.ext</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <i>intro</i> f</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> h1 := congrArg (f ∈ ·) ((he x).1.trans (h.trans (he y).1.symm))</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>exact</i> Iff.of_eq h1</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>lemma</b> <a href="../../graph/index.html#12821" title="Show dependencies">exists_localRingToSubring</a> (hL : SmoothCurveCondition) (hS : RegularFunctionsOnCriterion) (U : C.X.Opens) (hU : IsAffineOpen U)</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    (hg : genericPoint C.X ∈ U) (W : ValuationSubring C.field) (hW : regularFunctionsOn U ⊆ W) :</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    ∃ x ∈ U, localRing x = W.toSubring := <b>by</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>obtain</i> ⟨x, hx, hd⟩ := ((hS F C.X C.hom U hg).2.2 hU).2 W hW</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>obtain</i> ⟨-, e, he⟩ := hL F C</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>refine</i> ⟨x, hx, ?_⟩</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <i>rw</i> [← (he x).1] at hd ⊢</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <i>rw</i> [memOrInvMem_eq hd]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a><b>lemma</b> <a href="../../graph/index.html#12822" title="Show dependencies">exists_regularFunctionsOn</a> (hL : SmoothCurveCondition) (hS : RegularFunctionsOnCriterion) (U : C.X.Opens) (hU : IsAffineOpen U)</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    (hg : genericPoint C.X ∈ U) (f : C.field) :</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    ∃ s ∈ regularFunctionsOn U, s ≠ 0 ∧ s * f ∈ regularFunctionsOn U := <b>by</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>obtain</i> ⟨s, hs, hs0, -, hPart⟩ :=</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    ((hS F C.X C.hom U hg).2.2 hU).1 _ hg f (localRingGenericPoint_mem C hL f)</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>exact</i> ⟨s, hs, hs0, hPart⟩</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a><b>def</b> <a href="../../graph/index.html#12823" title="Show dependencies">ring</a> (hS : RegularFunctionsOnCriterion) (U : C.X.Opens) (hg : genericPoint C.X ∈ U) :</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    Subalgebra F C.field <b>where</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  carrier := regularFunctionsOn U</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  mul_mem' {a b} ha hb := <b>by</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <b>have</b> h := (hS F C.X C.hom U hg).2.1</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <i>exact</i> (h _).2 <b>fun</b> x hx =&gt; mul_mem ((h a).1 ha x hx) ((h b).1 hb x hx)</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  add_mem' {a b} ha hb := <b>by</b></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <b>have</b> h := (hS F C.X C.hom U hg).2.1</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>exact</i> (h _).2 <b>fun</b> x hx =&gt; add_mem ((h a).1 ha x hx) ((h b).1 hb x hx)</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  algebraMap_mem' c := (hS F C.X C.hom U hg).1 c</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a><b>lemma</b> <a href="../../graph/index.html#12824" title="Show dependencies">localRing_iff</a> (hS : RegularFunctionsOnCriterion) (U : C.X.Opens) (hg : genericPoint C.X ∈ U) (f : C.field) :</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    f ∈ <i>ring</i> C hS U hg ↔ ∀ x ∈ U, f ∈ localRing x :=</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  (hS F C.X C.hom U hg).2.1 f</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a><b>lemma</b> <a href="../../graph/index.html#12825" title="Show dependencies">regularFunctionSpace_eq</a> (hS : RegularFunctionsOnCriterion) (U : C.X.Opens) (hg : genericPoint C.X ∈ U) :</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    C.regularFunctionSpace U = (<i>ring</i> C hS U hg).toSubmodule :=</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  Submodule.span_eq (<i>ring</i> C hS U hg).toSubmodule</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a><b>lemma</b> <a href="../../graph/index.html#12826" title="Show dependencies">finiteType_lemma_2</a> (hS : RegularFunctionsOnCriterion) (U : C.X.Opens) (hU : IsAffineOpen U)</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    (hg : genericPoint C.X ∈ U) : Algebra.FiniteType F (<i>ring</i> C hS U hg) := <b>by</b></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <b>have</b> e : U ≤ C.hom ⁻¹ᵁ ⊤ := <b>fun</b> x _ =&gt; <i>trivial</i></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <b>have</b> h1 := C.hom.finiteType_appLE (isAffineOpen_top (Spec (.of F))) hU e</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <b>have</b> hiso : Function.Surjective (Scheme.ΓSpecIso (.of F)).inv.hom :=</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of F)).inv).2</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>have</b> h2 := h1.comp (RingHom.FiniteType.of_surjective _ hiso)</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>let</b> ψ : Γ(C.X, U) →+* <i>ring</i> C hS U hg :=</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    (C.X.presheaf.germ U _ hg).hom.codRestrict (<i>ring</i> C hS U hg) (<b>fun</b> a =&gt; ⟨hg, a, <i>rfl</i>⟩)</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <b>have</b> hψ : Function.Surjective ψ := <b>by</b></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <i>rintro</i> ⟨f, -, a, <i>rfl</i>⟩</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <i>exact</i> ⟨a, <i>rfl</i>⟩</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <b>have</b> h3 := h2.comp_surjective hψ</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <b>have</b> heq : algebraMap F (<i>ring</i> C hS U hg) = ψ.comp ((C.hom.appLE ⊤ U e).hom.comp</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>      (Scheme.ΓSpecIso (.of F)).inv.hom) := <b>by</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <i>ext</i> c</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>change</i> constantsAux C.hom c = C.X.presheaf.germ U _ hg</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      ((C.hom.app ⊤ ≫ C.X.presheaf.map (homOfLE e).op) ((Scheme.ΓSpecIso (.of F)).inv c))</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <i>rw</i> [CommRingCat.comp_apply, TopCat.Presheaf.germ_res_apply]</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <i>rfl</i></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <i>rw</i> [← RingHom.finiteType_algebraMap, heq]</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <i>exact</i> h3</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a><b>lemma</b> <a href="../../graph/index.html#12827" title="Show dependencies">isFractionRingField_lemma</a> (hL : SmoothCurveCondition) (hS : RegularFunctionsOnCriterion) (U : C.X.Opens) (hU : IsAffineOpen U)</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    (hg : genericPoint C.X ∈ U) : IsFractionRing (<i>ring</i> C hS U hg) C.field := <b>by</b></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <i>refine</i> IsFractionRing.of_field (R := <i>ring</i> C hS U hg) (K := C.field) <b>fun</b> z =&gt; ?_</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <i>obtain</i> ⟨s, hs, hs0, hPart2⟩ := exists_regularFunctionsOn C hL hS U hU hg z</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>refine</i> ⟨⟨s * z, hPart2⟩, ⟨s, hs⟩, ?_⟩</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <i>change</i> z = s * z / s</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>field_simp</i></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a><b>lemma</b> <a href="../../graph/index.html#12828" title="Show dependencies">isDedekindDomain_lemma</a> [PerfectField F] (hP : ValuationSubringOverCriterion_2) (hL : SmoothCurveCondition) (hS : RegularFunctionsOnCriterion)</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    (U : C.X.Opens) (hU : IsAffineOpen U) (hg : genericPoint C.X ∈ U) :</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    IsDedekindDomain (<i>ring</i> C hS U hg) := <b>by</b></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  set A := <i>ring</i> C hS U hg <b>with</b> hA</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <b>have</b> := finiteType_lemma_2 C hS U hU hg</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <b>have</b> hN : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing F A</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <i>refine</i> isDedekindDomain_iff_isDiscreteValuationRing_atPrime.2 ⟨hN, <b>fun</b> P hP0 hPp =&gt; ?_⟩</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <b>let</b> B : Subring C.field := A.toSubring</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>let</b> P' : Ideal B := P</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <b>have</b> : P'.IsPrime := hPp</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>let</b> L := LocalSubring.ofPrime B P'</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <i>obtain</i> ⟨W, hPart3⟩ := L.exists_le_valuationSubring</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <i>obtain</i> ⟨hle, hloc⟩ := hPart3</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <b>have</b> hMem : ∀ a : A, (a : C.field) ∈ W := <b>fun</b> a =&gt; hle (LocalSubring.le_ofPrime _ _ a.2)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <b>have</b> hunit : ∀ a : B, a ∉ P' → (a : C.field)⁻¹ ∈ W := <b>by</b></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <i>intro</i> a ha</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>obtain</i> ⟨u, hu⟩ := IsLocalization.map_units (R := B) (M := P'.primeCompl) L.toSubring</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>      ⟨a, ha⟩</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <b>have</b> h2 : ((u⁻¹ : Units _) : L.toSubring).1 * (a : C.field) = 1 := <b>by</b></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>      <b>have</b> := congrArg Subtype.val u.inv_mul</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>      <i>rw</i> [Subring.coe_mul, hu] at this</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>      <i>exact</i> this</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    <i>rw</i> [inv_eq_of_mul_eq_one_left h2]</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    <i>exact</i> hle ((u⁻¹ : Units _) : L.toSubring).2</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>have</b> hnon : ∀ a : B, a ∈ P' → W.valuation (a : C.field) &lt; 1 := <b>by</b></span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <i>intro</i> a ha</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    by_contra h</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <b>have</b> h1 : W.valuation (a : C.field) = 1 :=</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>      le_antisymm ((W.valuation_le_one_iff _).2 (hMem a)) (not_lt.1 h)</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <b>have</b> ha0 : (a : C.field) ≠ 0 := <b>by</b></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>      <i>intro</i> h0; <i>rw</i> [h0, map_zero] at h1; <i>exact</i> zero_ne_one h1</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    <b>have</b> hinv : (a : C.field)⁻¹ ∈ W := (W.valuation_le_one_iff _).1 (<b>by</b> <i>rw</i> [map_inv₀, h1, inv_one])</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <b>have</b> hu : IsUnit (Subring.inclusion hle (algebraMap B L.toSubring a)) :=</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>      ⟨⟨_, ⟨_, hinv⟩, Subtype.ext (mul_inv_cancel₀ ha0), Subtype.ext (inv_mul_cancel₀ ha0)⟩, <i>rfl</i>⟩</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    <b>have</b> hu' := (isUnit_map_iff (Subring.inclusion hle) _).1 hu</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <i>exact</i> (IsLocalization.AtPrime.isUnit_to_map_iff (R := B) L.toSubring P' a).1 hu' ha</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>  <i>obtain</i> ⟨hPart4, -⟩ := hL F C</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  <b>have</b> hLocal : Over F W := <b>fun</b> c =&gt; hMem (algebraMap F A c)</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  <i>obtain</i> ⟨p, hp, hp0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hP0</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  <b>have</b> hNe : W ≠ ⊤ := <b>by</b></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    <i>rintro</i> <i>rfl</i></span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    <b>have</b> := (ValuationSubring.mem_nonunits_iff (A := ⊤)).2 (hnon p hp)</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    <i>rcases</i> (ValuationSubring.mem_nonunits_iff_or _).1 this <b>with</b> h | h</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    · <i>exact</i> hp0 (Subtype.ext h)</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    · <i>exact</i> h (ValuationSubring.mem_top _)</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  <b>have</b> hStep := (((hP F C.field hPart4).2.2.2 W hLocal).1 hNe).1</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  <i>obtain</i> ⟨x, hx, hxW⟩ := exists_localRingToSubring C hL hS U hU hg W (<b>fun</b> f hf =&gt; hMem ⟨f, hf⟩)</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  <b>let</b> φ : A →+* W := A.val.toRingHom.codRestrict W (<b>fun</b> a =&gt; hMem a)</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  <b>let</b> _ : Algebra A W := φ.toAlgebra</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>  <b>have</b> hLocal2 : IsLocalization P.primeCompl W := <b>by</b></span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>    <i>refine</i> (isLocalization_iff _ _).2 ⟨?_, ?_, ?_⟩</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    · <i>rintro</i> ⟨s, hs⟩</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>      <b>have</b> hs0 : (s : C.field) ≠ 0 := <b>by</b></span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>        <i>intro</i> h0</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>        <i>exact</i> hs ((Subtype.ext h0 : s = 0) ▸ P.zero_mem)</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>      <i>exact</i> ⟨⟨_, ⟨_, hunit s hs⟩, Subtype.ext (mul_inv_cancel₀ hs0),</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>        Subtype.ext (inv_mul_cancel₀ hs0)⟩, <i>rfl</i>⟩</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    · <i>rintro</i> ⟨z, hz⟩</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>      <b>have</b> hzx : z ∈ localRing x := <b>by</b> <i>rw</i> [hxW]; <i>exact</i> hz</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>      <i>obtain</i> ⟨s, hs, hs0, hsi, hPart2⟩ := ((hS F C.X C.hom U hg).2.2 hU).1 x hx z hzx</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>      <b>have</b> hsP : (⟨s, hs⟩ : A) ∉ P := <b>by</b></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>        <i>intro</i> h</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>        <b>have</b> := hnon _ h</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>        <i>rw</i> [← ValuationSubring.mem_nonunits_iff] at this</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>        <i>rcases</i> (ValuationSubring.mem_nonunits_iff_or _).1 this <b>with</b> h' | h'</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>        · <i>exact</i> hs0 h'</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>        · <i>rw</i> [hxW] at hsi; <i>exact</i> h' hsi</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>      <i>refine</i> ⟨(⟨s * z, hPart2⟩, ⟨⟨s, hs⟩, hsP⟩), ?_⟩</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>      <i>apply</i> Subtype.ext</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>      <i>change</i> z * s = s * z</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>      <i>exact</i> mul_comm z s</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    · <i>intro</i> a b h</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>      <b>have</b> h' : ((algebraMap A W a : W) : C.field) = (algebraMap A W b : W) :=</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>        congrArg Subtype.val h</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>      <b>have</b> : a = b := Subtype.ext h'</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>      <i>exact</i> ⟨1, <b>by</b> <i>rw</i> [this]⟩</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>  <b>have</b> e := IsLocalization.algEquiv P.primeCompl W (Localization.AtPrime P)</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>  <i>exact</i> IsDiscreteValuationRing.RingEquivClass.isDiscreteValuationRing e</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a></span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a></span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a></span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a></span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a><b>lemma</b> <a href="../../graph/index.html#12829" title="Show dependencies">genericPoint_mem_3</a> [PerfectField F] (hP : ValuationSubringOverCriterion_2) (hL : SmoothCurveCondition) (hS : RegularFunctionsOnCriterion)</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    (U V : C.X.Opens) (hV : IsAffineOpen V) (hUV : U ⊔ V = ⊤) : genericPoint C.X ∈ U := <b>by</b></span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>  by_contra hgU</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  <b>have</b> hempty : ∀ x, x ∉ U := <b>fun</b> x hx =&gt; hgU ((genericPoint_iff_2 C U).2 ⟨x, hx⟩)</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>  <b>have</b> hMem2 : ∀ x, x ∈ V := <b>fun</b> x =&gt; <b>by</b></span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    <b>have</b> : x ∈ U ⊔ V := <b>by</b> <i>rw</i> [hUV]; <i>trivial</i></span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    <i>exact</i> (Opens.mem_sup.1 this).resolve_left (hempty x)</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>  <i>obtain</i> ⟨hPart4, -⟩ := hL F C</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>  <i>obtain</i> ⟨t, ht, -⟩ := hPart4</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>  <b>have</b> hgV := hMem2 (genericPoint C.X)</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  <b>have</b> halg : ∀ f ∈ regularFunctionsOn V, IsAlgebraic F f := <b>by</b></span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>    <i>intro</i> f hf</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>    <i>refine</i> ((hP F C.field (hL F C).1).2.1 f).1 <b>fun</b> W hW =&gt; ?_</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    <i>obtain</i> ⟨x, hx⟩ := exists_localRingToSubring_2 C hL W hW</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>    <b>have</b> := (localRing_iff C hS V hgV f).1 hf x (hMem2 x)</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>    <i>rw</i> [hx] at this</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>    <i>exact</i> this</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>  <i>obtain</i> ⟨s, hs, hs0, hst⟩ := exists_regularFunctionsOn C hL hS V hV hgV t</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>  <i>apply</i> ht</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  <b>have</b> h1 := mem_algebraicClosure_iff.2 (halg _ hst)</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  <b>have</b> h2 := mem_algebraicClosure_iff.2 (halg _ hs)</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>  <b>have</b> h3 := mul_mem h1 (inv_mem h2)</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>  <i>rw</i> [mul_comm s t, mul_assoc, mul_inv_cancel₀ hs0, mul_one] at h3</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>  <i>exact</i> mem_algebraicClosure_iff.1 h3</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a></span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a><b>end</b> deriveSmoothCurveCondition_holds</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a></span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a><b>theorem</b> <a href="../../graph/index.html#12830" title="Show dependencies">deriveSmoothCurveCondition_holds</a> : DeriveSmoothCurveCondition := <b>by</b></span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  <i>intro</i> hO hP hS hL F _ _ C U V hC</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>  <i>obtain</i> ⟨hU, hV, hUV⟩ := hC</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  <b>have</b> hgU := deriveSmoothCurveCondition_holds.genericPoint_mem_3 C hP hL hS U V hV hUV</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  <b>have</b> hgV := deriveSmoothCurveCondition_holds.genericPoint_mem_3 C hP hL hS V U hU (<b>by</b> <i>rw</i> [sup_comm]; <i>exact</i> hUV)</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>  <b>have</b> hMem3 : genericPoint C.X ∈ U ⊓ V := ⟨hgU, hgV⟩</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>  <b>have</b> hMem4 : ∀ (O : C.X.Opens) (hO : AlgebraicGeometry.IsAffineOpen O) (hg : genericPoint C.X ∈ O),</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>      FiniteTypeLaws (deriveSmoothCurveCondition_holds.ring C hS O hg) := <b>fun</b> O hO hg =&gt;</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    ⟨deriveSmoothCurveCondition_holds.finiteType_lemma_2 C hS O hO hg,</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>      deriveSmoothCurveCondition_holds.isDedekindDomain_lemma C hP hL hS O hO hg,</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>      deriveSmoothCurveCondition_holds.isFractionRingField_lemma C hL hS O hO hg⟩</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>  set A := deriveSmoothCurveCondition_holds.ring C hS U hgU <b>with</b> hA</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>  set B := deriveSmoothCurveCondition_holds.ring C hS V hgV <b>with</b> hB</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>  <b>have</b> hcov : ∀ W : ValuationSubring C.field, Over F W →</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>      (A : Set C.field) ⊆ W ∨ (B : Set C.field) ⊆ W := <b>by</b></span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>    <i>intro</i> W hW</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>    <i>obtain</i> ⟨x, hx⟩ := deriveSmoothCurveCondition_holds.exists_localRingToSubring_2 C hL W hW</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>    <b>have</b> : x ∈ U ⊔ V := <b>by</b> <i>rw</i> [hUV]; <i>trivial</i></span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>    <i>rcases</i> TopologicalSpace.Opens.mem_sup.1 this <b>with</b> h | h</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>    · left</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>      <i>intro</i> f hf</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>      <b>have</b> := (deriveSmoothCurveCondition_holds.localRing_iff C hS U hgU f).1 hf x h</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>      <i>rw</i> [hx] at this</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>      <i>exact</i> this</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>    · right</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>      <i>intro</i> f hf</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>      <b>have</b> := (deriveSmoothCurveCondition_holds.localRing_iff C hS V hgV f).1 hf x h</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>      <i>rw</i> [hx] at this</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>      <i>exact</i> this</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>  <i>refine</i> ⟨A, B, ⟨hMem4 U hU hgU, hMem4 V hV hgV, hcov⟩, deriveSmoothCurveCondition_holds.regularFunctionSpace_eq C hS U hgU,</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>    deriveSmoothCurveCondition_holds.regularFunctionSpace_eq C hS V hgV, ?_⟩</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>  <i>rw</i> [deriveSmoothCurveCondition_holds.regularFunctionSpace_eq C hS (U ⊓ V) hMem3]</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>  <i>congr</i> 1</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>  <i>apply</i> le_antisymm</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>  · <i>intro</i> f hf</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>    <b>have</b> hAD : IsDedekindDomain A.toSubring := (hMem4 U hU hgU).isDedekindDomainField</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>    <b>have</b> hAF : IsFractionRing A.toSubring C.field := (hMem4 U hU hgU).fraction</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>    <i>refine</i> (hO C.field A.toSubring hAD hAF).1 (A ⊔ B).toSubring</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>      (<b>fun</b> a ha =&gt; (le_sup_left : A ≤ A ⊔ B) ha) f <b>fun</b> W hW =&gt; ?_</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>    <i>obtain</i> ⟨x, hxU, hx⟩ := deriveSmoothCurveCondition_holds.exists_localRingToSubring C hL hS U hU hgU W</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>      (<b>fun</b> g hg =&gt; hW ((le_sup_left : A ≤ A ⊔ B) hg))</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>    <i>obtain</i> ⟨y, hyV, hy⟩ := deriveSmoothCurveCondition_holds.exists_localRingToSubring C hL hS V hV hgV W</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>      (<b>fun</b> g hg =&gt; hW ((le_sup_right : B ≤ A ⊔ B) hg))</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>    <b>have</b> hxy : x = y := deriveSmoothCurveCondition_holds.localRingInjective_implies C hL (hx.trans hy.symm)</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>    <b>have</b> := (deriveSmoothCurveCondition_holds.localRing_iff C hS (U ⊓ V) hMem3 f).1 hf x ⟨hxU, hxy ▸ hyV⟩</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>    <i>rw</i> [hx] at this</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>    <i>exact</i> this</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>  · <i>refine</i> sup_le (<b>fun</b> f hf =&gt; ?_) (<b>fun</b> f hf =&gt; ?_)</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>    · <i>exact</i> (deriveSmoothCurveCondition_holds.localRing_iff C hS (U ⊓ V) hMem3 f).2</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>        <b>fun</b> x hx =&gt; (deriveSmoothCurveCondition_holds.localRing_iff C hS U hgU f).1 hf x hx.1</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>    · <i>exact</i> (deriveSmoothCurveCondition_holds.localRing_iff C hS (U ⊓ V) hMem3 f).2</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>        <b>fun</b> x hx =&gt; (deriveSmoothCurveCondition_holds.localRing_iff C hS V hgV f).1 hf x hx.2</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a></span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a><b>end</b> Arithmetic.SmoothCurve</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

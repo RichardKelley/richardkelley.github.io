@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M17957 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>223 lines</span></div>
+<h1>P.M17957</h1>
+<div class="lean-file"><details class="lean-outline"><summary>6 declarations</summary><ul><li><a href="#L12"><span>12</span>sum_le_111</a></li><li><a href="#L28"><span>28</span>jetPolynomialWeightLEBound_2_holds</a></li><li><a href="#L151"><span>151</span>growthStep_le_3</a></li><li><a href="#L158"><span>158</span>power_le_100</a></li><li><a href="#L169"><span>169</span>mul_le_59</a></li><li><a href="#L183"><span>183</span>conjugateJetComplexity_le_3</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M46906.html" title="Open imported module">P.M46906</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M46901.html" title="Open imported module">P.M46901</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> Arithmetic.V.WittHeightTransfer</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> EntropyGeometry.WittVanishing.TruncatedWittPolynomials MvPolynomial Finset Arithmetic.AbcDescent.WittElimination Arithmetic.V.IntegralSpecialization.WeightLELemmas</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>  Arithmetic.V.QuantitativeBounds.SpecializationHeights</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#15358" title="Show dependencies">sum_le_111</a> (d a c : ℕ) (Γ : Fin d → ℕ) :</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    (1 + 4 * ∑ i, (a + Γ i + d * Γ i)) * c ≤ (d + a + c + ∑ i, Γ i + 2) ^ 4 := <b>by</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <b>have</b> hS : ∑ i, (a + Γ i + d * Γ i) = d * a + (d + 1) * ∑ i, Γ i := <b>by</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    <i>simp</i> only [sum_add_distrib, sum_const, card_univ, Fintype.card_fin, smul_eq_mul, ← mul_sum]</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    <i>ring</i></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>rw</i> [hS]</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  generalize ∑ i, Γ i = s</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>obtain</i> ⟨b, hb⟩ : ∃ b, b = d + a + c + s := ⟨_, <i>rfl</i>⟩</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>rw</i> [← hb]</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>calc</i> (1 + 4 * (d * a + (d + 1) * s)) * c ≤ (1 + 4 * (b * b + (b + 1) * b)) * b := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>        <i>gcongr</i> &lt;;&gt; <i>omega</i></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    _ ≤ (b + 2) ^ 4 := <b>by</b></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>      <b>have</b> h4 : (1 + 4 * (b * b + (b + 1) * b)) * b + (b ^ 4 + 20 * b ^ 2 + 31 * b + 16) =</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>          (b + 2) ^ 4 := <b>by</b> <i>ring</i></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>      <i>omega</i></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a><b>theorem</b> <a href="../../graph/index.html#15359" title="Show dependencies">jetPolynomialWeightLEBound_2_holds</a> : JetPolynomialWeightLEBound_2 <b>fun</b> b =&gt; (b + 2) ^ 4 := <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>intro</i> d a c Γ</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>refine</i> ⟨(1 + 4 * ∑ i : Fin d, (a + Γ i + d * Γ i)) * c, sum_le_111 d a c Γ, ?_⟩</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>intro</i> p _ K ι _ n I g h ℓ t w v hg hContraHyp_3 F j</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>obtain</i> ⟨S, hS⟩ : ∃ S, S = ∑ i : Fin d, (a + Γ i + d * Γ i) := ⟨_, <i>rfl</i>⟩</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>rw</i> [← hS]</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <b>show</b> F ((j : ℕ) + 1) ∈ _ ∧ F ((j : ℕ) + 1) ∈ _</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <b>have</b> u : ∀ y : JetPolynomial K n ι, y ∈ weightLE p (<b>fun</b> _ : ι =&gt; n) K 1 (c : ℝ) →</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>      y ∈ weightLE p (<b>fun</b> _ : ι =&gt; n) K 1 ((1 * c : ℕ) : ℝ) := <b>fun</b> y hy =&gt; <b>by</b> <i>simpa</i> using hy</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>obtain</i> ⟨B, hB⟩ : ∃ B : ℕ → Fin d → JetPolynomial K n ι, B = <b>fun</b> (j' : ℕ) (i : Fin d) =&gt;</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>      <b>if</b> (i : ℕ) &lt; j' <b>then</b> ℓ i ^ (a + Γ i) * ∏ i' ∈ univ.erase i, w i' ^ Γ i <b>else</b> h i ^ a :=</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    ⟨_, <i>rfl</i>⟩</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <b>have</b> hF : ∀ j' : ℕ, F j' = g * ∏ i, B j' i := <b>fun</b> j' =&gt; <b>by</b> subst hB; <i>rfl</i></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <b>have</b> hMem : ∀ i : Fin d, ∑ _i' ∈ univ.erase i, Γ i * 1 ≤ d * Γ i := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    <i>calc</i> ∑ _i' ∈ univ.erase i, Γ i * 1 ≤ ∑ _i' : Fin d, Γ i * 1 :=</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>          sum_le_sum_of_subset (erase_subset _ _)</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>      _ = d * Γ i := <b>by</b> <i>simp</i></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <b>have</b> hMem2 : ∀ i : Fin d, ∏ i' ∈ univ.erase i, w i' ^ Γ i ∈</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>      weightLE p (<b>fun</b> _ : ι =&gt; n) K 1 (((∑ _i' ∈ univ.erase i, Γ i * 1) * c : ℕ) : ℝ) := <b>fun</b> i =&gt;</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    weightLEDep_mem_12 _ (<b>fun</b> i' =&gt; w i' ^ Γ i) (<b>fun</b> _ =&gt; Γ i * 1)</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>      <b>fun</b> i' _ =&gt; weightLEDep_mem_13 (u _ (hContraHyp_3 i').2.2.2.1) (Γ i)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <b>have</b> hfac : ∀ (j' : ℕ) (i : Fin d),</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      B j' i ∈ weightLE p (<b>fun</b> _ : ι =&gt; n) K 1 (((a + Γ i + d * Γ i) * c : ℕ) : ℝ) := <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <i>intro</i> j' i</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>rw</i> [hB]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    dsimp only</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    split_ifs</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    · <i>exact</i> weightLEDep_mem_24</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>        (weightLEDep_mem_25 (weightLEDep_mem_13 (u _ (hContraHyp_3 i).2.1) (a + Γ i)) (hMem2 i))</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>        (Nat.add_le_add (Nat.mul_one _).le (hMem i))</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    · <i>exact</i> weightLEDep_mem_24 (weightLEDep_mem_13 (u _ (hContraHyp_3 i).1) a)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>        (Nat.le_add_right_of_le (Nat.le_add_right_of_le (Nat.mul_one a).le))</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> he : ∀ i : Fin d, a + Γ i + d * Γ i ≤ S := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <i>rw</i> [hS]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>exact</i> single_le_sum (f := <b>fun</b> i =&gt; a + Γ i + d * Γ i) (<b>fun</b> _ _ =&gt; Nat.zero_le _)</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      (mem_univ i)</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <b>have</b> hMem3 : ∑ i ∈ univ.erase j, (a + Γ i + d * Γ i) ≤ S := <b>by</b></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <i>rw</i> [hS]; <i>exact</i> sum_le_sum_of_subset (erase_subset _ _)</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <b>have</b> hMem4 : ∀ j' : ℕ, F j' ∈ weightLE p (<b>fun</b> _ : ι =&gt; n) K 1 (((1 + S) * c : ℕ) : ℝ) :=</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <b>fun</b> j' =&gt; <b>by</b></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <i>rw</i> [hF, hS]</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <i>exact</i> weightLEDep_mem_25 (u _ hg) (weightLEDep_mem_12 univ _ _ <b>fun</b> i _ =&gt; hfac j' i)</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>refine</i> ⟨weightLEDep_mem_24 (hMem4 _) (<b>by</b> <i>omega</i>), ?_⟩</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>obtain</i> ⟨N, hN⟩ : ∃ N, N = a + Γ j := ⟨_, <i>rfl</i>⟩</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>obtain</i> ⟨W, hW⟩ : ∃ W, W = ∏ i' ∈ univ.erase j, w i' ^ Γ j := ⟨_, <i>rfl</i>⟩</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>obtain</i> ⟨R, hR⟩ : ∃ R, R = g * ∏ i ∈ univ.erase j, B j i := ⟨_, <i>rfl</i>⟩</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>obtain</i> ⟨x, hx⟩ : ∃ x, x = t j * h j + w j * v j := ⟨_, <i>rfl</i>⟩</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>have</b> hEq : B j j = h j ^ a := <b>by</b> <i>rw</i> [hB]; <i>simp</i></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> hEq2 : B (j + 1) j = ℓ j ^ N * W := <b>by</b> <i>rw</i> [hB, hN, hW]; <i>simp</i></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> hMem5 : ∀ i ∈ univ.erase j, B (j + 1) i = B j i := <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>intro</i> i hi</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <b>have</b> hij : (i : ℕ) ≠ j := Fin.val_ne_of_ne (ne_of_mem_erase hi)</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>rw</i> [hB]</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    dsimp only</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    split_ifs &lt;;&gt; first | <i>rfl</i> | (exfalso; <i>omega</i>)</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <b>have</b> hEq3 : F j = R * h j ^ a := <b>by</b></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>rw</i> [hF, ← mul_prod_erase univ _ (mem_univ j), hEq, hR]; <i>ring</i></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> hEq4 : F ((j : ℕ) + 1) = R * (ℓ j ^ N * W) := <b>by</b></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>rw</i> [hF, ← mul_prod_erase univ _ (mem_univ j), hEq2, hR, prod_congr <i>rfl</i> hMem5]; <i>ring</i></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <b>have</b> hEq5 : (∏ i, w i) ^ Γ j = w j ^ Γ j * W := <b>by</b></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <i>rw</i> [hW, ← prod_pow, mul_prod_erase univ (<b>fun</b> i =&gt; w i ^ Γ j) (mem_univ j)]</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <b>have</b> hMem6 : R ∈ weightLE p (<b>fun</b> _ : ι =&gt; n) K 1 (((1 + S) * c : ℕ) : ℝ) := <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>rw</i> [hR]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>exact</i> weightLEDep_mem_24</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      (weightLEDep_mem_25 (u _ hg) (weightLEDep_mem_12 _ _ _ <b>fun</b> i _ =&gt; hfac j i)) (<b>by</b> <i>omega</i>)</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> hMem7 : W ∈ weightLE p (<b>fun</b> _ : ι =&gt; n) K 1 ((S * c : ℕ) : ℝ) := <b>by</b></span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>rw</i> [hW]</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>exact</i> weightLEDep_mem_24 (hMem2 j) ((hMem j).trans (le_trans (Nat.le_add_left _ _) (he j)))</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>have</b> hxm : x ∈ weightLE p (<b>fun</b> _ : ι =&gt; n) K 1 (((1 + 1) * c : ℕ) : ℝ) := <b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <i>rw</i> [hx]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>exact</i> Submodule.add_mem _ (weightLEDep_mem_25 (u _ (hContraHyp_3 j).2.2.1) (u _ (hContraHyp_3 j).1))</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>      (weightLEDep_mem_25 (u _ (hContraHyp_3 j).2.2.2.1) (u _ (hContraHyp_3 j).2.2.2.2.1))</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <b>have</b> hBound : N ≤ S := <b>by</b> <i>rw</i> [hN]; <i>exact</i> le_trans (Nat.le_add_right _ _) (he j)</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  set T := Submodule.span K {(∏ i, w i) ^ Γ j} ⊔ I ⊔ Submodule.span K {F (j : ℕ)}</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <b>have</b> hMem8 : (∏ i, w i) ^ Γ j ∈ T :=</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    Submodule.mem_sup_left (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _))</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>have</b> hMem9 : ℓ j - x ∈ T :=</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    Submodule.mem_sup_left (Submodule.mem_sup_right (hx ▸ (hContraHyp_3 j).2.2.2.2.2))</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <b>have</b> hMem10 : R * h j ^ a ∈ T := <b>by</b></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <i>rw</i> [← hEq3]; <i>exact</i> Submodule.mem_sup_right (Submodule.mem_span_singleton_self _)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <b>have</b> hStep := geom_sum₂_mul (ℓ j) x N</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <b>have</b> hsplit : F ((j : ℕ) + 1) =</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      (ℓ j - x) * (R * W * ∑ i ∈ range N, ℓ j ^ i * x ^ (N - 1 - i)) + R * W * x ^ N := <b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>rw</i> [hEq4]; linear_combination (-(R * W)) * hStep</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <i>rw</i> [hsplit]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <i>refine</i> Submodule.add_mem _ (Submodule.mul_mem_mul hMem9 ?_) ?_</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  · <b>have</b> hsum : ∑ i ∈ range N, ℓ j ^ i * x ^ (N - 1 - i) ∈</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>        weightLE p (<b>fun</b> _ : ι =&gt; n) K 1 (((2 * N) * c : ℕ) : ℝ) := <b>by</b></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>      <i>refine</i> Submodule.sum_mem _ <b>fun</b> i hi =&gt; ?_</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>      <b>have</b> hStep2 := mem_range.1 hi</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>      <i>exact</i> weightLEDep_mem_24</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>        (weightLEDep_mem_25 (weightLEDep_mem_13 (u _ (hContraHyp_3 j).2.1) i) (weightLEDep_mem_13 hxm _))</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>        (<b>by</b> <i>omega</i>)</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>exact</i> weightLEDep_mem_24 (weightLEDep_mem_25 (weightLEDep_mem_25 hMem6 hMem7) hsum) (<b>by</b> <i>omega</i>)</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  · <i>rw</i> [hx, add_pow, mul_sum]</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>refine</i> Submodule.sum_mem _ <b>fun</b> m hm =&gt; ?_</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <b>have</b> hmN : m ≤ N := Nat.lt_succ_iff.1 (mem_range.1 hm)</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <i>rw</i> [<b>show</b> R * W * ((t j * h j) ^ m * (w j * v j) ^ (N - m) *</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>        ((N.choose m : ℕ) : JetPolynomial K n ι)) =</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>        N.choose m • (R * W * ((t j * h j) ^ m * (w j * v j) ^ (N - m))) <b>by</b></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>        <i>rw</i> [nsmul_eq_mul]; <i>ring</i>]</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <i>refine</i> nsmul_mem ?_ _</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <b>have</b> hwv : w j * v j ∈ weightLE p (<b>fun</b> _ : ι =&gt; n) K 1 (((1 + 1) * c : ℕ) : ℝ) :=</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>      weightLEDep_mem_25 (u _ (hContraHyp_3 j).2.2.2.1) (u _ (hContraHyp_3 j).2.2.2.2.1)</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    by_cases ham : a ≤ m</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    · <i>obtain</i> ⟨r, <i>rfl</i>⟩ : ∃ r, m = a + r := ⟨m - a, <b>by</b> <i>omega</i>⟩</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>      <i>rw</i> [<b>show</b> R * W * ((t j * h j) ^ (a + r) * (w j * v j) ^ (N - (a + r))) =</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>        (R * h j ^ a) * (W * t j ^ (a + r) * h j ^ r * (w j * v j) ^ (N - (a + r))) <b>by</b> <i>ring</i>]</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>      <i>refine</i> Submodule.mul_mem_mul hMem10 ?_</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>      <i>exact</i> weightLEDep_mem_24 (weightLEDep_mem_25 (weightLEDep_mem_25 (weightLEDep_mem_25 hMem7</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>        (weightLEDep_mem_13 (u _ (hContraHyp_3 j).2.2.1) _)) (weightLEDep_mem_13 (u _ (hContraHyp_3 j).1) r))</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>        (weightLEDep_mem_13 hwv _)) (<b>by</b> <i>omega</i>)</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    · <i>obtain</i> ⟨s, hs⟩ : ∃ s, N - m = Γ j + s := ⟨a - m, <b>by</b> <i>omega</i>⟩</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>      <i>rw</i> [hs, <b>show</b> R * W * ((t j * h j) ^ m * (w j * v j) ^ (Γ j + s)) =</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>        (w j ^ Γ j * W) * (R * (t j * h j) ^ m * w j ^ s * v j ^ (Γ j + s)) <b>by</b> <i>ring</i>, ← hEq5]</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>      <i>refine</i> Submodule.mul_mem_mul hMem8 ?_</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>      <b>have</b> hMem11 : t j * h j ∈ weightLE p (<b>fun</b> _ : ι =&gt; n) K 1 (((1 + 1) * c : ℕ) : ℝ) :=</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>        weightLEDep_mem_25 (u _ (hContraHyp_3 j).2.2.1) (u _ (hContraHyp_3 j).1)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>      <i>exact</i> weightLEDep_mem_24 (weightLEDep_mem_25 (weightLEDep_mem_25 (weightLEDep_mem_25 hMem6</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>        (weightLEDep_mem_13 hMem11 m)) (weightLEDep_mem_13 (u _ (hContraHyp_3 j).2.2.2.1) s))</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>        (weightLEDep_mem_13 (u _ (hContraHyp_3 j).2.2.2.2.1) _)) (<b>by</b> <i>omega</i>)</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#15360" title="Show dependencies">growthStep_le_3</a> (A b e : ℕ) (he : e ≤ 100) : (b + 2) ^ e ≤ growthStep A b := <b>by</b></span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <i>unfold</i> growthStep</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <b>have</b> hBound2 : 100 ≤ (A + 10) ^ 2 := <b>by</b></span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    <i>simpa</i> using Nat.pow_le_pow_left (<b>show</b> 10 ≤ A + 10 <b>by</b> <i>omega</i>) 2</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>calc</i> (b + 2) ^ e ≤ (A + b + 2) ^ e := Nat.pow_le_pow_left (<b>by</b> <i>omega</i>) e</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    _ ≤ (A + b + 2) ^ (A + 10) ^ 2 := Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) (he.trans hBound2)</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#15361" title="Show dependencies">power_le_100</a> {A : ℕ} {G G' : ℕ → ℕ} (h : IsGrowthStepLift A G G') (b e : ℕ) (he : e ≤ 100) :</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    (b + 2) ^ e ≤ G' b := <b>by</b></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>  <i>obtain</i> ⟨⟨hmono, hPart⟩, IsUnaryFunctionIdentity⟩ := h</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  <b>have</b> hb : b ≤ G b := <b>by</b></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <b>have</b> := (growthStep_le_3 A b 1 (<b>by</b> <i>norm_num</i>)).trans (hPart b)</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    <i>rw</i> [pow_one] at this</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <i>omega</i></span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <i>calc</i> (b + 2) ^ e ≤ G^[1] b := (growthStep_le_3 A b e he).trans (hPart b)</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    _ ≤ G^[9] b := hmono.monotone_iterate_of_le_map hb (<b>by</b> <i>norm_num</i>)</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    _ ≤ G' b := IsUnaryFunctionIdentity b</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a></span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a><b>theorem</b> <a href="../../graph/index.html#15362" title="Show dependencies">mul_le_59</a> {A : ℕ} {G G' : ℕ → ℕ} (h : IsGrowthStepLift A G G')</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    (d N n k a a' κ E : ℕ) :</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    d * (E + E * N + κ * a') ≤ G' (d + N + n + k + a + a' + κ + E) := <b>by</b></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  set S := d + N + n + k + a + a' + κ + E</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <i>refine</i> le_trans ?_ (power_le_100 h S 5 (<b>by</b> <i>norm_num</i>))</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <b>have</b> hd : d ≤ S + 2 := <b>by</b> <i>omega</i></span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <b>have</b> hN : N ≤ S + 2 := <b>by</b> <i>omega</i></span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  <b>have</b> hκ : κ ≤ S + 2 := <b>by</b> <i>omega</i></span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  <b>have</b> ha' : a' ≤ S + 2 := <b>by</b> <i>omega</i></span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  <b>have</b> hE : E ≤ S + 2 := <b>by</b> <i>omega</i></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  <i>calc</i> d * (E + E * N + κ * a')</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>      ≤ (S + 2) * ((S + 2) + (S + 2) * (S + 2) + (S + 2) * (S + 2)) := <b>by</b> <i>gcongr</i></span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    _ ≤ (S + 2) ^ 5 := <b>by</b> ring_nf; <i>omega</i></span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a></span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a><b>theorem</b> <a href="../../graph/index.html#15363" title="Show dependencies">conjugateJetComplexity_le_3</a> {A : ℕ} {G G' : ℕ → ℕ} (h : IsGrowthStepLift A G G')</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    (d N n k a a' κ E s conjugateJetComplexity : ℕ) (hBound3 : conjugateJetComplexity ≤ (d + a' + (d * (E + E * N) + κ + 1) + s + 2) ^ 4) :</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    1 + d * (E + k) + (2 * E * (N + 1) + a + k + E + d * (E + k + 1)) +</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>      d * (k + (E * N + κ * a' + k) + E) + conjugateJetComplexity ≤ G' (d + N + n + k + a + a' + κ + E + s) := <b>by</b></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  set T := d + N + n + k + a + a' + κ + E + s</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>  <i>refine</i> le_trans ?_ (power_le_100 h T 21 (<b>by</b> <i>norm_num</i>))</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>  <b>have</b> hd : d ≤ T + 2 := <b>by</b> <i>omega</i></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>  <b>have</b> hN : N ≤ T + 2 := <b>by</b> <i>omega</i></span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>  <b>have</b> hn : n ≤ T + 2 := <b>by</b> <i>omega</i></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>  <b>have</b> hk : k ≤ T + 2 := <b>by</b> <i>omega</i></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  <b>have</b> ha : a ≤ T + 2 := <b>by</b> <i>omega</i></span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  <b>have</b> ha' : a' ≤ T + 2 := <b>by</b> <i>omega</i></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  <b>have</b> hκ : κ ≤ T + 2 := <b>by</b> <i>omega</i></span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  <b>have</b> hE : E ≤ T + 2 := <b>by</b> <i>omega</i></span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <b>have</b> hs : s ≤ T + 2 := <b>by</b> <i>omega</i></span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <b>have</b> hY : d + a' + (d * (E + E * N) + κ + 1) + s + 2 ≤ 4 * (T + 2) ^ 3 := <b>by</b></span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    <i>calc</i> d + a' + (d * (E + E * N) + κ + 1) + s + 2</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>        ≤ (T + 2) + (T + 2) + ((T + 2) * ((T + 2) + (T + 2) * (T + 2)) + (T + 2) + 1) +</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>          (T + 2) + 2 := <b>by</b> <i>gcongr</i></span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>      _ ≤ 4 * (T + 2) ^ 3 := <b>by</b> ring_nf; <i>omega</i></span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>  <b>have</b> hBound4 : conjugateJetComplexity ≤ (4 * (T + 2) ^ 3) ^ 4 := hBound3.trans (Nat.pow_le_pow_left hY 4)</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>  <b>have</b> hUniv_6 : 1 + d * (E + k) + (2 * E * (N + 1) + a + k + E + d * (E + k + 1)) +</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>      d * (k + (E * N + κ * a' + k) + E) ≤ 25 * (T + 2) ^ 3 := <b>by</b></span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    <i>calc</i> 1 + d * (E + k) + (2 * E * (N + 1) + a + k + E + d * (E + k + 1)) +</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>          d * (k + (E * N + κ * a' + k) + E)</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>        ≤ 1 + (T + 2) * ((T + 2) + (T + 2)) + (2 * (T + 2) * ((T + 2) + 1) + (T + 2) + (T + 2) +</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>          (T + 2) + (T + 2) * ((T + 2) + (T + 2) + 1)) + (T + 2) * ((T + 2) +</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>          ((T + 2) * (T + 2) + (T + 2) * (T + 2) + (T + 2)) + (T + 2)) := <b>by</b> <i>gcongr</i></span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>      _ ≤ 25 * (T + 2) ^ 3 := <b>by</b> ring_nf; <i>omega</i></span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  <i>obtain</i> ⟨B, hB⟩ : ∃ B, B = T + 2 := ⟨_, <i>rfl</i>⟩</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  <i>rw</i> [← hB] at hBound4 hUniv_6 ⊢</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <b>have</b> hBound5 : 2 ≤ B := <b>by</b> <i>omega</i></span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <b>have</b> h3 : B ^ 3 ≤ B ^ 12 := Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) (<b>by</b> <i>norm_num</i>)</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>  <b>have</b> hBound6 : 2 ^ 9 ≤ B ^ 9 := Nat.pow_le_pow_left hBound5 9</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  <i>calc</i> _ ≤ (4 * B ^ 3) ^ 4 + 25 * B ^ 3 := <b>by</b> <i>omega</i></span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    _ = 256 * B ^ 12 + 25 * B ^ 3 := <b>by</b> <i>ring</i></span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    _ ≤ 2 ^ 9 * B ^ 12 := <b>by</b> <i>norm_num</i>; <i>omega</i></span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    _ ≤ B ^ 9 * B ^ 12 := Nat.mul_le_mul_right _ hBound6</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>    _ = B ^ 21 := <b>by</b> <i>ring</i></span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a></span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a><b>end</b> Arithmetic.V.WittHeightTransfer</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

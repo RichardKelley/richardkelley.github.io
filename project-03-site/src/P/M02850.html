@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M02850 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>71 lines</span></div>
+<h1>P.M02850</h1>
+<div class="lean-file"><details class="lean-outline"><summary>17 declarations</summary><ul><li><a href="#L10"><span>10</span>GroupScheme</a></li><li><a href="#L12"><span>12</span>baseChange_2</a></li><li><a href="#L15"><span>15</span>splitTorus</a></li><li><a href="#L20"><span>20</span>IsTorus</a></li><li><a href="#L23"><span>23</span>IsSemiabelian</a></li><li><a href="#L26"><span>26</span>HasSemiabelianComponent</a></li><li><a href="#L31"><span>31</span>BaseChangeGrpIdentity</a></li><li><a href="#L35"><span>35</span>HasSemiabelianReduction</a></li><li><a href="#L39"><span>39</span>bounds</a></li><li><a href="#L42"><span>42</span>stableHeight</a></li><li><a href="#L44"><span>44</span>UniqueNeronGroupLaw</a></li><li><a href="#L47"><span>47</span>SemiabelianMultiplication</a></li><li><a href="#L50"><span>50</span>DegreeIsStable</a></li><li><a href="#L57"><span>57</span>StableHeightWith</a></li><li><a href="#L60"><span>60</span>SlopeSharp</a></li><li><a href="#L65"><span>65</span>IsSemiabelianSplitTorusCondition</a></li><li><a href="#L68"><span>68</span>SemiabelianExamplesInEachDimension</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M85181.html" title="Open imported module">P.M85181</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> Mathlib.AlgebraicGeometry.Group.Affine</span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> Mathlib.RingTheory.HopfAlgebra.MonoidAlgebra</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.AbelianHeights.Semiabelian</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> CategoryTheory AlgebraicGeometry Limits MonObj CartesianMonoidalCategory NumberField IsDedekindDomain</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> Neron Arithmetic.AbelianHeights.Dual Module</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>abbrev</b> <a href="../../graph/index.html#2522" title="Show dependencies">GroupScheme</a> (R : <b>Type</b>) [CommRing R] : <b>Type</b> 1 := Grp (Over (Spec (.of R)))</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>abbrev</b> <a href="../../graph/index.html#2523" title="Show dependencies">baseChange_2</a> {R S : <b>Type</b>} [CommRing R] [CommRing S] (e : R →+* S) (G : GroupScheme R) : GroupScheme S :=</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  (Over.pullback (Spec.map (CommRingCat.ofHom e))).mapGrp.obj G</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>def</b> <a href="../../graph/index.html#2524" title="Show dependencies">splitTorus</a> (R : <b>Type</b>) [CommRing R] (r : ℕ) : GroupScheme R :=</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  .mk ((Spec (.of (AddMonoidAlgebra R (Fin r → ℤ)))).asOver (Spec (.of R)))</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>variable</b> {k : <b>Type</b>} [Field k]</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>def</b> <a href="../../graph/index.html#2525" title="Show dependencies">IsTorus</a> (T : GroupScheme k) : <b>Prop</b> :=</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  ∃ r, Nonempty (baseChange_2 (algebraMap k (AlgebraicClosure k)) T ≅ splitTorus _ r)</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>def</b> <a href="../../graph/index.html#2526" title="Show dependencies">IsSemiabelian</a> (G : GroupScheme k) : <b>Prop</b> := ∃ (T : GroupScheme k) (B : AbelianVariety k) (i : T ⟶ G)</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  (π : G ⟶ .mk B.toOver), IsTorus T ∧ Surjective π.hom.hom.left ∧ IsPullback i.hom.hom (toUnit _) π.hom.hom η</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a><b>def</b> <a href="../../graph/index.html#2527" title="Show dependencies">HasSemiabelianComponent</a> (G : GroupScheme k) : <b>Prop</b> :=</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  ∃ (G₀ : GroupScheme k) (j : G₀ ⟶ G), IsOpenImmersion j.hom.hom.left ∧ IsSemiabelian G₀</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>variable</b> {R : <b>Type</b>} [CommRing R] [Algebra R k] {A : AbelianVariety k}</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>def</b> <a href="../../graph/index.html#2528" title="Show dependencies">BaseChangeGrpIdentity</a> (𝒩 : SmoothModel A R) (_ : GrpObj (Over.mk 𝒩.hom)) : <b>Prop</b> :=</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  ∃ φ : Grp.mk A.toOver ⟶ baseChange_2 (algebraMap R k) (.mk (Over.mk 𝒩.hom)),</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    φ.hom.hom.left ≫ pullback.fst _ _ = 𝒩.auxField_561</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a><b>def</b> <a href="../../graph/index.html#2529" title="Show dependencies">HasSemiabelianReduction</a> (𝒩 : SmoothModel A R) : <b>Prop</b> := ∃ law : GrpObj (Over.mk 𝒩.hom), BaseChangeGrpIdentity 𝒩 law ∧</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  ∀ (κ : <b>Type</b>) [Field κ] (e : R →+* κ), Function.Surjective e →</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    HasSemiabelianComponent (baseChange_2 e (.mk (Over.mk 𝒩.hom)))</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>def</b> <a href="../../graph/index.html#2530" title="Show dependencies">bounds</a> [NumberField k] (m : TopFormModel k A.functionFieldAux A.dim) : Set ℝ := {H |</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  EventuallyAux k A.functionFieldAux <b>fun</b> L' K' _ _ _ _ _ =&gt; DegreeBelow m (smoothMultipliers L' (𝓞 L') (m.formIn L' K')) H}</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>def</b> <a href="../../graph/index.html#2531" title="Show dependencies">stableHeight</a> [NumberField k] (m : TopFormModel k A.functionFieldAux A.dim) : ℝ := sInf (bounds m)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>def</b> <a href="../../graph/index.html#2532" title="Show dependencies">UniqueNeronGroupLaw</a> : <b>Prop</b> := ∀ (k R : <b>Type</b>) [Field k] [CommRing R] [Algebra R k] (A : AbelianVariety k)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  (𝒩 : SmoothModel A R), 𝒩.IsNeron → ∃! law, BaseChangeGrpIdentity 𝒩 law</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>def</b> <a href="../../graph/index.html#2533" title="Show dependencies">SemiabelianMultiplication</a> : <b>Prop</b> := ∀ (K : <b>Type</b>) [Field K] [NumberField K] (A : AbelianVariety K) (𝒩 : SmoothModel A (𝓞 K)),</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  HasSemiabelianReduction 𝒩 → MultiplicationMaps.HasQuasiFiniteMultiplication 𝒩</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a><b>def</b> <a href="../../graph/index.html#2534" title="Show dependencies">DegreeIsStable</a> : <b>Prop</b> := ∀ (K L : IntermediateField ℚ (AlgebraicClosure ℚ)) [NumberField K] [NumberField L]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  (A : AbelianVariety K) (m : TopFormModel K A.functionFieldAux A.dim) (b : K →+* L) (A' : AbelianVariety L)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  [Algebra A.functionFieldAux A'.functionFieldAux], m.Regular →</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  IsCompositum b (algebraMap K _) (algebraMap L _) (algebraMap A.functionFieldAux A'.functionFieldAux) →</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    ∀ 𝒢 𝒩 : SmoothModel A' (𝓞 L), HasSemiabelianReduction 𝒢 → 𝒩.IsNeron ∨ 𝒩 = 𝒢 →</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>      ∀ H, DegreeBelow m (𝒩.multipliers (m.formIn L A'.functionFieldAux)) H ↔ stableHeight m ≤ H</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a><b>def</b> <a href="../../graph/index.html#2535" title="Show dependencies">StableHeightWith</a> (C : ℕ → ℕ → ℕ → ℕ) : <b>Prop</b> :=</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  ForAllVarieties C <b>fun</b> _ _ _ _ m H =&gt; IsGLB (bounds m) (stableHeight m) ∧ stableHeight m ≤ H</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>def</b> <a href="../../graph/index.html#2536" title="Show dependencies">SlopeSharp</a> : <b>Prop</b> := ∀ (K : IntermediateField ℚ (AlgebraicClosure ℚ)) [NumberField K] (g : ℕ) (a C : ℝ),</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  0 &lt; g → a &lt; g / 2 → ∃ (A : AbelianVariety K) (S : Finset (HeightOneSpectrum (𝓞 K)))</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    (m : TopFormModel K A.functionFieldAux A.dim), A.dim = g ∧ (∀ w ∉ S, A.HasGoodReductionAt w) ∧ m.Regular ∧</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      a * ((∑ w ∈ S, Real.log (Ideal.absNorm w.asIdeal) + Real.log |(discr K : ℝ)|) / finrank ℚ K) + C &lt; stableHeight m</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a><b>def</b> <a href="../../graph/index.html#2537" title="Show dependencies">IsSemiabelianSplitTorusCondition</a> : <b>Prop</b> := ∀ (k : <b>Type</b>) [Field k], (∀ r, IsSemiabelian (splitTorus k r)) ∧</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  ∀ B : AbelianVariety k, IsSemiabelian (.mk B.toOver)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a><b>def</b> <a href="../../graph/index.html#2538" title="Show dependencies">SemiabelianExamplesInEachDimension</a> : <b>Prop</b> := ∀ g, ∃ (K : IntermediateField ℚ (AlgebraicClosure ℚ)) (_ : NumberField K) (A : AbelianVariety K)</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  (𝒩 : SmoothModel A (𝓞 K)), A.dim = g ∧ 𝒩.IsNeron ∧ HasSemiabelianReduction 𝒩</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a><b>end</b> Arithmetic.AbelianHeights.Semiabelian</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

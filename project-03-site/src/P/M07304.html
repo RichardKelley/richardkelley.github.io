@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M07304 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>76 lines</span></div>
+<h1>P.M07304</h1>
+<div class="lean-file"><details class="lean-outline"><summary>14 declarations</summary><ul><li><a href="#L12"><span>12</span>FilteredAlgebra</a></li><li><a href="#L18"><span>18</span>HigherWittPolynomial</a></li><li><a href="#L19"><span>19</span>higherWeight</a></li><li><a href="#L20"><span>20</span>depthWeight</a></li><li><a href="#L21"><span>21</span>evalReduction</a></li><li><a href="#L23"><span>23</span>evalWitt</a></li><li><a href="#L25"><span>25</span>liftCoefficients</a></li><li><a href="#L27"><span>27</span>ImplicitEquation</a></li><li><a href="#L37"><span>37</span>ImplicitEquation.M</a></li><li><a href="#L38"><span>38</span>ImplicitEquation.M'</a></li><li><a href="#L39"><span>39</span>CoordinateTree</a></li><li><a href="#L54"><span>54</span>CoordinateTree.WittLift</a></li><li><a href="#L60"><span>60</span>substituteHigherCoefficients</a></li><li><a href="#L64"><span>64</span>AuxiliaryPolynomialEstimate</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="../Q/M32042.html" title="Open imported module">Q.M32042</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M36453.html" title="Open imported module">P.M36453</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> Arithmetic.AbcDescent.WittAuxiliaryPolynomials</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> MvPolynomial WittPolynomialBounds EntropyGeometry.WittVanishing.TruncatedWittPolynomials</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>variable</b> (p : ℕ) [Fact p.Prime] (K : <b>Type</b>) [Field K] [CharP K p]</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>structure</b> <a href="../../graph/index.html#6389" title="Show dependencies">FilteredAlgebra</a> (R : <b>Type</b>) [CommRing R] [Algebra K R] (s H : ℕ) <b>where</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  F : ℕ → Submodule K R</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  mono : Monotone F</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  one : (1 : R) ∈ F 0</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  mul : ∀ {a b x y}, x ∈ F a → y ∈ F b → x * y ∈ F (a + b)</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  fin : ∀ D, Module.Finite K (F D) ∧ Module.finrank K (F D) ≤ H * (D + 1) ^ s</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>abbrev</b> <a href="../../graph/index.html#6390" title="Show dependencies">HigherWittPolynomial</a> (R : <b>Type</b>) [CommRing R] (s m : ℕ) := MvPolynomial (Fin s × Fin m) R</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>def</b> <a href="../../graph/index.html#6391" title="Show dependencies">higherWeight</a> {s m : ℕ} (i : Fin s) (v : Fin s × Fin m) : ℕ := <b>if</b> v.1 = i <b>then</b> p ^ (v.2 + 1 : ℕ) <b>else</b> 0</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>def</b> <a href="../../graph/index.html#6392" title="Show dependencies">depthWeight</a> {s m : ℕ} (v : Fin s × Fin m) : ℕ := (v.2 + 1) * p ^ (v.2 + 1 : ℕ)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a><b>def</b> <a href="../../graph/index.html#6393" title="Show dependencies">evalReduction</a> {R σ : <b>Type</b>} [CommRing R] [Algebra K R] (x : σ → R) (P : MvPolynomial σ (WittVector p K)) : R :=</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  eval₂ ((algebraMap K R).comp (WittVector.constantCoeff (p := p) (R := K))) x P</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>def</b> <a href="../../graph/index.html#6394" title="Show dependencies">evalWitt</a> {A σ : <b>Type</b>} [CommRing A] [Algebra K A] (x : σ → WittVector p A) (P : MvPolynomial σ (WittVector p K)) : WittVector p A :=</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  eval₂ (WittPolynomialBounds.baseChangeAux p K A) x P</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a><b>def</b> <a href="../../graph/index.html#6395" title="Show dependencies">liftCoefficients</a> {A : <b>Type</b>} [CommRing A] {m : ℕ} (x₀ : A) (y : Fin m → A) : WittVector p A :=</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  WittVector.mk p <b>fun</b> j =&gt; <b>match</b> j <b>with</b> | 0 =&gt; x₀ | j + 1 =&gt; <b>if</b> h : j &lt; m <b>then</b> y ⟨j, h⟩ <b>else</b> 0</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>structure</b> <a href="../../graph/index.html#6396" title="Show dependencies">ImplicitEquation</a> {R : <b>Type</b>} [CommRing R] [Algebra K R] {s H : ℕ} (Φ : FilteredAlgebra K R s H) (g : ℕ) (y : R) (ξ : Fin s → R) <b>where</b></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  i₀ : Fin s</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  P : MvPolynomial (Option (Fin s)) (WittVector p K)</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  u : R</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  u' : R</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  deg : P.totalDegree &lt; g</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  mem : y ∈ Φ.F 1 ∧ (∀ i, ξ i ∈ Φ.F 1) ∧ u ∈ Φ.F 1 ∧ u' ∈ Φ.F 1</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  zero : evalReduction p K (<b>fun</b> o : Option (Fin s) =&gt; o.elim y ξ) P = 0</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  hu : u * evalReduction p K (<b>fun</b> o : Option (Fin s) =&gt; o.elim y ξ) (pderiv none P) = 1</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  hu' : u' * evalReduction p K (<b>fun</b> o : Option (Fin s) =&gt; o.elim y ξ) (pderiv (some i₀) P) = 1</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a><b>def</b> <a href="../../graph/index.html#6397" title="Show dependencies">ImplicitEquation.M</a> {R : <b>Type</b>} [CommRing R] [Algebra K R] {s H : ℕ} {Φ : FilteredAlgebra K R s H} {g : ℕ} {y : R} {ξ : Fin s → R} (E : ImplicitEquation p K Φ g y ξ) : R := -(E.u * evalReduction p K (<b>fun</b> o : Option (Fin s) =&gt; o.elim y ξ) (pderiv (some E.i₀) E.P))</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a><b>def</b> <a href="../../graph/index.html#6398" title="Show dependencies">ImplicitEquation.M'</a> {R : <b>Type</b>} [CommRing R] [Algebra K R] {s H : ℕ} {Φ : FilteredAlgebra K R s H} {g : ℕ} {y : R} {ξ : Fin s → R} (E : ImplicitEquation p K Φ g y ξ) : R := -(E.u' * evalReduction p K (<b>fun</b> o : Option (Fin s) =&gt; o.elim y ξ) (pderiv none E.P))</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>structure</b> <a href="../../graph/index.html#6399" title="Show dependencies">CoordinateTree</a> {R : <b>Type</b>} [CommRing R] [Algebra K R] {s H : ℕ} (Φ : FilteredAlgebra K R s H) (g : ℕ) (B : <b>Type</b>) <b>where</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  ξ : B → Fin s → R</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  auxField_8 : B → Fin s → R</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  inv : ∀ β i, ξ β i * auxField_8 β i = 1 ∧ ξ β i ∈ Φ.F 1 ∧ auxField_8 β i ∈ Φ.F 1</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  root : B</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  par : B → B</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  rk : B → ℕ</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  auxField_695 : ∀ β, rk β ≤ s</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  rootField_2 : rk root = 0</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  pos : B → Fin s</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  E : ∀ β, β ≠ root → ImplicitEquation p K Φ g (ξ (par β) (pos β)) (ξ β)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  step : ∀ β h, rk (par β) &lt; rk β ∧ (E β h).i₀ = pos β ∧ ∀ i ≠ pos β, ξ (par β) i = ξ β i</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  jac : B → R</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  jacField : jac root = 1</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  jacField_2 : ∀ β h, jac β = jac (par β) * (E β h).M</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a><b>structure</b> <a href="../../graph/index.html#6400" title="Show dependencies">CoordinateTree.WittLift</a> {R : <b>Type</b>} [CommRing R] [Algebra K R] {s H : ℕ} {Φ : FilteredAlgebra K R s H} {g : ℕ} {B : <b>Type</b>} (𝒯 : CoordinateTree p K Φ g B) (m : ℕ) (A : <b>Type</b>) [CommRing A] [Algebra K A] <b>where</b></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  f : R →ₐ[K] A</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  x : B → Fin s → WittVector p A</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  coeffField : ∀ β i, (x β i).coeff 0 = f (𝒯.ξ β i)</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  statementComparison : ∀ β ≠ 𝒯.root, ∀ i ≠ 𝒯.pos β, ∀ j ≤ m, (x (𝒯.par β) i).coeff j = (x β i).coeff j</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  rel : ∀ β h, ∀ j ≤ m, (evalWitt p K (<b>fun</b> o : Option (Fin s) =&gt; o.elim (x (𝒯.par β) (𝒯.pos β)) (x β)) (𝒯.E β h).P).coeff j = 0</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>def</b> <a href="../../graph/index.html#6401" title="Show dependencies">substituteHigherCoefficients</a> (R : <b>Type</b>) [CommRing R] {s : ℕ} (m : ℕ) (e : Fin s → ℤ) (i₀ : Fin s) : HigherWittPolynomial R s m →ₐ[R] HigherWittPolynomial R s m :=</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  aeval <b>fun</b> v =&gt; ((liftCoefficients p (A := HigherWittPolynomial R s m) 1 (<b>fun</b> j =&gt; X (i₀, j)) ^ (e v.1 % (p : ℤ) ^ m).toNat *</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    (<b>if</b> v.1 = i₀ <b>then</b> 1 <b>else</b> liftCoefficients p (A := HigherWittPolynomial R s m) 1 <b>fun</b> j =&gt; X (v.1, j)) : WittVector p (HigherWittPolynomial R s m))).coeff (v.2 + 1)</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a><b>def</b> <a href="../../graph/index.html#6402" title="Show dependencies">AuxiliaryPolynomialEstimate</a> : <b>Prop</b> := ∀ (s g H l c' : ℕ) (B R : <b>Type</b>) [Fintype B] [CommRing R] [Algebra K R]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  (Φ : FilteredAlgebra K R s H) (𝒯 : CoordinateTree p K Φ g B), 0 &lt; s → 0 &lt; g → 0 &lt; H → 2 * 2 ^ l ≤ p →</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  100 * Fintype.card B * H * (2000 * g * s ^ 3) ^ s &lt; 2 ^ c' →</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <b>let</b> m := 2 ^ l; <b>let</b> c := 4 * c'</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  ∃ (Q : WittPolynomialRing K <b>fun</b> _ : Fin s =&gt; m + 1) (q : B → HigherWittPolynomial R s m), Q ≠ 0 ∧ Q ∈ weightLE p _ K 1 (s * (l + c + 1) : ℕ) ∧</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    (∀ β, (∀ b, (q β).coeff b ∈ Φ.F (27 * g * s ^ 2 * c * p ^ m)) ∧ HasWeightAtMost (depthWeight p) ((m * s * (l + c) + c) * p ^ m) (q β) ∧</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>      ∀ e i₀, HasWeightAtMost (higherWeight p i₀) ((l + c + ∑ i, (e i).natAbs) * p ^ m) (substituteHigherCoefficients p R m e i₀ (q β))) ∧</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    ∀ (A : <b>Type</b>) [CommRing A] [Algebra K A] (z : 𝒯.WittLift p K m A) (β : B),</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      EntropyGeometry.WittVanishing.TruncatedWittPolynomials.ev K _ (z.x 𝒯.root) Q = z.f (𝒯.jac β * ∏ i, 𝒯.ξ β i) ^ (l * p ^ m) *</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>        eval₂ z.f.toRingHom (<b>fun</b> v =&gt; (z.x β v.1).coeff (v.2 + 1) * z.f (𝒯.auxField_8 β v.1) ^ p ^ (v.2 + 1 : ℕ)) (q β)</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a><b>end</b> Arithmetic.AbcDescent.WittAuxiliaryPolynomials</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

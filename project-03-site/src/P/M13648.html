@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M13648 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>290 lines</span></div>
+<h1>P.M13648</h1>
+<div class="lean-file"><details class="lean-outline"><summary>14 declarations</summary><ul><li><a href="#L10"><span>10</span>power_eq_132</a></li><li><a href="#L22"><span>22</span>maxGenEigenspace_eq_2</a></li><li><a href="#L34"><span>34</span>finrankLinearMap_eq</a></li><li><a href="#L41"><span>41</span>charpoly_dvd_2</a></li><li><a href="#L73"><span>73</span>lsmulLinearMapValue</a></li><li><a href="#L77"><span>77</span>lsmulLinearMapValue_eq</a></li><li><a href="#L80"><span>80</span>charpoly_eq_2</a></li><li><a href="#L88"><span>88</span>idealCharpoly_eq</a></li><li><a href="#L105"><span>105</span>idealCharpoly_eq_2</a></li><li><a href="#L121"><span>121</span>associatedIdeal_lemma</a></li><li><a href="#L159"><span>159</span>exists_idealSpan_14</a></li><li><a href="#L175"><span>175</span>charpoly_dvd</a></li><li><a href="#L184"><span>184</span>ideal_lemma_2</a></li><li><a href="#L192"><span>192</span>rank_mul_frobeniusDerivative_ge</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M28426.html" title="Open imported module">P.M28426</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>namespace</b> Arithmetic.D</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> Polynomial</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>section</b> Charpoly</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>variable</b> {K : <b>Type</b>*} [Field K]</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>lemma</b> <a href="../../graph/index.html#11511" title="Show dependencies">power_eq_132</a> {V W : <b>Type</b>*} [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    {f : V →ₗ[K] V} {g : W →ₗ[K] W} {π : V →ₗ[K] W} (h : π ∘ₗ f = g ∘ₗ π) (k : ℕ) :</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    π ∘ₗ (f ^ k) = (g ^ k) ∘ₗ π := <b>by</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  <i>induction</i> k <b>with</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  | zero =&gt; <i>rfl</i></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  | succ k ih =&gt;</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    <i>ext</i> v</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <b>have</b> e1 := LinearMap.congr_fun ih (f v)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <b>have</b> e2 := LinearMap.congr_fun h v</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    <i>simp</i> only [LinearMap.comp_apply] at e1 e2 ⊢</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    <i>rw</i> [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply, e1, e2]</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>lemma</b> <a href="../../graph/index.html#11512" title="Show dependencies">maxGenEigenspace_eq_2</a> {V : <b>Type</b>*} [AddCommGroup V] [Module K V] [FiniteDimensional K V]</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    (f : Module.End K V) (μ : K) (k : ℕ) (hk : f.maxGenEigenspaceIndex μ ≤ k) :</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    f.maxGenEigenspace μ = LinearMap.ker ((f - μ • 1) ^ k) := <b>by</b></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <i>apply</i> le_antisymm</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  · <i>rw</i> [Module.End.maxGenEigenspace_eq, Module.End.genEigenspace_nat]</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <i>intro</i> v hGiven</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <i>rw</i> [LinearMap.mem_ker] at hGiven ⊢</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <i>rw</i> [← Nat.sub_add_cancel hk, pow_add, Module.End.mul_apply, hGiven, map_zero]</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  · <i>intro</i> v hGiven</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <i>rw</i> [Module.End.mem_maxGenEigenspace]</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <i>exact</i> ⟨k, hGiven⟩</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>lemma</b> <a href="../../graph/index.html#11513" title="Show dependencies">finrankLinearMap_eq</a> {V : <b>Type</b>*} [AddCommGroup V] [Module K V] [FiniteDimensional K V]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    (φ : Module.End K V) :</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    Module.finrank K (LinearMap.ker φ) = Module.finrank K (V ⧸ LinearMap.range φ) := <b>by</b></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <b>have</b> h1 := LinearMap.finrank_range_add_finrank_ker φ</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <b>have</b> h2 := Submodule.finrank_quotient_add_finrank (LinearMap.range φ)</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>omega</i></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a><b>theorem</b> <a href="../../graph/index.html#11514" title="Show dependencies">charpoly_dvd_2</a> [IsAlgClosed K] {V W : <b>Type</b>*} [AddCommGroup V] [Module K V]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    [FiniteDimensional K V] [AddCommGroup W] [Module K W] [FiniteDimensional K W]</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    (f : Module.End K V) (g : Module.End K W) (π : V →ₗ[K] W) (hπ : Function.Surjective π)</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    (h : π ∘ₗ f = g ∘ₗ π) : g.charpoly ∣ f.charpoly := <b>by</b></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  classical</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <i>refine</i> Splits.dvd_of_roots_le_roots (IsAlgClosed.splits _) (LinearMap.charpoly_monic g).ne_zero ?_</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <i>rw</i> [Multiset.le_iff_count]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <i>intro</i> μ</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>rw</i> [count_roots, count_roots, ← LinearMap.finrank_maxGenEigenspace_eq,</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    ← LinearMap.finrank_maxGenEigenspace_eq]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  set k := f.maxGenEigenspaceIndex μ + g.maxGenEigenspaceIndex μ</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>rw</i> [maxGenEigenspace_eq_2 f μ k (Nat.le_add_right _ _),</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    maxGenEigenspace_eq_2 g μ k (Nat.le_add_left _ _),</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    finrankLinearMap_eq, finrankLinearMap_eq]</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> h1 : π ∘ₗ (f - μ • 1) = (g - μ • 1) ∘ₗ π := <b>by</b></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>ext</i> v</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    <b>have</b> e := LinearMap.congr_fun h v</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    <i>simp</i> only [LinearMap.comp_apply] at e</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <i>simp</i> [e]</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> hc := power_eq_132 h1 k</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <i>refine</i> LinearMap.finrank_le_finrank_of_surjective</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    (f := (LinearMap.range ((f - μ • 1) ^ k)).mapQ (LinearMap.range ((g - μ • 1) ^ k)) π ?_) ?_</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  · <i>rintro</i> _ ⟨v, <i>rfl</i>⟩</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>refine</i> ⟨π v, ?_⟩</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <b>have</b> e := LinearMap.congr_fun hc v</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <i>simp</i> only [LinearMap.comp_apply] at e</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>exact</i> e.symm</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  · <i>intro</i> w</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    <i>obtain</i> ⟨w, <i>rfl</i>⟩ := Submodule.mkQ_surjective _ w</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    <i>obtain</i> ⟨v, <i>rfl</i>⟩ := hπ w</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <i>exact</i> ⟨Submodule.Quotient.mk v, <i>rfl</i>⟩</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a><b>def</b> <a href="../../graph/index.html#11515" title="Show dependencies">lsmulLinearMapValue</a> (K V : <b>Type</b>*) [Field K] [AddCommGroup V] [Module K[X] V] [Module K V] [IsScalarTower K K[X] V] :</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    Module.End K V :=</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  (LinearMap.lsmul K[X] V X).restrictScalars K</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a><b>lemma</b> <a href="../../graph/index.html#11516" title="Show dependencies">lsmulLinearMapValue_eq</a> {V : <b>Type</b>*} [AddCommGroup V] [Module K[X] V] [Module K V] [IsScalarTower K K[X] V] (v : V) :</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    lsmulLinearMapValue K V v = (X : K[X]) • v := <i>rfl</i></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a><b>lemma</b> <a href="../../graph/index.html#11517" title="Show dependencies">charpoly_eq_2</a> {V W : <b>Type</b>*} [AddCommGroup V] [Module K[X] V] [Module K V] [IsScalarTower K K[X] V]</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    [FiniteDimensional K V] [AddCommGroup W] [Module K[X] W] [Module K W] [IsScalarTower K K[X] W]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    [FiniteDimensional K W] (e : V ≃ₗ[K[X]] W) : (lsmulLinearMapValue K W).charpoly = (lsmulLinearMapValue K V).charpoly := <b>by</b></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <i>rw</i> [← LinearEquiv.charpoly_conj (e.restrictScalars K) (lsmulLinearMapValue K V)]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <i>congr</i> 1</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <i>ext</i> w</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>simp</i> [LinearEquiv.conj_apply, lsmulLinearMapValue_eq]</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a><b>lemma</b> <a href="../../graph/index.html#11518" title="Show dependencies">idealCharpoly_eq</a> (d : K[X]) (hd : d ≠ 0) [Module.Finite K (K[X] ⧸ Ideal.span {d})] :</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    (lsmulLinearMapValue K (K[X] ⧸ Ideal.span {d})).charpoly = d * C d.leadingCoeff⁻¹ := <b>by</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  <b>let</b> pb := AdjoinRoot.powerBasis hd</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <b>have</b> : Module.Finite K (AdjoinRoot d) := pb.finite</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <b>have</b> hT : lsmulLinearMapValue K (K[X] ⧸ Ideal.span {d}) = Algebra.lmul K (AdjoinRoot d) (AdjoinRoot.root d) := <b>by</b></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>refine</i> LinearMap.ext <b>fun</b> v =&gt; ?_</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>obtain</i> ⟨q, <i>rfl</i>⟩ := Ideal.Quotient.mk_surjective v</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <b>show</b> (X : K[X]) • Ideal.Quotient.mk (Ideal.span {d}) q =</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      Ideal.Quotient.mk (Ideal.span {d}) X * Ideal.Quotient.mk (Ideal.span {d}) q</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <i>rw</i> [← map_mul]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>rfl</i></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>have</b> hc := charpoly_leftMulMatrix pb</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>rw</i> [AdjoinRoot.powerBasis_gen, AdjoinRoot.minpoly_root hd, Algebra.leftMulMatrix_apply,</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    LinearMap.charpoly_toMatrix] at hc</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <i>rw</i> [hT]</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <i>exact</i> hc</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a><b>lemma</b> <a href="../../graph/index.html#11519" title="Show dependencies">idealCharpoly_eq_2</a> (n : ℕ) (d : Fin n → K[X]) (hd : ∀ i, d i ≠ 0)</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    [∀ i, Module.Finite K (K[X] ⧸ Ideal.span {d i})] :</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    (lsmulLinearMapValue K ((i : Fin n) → K[X] ⧸ Ideal.span {d i})).charpoly = ∏ i, d i * C (d i).leadingCoeff⁻¹ := <b>by</b></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>induction</i> n <b>with</b></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  | zero =&gt;</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <i>rw</i> [Fin.prod_univ_zero]</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>apply</i> Polynomial.eq_one_of_monic_natDegree_zero (LinearMap.charpoly_monic _)</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <i>rw</i> [LinearMap.charpoly_natDegree]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <i>exact</i> Module.finrank_zero_of_subsingleton</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  | succ n ih =&gt;</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <i>rw</i> [charpoly_eq_2 (Fin.consLinearEquiv K[X] (<b>fun</b> i =&gt; K[X] ⧸ Ideal.span {d i}))]</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <b>have</b> hLocal : lsmulLinearMapValue K ((K[X] ⧸ Ideal.span {d 0}) × ((i : Fin n) → K[X] ⧸ Ideal.span {d i.succ})) =</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>        (lsmulLinearMapValue K _).prodMap (lsmulLinearMapValue K _) := LinearMap.ext <b>fun</b> _ =&gt; <i>rfl</i></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <i>rw</i> [hLocal, LinearMap.charpoly_prodMap, idealCharpoly_eq _ (hd 0),</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>      ih (<b>fun</b> i =&gt; d i.succ) (<b>fun</b> i =&gt; hd i.succ), Fin.prod_univ_succ]</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a><b>lemma</b> <a href="../../graph/index.html#11520" title="Show dependencies">associatedIdeal_lemma</a> {R S : <b>Type</b>*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    [CommRing S] [IsDomain S] [Algebra R S] {n : ℕ} (b : Module.Basis (Fin n) R S) {x : S} (hx : x ≠ 0)</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    (hI : Ideal.span {x} ≠ ⊥) :</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    Associated (∏ i, Ideal.smithCoeffs b (Ideal.span {x}) hI i) (Algebra.norm R x) := <b>by</b></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  classical</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  set I := Ideal.span {x}</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>let</b> auxValue := I.ringBasis b hI</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>let</b> auxField_519 := I.selfBasis b hI</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>let</b> φ : S →ₗ[R] I :=</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    { toFun := <b>fun</b> s =&gt; ⟨x * s, I.mul_mem_right s (Ideal.mem_span_singleton_self x)⟩</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>      map_add' := <b>fun</b> s t =&gt; Subtype.ext (mul_add x s t)</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>      map_smul' := <b>fun</b> r s =&gt; Subtype.ext (mul_smul_comm r x s) }</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <b>let</b> ι : I →ₗ[R] S :=</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    { toFun := Subtype.val</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      map_add' := <b>fun</b> _ _ =&gt; <i>rfl</i></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>      map_smul' := <b>fun</b> _ _ =&gt; <i>rfl</i> }</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <b>have</b> hφ : Function.Bijective φ := <b>by</b></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <i>refine</i> ⟨<b>fun</b> s t hst =&gt; mul_left_cancel₀ hx (congrArg Subtype.val hst), ?_⟩</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <i>rintro</i> ⟨y, hy⟩</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>obtain</i> ⟨a, <i>rfl</i>⟩ := Ideal.mem_span_singleton'.mp hy</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <i>exact</i> ⟨a, Subtype.ext (mul_comm x a)⟩</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>let</b> ψ := LinearEquiv.ofBijective φ hφ</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <b>have</b> hEq : Algebra.lmul R S x = ι ∘ₗ φ := LinearMap.ext <b>fun</b> _ =&gt; <i>rfl</i></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <b>have</b> hdiag : LinearMap.toMatrix auxField_519 auxValue ι = Matrix.diagonal <b>fun</b> i =&gt; Ideal.smithCoeffs b I hI i := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>ext</i> i j</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    <i>rw</i> [LinearMap.toMatrix_apply, Matrix.diagonal_apply]</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <i>change</i> auxValue.repr (auxField_519 j : S) i = _</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>rw</i> [Ideal.selfBasis_def, map_smul, Module.Basis.repr_self, Finsupp.smul_single, smul_eq_mul, mul_one,</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>      Finsupp.single_apply]</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <i>rcases</i> eq_or_ne i j <b>with</b> <i>rfl</i> | h</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    · <i>simp</i></span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    · <i>simp</i> [h, h.symm]</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <b>have</b> hunit := LinearEquiv.isUnit_det ψ auxValue auxField_519</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <i>refine</i> ⟨hunit.unit, ?_⟩</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>rw</i> [Algebra.norm_apply, ← LinearMap.det_toMatrix auxValue, hEq, LinearMap.toMatrix_comp auxValue auxField_519 auxValue, Matrix.det_mul,</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    hdiag, Matrix.det_diagonal, IsUnit.unit_spec]</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <i>rfl</i></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a><b>lemma</b> <a href="../../graph/index.html#11521" title="Show dependencies">exists_idealSpan_14</a> {S : <b>Type</b>*} [CommRing S] [IsDomain S] [Algebra K[X] S]</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    [Algebra K S] [IsScalarTower K K[X] S] {n : ℕ} (b : Module.Basis (Fin n) K[X] S) {x : S} (hx : x ≠ 0) :</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    ∃ _ : Module.Finite K (S ⧸ Ideal.span {x}),</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>      Associated (lsmulLinearMapValue K (S ⧸ Ideal.span {x})).charpoly (Algebra.norm K[X] x) := <b>by</b></span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <b>have</b> hI : Ideal.span {x} ≠ ⊥ := <b>by</b> <i>rwa</i> [Ne, Ideal.span_singleton_eq_bot]</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  set d := Ideal.smithCoeffs b (Ideal.span {x}) hI</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <b>have</b> hd : ∀ i, d i ≠ 0 := Ideal.smithCoeffs_ne_zero b _ hI</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <b>have</b> : ∀ i, Module.Finite K (K[X] ⧸ Ideal.span {d i}) := <b>fun</b> i =&gt; (AdjoinRoot.powerBasis (hd i)).finite</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  <b>let</b> e := Ideal.quotientEquivPiSpan (Ideal.span {x}) b hI</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>  <b>have</b> hfin : Module.Finite K (S ⧸ Ideal.span {x}) := Module.Finite.equiv (e.symm.restrictScalars K)</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  <i>refine</i> ⟨hfin, ?_⟩</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  <i>rw</i> [← charpoly_eq_2 e, idealCharpoly_eq_2 n d hd]</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>  <i>refine</i> Associated.trans ?_ (associatedIdeal_lemma b hx hI)</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <i>refine</i> Associated.prod _ _ _ <b>fun</b> i _ =&gt; associated_mul_unit_left (d i) _ ?_</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <i>exact</i> isUnit_C.mpr (inv_ne_zero (leadingCoeff_ne_zero.mpr (hd i))).isUnit</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a></span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a><b>lemma</b> <a href="../../graph/index.html#11522" title="Show dependencies">charpoly_dvd</a> [IsAlgClosed K] {S : <b>Type</b>*} [CommRing S] [Algebra K[X] S] [Algebra K S]</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    [IsScalarTower K K[X] S] {I J : Ideal S} (hIJ : I ≤ J) [Module.Finite K (S ⧸ I)]</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    [Module.Finite K (S ⧸ J)] : (lsmulLinearMapValue K (S ⧸ J)).charpoly ∣ (lsmulLinearMapValue K (S ⧸ I)).charpoly := <b>by</b></span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  <i>refine</i> charpoly_dvd_2 _ _ ((Ideal.Quotient.factorₐ K[X] hIJ).toLinearMap.restrictScalars K) ?_ ?_</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  · <i>intro</i> z</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <i>obtain</i> ⟨s, <i>rfl</i>⟩ := Ideal.Quotient.mk_surjective z</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <i>exact</i> ⟨Ideal.Quotient.mk I s, <i>rfl</i>⟩</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  · <i>exact</i> LinearMap.ext <b>fun</b> v =&gt; map_smul (Ideal.Quotient.factorₐ K[X] hIJ) (X : K[X]) v</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a></span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a><b>lemma</b> <a href="../../graph/index.html#11523" title="Show dependencies">ideal_lemma_2</a> {S : <b>Type</b>*} [CommRing S] [Algebra K S] {I J : Ideal S} (hIJ : I ≤ J)</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    [Module.Finite K (S ⧸ I)] : Module.Finite K (S ⧸ J) := <b>by</b></span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <i>refine</i> Module.Finite.of_surjective (Ideal.Quotient.factorₐ K hIJ).toLinearMap <b>fun</b> z =&gt; ?_</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  <i>obtain</i> ⟨s, <i>rfl</i>⟩ := Ideal.Quotient.mk_surjective z</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>  <i>exact</i> ⟨Ideal.Quotient.mk I s, <i>rfl</i>⟩</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a><b>end</b> Charpoly</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a><b>theorem</b> <a href="../../graph/index.html#11524" title="Show dependencies">rank_mul_frobeniusDerivative_ge</a> : FrobeniusRankBound := <b>by</b></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  <i>intro</i> K _ _ p _ _ a N G b c Δ hA _</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  classical</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  <i>obtain</i> ⟨u, v, hR⟩ := hA.R</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  <b>have</b> hprime : Prime G := UniqueFactorizationMonoid.irreducible_iff_prime.mp hA.irreducibleField</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <b>have</b> : IsDomain (AdjoinRoot G) := AdjoinRoot.isDomain_of_prime hprime</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <b>let</b> auxValue2 := (AdjoinRoot.powerBasis' hA.monic).basis</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <b>have</b> : Module.Free K[X] (AdjoinRoot G) := Module.Free.of_basis auxValue2</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <b>have</b> : Module.Finite K[X] (AdjoinRoot G) := Module.Finite.of_basis auxValue2</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>  set x : AdjoinRoot G := AdjoinRoot.mk G (derivative G ^ p) <b>with</b> hDef</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>  set y : AdjoinRoot G := AdjoinRoot.mk G (baseDerivative G ^ p) <b>with</b> hDef2</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>  set w : AdjoinRoot G := AdjoinRoot.mk G ((u * derivative G + v * baseDerivative G) ^ p) <b>with</b> hLocal2</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>  set Φ := Algebra.norm K[X] (AdjoinRoot.mk G (u * derivative G + v * baseDerivative G)) <b>with</b> hLocal3</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  <b>have</b> hw : w = AdjoinRoot.mk G (u ^ p) * x + AdjoinRoot.mk G (v ^ p) * y := <b>by</b></span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    <i>rw</i> [hLocal2, hDef, hDef2, add_pow_char, mul_pow, mul_pow, map_add, map_mul, map_mul]</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>  <b>have</b> hδ : 0 &lt; a * N * (N - 1) := Nat.mul_pos (Nat.mul_pos hA.a1 (<b>by</b> <b>have</b> := hA.N2; <i>omega</i>)) (<b>by</b> <b>have</b> := hA.N2; <i>omega</i>)</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>  <b>have</b> hNonzero : Δ ≠ 0 := <b>by</b></span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    <i>intro</i> h</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    <b>have</b> := hA.natDegreeField_3</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    <i>rw</i> [h, natDegree_zero] at this</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>    <i>omega</i></span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  <b>have</b> hNonzero2 : Φ ≠ 0 := <b>by</b></span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>    <i>intro</i> h</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    <b>have</b> := hR Δ dvd_rfl (<b>by</b> <i>rw</i> [h]; <i>exact</i> dvd_zero _)</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    <i>rw</i> [hA.natDegreeField_3] at this</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>    <i>omega</i></span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>  <b>have</b> hnx : Algebra.norm K[X] x = Δ ^ p := <b>by</b> <i>rw</i> [hDef, map_pow, map_pow, ← hA.norm]</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>  <b>have</b> hEq2 : Algebra.norm K[X] w = Φ ^ p := <b>by</b> <i>rw</i> [hLocal2, map_pow, map_pow]</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>  <b>have</b> hx0 : x ≠ 0 := <b>by</b></span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>    <i>intro</i> h</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>    <i>rw</i> [h, Algebra.norm_zero] at hnx</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>    <i>exact</i> pow_ne_zero _ hNonzero hnx.symm</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  <b>have</b> hw0 : w ≠ 0 := <b>by</b></span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>    <i>intro</i> h</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>    <i>rw</i> [h, Algebra.norm_zero] at hEq2</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    <i>exact</i> pow_ne_zero _ hNonzero2 hEq2.symm</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>  <i>obtain</i> ⟨hfx, hPart⟩ := exists_idealSpan_14 (K := K) auxValue2 hx0</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>  <i>obtain</i> ⟨hfw, hPart2⟩ := exists_idealSpan_14 (K := K) auxValue2 hw0</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>  set J := Ideal.span {x, w} <b>with</b> hDef3</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>  <b>have</b> hxJ : Ideal.span {x} ≤ J := Ideal.span_mono (<b>by</b> <i>simp</i>)</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>  <b>have</b> hBound : Ideal.span {w} ≤ J := Ideal.span_mono (<b>by</b> <i>simp</i>)</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  <b>have</b> : Module.Finite K (AdjoinRoot G ⧸ J) := ideal_lemma_2 hxJ</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  <b>have</b> hDvd : (lsmulLinearMapValue K (AdjoinRoot G ⧸ J)).charpoly ∣ Δ ^ p :=</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    (charpoly_dvd hxJ).trans (hnx ▸ hPart.dvd)</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>  <b>have</b> hDvd2 : (lsmulLinearMapValue K (AdjoinRoot G ⧸ J)).charpoly ∣ Φ ^ p :=</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    (charpoly_dvd hBound).trans (hEq2 ▸ hPart2.dvd)</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>  set γ := gcd Δ Φ <b>with</b> hDef4</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>  <b>have</b> hNonzero3 : γ ≠ 0 := <b>fun</b> h =&gt; hNonzero ((gcd_eq_zero_iff Δ Φ).mp h).1</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>  <b>have</b> hcop : IsCoprime (Δ / γ) (Φ / γ) := isCoprime_div_gcd_div_gcd hNonzero2</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>  <i>obtain</i> ⟨α, β, hαβ⟩ := hcop.pow (m := p) (n := p)</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  <b>have</b> hEq3 : Δ = γ * (Δ / γ) := (EuclideanDomain.mul_div_cancel' hNonzero3 (gcd_dvd_left Δ Φ)).symm</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>  <b>have</b> hEq4 : Φ = γ * (Φ / γ) := (EuclideanDomain.mul_div_cancel' hNonzero3 (gcd_dvd_right Δ Φ)).symm</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  <b>have</b> hEq5 : γ ^ p = α * Δ ^ p + β * Φ ^ p := <b>by</b></span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>    set D := Δ / γ</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>    set F := Φ / γ</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>    <i>rw</i> [hEq3, hEq4]</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>    linear_combination (-(γ ^ p)) * hαβ</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>  <b>have</b> hDvd3 : (lsmulLinearMapValue K (AdjoinRoot G ⧸ J)).charpoly ∣ γ ^ p :=</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>    hEq5 ▸ dvd_add (dvd_mul_of_dvd_right hDvd α) (dvd_mul_of_dvd_right hDvd2 β)</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>  <b>have</b> hM : Module.finrank K (AdjoinRoot G ⧸ J) ≤ p * γ.natDegree := <b>by</b></span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>    <i>rw</i> [← LinearMap.charpoly_natDegree (lsmulLinearMapValue K _), ← natDegree_pow]</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>    <i>exact</i> natDegree_le_of_dvd hDvd3 (pow_ne_zero _ hNonzero3)</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>  <b>have</b> hStrict : γ.natDegree + 2 * N &lt; Δ.natDegree := <b>by</b></span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>    <i>rw</i> [hA.natDegreeField_3]</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>    <i>exact</i> hR γ (gcd_dvd_left Δ Φ) (gcd_dvd_right Δ Φ)</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>  <b>have</b> hQ : Module.finrank K (AdjoinRoot G ⧸ Ideal.span {x}) = p * Δ.natDegree := <b>by</b></span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>    <i>rw</i> [← LinearMap.charpoly_natDegree (lsmulLinearMapValue K _), ← natDegree_pow, ← hnx]</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>    <i>exact</i> natDegree_eq_of_degree_eq (degree_eq_degree_of_associated hPart)</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>  set L := LinearMap.mulLeft K (Ideal.Quotient.mk (Ideal.span {x}) y) <b>with</b> hLocal4</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>  <b>let</b> auxValue3 : AdjoinRoot G →ₗ[K] (AdjoinRoot G ⧸ Ideal.span {x}) ⧸ LinearMap.range L :=</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>    (LinearMap.range L).mkQ ∘ₗ (Ideal.Quotient.mkₐ K (Ideal.span {x})).toLinearMap</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>  <b>have</b> hBound2 : J.restrictScalars K ≤ LinearMap.ker auxValue3 := <b>by</b></span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>    <i>intro</i> z hz</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>    <i>obtain</i> ⟨α', β', <i>rfl</i>⟩ := Ideal.mem_span_pair.mp hz</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>    <i>rw</i> [LinearMap.mem_ker]</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>    <b>have</b> hx : Ideal.Quotient.mk (Ideal.span {x}) x = 0 :=</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>      Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self x)</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>    <b>show</b> Submodule.mkQ _ (Ideal.Quotient.mk (Ideal.span {x}) (α' * x + β' * w)) = 0</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>    <i>rw</i> [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>    <i>refine</i> ⟨Ideal.Quotient.mk _ (β' * AdjoinRoot.mk G (v ^ p)), ?_⟩</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>    <i>rw</i> [LinearMap.mulLeft_apply, hw]</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>    <i>simp</i> only [map_add, map_mul, hx]</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>    <i>ring</i></span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>  <b>let</b> φ : (AdjoinRoot G ⧸ J) →ₗ[K] (AdjoinRoot G ⧸ Ideal.span {x}) ⧸ LinearMap.range L :=</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>    (J.restrictScalars K).liftQ auxValue3 hBound2 ∘ₗ (Submodule.Quotient.restrictScalarsEquiv K J).symm.toLinearMap</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>  <b>have</b> hφ : Function.Surjective φ := <b>by</b></span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>    <i>intro</i> z</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>    <i>obtain</i> ⟨q, <i>rfl</i>⟩ := Submodule.mkQ_surjective _ z</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>    <i>obtain</i> ⟨r, <i>rfl</i>⟩ := Ideal.Quotient.mk_surjective q</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>    <i>exact</i> ⟨Ideal.Quotient.mk J r, <i>rfl</i>⟩</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>  <b>have</b> hStep := LinearMap.finrank_le_finrank_of_surjective hφ</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>  <b>have</b> hsum := Submodule.finrank_quotient_add_finrank (LinearMap.range L)</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>  <i>rw</i> [hQ] at hsum</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>  <b>have</b> h1 : p * (γ.natDegree + (2 * N + 1)) ≤ p * Δ.natDegree := Nat.mul_le_mul_left p (<b>by</b> <i>omega</i>)</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>  <i>rw</i> [mul_add] at h1</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>  <b>show</b> p * (2 * N + 1) ≤ Module.finrank K (LinearMap.range L)</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>  <i>omega</i></span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a></span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a><b>end</b> Arithmetic.D</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

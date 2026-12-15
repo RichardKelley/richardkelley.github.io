@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M78574 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>347 lines</span></div>
+<h1>P.M78574</h1>
+<div class="lean-file"><details class="lean-outline"><summary>14 declarations</summary><ul><li><a href="#L10"><span>10</span>valuation_le_16</a></li><li><a href="#L18"><span>18</span>power_eq_130</a></li><li><a href="#L24"><span>24</span>inverse_ne_zero_2</a></li><li><a href="#L29"><span>29</span>bound_le_7</a></li><li><a href="#L38"><span>38</span>powerValue13_dvd</a></li><li><a href="#L44"><span>44</span>avoidsSmallEquations_lemma_4</a></li><li><a href="#L50"><span>50</span>size_lt</a></li><li><a href="#L53"><span>53</span>complexityIncrementNorm_le</a></li><li><a href="#L115"><span>115</span>optionEquivLeftPderiv_eq</a></li><li><a href="#L124"><span>124</span>optionEquivLeftAeval_eq</a></li><li><a href="#L137"><span>137</span>complexityIncrement_lemma_10</a></li><li><a href="#L239"><span>239</span>complexityIncrementSize_le_4</a></li><li><a href="#L290"><span>290</span>mul_le_165</a></li><li><a href="#L314"><span>314</span>auxField_132</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M21329.html" title="Open imported module">P.M21329</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M48751.html" title="Open imported module">P.M48751</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> <a href="M02668.html" title="Open imported module">P.M02668</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.V.LogTangent</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> MvPolynomial NumberField Module Height Arithmetic.V Arithmetic.V.WittHeightTransfer Arithmetic.V.QuantitativeBounds Arithmetic.SpecializationLemmas</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> Arithmetic.AbcDescent.ResolventDescent (HasPolynomialBound coefficientOneNorm)</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68517" title="Show dependencies">valuation_le_16</a> {K : <b>Type</b>} [Field K] (O : ValuationSubring K) {c : K}</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    (hc : c ≠ 0) (h : c⁻¹ ∈ O) : 1 ≤ O.valuation c := <b>by</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  <b>have</b> h1 := (O.valuation_le_one_iff _).2 h</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  <b>have</b> h2 : O.valuation c * O.valuation c⁻¹ = 1 := <b>by</b> <i>rw</i> [← map_mul, mul_inv_cancel₀ hc, map_one]</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <i>calc</i> 1 = O.valuation c * O.valuation c⁻¹ := h2.symm</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    _ ≤ O.valuation c * 1 := <b>by</b> <i>gcongr</i></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    _ = O.valuation c := mul_one _</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68518" title="Show dependencies">power_eq_130</a> {K F : <b>Type</b>} [Field K] [Field F] (z : Arithmetic.V.Specialization K F) {x : K}</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    (hx : x ∈ z.A) (m : ℕ) : z.val (x ^ m) = z.val x ^ m := <b>by</b></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>induction</i> m <b>with</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  | zero =&gt; <i>rw</i> [pow_zero, pow_zero, oneMem_eq_one]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  | succ k ih =&gt; <i>rw</i> [pow_succ, mul_eq_5 z (pow_mem hx k) hx, ih, pow_succ]</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68519" title="Show dependencies">inverse_ne_zero_2</a> {K F : <b>Type</b>} [Field K] [Field F] (z : Arithmetic.V.Specialization K F) {x : K}</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    (hx : x ∈ z.A) (hx' : x⁻¹ ∈ z.A) (h0 : x ≠ 0) : z.val x⁻¹ = (z.val x)⁻¹ ∧ z.val x ≠ 0 := <b>by</b></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> h : z.val x * z.val x⁻¹ = 1 := <b>by</b> <i>rw</i> [← mul_eq_5 z hx hx', mul_inv_cancel₀ h0, oneMem_eq_one]</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>exact</i> ⟨(inv_eq_of_mul_eq_one_right h).symm, left_ne_zero_of_mul_eq_one h⟩</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68520" title="Show dependencies">bound_le_7</a> {F : <b>Type</b>} [Field F] [NumberField F] (hl : NormBoundCriterion)</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    (w : InfinitePlaceSpace F) {N N' : ℕ+} (h : N ∣ N') : w.bound N ≤ w.bound N' := <b>by</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>obtain</i> ⟨k, <i>rfl</i>⟩ := h</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>obtain</i> ⟨-, h2, -⟩ := hl F</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>rw</i> [(h2 w N k).2.1]</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <b>have</b> h1 := (h2 w N k).1</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <b>have</b> hk := (h2 w k N).1</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>nlinarith</i></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68521" title="Show dependencies">powerValue13_dvd</a> (N : ℕ+) {S S' : ℕ} (h : S ≤ S') : factorialScaleBound N S ∣ factorialScaleBound N S' := <b>by</b></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>unfold</i> factorialScaleBound</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <b>have</b> h1 : factorialValue (2 ^ S) ∣ factorialValue (2 ^ S') :=</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    PNat.dvd_iff.2 (Nat.factorial_dvd_factorial (Nat.pow_le_pow_right (<b>by</b> <i>norm_num</i>) h))</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <i>exact</i> (pow_dvd_pow_of_dvd (mul_dvd_mul_left N h1) S).trans (pow_dvd_pow _ h)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68522" title="Show dependencies">avoidsSmallEquations_lemma_4</a> {F : <b>Type</b>} [Field F] (𝒢 : Germ F) {a X L L' k k' : ℕ}</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    (h : 𝒢.AvoidsSmallEquations a X L k) (hL : L ≤ L') (hle : L' + scaleEstimate a k' ≤ L + scaleEstimate a k) :</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    𝒢.AvoidsSmallEquations a X L' k' :=</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  ⟨h.1, h.2.1.trans hL, h.2.2.1, <b>fun</b> H hH hs =&gt; h.2.2.2 H hH</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    (hasPolynomialBound_holds (<b>by</b> <b>have</b> := h.2.2.1; <i>omega</i>) le_rfl (size_le_3 hle) hs)⟩</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68523" title="Show dependencies">size_lt</a> (L : ℕ) : L &lt; size L :=</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  lt_of_lt_of_le Nat.lt_two_pow_self (Nat.pow_le_pow_right (<b>by</b> <i>norm_num</i>) Nat.lt_two_pow_self.le)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68524" title="Show dependencies">complexityIncrementNorm_le</a> (hl : NormBoundCriterion) (hLocal : GermRegularity) (hT : FunctionFieldPresentationBound_10)</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    {F : <b>Type</b>} [Field F] [NumberField F] (𝒢 : Germ F) {a L s m : ℕ} {t : Fin s → 𝒢.K}</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    {f σ : 𝒢.K} (hP : 𝒢.AvoidsSmallEquations a 2 L 3) (hs : s &lt; a) (hBound : m ≤ a) (ht : ∀ j, 𝒢.RegularOfComplexity 2 L (t j))</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    (hf : 𝒢.RegularOfComplexity 2 L f) (hσ : 𝒢.RegularOfComplexity 2 L σ)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    (hMem : ∀ O : ValuationSubring 𝒢.K, MembershipMembership_2 O t → σ * f ^ m ∈ O) (w : InfinitePlaceSpace F) (N : ℕ+)</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    (hw : ∀ j, w.norm (𝒢.z.val (t j)) ≤ w.bound N) :</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    w.norm (𝒢.z.val σ * 𝒢.z.val f ^ m) ≤ w.bound (factorialScaleBound N (size (L + scaleEstimate a 5))) := <b>by</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  classical</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <i>obtain</i> ⟨hN, hB, -⟩ := hl F</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <b>have</b> ha : 0 &lt; a := <b>by</b> <i>omega</i></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>have</b> hBound2 : a ≤ L := hP.2.1</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <b>have</b> hsa : 𝒢.s ≤ a := hP.1</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>let</b> d : Fin 2 →₀ ℕ := Finsupp.single 0 1 + Finsupp.single 1 m</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <b>have</b> hd : (d.sum <b>fun</b> _ e =&gt; e) = m + 1 := <b>by</b></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>simp</i> only [d]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <i>rw</i> [Finsupp.sum_add_index' (<b>fun</b> _ =&gt; <i>rfl</i>) (<b>fun</b> _ _ _ =&gt; <i>rfl</i>), Finsupp.sum_single_index <i>rfl</i>,</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>      Finsupp.sum_single_index <i>rfl</i>]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    <i>omega</i></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> hLocal2 : HasPolynomialBound 2 (size L) (monomial d (1 : ℤ)) := <b>by</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    <i>refine</i> ⟨?_, ?_⟩</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    · <i>rw</i> [totalDegree_monomial d one_ne_zero, hd]</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>      <b>have</b> := size_lt L</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      <i>omega</i></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    · <i>simp</i> only [coefficientOneNorm, support_monomial, one_ne_zero, ite_false, Finset.sum_singleton,</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>        coeff_monomial, ite_true, Int.natAbs_one]</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>      <i>exact</i> Nat.one_le_two_pow</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>have</b> hden : aeval ![σ, f] (monomial d (1 : ℤ)) = σ * f ^ m := <b>by</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>simp</i> [d, aeval_monomial, Finsupp.prod_add_index', pow_add, Finsupp.prod_single_index]</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> hb : 𝒢.RegularOfComplexity 2 (L + scaleEstimate a 1) (σ * f ^ m) := <b>by</b></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <b>have</b> h := (hLocal F 𝒢 a 2 L).2.2.2.1 (Fin 2) ![σ, f] (monomial d 1) hsa hBound2 le_rfl</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>      (<b>by</b> <i>rw</i> [Fintype.card_fin]; <i>simpa</i> using Nat.pow_le_pow_right (<b>show</b> 0 &lt; 2 <b>by</b> <i>norm_num</i>) ha)</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>      (<b>fun</b> l =&gt; <b>by</b> fin_cases l &lt;;&gt; <i>simpa</i>) hLocal2</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>rwa</i> [hden] at h</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <b>have</b> hEq : 𝒢.z.val (σ * f ^ m) = 𝒢.z.val σ * 𝒢.z.val f ^ m := <b>by</b></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>rw</i> [mul_eq_5 𝒢.z hσ.1 (pow_mem hf.1 m), power_eq_130 𝒢.z hf.1]</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <i>rw</i> [← hEq]</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  by_cases hCase : σ * f ^ m = 0</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  · <i>rw</i> [hCase, zeroMem_eq_zero, ((hN w 0 0).2.2.2.1).2 <i>rfl</i>]</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>exact</i> zero_le_one.trans (hB w _ 1).1</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <b>have</b> hc1 := complexityIncrement_pos a 1</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <b>have</b> hBound3 : 2 * scaleEstimate a 1 ≤ scaleEstimate a 2 := complexityIncrement_le_2 a 1</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <b>have</b> hBound4 : 2 * scaleEstimate a 2 ≤ scaleEstimate a 3 := complexityIncrement_le_2 a 2</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <b>have</b> hBound5 : 2 * scaleEstimate a 3 ≤ scaleEstimate a 4 := complexityIncrement_le_2 a 3</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  <b>have</b> hBound6 : 2 * scaleEstimate a 4 ≤ scaleEstimate a 5 := complexityIncrement_le_2 a 4</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <b>have</b> hR1 : 𝒢.AvoidsSmallEquations a 2 (L + scaleEstimate a 1) 0 := avoidsSmallEquations_lemma_4 𝒢 hP (<b>by</b> <i>omega</i>) (<b>by</b> <i>rw</i> [complexityIncrement_eq_one]; <i>omega</i>)</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <b>have</b> hLocal3 : 𝒢.RegularOfComplexity 2 (L + scaleEstimate a 1 + 1) (σ * f ^ m)⁻¹ :=</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    ((hLocal F 𝒢 a 2 (L + scaleEstimate a 1)).2.2.2.2.1 _ hR1 hb).2</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <b>have</b> hLocal4 : 𝒢.AvoidsSmallEquations a 2 (L + scaleEstimate a 1 + 1) 0 :=</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    avoidsSmallEquations_lemma_4 𝒢 hP (<b>by</b> <i>omega</i>) (<b>by</b> <i>rw</i> [complexityIncrement_eq_one]; <i>omega</i>)</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <i>obtain</i> ⟨-, -, hT'⟩ := hT F (Fin s) (Fin 1) 𝒢 a (L + scaleEstimate a 1 + 1) t (<b>fun</b> _ =&gt; (σ * f ^ m)⁻¹) hLocal4</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    (<b>by</b> <i>simp</i> only [Fintype.card_fin]; <i>omega</i>)</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    (<b>fun</b> j =&gt; 𝒢.regularOfComplexity_lemma (<b>by</b> <i>norm_num</i>) le_rfl (<b>by</b> <i>omega</i>) (ht j)) (<b>fun</b> _ =&gt; hLocal3)</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    (<b>fun</b> O hO =&gt; ⟨0, valuation_le_16 O (inv_ne_zero hCase)</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      (<b>by</b> <i>rw</i> [inv_inv]; <i>exact</i> hMem O hO)⟩) w N hw</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <i>obtain</i> ⟨hinv, hContradiction⟩ := inverse_ne_zero_2 𝒢.z hb.1 hLocal3.1 hCase</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>rw</i> [hinv, (hN w _ 0).2.1] at hT'</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <b>have</b> hpos : 0 &lt; w.norm (𝒢.z.val (σ * f ^ m)) :=</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    lt_of_le_of_ne (hN w _ 0).2.2.1 <b>fun</b> h =&gt; hContradiction (((hN w _ 0).2.2.2.1).1 h.symm)</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <i>rw</i> [← div_eq_mul_inv, one_le_div hpos] at hT'</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <i>exact</i> hT'.trans (bound_le_7 hl w (powerValue13_dvd N</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    (size_le_3 (<b>show</b> L + scaleEstimate a 1 + 1 + scaleEstimate a 4 ≤ L + scaleEstimate a 5 <b>by</b> <i>omega</i>))))</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68525" title="Show dependencies">optionEquivLeftPderiv_eq</a> {σ : <b>Type</b>} (P : MvPolynomial (Option σ) ℤ) :</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    optionEquivLeft ℤ σ (pderiv none P) = Polynomial.derivative (optionEquivLeft ℤ σ P) := <b>by</b></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <i>induction</i> P using MvPolynomial.induction_on <b>with</b></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  | C a =&gt; <i>simp</i></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  | add p q hp hq =&gt; <i>simp</i> [hp, hq]</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  | mul_X p o hp =&gt;</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>cases</i> o &lt;;&gt; <i>simp</i> [Derivation.leibniz, hp, Polynomial.derivative_mul, optionEquivLeft_X_none,</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      optionEquivLeft_X_some] &lt;;&gt; <i>ring</i></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a></span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68526" title="Show dependencies">optionEquivLeftAeval_eq</a> {σ F : <b>Type</b>} [Field F] (w : σ → F) (y : F)</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    (P : MvPolynomial (Option σ) ℤ) :</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    (optionEquivLeft ℤ σ P).eval₂ (aeval w).toRingHom y = aeval (<b>fun</b> o =&gt; o.elim y w) P := <b>by</b></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>induction</i> P using MvPolynomial.induction_on <b>with</b></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  | C a =&gt;</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <i>rw</i> [optionEquivLeft_C, Polynomial.eval₂_C]</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>simp</i></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  | add p q hp hq =&gt; <i>rw</i> [map_add, Polynomial.eval₂_add, hp, hq, map_add]</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  | mul_X p o hp =&gt;</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    <i>rw</i> [map_mul, Polynomial.eval₂_mul, hp, map_mul]</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    <i>congr</i> 1</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    <i>cases</i> o &lt;;&gt; <i>simp</i> [optionEquivLeft_X_none, optionEquivLeft_X_some]</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a></span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68527" title="Show dependencies">complexityIncrement_lemma_10</a> (hLocal : GermRegularity) (hLocal5 : DependentCoordinateEquation) (hLocal6 : PolynomialSizeRules)</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    {G : ℕ → ℕ} (hR : LiftLemmas_3.PolynomialTowerSizeLeIdentity G) {F : <b>Type</b>} [Field F] [NumberField F] (𝒢 : Germ F)</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    {a L : ℕ} (hP : 𝒢.AvoidsSmallEquations a 2 L 3) (ha : 0 &lt; a) {σ : Fin (𝒢.s + 1) → 𝒢.K}</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    (hσ : ∀ l, 𝒢.RegularOfComplexity 2 L (σ l)) (h0 : σ 0 ≠ 0)</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    (hind : AlgebraicIndependent ℚ <b>fun</b> l : Fin 𝒢.s =&gt; σ l.succ / σ 0) (i : Fin 𝒢.s) :</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    logHeight₁ (𝒢.z.val (𝒢.T i)) ≤</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>      G (size (L + 1 + scaleEstimate a 1 + scaleEstimate a 2)) *</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>        (finrank ℚ F + 𝒢.s * logHeight (𝒢.z.val ∘ σ)) := <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  classical</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  set r : Fin 𝒢.s → 𝒢.K := <b>fun</b> l =&gt; σ l.succ / σ 0 <b>with</b> hDef</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <b>have</b> hBound2 : a ≤ L := hP.2.1</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  <b>have</b> hsa : 𝒢.s ≤ a := hP.1</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <b>have</b> hc1 := complexityIncrement_pos a 1</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> hBound3 : 2 * scaleEstimate a 1 ≤ scaleEstimate a 2 := complexityIncrement_le_2 a 1</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <b>have</b> hBound4 : 2 * scaleEstimate a 2 ≤ scaleEstimate a 3 := complexityIncrement_le_2 a 2</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <b>have</b> hNonneg_50 : 𝒢.AvoidsSmallEquations a 2 L 0 := 𝒢.avoidsSmallEquations_lemma (<b>by</b> <i>norm_num</i>) hP</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <b>have</b> hStep := (hLocal F 𝒢 a 2 L).2.2.2.2.1 (σ 0) hNonneg_50 (hσ 0)</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>have</b> hr : ∀ l, 𝒢.RegularOfComplexity 2 (L + 1 + scaleEstimate a 1) (r l) := <b>fun</b> l =&gt; <b>by</b></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    <b>have</b> h := regularOfComplexity_lemma_2 𝒢 (hLocal F 𝒢 a 2 (L + 1)).2.2.2.1 hsa ha (<b>by</b> <i>omega</i>) le_rfl</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>      (𝒢.regularOfComplexity_lemma (<b>by</b> <i>norm_num</i>) le_rfl (<b>by</b> <i>omega</i>) (hσ l.succ)) hStep.2</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <i>simpa</i> [hDef, div_eq_mul_inv] using h</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <b>have</b> hLocal7 : 𝒢.AvoidsSmallEquations a 2 (L + 1 + scaleEstimate a 1) 2 := avoidsSmallEquations_lemma_4 𝒢 hP (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>)</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <b>have</b> hLocal8 : 𝒢.RegularOfComplexity 2 (L + 1 + scaleEstimate a 1) (𝒢.T i) :=</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    𝒢.regularOfComplexity_lemma (<b>by</b> <i>norm_num</i>) le_rfl (<b>by</b> <i>omega</i>) (((hLocal F 𝒢 a 2 L).2.1 le_rfl).2 i)</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  <b>have</b> hZero : ∀ d : Derivation ℚ 𝒢.K 𝒢.K, (∀ b, d (r b) = 0) → d (𝒢.T i) = 0 := <b>by</b></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <i>intro</i> d hd</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    <b>have</b> hli : LinearIndependent 𝒢.K <b>fun</b> b j =&gt; 𝒢.D j (r b) := ((hLocal5 F 𝒢 (Fin 𝒢.s) r).1).1 hind</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <b>let</b> M : Matrix (Fin 𝒢.s) (Fin 𝒢.s) 𝒢.K := Matrix.of <b>fun</b> b j =&gt; 𝒢.D j (r b)</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <b>have</b> hM : IsUnit M := Matrix.linearIndependent_rows_iff_isUnit.1 hli</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>    <b>have</b> hinj := Matrix.mulVec_injective_iff_isUnit.2 hM</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <b>have</b> hsum := (hLocal F 𝒢 a 2 L).2.2.1 d</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    <b>have</b> hGiven : M.mulVec (<b>fun</b> j =&gt; d (𝒢.T j)) = M.mulVec 0 := <b>by</b></span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>      <i>rw</i> [Matrix.mulVec_zero]</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>      <i>funext</i> b</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>      <b>have</b> h : d (r b) = ∑ j, d (𝒢.T j) * 𝒢.D j (r b) := <b>by</b></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>        <b>have</b> h1 : ⇑(∑ j, d (𝒢.T j) • 𝒢.D j) = ∑ j, ⇑(d (𝒢.T j) • 𝒢.D j) :=</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>          map_sum Derivation.coeFnAddMonoidHom _ _</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>        <i>calc</i> d (r b) = (∑ j, d (𝒢.T j) • 𝒢.D j) (r b) := <b>by</b> <i>rw</i> [← hsum]</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>          _ = ∑ j, d (𝒢.T j) * 𝒢.D j (r b) := <b>by</b></span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>            <i>rw</i> [h1, Finset.sum_apply]</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>            <i>simp</i> [Derivation.smul_apply]</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>      <i>rw</i> [hd b] at h</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>      <i>simp</i> only [Matrix.mulVec, dotProduct, M, Matrix.of_apply, Pi.zero_apply]</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>      <i>rw</i> [h]</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>      <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> j _ =&gt; mul_comm _ _</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>    <i>exact</i> congrFun (hinj hGiven) i</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  <i>obtain</i> ⟨P, hPs, hPe, hPart⟩ := (hLocal5 F 𝒢 (Fin 𝒢.s) r).2 a 2 (L + 1 + scaleEstimate a 1) (𝒢.T i) hLocal7 hind hr</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    hLocal8 hZero</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>  set g₀ := size (L + 1 + scaleEstimate a 1 + scaleEstimate a 2) <b>with</b> hg₀</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <b>have</b> hbdd : PolynomialSizeLe g₀ P := ⟨hPs.1, hPs.2⟩</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  <i>obtain</i> ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hPart2, -⟩ :=</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    hLocal6 (Fin 𝒢.s) (Fin 𝒢.s) g₀ g₀ 0 0</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>  set R := optionEquivLeft ℤ (Fin 𝒢.s) P</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>  set w : Fin 𝒢.s → F := 𝒢.z.val ∘ r <b>with</b> hDef2</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>  set x := 𝒢.z.val (𝒢.T i)</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>  <b>have</b> hmem : ∀ o : Option (Fin 𝒢.s), o.elim (𝒢.T i) r ∈ 𝒢.z.A := <b>by</b></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    <i>rintro</i> (_ | l)</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    · <i>exact</i> 𝒢.mem i</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    · <i>exact</i> (hr l).1</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  <b>have</b> hEq2 : (<b>fun</b> o : Option (Fin 𝒢.s) =&gt; 𝒢.z.val (o.elim (𝒢.T i) r)) = <b>fun</b> o =&gt; o.elim x w := <b>by</b></span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    <i>funext</i> o</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    <i>cases</i> o &lt;;&gt; <i>rfl</i></span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <b>have</b> hZero2 : R.eval₂ (aeval w).toRingHom x = 0 := <b>by</b></span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    <i>rw</i> [optionEquivLeftAeval_eq, ← hEq2]</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <b>have</b> h := (aeval_eq_2 𝒢.z _ hmem P).2</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <i>rw</i> [hPe, zeroMem_eq_zero] at h</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    <i>exact</i> h.symm</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>  <b>have</b> hNonzero : ∃ k, aeval w (R.coeff k) ≠ 0 := <b>by</b></span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>    by_contra hContraHyp_3</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    push Not at hContraHyp_3</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    <i>apply</i> hPart</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    <i>rw</i> [hEq2, ← optionEquivLeftAeval_eq, optionEquivLeftPderiv_eq, Polynomial.eval₂_eq_sum_range]</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    <i>refine</i> Finset.sum_eq_zero <b>fun</b> k _ =&gt; ?_</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    <b>have</b> hk := hContraHyp_3 (k + 1)</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    <i>rw</i> [Polynomial.coeff_derivative]</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>    <i>simp</i> only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_mul]</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    <i>rw</i> [hk, zero_mul, zero_mul]</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <b>have</b> h := hR g₀ F (Fin 𝒢.s) w x R (hPart2 P hbdd) hNonzero hZero2</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <b>have</b> hd : (0 : ℝ) &lt; finrank ℚ F := Nat.cast_pos.2 Module.finrank_pos</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>  <b>have</b> hG : (0 : ℝ) ≤ G g₀ := Nat.cast_nonneg _</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  <i>simp</i> only [AbcStatement.ht, ← Finset.sum_div] at h</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>  <b>have</b> h' : logHeight₁ x ≤ G g₀ * (finrank ℚ F + ∑ l, logHeight₁ (w l)) := <b>by</b></span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    <b>have</b> h2 := mul_le_mul_of_nonneg_right h hd.le</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    <i>rw</i> [div_mul_cancel₀ _ hd.ne'] at h2</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>    <i>calc</i> logHeight₁ x ≤ G g₀ * (1 + (∑ l, logHeight₁ (w l)) / finrank ℚ F) * finrank ℚ F := h2</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>      _ = G g₀ * (finrank ℚ F + ∑ l, logHeight₁ (w l)) := <b>by</b> <i>field_simp</i></span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>  <b>have</b> hw : ∀ l, logHeight₁ (w l) ≤ logHeight (𝒢.z.val ∘ σ) := <b>fun</b> l =&gt; <b>by</b></span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    <b>have</b> hq : w l = 𝒢.z.val (σ l.succ) / 𝒢.z.val (σ 0) := <b>by</b></span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>      <i>simp</i> only [hDef2, hDef, Function.comp_apply, div_eq_mul_inv]</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>      <i>rw</i> [mul_eq_5 𝒢.z (hσ l.succ).1 hStep.2.1, (inverse_ne_zero_2 𝒢.z (hσ 0).1 hStep.2.1 h0).1]</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    <i>rw</i> [hq, logHeight₁_div_eq_logHeight]</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>    <b>have</b> he : ![𝒢.z.val (σ l.succ), 𝒢.z.val (σ 0)] = (𝒢.z.val ∘ σ) ∘ ![l.succ, 0] := <b>by</b></span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>      <i>funext</i> k</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>      fin_cases k &lt;;&gt; <i>rfl</i></span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>    <i>rw</i> [he]</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    <i>exact</i> logHeight_comp_le _ _</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  <b>have</b> hsum : ∑ l, logHeight₁ (w l) ≤ 𝒢.s * logHeight (𝒢.z.val ∘ σ) := <b>by</b></span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>    <i>calc</i> ∑ l, logHeight₁ (w l) ≤ ∑ _l : Fin 𝒢.s, logHeight (𝒢.z.val ∘ σ) :=</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>          Finset.sum_le_sum <b>fun</b> l _ =&gt; hw l</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>      _ = 𝒢.s * logHeight (𝒢.z.val ∘ σ) := <b>by</b> <i>simp</i></span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>  <i>exact</i> h'.trans (mul_le_mul_of_nonneg_left (<b>by</b> <i>linarith</i>) hG)</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a></span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68528" title="Show dependencies">complexityIncrementSize_le_4</a> {a L n m k : ℕ} (hBound2 : a ≤ L) (hn : n ≤ a) (hm : m ≤ a)</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    (hk : k ≤ (size (L + 1 + scaleEstimate a 1 + scaleEstimate a 2) + 2) ^ 11 ^ 18) :</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>    n * k * (n * m + 1) ≤ size (L + scaleEstimate a 3) := <b>by</b></span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  set M := L + 1 + scaleEstimate a 1 + scaleEstimate a 2 <b>with</b> hDef3</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>  <b>have</b> hOneLe : 1 ≤ 2 ^ M := Nat.one_le_two_pow</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  <b>have</b> hE : size M + 2 ≤ 2 ^ (2 ^ M + 1) := <b>by</b></span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>    <b>have</b> h2 : 2 ≤ 2 ^ 2 ^ M := <b>by</b></span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>      <i>calc</i> 2 = 2 ^ 1 := <b>by</b> <i>norm_num</i></span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>        _ ≤ 2 ^ 2 ^ M := Nat.pow_le_pow_right (<b>by</b> <i>norm_num</i>) hOneLe</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>    <i>unfold</i> size</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    <i>rw</i> [pow_succ]</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>    <i>omega</i></span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>  <b>have</b> hBound7 : 11 ^ 18 ≤ 2 ^ 63 := <b>by</b> <i>norm_num</i></span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>  <b>have</b> hk' : k ≤ 2 ^ 2 ^ (M + 64) := <b>by</b></span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>    <b>have</b> hBound8 : (2 ^ M + 1) * 11 ^ 18 ≤ 2 ^ (M + 64) := <b>by</b></span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>      <i>calc</i> (2 ^ M + 1) * 11 ^ 18 ≤ 2 ^ (M + 1) * 2 ^ 63 :=</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>            Nat.mul_le_mul (<b>by</b> <i>rw</i> [pow_succ]; <i>omega</i>) hBound7</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>        _ = 2 ^ (M + 64) := <b>by</b> <i>rw</i> [← pow_add]</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>    <i>calc</i> k ≤ (2 ^ (2 ^ M + 1)) ^ 11 ^ 18 := hk.trans (Nat.pow_le_pow_left hE _)</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>      _ = 2 ^ ((2 ^ M + 1) * 11 ^ 18) := <b>by</b> <i>rw</i> [← pow_mul]</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>      _ ≤ 2 ^ 2 ^ (M + 64) := Nat.pow_le_pow_right (<b>by</b> <i>norm_num</i>) hBound8</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>  <b>have</b> hnm : n * (n * m + 1) ≤ 2 ^ (3 * a) := <b>by</b></span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>    <b>have</b> hBound9 : a + 1 ≤ 2 ^ a := Nat.lt_two_pow_self</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>    <i>calc</i> n * (n * m + 1) ≤ (a + 1) * ((a + 1) * (a + 1)) :=</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>          Nat.mul_le_mul (<b>by</b> <i>omega</i>) (<b>by</b> <i>nlinarith</i>)</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>      _ = (a + 1) ^ 3 := <b>by</b> <i>ring</i></span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>      _ ≤ (2 ^ a) ^ 3 := Nat.pow_le_pow_left hBound9 3</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>      _ = 2 ^ (3 * a) := <b>by</b> <i>rw</i> [← pow_mul, mul_comm]</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>  <b>have</b> h3a : 3 * a ≤ 2 ^ (M + 64) := <b>by</b></span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>    <b>have</b> haM : a ≤ M := <b>by</b> <i>omega</i></span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>    <b>have</b> hM2 : M &lt; 2 ^ M := Nat.lt_two_pow_self</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>    <b>have</b> h4 : 2 ^ M * 4 ≤ 2 ^ (M + 64) := <b>by</b></span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>      <i>calc</i> 2 ^ M * 4 = 2 ^ (M + 2) := <b>by</b> <i>rw</i> [pow_add 2 M 2]; <i>norm_num</i></span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>        _ ≤ 2 ^ (M + 64) := Nat.pow_le_pow_right (<b>by</b> <i>norm_num</i>) (<b>by</b> <i>omega</i>)</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>    <i>omega</i></span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>  <b>have</b> hM : M + 65 ≤ L + scaleEstimate a 3 := <b>by</b></span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>    <b>have</b> hBound3 : 2 * scaleEstimate a 1 ≤ scaleEstimate a 2 := complexityIncrement_le_2 a 1</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>    <b>have</b> hBound4 : 2 * scaleEstimate a 2 ≤ scaleEstimate a 3 := complexityIncrement_le_2 a 2</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>    <b>have</b> hc1 : 1000 ≤ scaleEstimate a 1 := <b>by</b></span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>      <i>simp</i> only [scaleEstimate, pow_one]</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>      <i>omega</i></span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>    <i>omega</i></span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>  <i>calc</i> n * k * (n * m + 1) = n * (n * m + 1) * k := <b>by</b> <i>ring</i></span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>    _ ≤ 2 ^ (3 * a) * 2 ^ 2 ^ (M + 64) := Nat.mul_le_mul hnm hk'</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>    _ = 2 ^ (3 * a + 2 ^ (M + 64)) := <b>by</b> <i>rw</i> [← pow_add]</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>    _ ≤ 2 ^ 2 ^ (M + 65) := <b>by</b></span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>        <b>have</b> hEq3 : 2 ^ (M + 65) = 2 ^ (M + 64) * 2 := pow_succ 2 (M + 64)</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>        <i>exact</i> Nat.pow_le_pow_right (<b>by</b> <i>norm_num</i>) (<b>by</b> <i>omega</i>)</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>    _ = size (M + 65) := <i>rfl</i></span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>    _ ≤ size (L + scaleEstimate a 3) := size_le_3 hM</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a></span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#68529" title="Show dependencies">mul_le_165</a> {A H Λ d ℓ m s Q S : ℝ} (hsum : A ≤ s * (Q * (d + s * H)))</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>    (h₁ : H ≤ m * Λ + 2 * d * ℓ) (h₂ : -(2 * d * ℓ) ≤ m * Λ) (hm : 1 ≤ m) (hd : 0 ≤ d)</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>    (hℓ : 0 ≤ ℓ) (hs : 0 ≤ s) (hQ : 0 ≤ Q) (hS : s * Q * (s * m + 1) ≤ S) :</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>    A ≤ S * (Λ + d * (1 + 2 * ℓ)) := <b>by</b></span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>  <b>have</b> hNonneg : 0 ≤ d * ℓ := mul_nonneg hd hℓ</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>  <b>have</b> hu : 0 ≤ Λ + 2 * d * ℓ := <b>by</b></span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>    <i>rcases</i> le_or_gt 0 Λ <b>with</b> hΛ | hΛ</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>    · <i>linarith</i></span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>    · <i>nlinarith</i> [mul_nonneg (sub_nonneg.2 hm) (neg_nonneg.2 hΛ.le)]</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>  <b>have</b> hH : H ≤ m * (Λ + 2 * d * ℓ) := <b>by</b> <i>nlinarith</i> [mul_nonneg hNonneg (sub_nonneg.2 hm)]</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>  <b>have</b> hNonneg2 : 0 ≤ s * Q := mul_nonneg hs hQ</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>  <b>have</b> hNonneg3 : 0 ≤ s * m := mul_nonneg hs (<b>by</b> <i>linarith</i>)</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>  <b>have</b> hBound10 : s * Q ≤ S := <b>by</b> <i>nlinarith</i> [mul_le_mul_of_nonneg_left (<b>by</b> <i>linarith</i> : 1 ≤ s * m + 1) hNonneg2]</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>  <b>have</b> hBound11 : s * Q * (s * m) ≤ S := <b>by</b></span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>    <i>nlinarith</i> [mul_le_mul_of_nonneg_left (<b>by</b> <i>linarith</i> : s * m ≤ s * m + 1) hNonneg2]</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>  <i>calc</i> A ≤ s * (Q * (d + s * H)) := hsum</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>    _ = s * Q * d + s * Q * s * H := <b>by</b> <i>ring</i></span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>    _ ≤ s * Q * d + s * Q * s * (m * (Λ + 2 * d * ℓ)) := <b>by</b></span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>        <i>nlinarith</i> [mul_le_mul_of_nonneg_left hH (mul_nonneg hNonneg2 hs)]</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>    _ = s * Q * d + s * Q * (s * m) * (Λ + 2 * d * ℓ) := <b>by</b> <i>ring</i></span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>    _ ≤ S * d + S * (Λ + 2 * d * ℓ) := <b>by</b></span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>        <i>nlinarith</i> [mul_le_mul_of_nonneg_right hBound10 hd, mul_le_mul_of_nonneg_right hBound11 hu]</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>    _ = S * (Λ + d * (1 + 2 * ℓ)) := <b>by</b> <i>ring</i></span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a></span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a><b>theorem</b> <a href="../../graph/index.html#68530" title="Show dependencies">auxField_132</a> : QuantitativeGrowthImplication := <b>by</b></span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>  <i>intro</i> hl hF hLocal6 hR hLocal hLocal5 hT F _ _ 𝒢 a L q s m t f σ hP hs hm₀ hBound ht hf hσ hLocal9 hind hMem c N</span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>    hc</span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>  classical</span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>  <b>have</b> ha : 0 &lt; a := <b>by</b> <i>omega</i></span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a>  <b>have</b> hb : ∀ (w : InfinitePlaceSpace F) l, w.norm ((𝒢.z.val ∘ σ) l * (<b>fun</b> i =&gt; 𝒢.z.val (f i)) (c w) ^ m) ≤</span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a>      w.bound (factorialScaleBound N (size (L + scaleEstimate a 5))) := <b>fun</b> w l =&gt;</span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a>    complexityIncrementNorm_le hl hLocal hT 𝒢 hP hs hBound (ht (c w)) (hf (c w)).2 (hσ l)</span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a>      (<b>fun</b> O hO =&gt; hMem (c w) O hO l) w N (hc w)</span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>  <b>have</b> hNonneg_50 : 𝒢.AvoidsSmallEquations a 2 L 0 := 𝒢.avoidsSmallEquations_lemma (<b>by</b> <i>norm_num</i>) hP</span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>  <b>have</b> hNonzero2 : 𝒢.z.val (σ 0) ≠ 0 := ((hLocal F 𝒢 a 2 L).2.2.2.2.1 (σ 0) hNonneg_50 (hσ 0)).1 hLocal9</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a>  <b>have</b> hβ : ∀ i, 𝒢.z.val (f i) ≠ 0 := <b>fun</b> i =&gt;</span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a>    ((hLocal F 𝒢 a 2 L).2.2.2.2.1 (f i) hNonneg_50 (hf i).2).1 (hf i).1</span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>  <i>obtain</i> ⟨h₁, h₂⟩ := Arithmetic.SpecializationLemmas.QuantitativeGrowthImplication.log_le_61 hl (𝒢.z.val ∘ σ)</span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a>    (<b>fun</b> i =&gt; 𝒢.z.val (f i)) c _ hNonzero2 hβ hb</span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a>  <b>have</b> hLocal10 : LiftLemmas_3.PolynomialTowerSizeLeIdentity (growthStep 0)^[9] := hR 0 (growthStep 0) (growthStep 0)^[9] ⟨(hF 0).1, <b>fun</b> _ =&gt; le_rfl⟩</span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>  <b>have</b> hStep2 := <b>fun</b> i =&gt; complexityIncrement_lemma_10 hLocal hLocal5 hLocal6 hLocal10 𝒢 hP ha hσ hLocal9 hind i</span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>  <b>have</b> hk := (hF 0).2.1 9 (size (L + 1 + scaleEstimate a 1 + scaleEstimate a 2))</span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a>  <i>rw</i> [zero_add, zero_add, <b>show</b> 2 * 9 = 18 <b>from</b> <i>rfl</i>] at hk</span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a>  <b>have</b> hnum := complexityIncrementSize_le_4 (n := 𝒢.s) hP.2.1 hP.1 hBound hk</span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a>  <b>have</b> hCast_le := (Nat.cast_le (α := ℝ)).2 hnum</span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a>  push_cast at hCast_le</span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>  generalize (growthStep 0)^[9] (size (L + 1 + scaleEstimate a 1 + scaleEstimate a 2)) = Q at hStep2 hCast_le</span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>  clear hk hnum hLocal10 hb</span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a>  <b>have</b> hsum : ∑ i, logHeight₁ (𝒢.z.val (𝒢.T i)) ≤</span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a>      𝒢.s * ((Q : ℝ) * (finrank ℚ F + 𝒢.s * logHeight (𝒢.z.val ∘ σ))) := <b>by</b></span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>    <i>calc</i> ∑ i, logHeight₁ (𝒢.z.val (𝒢.T i)) ≤</span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a>          ∑ _i : Fin 𝒢.s, (Q : ℝ) * (finrank ℚ F + 𝒢.s * logHeight (𝒢.z.val ∘ σ)) :=</span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>          Finset.sum_le_sum <b>fun</b> i _ =&gt; hStep2 i</span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>      _ = _ := <b>by</b> <i>rw</i> [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a>  <i>exact</i> mul_le_165 hsum h₁ h₂ (<b>by</b> exact_mod_cast hm₀) (Nat.cast_nonneg _)</span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a>    (Real.log_natCast_nonneg _) (Nat.cast_nonneg _) (Nat.cast_nonneg _) hCast_le</span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a></span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a><b>end</b> Arithmetic.V.LogTangent</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M55897 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>84 lines</span></div>
+<h1>P.M55897</h1>
+<div class="lean-file"><details class="lean-outline"><summary>4 declarations</summary><ul><li><a href="#L9"><span>9</span>det_le_2</a></li><li><a href="#L31"><span>31</span>product_le_12</a></li><li><a href="#L58"><span>58</span>detFactorial_le</a></li><li><a href="#L71"><span>71</span>someDet_eq</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M00167.html" title="Open imported module">P.M00167</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>namespace</b> ThetaUniformization</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> PeriodLattices.K Matrix Complex</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>variable</b> {κ ι : <b>Type</b>} [Fintype κ] [DecidableEq κ] [Fintype ι]</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>theorem</b> <a href="../../graph/index.html#48414" title="Show dependencies">det_le_2</a> (c : Matrix κ ι ℂ) (A : Matrix ι κ ℂ) (hc : ∀ k, ∑ b, ‖c k b‖ ≤ 1) {R : ℝ}</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>    (hA : ∀ I : κ → ι, ‖(A.submatrix I id).det‖ ≤ R) (hR : 0 ≤ R) : ‖(c * A).det‖ ≤ R := <b>by</b></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>  <b>have</b> h1 : (c * A).det = (detRowAlternating : (κ → ℂ) [⋀^κ]→ₗ[ℂ] ℂ).toMultilinearMap</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>      (<b>fun</b> k =&gt; ∑ b, c k b • A b) := <b>by</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    <b>have</b> : c * A = of <b>fun</b> k =&gt; ∑ b, c k b • A b := <b>by</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>      <i>ext</i> k j; <i>simp</i> [Matrix.mul_apply, Finset.sum_apply]</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    <i>rw</i> [this]; <i>rfl</i></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <b>have</b> key : (c * A).det = ∑ I : κ → ι, (∏ k, c k (I k)) * (A.submatrix I id).det := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>rw</i> [h1, MultilinearMap.map_sum]</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> I _ =&gt; ?_</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    <i>rw</i> [MultilinearMap.map_smul_univ]; <i>rfl</i></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <b>have</b> h2 : ∑ I : κ → ι, ∏ k, ‖c k (I k)‖ = ∏ k, ∑ b, ‖c k b‖ := <b>by</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    <i>rw</i> [Finset.prod_univ_sum, Fintype.piFinset_univ]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>calc</i> ‖(c * A).det‖ ≤ ∑ I : κ → ι, (∏ k, ‖c k (I k)‖) * R := <b>by</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>        <i>rw</i> [key]</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>        <i>refine</i> (norm_sum_le _ _).trans (Finset.sum_le_sum <b>fun</b> I _ =&gt; ?_)</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>        <i>rw</i> [norm_mul, norm_prod]</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>        <i>exact</i> mul_le_mul_of_nonneg_left (hA I) (Finset.prod_nonneg <b>fun</b> _ _ =&gt; norm_nonneg _)</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    _ = (∏ k, ∑ b, ‖c k b‖) * R := <b>by</b> <i>rw</i> [← Finset.sum_mul, h2]</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    _ ≤ R := mul_le_of_le_one_left hR (Finset.prod_le_one₀</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>        (<b>fun</b> _ _ =&gt; Finset.sum_nonneg <b>fun</b> _ _ =&gt; norm_nonneg _) <b>fun</b> k _ =&gt; hc k)</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#48415" title="Show dependencies">product_le_12</a> {α : <b>Type</b>} (s : Finset α) {x y : α → ℂ} {δ : ℝ} (hy : ∀ i, ‖y i‖ ≤ 1)</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    (h : ∀ i, ‖x i - y i‖ ≤ δ) (h0 : 0 ≤ δ) (h1 : δ ≤ 1) :</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    ‖∏ i ∈ s, x i - ∏ i ∈ s, y i‖ ≤ s.card * 2 ^ s.card * δ := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  classical</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  | empty =&gt; <i>simp</i></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  | insert a s ha ih =&gt;</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <i>rw</i> [Finset.prod_insert ha, Finset.prod_insert ha, Finset.card_insert_of_notMem ha]</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    <b>have</b> hx : ‖x a‖ ≤ 2 := <b>by</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      <b>have</b> := norm_add_le (x a - y a) (y a)</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>      <i>rw</i> [sub_add_cancel] at this</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>      <i>linarith</i> [h a, hy a]</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    <b>have</b> hp : ‖∏ i ∈ s, y i‖ ≤ 1 := <b>by</b></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>      <i>rw</i> [norm_prod]; <i>exact</i> Finset.prod_le_one₀ (<b>fun</b> _ _ =&gt; norm_nonneg _) <b>fun</b> i _ =&gt; hy i</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    <b>have</b> e : x a * ∏ i ∈ s, x i - y a * ∏ i ∈ s, y i =</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>        x a * (∏ i ∈ s, x i - ∏ i ∈ s, y i) + (x a - y a) * ∏ i ∈ s, y i := <b>by</b> <i>ring</i></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <b>have</b> t1 : ‖x a * (∏ i ∈ s, x i - ∏ i ∈ s, y i)‖ ≤ 2 * (s.card * 2 ^ s.card * δ) := <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>      <i>rw</i> [norm_mul]; <i>exact</i> mul_le_mul hx ih (norm_nonneg _) zero_le_two</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <b>have</b> t2 : ‖(x a - y a) * ∏ i ∈ s, y i‖ ≤ δ * 1 := <b>by</b></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      <i>rw</i> [norm_mul]; <i>exact</i> mul_le_mul (h a) hp (norm_nonneg _) h0</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    <b>have</b> auxField_749 : δ * 1 ≤ δ * 2 ^ (s.card + 1) := mul_le_mul_of_nonneg_left (one_le_pow₀ one_le_two) h0</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>rw</i> [e]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>refine</i> (norm_add_le _ _).trans ?_</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    push_cast</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <i>rw</i> [pow_succ] at auxField_749 ⊢</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>linarith</i></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a><b>theorem</b> <a href="../../graph/index.html#48416" title="Show dependencies">detFactorial_le</a> {A B : Matrix κ κ ℂ} {δ : ℝ} (hA : ∀ i j, ‖A i j‖ ≤ 1) (h : ∀ i j, ‖B i j - A i j‖ ≤ δ)</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    (h0 : 0 ≤ δ) (h1 : δ ≤ 1) :</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    ‖B.det - A.det‖ ≤ (Fintype.card κ).factorial * (Fintype.card κ * 2 ^ Fintype.card κ * δ) := <b>by</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <i>rw</i> [det_apply', det_apply', ← Finset.sum_sub_distrib]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>refine</i> (norm_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    (Fintype.card κ * 2 ^ Fintype.card κ * δ) <b>fun</b> σ _ =&gt; ?_).trans_eq ?_)</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  · <i>rw</i> [← mul_sub, norm_mul]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <b>have</b> hs : ‖((Equiv.Perm.sign σ : ℤ) : ℂ)‖ = 1 := <b>by</b></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      <i>rcases</i> Int.units_eq_one_or (Equiv.Perm.sign σ) <b>with</b> h | h &lt;;&gt; <i>simp</i> [h]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>rw</i> [hs, one_mul]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <i>exact</i> product_le_12 Finset.univ (<b>fun</b> i =&gt; hA _ _) (<b>fun</b> i =&gt; h _ _) h0 h1</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  · <i>rw</i> [Finset.card_univ, Fintype.card_perm, nsmul_eq_mul]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a><b>theorem</b> <a href="../../graph/index.html#48417" title="Show dependencies">someDet_eq</a> (v : κ → ℂ) (t : ℂ) : (of <b>fun</b> k j : Option κ =&gt;</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    j.elim 1 <b>fun</b> i =&gt; v i + <b>if</b> k = some i <b>then</b> t <b>else</b> 0).det = t ^ Fintype.card κ := <b>by</b></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <b>let</b> B : Matrix (Option κ) (Option κ) ℂ := of <b>fun</b> k j =&gt;</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    j.elim (k.elim 1 <b>fun</b> _ =&gt; 0) <b>fun</b> i =&gt; k.elim (v i) <b>fun</b> l =&gt; <b>if</b> l = i <b>then</b> t <b>else</b> 0</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>have</b> h1 := det_eq_of_forall_row_eq_smul_add_const (A := (of <b>fun</b> k j : Option κ =&gt;</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>      j.elim 1 <b>fun</b> i =&gt; v i + <b>if</b> k = some i <b>then</b> t <b>else</b> 0)) (B := B) (<b>fun</b> k =&gt; k.elim 0 <b>fun</b> _ =&gt; 1) none <i>rfl</i></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    (<b>by</b> <i>rintro</i> (_ | k) (_ | j) &lt;;&gt; <i>simp</i> [B, add_comm])</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> h2 := det_eq_of_forall_row_eq_smul_add_const (A := Bᵀ)</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    (B := diagonal <b>fun</b> k : Option κ =&gt; k.elim 1 <b>fun</b> _ =&gt; t) (<b>fun</b> k =&gt; k.elim 0 v) none <i>rfl</i></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    (<b>by</b> <i>rintro</i> (_ | k) (_ | j) &lt;;&gt; <i>simp</i> [B, diagonal_apply, eq_comm])</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <i>rw</i> [h1, ← det_transpose, h2, det_diagonal, Fintype.prod_option]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <i>simp</i></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a><b>end</b> ThetaUniformization</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

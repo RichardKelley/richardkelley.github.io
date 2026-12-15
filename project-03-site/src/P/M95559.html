@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M95559 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>222 lines</span></div>
+<h1>P.M95559</h1>
+<div class="lean-file"><details class="lean-outline"><summary>10 declarations</summary><ul><li><a href="#L10"><span>10</span>aevalPderiv_eq</a></li><li><a href="#L26"><span>26</span>totalDegreePderiv_lt</a></li><li><a href="#L37"><span>37</span>coeff_eq_134</a></li><li><a href="#L51"><span>51</span>algebraicIndependent_lemma_4</a></li><li><a href="#L72"><span>72</span>pderiv_ne_zero</a></li><li><a href="#L97"><span>97</span>eval_eq_66</a></li><li><a href="#L108"><span>108</span>evalComp_eq_3</a></li><li><a href="#L116"><span>116</span>evalComp_eq_6</a></li><li><a href="#L121"><span>121</span>evalComp_lemma</a></li><li><a href="#L130"><span>130</span>pairImplication_4_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M60333.html" title="Open imported module">P.M60333</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Arithmetic.V.LogDifferentialForms</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> AbcStatement MvPolynomial</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>theorem</b> <a href="../../graph/index.html#82986" title="Show dependencies">aevalPderiv_eq</a> {K : <b>Type</b>*} [Field K] [CharZero K] {s : ℕ} (D : Derivation ℚ K K) (w : Fin s → K)</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    (p : MvPolynomial (Fin s) ℚ) : D (aeval w p) = ∑ i, aeval w (pderiv i p) * D (w i) := <b>by</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  <i>induction</i> p using MvPolynomial.induction_on <b>with</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  | C a =&gt; <i>simpa</i> using D.map_algebraMap a</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  | add p q hp hq =&gt; <i>simp</i> [hp, hq, Finset.sum_add_distrib, add_mul]</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  | mul_X p k hp =&gt;</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <b>have</b> h : ∀ i, aeval w (pderiv i (p * X k)) = aeval w p * (<b>if</b> k = i <b>then</b> 1 <b>else</b> 0) + w k * aeval w (pderiv i p) := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>intro</i> i</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <i>rw</i> [Derivation.leibniz, pderiv_X, smul_eq_mul, smul_eq_mul, map_add, map_mul, map_mul, aeval_X]</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    by_cases hki : k = i</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    · subst hki; <i>simp</i></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    · <i>simp</i> [hki]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>rw</i> [map_mul, aeval_X, Derivation.leibniz, hp, smul_eq_mul, smul_eq_mul]</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>simp</i> only [h, add_mul, Finset.sum_add_distrib, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.mul_sum, mul_assoc]</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a><b>theorem</b> <a href="../../graph/index.html#82987" title="Show dependencies">totalDegreePderiv_lt</a> {σ : <b>Type</b>*} [DecidableEq σ] {p : MvPolynomial σ ℚ} {i : σ} (h : pderiv i p ≠ 0) :</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    (pderiv i p).totalDegree &lt; p.totalDegree := <b>by</b></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <b>have</b> key : ∀ m ∈ (pderiv i p).support, (m.sum <b>fun</b> _ e =&gt; e) + 1 ≤ p.totalDegree := <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <i>intro</i> m hm</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    <i>rw</i> [mem_support_iff, coeff_pderiv] at hm</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <b>have</b> := le_totalDegree (mem_support_iff.mpr (left_ne_zero_of_mul hm))</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <i>rwa</i> [Finsupp.sum_add_index' (<b>fun</b> _ =&gt; <i>rfl</i>) (<b>fun</b> _ _ _ =&gt; <i>rfl</i>), Finsupp.sum_single_index <i>rfl</i>] at this</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>obtain</i> ⟨m, hm⟩ := ne_zero_iff.mp h</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <b>have</b> hpos : 0 &lt; p.totalDegree := lt_of_lt_of_le (Nat.succ_pos _) (key m (mem_support_iff.mpr hm))</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>exact</i> (Finset.sup_lt_iff hpos).2 <b>fun</b> m hm =&gt; Nat.lt_of_succ_le (key m hm)</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a><b>theorem</b> <a href="../../graph/index.html#82988" title="Show dependencies">coeff_eq_134</a> {σ : <b>Type</b>*} [DecidableEq σ] {p : MvPolynomial σ ℚ} (h : ∀ i, pderiv i p = 0) :</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    p = C (p.coeff 0) := <b>by</b></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <i>ext</i> m</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <i>rw</i> [coeff_C]</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  split_ifs <b>with</b> hm</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  · <i>rw</i> [hm]</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  · <i>obtain</i> ⟨i, hi⟩ : ∃ i, m i ≠ 0 := <b>by</b></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>      by_contra! hc</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>      <i>exact</i> hm (Finsupp.ext <b>fun</b> j =&gt; <b>by</b> <i>simp</i> [hc j])</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <b>have</b> hle : Finsupp.single i 1 ≤ m := Finsupp.single_le_iff.2 (Nat.one_le_iff_ne_zero.2 hi)</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <b>have</b> : (pderiv i p).coeff (m - Finsupp.single i 1) = 0 := <b>by</b> <i>simp</i> [h i]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <i>rw</i> [coeff_pderiv, tsub_add_cancel_of_le hle] at this</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    <i>exact</i> (mul_eq_zero.1 this).resolve_right (Nat.cast_add_one_ne_zero _)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a><b>theorem</b> <a href="../../graph/index.html#82989" title="Show dependencies">algebraicIndependent_lemma_4</a> {K : <b>Type</b>*} [Field K] [CharZero K] {s : ℕ} (w : Fin s → K)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (D : Fin s → Derivation ℚ K K) (hD : ∀ i j, D j (w i) = <b>if</b> i = j <b>then</b> 1 <b>else</b> 0) :</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    AlgebraicIndependent ℚ w := <b>by</b></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>rw</i> [algebraicIndependent_iff]</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> hd : ∀ j (p : MvPolynomial (Fin s) ℚ), aeval w (pderiv j p) = D j (aeval w p) := <b>by</b></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>intro</i> j p</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    <i>rw</i> [aevalPderiv_eq]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    <i>simp</i> [hD]</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>suffices</i> ∀ d (p : MvPolynomial (Fin s) ℚ), p.totalDegree = d → aeval w p = 0 → p = 0 <b>from</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    <b>fun</b> p =&gt; this _ p <i>rfl</i></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <i>intro</i> d</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>induction</i> d using Nat.strong_induction_on <b>with</b></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  | _ d ih =&gt;</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>intro</i> p hpd hp</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> hZero : ∀ j, pderiv j p = 0 := <b>fun</b> j =&gt; <b>by</b></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    by_contra hContradiction</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>exact</i> hContradiction (ih _ (hpd ▸ totalDegreePderiv_lt hContradiction) _ <i>rfl</i> (<b>by</b> <i>rw</i> [hd, hp, map_zero]))</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <b>have</b> hC := coeff_eq_134 hZero</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>rw</i> [hC, aeval_C] at hp</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>rw</i> [hC, (algebraMap ℚ K).injective (hp.trans (map_zero _).symm), C_0]</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a><b>theorem</b> <a href="../../graph/index.html#82990" title="Show dependencies">pderiv_ne_zero</a> {K L σ : <b>Type</b>*} [Field K] [CharZero K] [Field L] [Algebra K L] [Fintype σ]</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    [DecidableEq σ] {F : MvPolynomial σ K} {N : ℕ} (hF : F.IsHomogeneous N) (hN : 2 ≤ N)</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    (hs : ∀ x : σ → L, (∀ i, aeval x (pderiv i F) = 0) → x = 0) (l : σ) : pderiv l F ≠ 0 := <b>by</b></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>intro</i> h0</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> hcomm : ∀ i, pderiv l (pderiv i F) = 0 := <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    <i>intro</i> i</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>ext</i> m</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <b>have</b> : (pderiv l F).coeff (m + Finsupp.single i 1) = 0 := <b>by</b> <i>simp</i> [h0]</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>rw</i> [coeff_pderiv] at this</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    <b>have</b> hc : (F.coeff (m + Finsupp.single i 1 + Finsupp.single l 1)) = 0 :=</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>      (mul_eq_zero.1 this).resolve_right (Nat.cast_add_one_ne_zero _)</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>rw</i> [coeff_pderiv, coeff_pderiv, add_right_comm, hc]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>simp</i></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> hContradiction : ((N - 1 : ℕ) : L) ≠ 0 := <b>by</b></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>rw</i> [← map_natCast (algebraMap K L)]</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>exact</i> (map_ne_zero _).2 (Nat.cast_ne_zero.2 (<b>by</b> <i>omega</i>))</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  <b>have</b> hx := hs (Pi.single l 1) <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <b>have</b> he := congrArg (aeval (Pi.single l (1 : L))) (hF.pderiv (i := i)).sum_X_mul_pderiv</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>rw</i> [map_sum, map_nsmul] at he</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>simp</i> only [map_mul, aeval_X, Pi.single_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      Finset.mem_univ, ite_true, hcomm, map_zero] at he</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>rw</i> [nsmul_eq_mul] at he</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>exact</i> (mul_eq_zero.1 he.symm).resolve_left hContradiction</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>simpa</i> using congrFun hx l</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a><b>theorem</b> <a href="../../graph/index.html#82991" title="Show dependencies">eval_eq_66</a> {R S σ : <b>Type</b>*} [CommSemiring R] [CommSemiring S] {φ : MvPolynomial σ R}</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    {d : ℕ} (hφ : φ.IsHomogeneous d) (f : R →+* S) (c : S) (v : σ → S) :</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    eval₂ f (c • v) φ = c ^ d * eval₂ f v φ := <b>by</b></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>rw</i> [eval₂_eq, eval₂_eq, Finset.mul_sum]</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>refine</i> Finset.sum_congr <i>rfl</i> <b>fun</b> m hm =&gt; ?_</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <b>have</b> hBound : (∑ i ∈ m.support, m i) = d := <b>by</b></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <b>have</b> := hφ (mem_support_iff.mp hm)</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>simpa</i> [Finsupp.weight_apply, Finsupp.sum, Finsupp.degree] using this</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <i>simp</i> only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hBound]</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <i>ring</i></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a><b>theorem</b> <a href="../../graph/index.html#82992" title="Show dependencies">evalComp_eq_3</a> {R K L σ τ : <b>Type</b>*} [CommSemiring R] [CommSemiring K] [CommSemiring L] (ρ : R →+* K)</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    (ι : K →+* L) (z : τ → L) (γ : σ → K) (e : σ → τ) (p : MvPolynomial σ R) :</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    eval₂ ι z (eval₂ (C.comp ρ) (<b>fun</b> b =&gt; C (γ b) * X (e b)) p) = eval₂ (ι.comp ρ) (<b>fun</b> b =&gt; ι (γ b) * z (e b)) p := <b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <i>induction</i> p using MvPolynomial.induction_on <b>with</b></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  | C a =&gt; <i>simp</i></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  | add p q hp hq =&gt; <i>simp</i> [eval₂_add, hp, hq]</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  | mul_X p k hp =&gt; <i>simp</i> [eval₂_mul, hp]</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a><b>theorem</b> <a href="../../graph/index.html#82993" title="Show dependencies">evalComp_eq_6</a> {R K σ τ : <b>Type</b>*} [CommSemiring R] [CommSemiring K] (ρ : R →+* K) (x : τ → K)</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    (γ : σ → K) (e : σ → τ) (p : MvPolynomial σ R) :</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    eval x (eval₂ (C.comp ρ) (<b>fun</b> b =&gt; C (γ b) * X (e b)) p) = eval₂ ρ (<b>fun</b> b =&gt; γ b * x (e b)) p :=</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  evalComp_eq_3 ρ (RingHom.id K) x γ e p</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a><b>theorem</b> <a href="../../graph/index.html#82994" title="Show dependencies">evalComp_lemma</a> {R K σ τ : <b>Type</b>*} [CommSemiring R] [CommSemiring K] (ρ : R →+* K) (γ : σ → K)</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    (e : σ → τ) {p : MvPolynomial σ R} {d : ℕ} (hp : p.IsHomogeneous d) :</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    (eval₂ (C.comp ρ) (<b>fun</b> b =&gt; C (γ b) * X (e b)) p).IsHomogeneous d := <b>by</b></span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>  <b>have</b> h1 : ∀ b, (C (γ b) * X (e b) : MvPolynomial τ K).IsHomogeneous 1 := <b>fun</b> b =&gt; <b>by</b></span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <b>have</b> := (isHomogeneous_C τ (γ b)).mul (isHomogeneous_X K (e b))</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    <i>rwa</i> [zero_add] at this</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>have</b> := hp.eval₂ (C.comp ρ) (<b>fun</b> b =&gt; C (γ b) * X (e b)) (<b>fun</b> r =&gt; isHomogeneous_C _ _) h1</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <i>rwa</i> [one_mul] at this</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a><b>theorem</b> <a href="../../graph/index.html#82995" title="Show dependencies">pairImplication_4_holds</a> : PairImplication_4 := <b>by</b></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <i>unfold</i> PairImplication_4 IntermediateFieldImplication_2 MultivariateCondition_5</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <i>intro</i> points prime model residue hArg K _ _ n N F hn hnN hF hArg2</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <i>obtain</i> ⟨n', <i>rfl</i>⟩ : ∃ n', n = n' + 2 := ⟨n - 2, <b>by</b> <i>omega</i>⟩</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <b>have</b> hN2 : 2 ≤ N := <b>by</b> <i>omega</i></span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <b>have</b> hprime : Prime F := prime K (n' + 2) N F hn (<b>by</b> <i>omega</i>) hF hArg2</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <b>have</b> hlast : pderiv (Fin.last _) F ≠ 0 := pderiv_ne_zero hF hN2 hArg2 _</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <i>obtain</i> ⟨P, h, ⟨W⟩⟩ := model K n' N F hN2 hF hprime hlast</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  subst h</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <b>have</b> hEq : ∀ h : P.n + 2 = P.n + 2, rename (Fin.cast h) F = F := <b>fun</b> h =&gt; <b>by</b></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>rw</i> [Fin.cast_refl]; <i>exact</i> rename_id_apply F</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <i>rw</i> [hEq] at W</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <b>have</b> hD0 : eval₂ W.ι W.z (pderiv (Fin.last _) F) ≠ 0 := <b>by</b></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>intro</i> h0</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <i>obtain</i> ⟨q, hq⟩ := (W.auxField_561 (N - 1) _ hF.pderiv).1 h0</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <b>have</b> hNezero_56 : q ≠ 0 := <b>by</b> <i>rintro</i> <i>rfl</i>; <i>rw</i> [mul_zero] at hq; <i>exact</i> hlast hq</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    <b>have</b> h1 := hF.pderiv.totalDegree hlast</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <i>rw</i> [hq, totalDegree_mul_of_isDomain hprime.ne_zero hNezero_56, hF.totalDegree hprime.ne_zero] at h1</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <i>omega</i></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <b>have</b> hOne : W.γ 0 = 1 := <b>by</b></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <b>have</b> := W.auxField_662 0</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>rw</i> [P.x_zero, W.addZero_eq_one, W.z_zero, mul_one] at this</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <i>exact</i> W.ι.injective (<b>by</b> <i>rw</i> [← this, map_one])</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <b>have</b> hAll : ∀ i : Fin (P.n + 1), P.ProductIdentity 1 0</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>      (W.z (Fin.castSucc i) / eval₂ W.ι W.z (pderiv (Fin.last _) F)) :=</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    <b>fun</b> i =&gt; residue K P N F W (<b>by</b> <i>omega</i>) hF hArg2 (Fin.castSucc i)</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>have</b> hind : AlgebraicIndependent ℚ (<b>fun</b> i : Fin P.n =&gt;</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>      (W.z (Fin.castSucc i.succ) / eval₂ W.ι W.z (pderiv (Fin.last _) F)) /</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>        (W.z (Fin.castSucc 0) / eval₂ W.ι W.z (pderiv (Fin.last _) F))) := <b>by</b></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <b>have</b> : (<b>fun</b> i : Fin P.n =&gt;</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>        (W.z (Fin.castSucc i.succ) / eval₂ W.ι W.z (pderiv (Fin.last _) F)) /</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>          (W.z (Fin.castSucc 0) / eval₂ W.ι W.z (pderiv (Fin.last _) F))) = <b>fun</b> i =&gt; W.z i.succ.castSucc := <b>by</b></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>      <i>funext</i> i</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>      <i>rw</i> [Fin.castSucc_zero, W.z_zero, div_div_div_cancel_right₀ hD0, div_one]</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <i>rw</i> [this]</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <i>exact</i> algebraicIndependent_lemma_4 _ (<b>fun</b> j =&gt; P.auxField_89 j) <b>fun</b> i j =&gt; W.dual i j</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <i>obtain</i> ⟨U, hU⟩ := hArg P 1 _ (<b>by</b> <i>omega</i>) hAll hind K 0</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  <b>have</b> htc : ∀ y : Fin (P.M + 1) → K, P.valuationPrimeIdealValue y = 0 := <b>by</b></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    <i>intro</i> y</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <i>obtain</i> ⟨j, -⟩ := P.proper</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <b>have</b> hBound : P.deg j = 0 := <b>by</b></span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>      <b>have</b> h1 := P.homogeneous j</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>      <i>rw</i> [W.empty j] at h1</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>      <i>exact</i> h1.inj_right (isHomogeneous_one _ _) one_ne_zero</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    <i>unfold</i> Pair.valuationPrimeIdealValue</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    <i>rw</i> [finsum_eq_zero_of_forall_eq_zero, zero_div]</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    <i>intro</i> v</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>simp</i> only [finsum_eq_if, ite_eq_right_iff]</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    <i>intro</i> hGiven</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    <i>obtain</i> ⟨b, hb⟩ := hGiven j</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <i>rw</i> [W.empty j, hBound, map_one, map_one, pow_zero] at hb</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <i>exact</i> absurd hb (lt_irrefl _)</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <b>have</b> hno : ∀ φ : U.A →ₐ[ℚ] K, False := <b>fun</b> φ =&gt; <b>by</b></span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    <b>have</b> := hU φ</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <i>rw</i> [htc] at this</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    <i>exact</i> lt_irrefl _ this</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <i>obtain</i> ⟨e, G₀, hG₀, hPart, hPart2⟩ := points P U.A U.auxField_496 U.fg</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  <i>refine</i> ⟨X 0 * eval₂ (C.comp (Int.castRingHom K)) (<b>fun</b> b =&gt; C (W.γ b) * X (W.e b)) G₀, ?_, ?_⟩</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>  · <i>intro</i> hdvd</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    <i>apply</i> hPart</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    <b>have</b> hStep := (isHomogeneous_X K (0 : Fin (P.n + 2))).mul (evalComp_lemma (Int.castRingHom K) W.γ W.e hG₀)</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    <b>have</b> := (W.auxField_561 _ _ hStep).2 hdvd</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    <i>rw</i> [eval₂_mul, eval₂_X, W.z_zero, one_mul, evalComp_eq_3] at this</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    <i>rwa</i> [aeval_def, <b>show</b> algebraMap ℤ P.K = W.ι.comp (Int.castRingHom K) <b>from</b> Subsingleton.elim _ _,</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>      <b>show</b> P.x = <b>fun</b> b =&gt; W.ι (W.γ b) * W.z (W.e b) <b>from</b> <i>funext</i> W.auxField_662]</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  · <i>intro</i> x hx</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <i>rw</i> [eval_mul, eval_X, evalComp_eq_6]</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    by_cases hx0 : x 0 = 0</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    · <i>rw</i> [hx0, zero_mul]</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    set y : Fin (P.M + 1) → K := <b>fun</b> b =&gt; W.γ b * x (W.e b) / x 0 <b>with</b> hy</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    <b>have</b> hxy : (<b>fun</b> b =&gt; W.γ b * x (W.e b)) = x 0 • y := <b>by</b></span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>      <i>funext</i> b</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>      <i>simp</i> only [hy, Pi.smul_apply, smul_eq_mul]</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>      <i>field_simp</i></span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    <b>have</b> hy0 : y 0 = 1 := <b>by</b> <i>simp</i> [hy, W.addZero_eq_one, hOne, hx0]</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>    <b>have</b> hLocal : AevalIsHomogeneousCondition P y := <b>by</b></span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>      <i>intro</i> d p hp hpx</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>      <b>have</b> hp' := evalComp_lemma (algebraMap ℚ K) W.γ W.e hp</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>      <b>have</b> h1 : eval₂ W.ι W.z (eval₂ (C.comp (algebraMap ℚ K)) (<b>fun</b> b =&gt; C (W.γ b) * X (W.e b)) p) = 0 := <b>by</b></span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>        <i>rw</i> [evalComp_eq_3, <b>show</b> W.ι.comp (algebraMap ℚ K) = algebraMap ℚ P.K <b>from</b> RingHom.ext_rat _ _,</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>          <b>show</b> (<b>fun</b> b =&gt; W.ι (W.γ b) * W.z (W.e b)) = P.x <b>from</b> <i>funext</i> <b>fun</b> b =&gt; (W.auxField_662 b).symm, ← aeval_def, hpx]</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>      <i>obtain</i> ⟨q, hq⟩ := (W.auxField_561 _ _ hp').1 h1</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>      <b>have</b> h2 := congrArg (eval x) hq</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>      <i>rw</i> [eval_mul, hx, zero_mul, evalComp_eq_6, hxy, eval_eq_66 hp] at h2</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>      <i>rw</i> [aeval_def]</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>      <i>exact</i> (mul_eq_zero.1 h2).resolve_left (pow_ne_zero _ hx0)</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    <b>have</b> hZero2 : aeval y G₀ = 0 := <b>by</b></span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>      by_contra hContradiction</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>      <i>obtain</i> ⟨φ, -⟩ := hPart2 K y hy0 hLocal hContradiction</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>      <i>exact</i> hno φ</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    <i>rw</i> [hxy, eval_eq_66 hG₀, ← algebraMap_int_eq, ← aeval_def, hZero2, mul_zero, mul_zero]</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a></span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a><b>end</b> Arithmetic.V.LogDifferentialForms</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

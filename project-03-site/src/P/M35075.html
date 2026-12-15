@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M35075 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>66 lines</span></div>
+<h1>P.M35075</h1>
+<div class="lean-file"><details class="lean-outline"><summary>3 declarations</summary><ul><li><a href="#L10"><span>10</span>logIdeal_le</a></li><li><a href="#L20"><span>20</span>asIdealRamificationIdx_eq_one</a></li><li><a href="#L40"><span>40</span>exists_divisibilityCondition_2</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M13217.html" title="Open imported module">P.M13217</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M10363.html" title="Open imported module">P.M10363</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>namespace</b> ThetaField</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>open</b> NumberField Module Real TorsionReduction Finset IsDedekindDomain</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>variable</b> {K L : NumberSubfield} [NumberField K] [NumberField L]</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>theorem</b> <a href="../../graph/index.html#29606" title="Show dependencies">logIdeal_le</a> {Q : ℕ} (hQ : Q ≠ 0) (T : Finset (DivisibilityCondition L)) (h : ∀ w ∈ T, AsIdealMembership w Q) :</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    ∑ w ∈ T, log (Ideal.absNorm w.asIdeal) ≤ finrank ℚ L * log Q := <b>by</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  <b>have</b> hContradiction (w : DivisibilityCondition L) : Ideal.absNorm w.asIdeal ≠ 0 := mt Ideal.absNorm_eq_zero_iff.1 w.ne_bot</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  <b>have</b> hd : ∏ w ∈ T, w.asIdeal ∣ Ideal.span {(Q : 𝓞 L)} := prod_dvd_of_coprime</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    (<b>fun</b> v _ w _ hvw =&gt; v.isCoprime_of_ne w hvw) <b>fun</b> w hw =&gt; Ideal.dvd_span_singleton.2 (<b>by</b> <i>simpa</i> [AsIdealMembership] using h w hw)</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <b>have</b> := Nat.le_of_dvd (pow_pos hQ.bot_lt _) (Ideal.absNorm_span_natCast (S := 𝓞 L) Q ▸ map_dvd Ideal.absNorm hd)</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>rw</i> [map_prod, RingOfIntegers.rank] at this</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>rw</i> [← log_prod <b>fun</b> w _ =&gt; Nat.cast_ne_zero.2 (hContradiction w), ← log_pow, ← Nat.cast_prod]</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>exact</i> log_le_log (Nat.cast_pos.2 (prod_pos <b>fun</b> w _ =&gt; (hContradiction w).bot_lt)) (<b>by</b> exact_mod_cast this)</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>theorem</b> <a href="../../graph/index.html#29607" title="Show dependencies">asIdealRamificationIdx_eq_one</a> [Algebra K L] (hKL : ∀ x : K, (algebraMap K L x : AlgebraicNumbers) = x) (v : DivisibilityCondition L)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    (h : ∀ g, AlgebraicNumbersPrimeDataCondition (v.under (𝓞 K)) g → ∀ z ∈ L, g.1 z = z) : v.asIdeal.ramificationIdx (𝓞 K) = 1 := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <i>obtain</i> ⟨E⟩ := GroupVarietyPoints.algebraicNumbersPrimeData_lemma v</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>obtain</i> ⟨t, ht⟩ := v.valuation_exists_uniformizer L</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>obtain</i> ⟨y, hy⟩ := AbelianUniformization.PadicAlgClLemmas.algebraicNumbersPrimeIdentity_2_holds K E.p E.e t <b>fun</b> g hg =&gt;</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    h g ⟨⟨E.p, E.e, <b>fun</b> z =&gt; (E.above (algebraMap _ _ z)).trans (<b>by</b> <i>rw</i> [← hKL]; <i>rfl</i>)⟩, hg⟩ t t.2</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>rw</i> [← hKL] at hy</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <b>have</b> h0 : t ≠ 0 := <b>fun</b> e =&gt; WithZero.exp_ne_zero (<b>by</b> <i>rw</i> [← ht, e, map_zero])</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <b>have</b> le {a b : L} (hb : b ≠ 0) (e : ‖E.e a‖ = ‖E.e b‖) : v.valuation L a ≤ v.valuation L b := <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <i>rw</i> [← div_le_one₀ (zero_lt_iff.2 ((map_ne_zero _).2 hb)), ← map_div₀, GroupVarietyPoints.ValuationLemmas_6.valuation_iff_5 E,</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>      IntermediateField.coe_div, map_div₀, norm_div, e]</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    <i>exact</i> div_self_le_one _</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <b>have</b> e := le_antisymm (le h0 hy.symm) (le (<b>fun</b> e =&gt; h0 (<b>by</b> <i>simpa</i> [e] using hy)) hy)</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> : v.asIdeal.LiesOver (v.under (𝓞 K)).asIdeal := ⟨<i>rfl</i>⟩</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>rw</i> [ht, ← (v.under (𝓞 K)).valuation_liesOver L v y] at e</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  replace e := congrArg WithZero.log e</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <i>rw</i> [WithZero.log_pow, WithZero.log_exp, nsmul_eq_mul,</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    Ideal.ramificationIdx'_eq_ramificationIdx _ _ (v.under (𝓞 K)).ne_bot] at e</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>simpa</i> using Int.eq_one_or_neg_one_of_mul_eq_neg_one e</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a><b>theorem</b> <a href="../../graph/index.html#29608" title="Show dependencies">exists_divisibilityCondition_2</a> : ∃ Φ : ℕ → ℕ, ∀ (K L : NumberSubfield) [NumberField K] [NumberField L] (n : ℕ) (S : Finset (DivisibilityCondition K)),</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    K ≤ L → finrank ℚ L ≤ n → (∀ w ∉ S, ¬ AsIdealMembership w n.factorial → ∀ g, AlgebraicNumbersPrimeDataCondition w g → ∀ z ∈ L, g.1 z = z) →</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>      log |(discr L : ℝ)| / finrank ℚ L ≤</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>        (∑ w ∈ S, log (Ideal.absNorm w.asIdeal) + log |(discr K : ℝ)|) / finrank ℚ K + Φ n := <b>by</b></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  classical</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>obtain</i> ⟨Φ, -, hΦ⟩ := AsIdealLemmas_2.exists_primeIdealFinrank</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <i>refine</i> ⟨<b>fun</b> n =&gt; n.factorial + Φ n, <b>fun</b> K L _ _ n S le hn h =&gt; ?_⟩</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <b>let</b> _ := (IntermediateField.inclusion le).toRingHom.toAlgebra</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <b>have</b> fin : {w : DivisibilityCondition K | AsIdealMembership w n.factorial}.Finite :=</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    (Ideal.finite_factors (I := Ideal.span {((n.factorial : ℤ) : 𝓞 K)}) (<b>by</b> <i>simpa</i> using n.factorial_ne_zero)).subset</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      <b>fun</b> v =&gt; Ideal.dvd_span_singleton.2</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <b>have</b> h₁ := hΦ K L n (S ∪ fin.toFinset) hn <b>fun</b> v hGiven =&gt; asIdealRamificationIdx_eq_one (<b>fun</b> _ =&gt; <i>rfl</i>) v</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (h _ (mt (mem_union_left _) hGiven) <b>fun</b> c =&gt; hGiven (mem_union_right _ (fin.mem_toFinset.2 c)))</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> h₂ := (logIdeal_le n.factorial_ne_zero _ <b>fun</b> w =&gt; fin.mem_toFinset.1).trans</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    (mul_le_mul_of_nonneg_left (log_le_self (Nat.cast_nonneg _)) (Nat.cast_nonneg _))</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> h₃ := sum_union_inter (s₁ := S) (s₂ := fin.toFinset) (f := <b>fun</b> w =&gt; log (Ideal.absNorm w.asIdeal))</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> h₄ (T : Finset (DivisibilityCondition K)) : 0 ≤ ∑ w ∈ T, log (Ideal.absNorm w.asIdeal) := <b>by</b> <i>positivity</i></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> hK : (1 : ℝ) ≤ finrank ℚ K := Nat.one_le_cast.2 finrank_pos</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> hL : (1 : ℝ) ≤ finrank K L := Nat.one_le_cast.2 finrank_pos</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>simp</i> only [AsIdealLemmas_2.logDiscrValue_3, AsIdealLemmas_2.logIdealValue] at h₁</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>rw</i> [← finrank_mul_finrank ℚ K L, Nat.cast_mul, div_le_iff₀ (<b>by</b> <i>positivity</i>), add_mul, ← mul_assoc,</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    div_mul_cancel₀ _ (<b>by</b> <i>positivity</i>), Nat.cast_add]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>nlinarith</i> [h₄ (S ∪ fin.toFinset), mul_le_mul_of_nonneg_left ((le_add_of_nonneg_right (h₄ _)).trans</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    (h₃.trans_le (add_le_add_right h₂ _))) (zero_le_one.trans hL),</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    mul_le_mul_of_nonneg_left (one_le_mul_of_one_le_of_one_le hK hL) (Φ n).cast_nonneg]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a><b>end</b> ThetaField</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

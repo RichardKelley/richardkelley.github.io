@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M43338 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>241 lines</span></div>
+<h1>P.M43338</h1>
+<div class="lean-file"><details class="lean-outline"><summary>20 declarations</summary><ul><li><a href="#L8"><span>8</span>curveHeightScale</a></li><li><a href="#L11"><span>11</span>toFieldCoefficients</a></li><li><a href="#L14"><span>14</span>reduceWeightedEquation</a></li><li><a href="#L18"><span>18</span>IntegralCoordinatesOrHeightBound</a></li><li><a href="#L42"><span>42</span>RankPreservedOutsideSmallSet</a></li><li><a href="#L50"><span>50</span>AdmissibilityAtGoodPrimes</a></li><li><a href="#L62"><span>62</span>ExcludeBadDiscriminants</a></li><li><a href="#L81"><span>81</span>integralAdjoinRootNorm</a></li><li><a href="#L84"><span>84</span>NormCommutesWithBaseChange</a></li><li><a href="#L88"><span>88</span>ResultantHouseBound</a></li><li><a href="#L96"><span>96</span>coefficientDerivative</a></li><li><a href="#L98"><span>98</span>tangentOperator</a></li><li><a href="#L100"><span>100</span>ConstantQuotientCriterion</a></li><li><a href="#L104"><span>104</span>IrreducibleAtGoodPrimes</a></li><li><a href="#L114"><span>114</span>ResultantGapAtGoodPrimes</a></li><li><a href="#L128"><span>128</span>NormalizeWeightedModel</a></li><li><a href="#L146"><span>146</span>BoundedIntegralCoordinates</a></li><li><a href="#L166"><span>166</span>integralDataConstant</a></li><li><a href="#L168"><span>168</span>HeightAndWeightInequalities</a></li><li><a href="#L186"><span>186</span>assembleIntegralData</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M67629.html" title="Open imported module">P.M67629</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>namespace</b> Arithmetic.D</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> NumberField Polynomial EntropyGeometry EntropyGeometry.WittVanishing.TruncatedWittPolynomials</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>open</b> EntropyGeometry.PrimePowerFiltrations (FpBar)</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>def</b> <a href="../../graph/index.html#37043" title="Show dependencies">curveHeightScale</a> {F : <b>Type</b>} [Field F] [NumberField F] (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F) : ℝ :=</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a>  1 + weightedFormHeight G + AbcStatement.ht α + AbcStatement.ht β + hP lam + Real.log |(discr F : ℝ)|</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>abbrev</b> <a href="../../graph/index.html#37044" title="Show dependencies">toFieldCoefficients</a> {F : <b>Type</b>} [Field F] [NumberField F] (BinaryCubeSpace_2 : (MvPolynomial (Fin 2) (𝓞 F))[X]) : (BinaryPolynomial F)[X] :=</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  BinaryCubeSpace_2.map (MvPolynomial.map (algebraMap (𝓞 F) F))</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>abbrev</b> <a href="../../graph/index.html#37045" title="Show dependencies">reduceWeightedEquation</a> {F : <b>Type</b>} [Field F] [NumberField F] {p : ℕ} [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (FpBar p))</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    (BinaryCubeSpace_2 : (MvPolynomial (Fin 2) (𝓞 F))[X]) : (BinaryPolynomial (FpBar p))[X] :=</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  (BinaryCubeSpace_2.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction)</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>def</b> <a href="../../graph/index.html#37046" title="Show dependencies">IntegralCoordinatesOrHeightBound</a> (c1 : ℕ → ℕ → ℕ → ℕ) : <b>Prop</b> :=</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  ∀ (a N d : ℕ) (F : <b>Type</b>) [Field F] [NumberField F], Module.finrank ℚ F = d →</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  ∀ (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F), AdmissibleModel a N G α β lam →</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  ∀ s t : F, G.eval₂ (MvPolynomial.eval ![1, t]) s = 0 →</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    1 ≤ d ∧ 1 ≤ curveHeightScale G α β lam ∧ 1 + Real.log |(discr F : ℝ)| ≤ curveHeightScale G α β lam ∧</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    (AbcStatement.ht t ≤ c1 a N d * curveHeightScale G α β lam ∨</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>     ∃ (BinaryCubeSpace_2 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (hLocal : MvPolynomial (Fin 2) (𝓞 F)) (m0 : 𝓞 F)</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>       (z : Fin 5 → 𝓞 F),</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>      IsIntegralWeightedForm a N BinaryCubeSpace_2 ∧ AdmissibleModel a N (toFieldCoefficients BinaryCubeSpace_2) (α₁ : F) (β₁ : F) (hLocal.map (algebraMap (𝓞 F) F)) ∧</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>      (∀ i m, Real.log (max 1 (house (((BinaryCubeSpace_2.coeff i).coeff m : 𝓞 F) : F))) ≤ c1 a N d * curveHeightScale G α β lam) ∧</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>      Real.log (max 1 (house ((α₁ : 𝓞 F) : F))) ≤ c1 a N d * curveHeightScale G α β lam ∧</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>      Real.log (max 1 (house ((β₁ : 𝓞 F) : F))) ≤ c1 a N d * curveHeightScale G α β lam ∧</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>      (∀ m, Real.log (max 1 (house ((hLocal.coeff m : 𝓞 F) : F))) ≤ c1 a N d * curveHeightScale G α β lam) ∧</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>      Real.log (max 1 (house ((m0 : 𝓞 F) : F))) ≤ c1 a N d * curveHeightScale G α β lam ∧</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>      (∀ i, (curveAndBezoutEquations BinaryCubeSpace_2 m0 i).totalDegree ≤ conjugateJetComplexity a N d ∧</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>        (∀ m, Real.log (max 1 (house (((curveAndBezoutEquations BinaryCubeSpace_2 m0 i).coeff m : 𝓞 F) : F))) ≤ c1 a N d * curveHeightScale G α β lam) ∧</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>        MvPolynomial.eval z (curveAndBezoutEquations BinaryCubeSpace_2 m0 i) = 0) ∧</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>      (∀ l, Real.log (max 1 (house ((z l : 𝓞 F) : F))) ≤ wt a l * (AbcStatement.ht t + c1 a N d * curveHeightScale G α β lam)) ∧</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>      (d : ℝ) * (AbcStatement.ht t - c1 a N d * curveHeightScale G α β lam) ≤ logAbsMaxOne (Algebra.norm ℤ (z 0)) ∧</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>      logAbsMaxOne (Algebra.norm ℤ (z 0)) ≤ (d : ℝ) * (AbcStatement.ht t + c1 a N d * curveHeightScale G α β lam) ∧</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>      m0 ≠ 0 ∧ z 0 ≠ 0 ∧</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>      MvPolynomial.eval ![0, 1] (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (derivative (toFieldCoefficients BinaryCubeSpace_2))) ≠ 0 ∧</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      MvPolynomial.eval ![((z 0 : 𝓞 F) : F), ((z 2 : 𝓞 F) : F)] (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (derivative (toFieldCoefficients BinaryCubeSpace_2))) ≠ 0)</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>def</b> <a href="../../graph/index.html#37047" title="Show dependencies">RankPreservedOutsideSmallSet</a> : <b>Prop</b> :=</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  ∀ (d : ℕ) (F : <b>Type</b>) [Field F] [NumberField F], Module.finrank ℚ F = d →</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) (𝓞 F)) (l : ℝ), 0 ≤ l →</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    (∀ i j, Real.log (max 1 (house ((A i j : 𝓞 F) : F))) ≤ l) →</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    ∃ E : ℤ, E ≠ 0 ∧ logAbsMaxOne E ≤ (d : ℝ) * (m + n) * (l + Real.log (m + n + 1)) ∧</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>      ∀ (K : <b>Type</b>) [Field K] (φ : 𝓞 F →+* K), (E : K) ≠ 0 →</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>        (A.map (algebraMap (𝓞 F) F)).rank ≤ (A.map φ).rank</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a><b>def</b> <a href="../../graph/index.html#37048" title="Show dependencies">AdmissibilityAtGoodPrimes</a> (hLocal2 : ℕ → ℕ → ℕ → ℕ) : <b>Prop</b> :=</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  ∀ (a N d : ℕ) (F : <b>Type</b>) [Field F] [NumberField F], Module.finrank ℚ F = d →</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  ∀ (BinaryCubeSpace_2 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (hLocal : MvPolynomial (Fin 2) (𝓞 F)) (Λ : ℝ), 0 ≤ Λ →</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    IsIntegralWeightedForm a N BinaryCubeSpace_2 → AdmissibleModel a N (toFieldCoefficients BinaryCubeSpace_2) (α₁ : F) (β₁ : F) (hLocal.map (algebraMap (𝓞 F) F)) →</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    MvPolynomial.eval ![0, 1] (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (derivative (toFieldCoefficients BinaryCubeSpace_2))) ≠ 0 →</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    (∀ i m, Real.log (max 1 (house (((BinaryCubeSpace_2.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) →</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    Real.log (max 1 (house ((α₁ : 𝓞 F) : F))) ≤ Λ → Real.log (max 1 (house ((β₁ : 𝓞 F) : F))) ≤ Λ →</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    (∀ m, Real.log (max 1 (house ((hLocal.coeff m : 𝓞 F) : F))) ≤ Λ) →</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    ∃ E : ℤ, E ≠ 0 ∧ logAbsMaxOne E ≤ hLocal2 a N d * (1 + Λ) ∧</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (FpBar p)), ¬ (p : ℤ) ∣ E → conjugateJetComplexity a N d &lt; p →</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>        IsAdmissibleReduction a N (reduceWeightedEquation σ BinaryCubeSpace_2) (wittReduction (σ α₁)) (wittReduction (σ β₁)) (hLocal.map (wittReduction.comp σ))</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a><b>def</b> <a href="../../graph/index.html#37049" title="Show dependencies">ExcludeBadDiscriminants</a> (mulValue_8 : ℕ → ℕ → ℕ → ℕ) : <b>Prop</b> :=</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  ∀ (a N d : ℕ) (F : <b>Type</b>) [Field F] [NumberField F], Module.finrank ℚ F = d →</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  ∀ (BinaryCubeSpace_2 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (m0 : 𝓞 F) (z : Fin 5 → 𝓞 F) (E₃ : ℤ) (Λ L : ℝ), 0 ≤ Λ → 0 ≤ L → E₃ ≠ 0 →</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    IsIntegralWeightedForm a N BinaryCubeSpace_2 → (∀ i m, Real.log (max 1 (house (((BinaryCubeSpace_2.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) →</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    Real.log (max 1 (house ((m0 : 𝓞 F) : F))) ≤ Λ →</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    Real.log (max 1 (house ((z 0 : 𝓞 F) : F))) ≤ L → Real.log (max 1 (house ((z 2 : 𝓞 F) : F))) ≤ L →</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    m0 ≠ 0 → z 0 ≠ 0 →</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    MvPolynomial.eval ![0, 1] (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (derivative (toFieldCoefficients BinaryCubeSpace_2))) ≠ 0 →</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    MvPolynomial.eval ![((z 0 : 𝓞 F) : F), ((z 2 : 𝓞 F) : F)] (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (derivative (toFieldCoefficients BinaryCubeSpace_2))) ≠ 0 →</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    (∀ q, MvPolynomial.eval z (curveAndBezoutEquations BinaryCubeSpace_2 m0 q) = 0) →</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    ∃ E : ℤ, E ≠ 0 ∧ E₃ ∣ E ∧ logAbsMaxOne E ≤ logAbsMaxOne E₃ + mulValue_8 a N d * (1 + Λ) + 2 * d * (a * N ^ 2 + 1) * L ∧</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>      ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (FpBar p)), ¬ (p : ℤ) ∣ E →</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>        IsIntegralWeightedForm a N (BinaryCubeSpace_2.map (MvPolynomial.map σ)) ∧</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>        MvPolynomial.eval ![0, 1] (adjoinRootNorm (reduceWeightedEquation σ BinaryCubeSpace_2) (derivative (reduceWeightedEquation σ BinaryCubeSpace_2))) ≠ 0 ∧</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>        MvPolynomial.eval ![wittReduction (σ (z 0)), wittReduction (σ (z 2))] (adjoinRootNorm (reduceWeightedEquation σ BinaryCubeSpace_2) (derivative (reduceWeightedEquation σ BinaryCubeSpace_2))) ≠ 0 ∧</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>        wittReduction (σ (z 0)) ≠ 0 ∧ wittReduction (σ m0) ≠ 0 ∧</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>        ∀ q, MvPolynomial.eval (<b>fun</b> l =&gt; σ (z l)) (curveAndBezoutEquations (BinaryCubeSpace_2.map (MvPolynomial.map σ)) (σ m0) q) = 0</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a><b>def</b> <a href="../../graph/index.html#37050" title="Show dependencies">integralAdjoinRootNorm</a> {R : <b>Type</b>} [CommRing R] (G H : (MvPolynomial (Fin 2) R)[X]) : MvPolynomial (Fin 2) R :=</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  Algebra.norm (MvPolynomial (Fin 2) R) (AdjoinRoot.mk G H)</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a><b>def</b> <a href="../../graph/index.html#37051" title="Show dependencies">NormCommutesWithBaseChange</a> : <b>Prop</b> :=</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  ∀ (R S : <b>Type</b>) [CommRing R] [CommRing S] (φ : R →+* S) (G H : (MvPolynomial (Fin 2) R)[X]), G.Monic →</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    MvPolynomial.map φ (integralAdjoinRootNorm G H) = integralAdjoinRootNorm (G.map (MvPolynomial.map φ)) (H.map (MvPolynomial.map φ))</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a><b>def</b> <a href="../../graph/index.html#37052" title="Show dependencies">ResultantHouseBound</a> (cr : ℕ → ℕ → ℕ → ℕ) : <b>Prop</b> :=</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  ∀ (a N d : ℕ) (F : <b>Type</b>) [Field F] [NumberField F], Module.finrank ℚ F = d →</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  ∀ (G H : (MvPolynomial (Fin 2) (𝓞 F))[X]) (L : ℝ), 0 ≤ L → IsIntegralWeightedForm a N G → H.natDegree ≤ N →</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    (∀ i, (H.coeff i).totalDegree ≤ a * N) →</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    (∀ i m, Real.log (max 1 (house (((G.coeff i).coeff m : 𝓞 F) : F))) ≤ L) →</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    (∀ i m, Real.log (max 1 (house (((H.coeff i).coeff m : 𝓞 F) : F))) ≤ L) →</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    ∀ m, Real.log (max 1 (house (((integralAdjoinRootNorm G H).coeff m : 𝓞 F) : F))) ≤ cr a N d * (1 + L)</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a><b>def</b> <a href="../../graph/index.html#37053" title="Show dependencies">coefficientDerivative</a> {K : <b>Type</b>} [Field K] (u : K[X][X]) : K[X][X] := ∑ j ∈ u.support, monomial j (derivative (u.coeff j))</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a><b>def</b> <a href="../../graph/index.html#37054" title="Show dependencies">tangentOperator</a> {K : <b>Type</b>} [Field K] (G u : K[X][X]) : K[X][X] := derivative G * coefficientDerivative u - coefficientDerivative G * derivative u</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a><b>def</b> <a href="../../graph/index.html#37055" title="Show dependencies">ConstantQuotientCriterion</a> : <b>Prop</b> :=</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  ∀ (K : <b>Type</b>) [Field K] [IsAlgClosed K] [CharZero K] (G u : K[X][X]), G.Monic → Irreducible G →</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    G ∣ derivative G * tangentOperator G u - u * tangentOperator G (derivative G) → ∃ c : K, G ∣ u - C (C c) * derivative G</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a><b>def</b> <a href="../../graph/index.html#37056" title="Show dependencies">IrreducibleAtGoodPrimes</a> (ci : ℕ → ℕ → ℕ → ℕ) : <b>Prop</b> :=</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  ∀ (a N d : ℕ) (F : <b>Type</b>) [Field F] [NumberField F], Module.finrank ℚ F = d →</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  ∀ (BinaryCubeSpace_2 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (hLocal : MvPolynomial (Fin 2) (𝓞 F)) (Λ : ℝ), 0 ≤ Λ →</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    IsIntegralWeightedForm a N BinaryCubeSpace_2 → AdmissibleModel a N (toFieldCoefficients BinaryCubeSpace_2) (α₁ : F) (β₁ : F) (hLocal.map (algebraMap (𝓞 F) F)) →</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    MvPolynomial.eval ![0, 1] (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (derivative (toFieldCoefficients BinaryCubeSpace_2))) ≠ 0 →</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    (∀ i m, Real.log (max 1 (house (((BinaryCubeSpace_2.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) →</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    ∃ E : ℤ, E ≠ 0 ∧ logAbsMaxOne E ≤ ci a N d * (1 + Λ) ∧</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (FpBar p)), ¬ (p : ℤ) ∣ E → conjugateJetComplexity a N d &lt; p →</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>        Irreducible (reduceWeightedEquation σ BinaryCubeSpace_2)</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a></span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a><b>def</b> <a href="../../graph/index.html#37057" title="Show dependencies">ResultantGapAtGoodPrimes</a> (cg : ℕ → ℕ → ℕ → ℕ) : <b>Prop</b> :=</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  ∀ (a N d : ℕ) (F : <b>Type</b>) [Field F] [NumberField F], Module.finrank ℚ F = d →</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  ∀ (BinaryCubeSpace_2 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (hLocal : MvPolynomial (Fin 2) (𝓞 F)) (Λ : ℝ), 0 ≤ Λ →</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    IsIntegralWeightedForm a N BinaryCubeSpace_2 → AdmissibleModel a N (toFieldCoefficients BinaryCubeSpace_2) (α₁ : F) (β₁ : F) (hLocal.map (algebraMap (𝓞 F) F)) →</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    MvPolynomial.eval ![0, 1] (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (derivative (toFieldCoefficients BinaryCubeSpace_2))) ≠ 0 →</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    (∀ i m, Real.log (max 1 (house (((BinaryCubeSpace_2.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) →</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    Real.log (max 1 (house ((α₁ : 𝓞 F) : F))) ≤ Λ → Real.log (max 1 (house ((β₁ : 𝓞 F) : F))) ≤ Λ →</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    (∀ m, Real.log (max 1 (house ((hLocal.coeff m : 𝓞 F) : F))) ≤ Λ) →</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    ∃ E : ℤ, E ≠ 0 ∧ logAbsMaxOne E ≤ cg a N d * (1 + Λ) ∧</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>      ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (FpBar p)), ¬ (p : ℤ) ∣ E → conjugateJetComplexity a N d &lt; p →</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>        ∀ h : BinaryPolynomial (FpBar p), h ∣ adjoinRootNorm (reduceWeightedEquation σ BinaryCubeSpace_2) (derivative (reduceWeightedEquation σ BinaryCubeSpace_2)) →</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>          h ∣ adjoinRootNorm (reduceWeightedEquation σ BinaryCubeSpace_2) (weightedDirectionalDerivative (reduceWeightedEquation σ BinaryCubeSpace_2) (wittReduction (σ α₁)) (wittReduction (σ β₁)) (hLocal.map (wittReduction.comp σ))) →</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>          h.totalDegree + 2 * N &lt; a * N * (N - 1)</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a><b>def</b> <a href="../../graph/index.html#37058" title="Show dependencies">NormalizeWeightedModel</a> (cm : ℕ → ℕ → ℕ → ℕ) : <b>Prop</b> :=</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  ∀ (a N d : ℕ) (F : <b>Type</b>) [Field F] [NumberField F], Module.finrank ℚ F = d →</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  ∀ (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F), AdmissibleModel a N G α β lam →</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  ∀ s t : F, G.eval₂ (MvPolynomial.eval ![1, t]) s = 0 →</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    AbcStatement.ht t ≤ cm a N d * curveHeightScale G α β lam ∨</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    ∃ (BinaryCubeSpace_2 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (hLocal : MvPolynomial (Fin 2) (𝓞 F)) (s' t' : F),</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>      IsIntegralWeightedForm a N BinaryCubeSpace_2 ∧ AdmissibleModel a N (toFieldCoefficients BinaryCubeSpace_2) (α₁ : F) (β₁ : F) (hLocal.map (algebraMap (𝓞 F) F)) ∧</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      (∀ i m, Real.log (max 1 (house (((BinaryCubeSpace_2.coeff i).coeff m : 𝓞 F) : F))) ≤ cm a N d * curveHeightScale G α β lam) ∧</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>      Real.log (max 1 (house ((α₁ : 𝓞 F) : F))) ≤ cm a N d * curveHeightScale G α β lam ∧</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>      Real.log (max 1 (house ((β₁ : 𝓞 F) : F))) ≤ cm a N d * curveHeightScale G α β lam ∧</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>      (∀ m, Real.log (max 1 (house ((hLocal.coeff m : 𝓞 F) : F))) ≤ cm a N d * curveHeightScale G α β lam) ∧</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>      MvPolynomial.eval ![0, 1] (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (derivative (toFieldCoefficients BinaryCubeSpace_2))) ≠ 0 ∧</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>      MvPolynomial.eval ![1, t'] (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (derivative (toFieldCoefficients BinaryCubeSpace_2))) ≠ 0 ∧</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>      (toFieldCoefficients BinaryCubeSpace_2).eval₂ (MvPolynomial.eval ![1, t']) s' = 0 ∧</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>      AbcStatement.ht t ≤ AbcStatement.ht t' + cm a N d * curveHeightScale G α β lam ∧</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>      AbcStatement.ht t' ≤ AbcStatement.ht t + cm a N d * curveHeightScale G α β lam ∧</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>      ∀ w : InfinitePlace F, w t' ≤ 2</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a><b>def</b> <a href="../../graph/index.html#37059" title="Show dependencies">BoundedIntegralCoordinates</a> (hLocal3 : ℕ → ℕ → ℕ → ℕ) : <b>Prop</b> :=</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  ∀ (a N d : ℕ) (F : <b>Type</b>) [Field F] [NumberField F], Module.finrank ℚ F = d →</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  ∀ (BinaryCubeSpace_2 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (s' t' : F) (Λ : ℝ), 0 ≤ Λ → 1 ≤ a → 2 ≤ N → IsIntegralWeightedForm a N BinaryCubeSpace_2 →</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    (∀ i m, Real.log (max 1 (house (((BinaryCubeSpace_2.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) →</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    MvPolynomial.eval ![0, 1] (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (derivative (toFieldCoefficients BinaryCubeSpace_2))) ≠ 0 →</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    MvPolynomial.eval ![1, t'] (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (derivative (toFieldCoefficients BinaryCubeSpace_2))) ≠ 0 →</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    (toFieldCoefficients BinaryCubeSpace_2).eval₂ (MvPolynomial.eval ![1, t']) s' = 0 → (∀ w : InfinitePlace F, w t' ≤ 2) →</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    ∃ (m0 : 𝓞 F) (z : Fin 5 → 𝓞 F),</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>      (∀ i, (curveAndBezoutEquations BinaryCubeSpace_2 m0 i).totalDegree ≤ conjugateJetComplexity a N d ∧</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>        (∀ m, Real.log (max 1 (house (((curveAndBezoutEquations BinaryCubeSpace_2 m0 i).coeff m : 𝓞 F) : F))) ≤</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>          hLocal3 a N d * (1 + Λ + Real.log |(discr F : ℝ)|)) ∧</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>        MvPolynomial.eval z (curveAndBezoutEquations BinaryCubeSpace_2 m0 i) = 0) ∧</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>      Real.log (max 1 (house ((m0 : 𝓞 F) : F))) ≤ hLocal3 a N d * (1 + Λ + Real.log |(discr F : ℝ)|) ∧</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>      (∀ l, Real.log (max 1 (house ((z l : 𝓞 F) : F))) ≤</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>        wt a l * (AbcStatement.ht t' + hLocal3 a N d * (1 + Λ + Real.log |(discr F : ℝ)|))) ∧</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>      (d : ℝ) * (AbcStatement.ht t' - hLocal3 a N d * (1 + Λ + Real.log |(discr F : ℝ)|)) ≤ logAbsMaxOne (Algebra.norm ℤ (z 0)) ∧</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>      logAbsMaxOne (Algebra.norm ℤ (z 0)) ≤ (d : ℝ) * (AbcStatement.ht t' + hLocal3 a N d * (1 + Λ + Real.log |(discr F : ℝ)|)) ∧</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>      m0 ≠ 0 ∧ z 0 ≠ 0 ∧</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>      MvPolynomial.eval ![((z 0 : 𝓞 F) : F), ((z 2 : 𝓞 F) : F)] (adjoinRootNorm (toFieldCoefficients BinaryCubeSpace_2) (derivative (toFieldCoefficients BinaryCubeSpace_2))) ≠ 0</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a><b>def</b> <a href="../../graph/index.html#37060" title="Show dependencies">integralDataConstant</a> (c1 hLocal2 mulValue_8 : ℕ → ℕ → ℕ → ℕ) (a N d : ℕ) : ℕ := (c1 a N d + 1) * (hLocal2 a N d + mulValue_8 a N d + 1) * (4 * jetWeightBound a N + 4)</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a><b>def</b> <a href="../../graph/index.html#37061" title="Show dependencies">HeightAndWeightInequalities</a> (c1 hLocal2 mulValue_8 : ℕ → ℕ → ℕ → ℕ) : <b>Prop</b> :=</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  ∀ (a N d J₀ Q : ℕ), 1 ≤ a → 2 ≤ N → 1 ≤ d → ∀ (X h lx lE : ℝ), 1 ≤ X →</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    ((integralDataConstant c1 hLocal2 mulValue_8 a N d * (J₀ + Q + 1) : ℕ) : ℝ) * X &lt; h →</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    (d : ℝ) * (h - c1 a N d * X) ≤ lx → lx ≤ (d : ℝ) * (h + c1 a N d * X) →</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    lE ≤ (hLocal2 a N d : ℝ) * (1 + c1 a N d * X) + mulValue_8 a N d * (1 + c1 a N d * X) +</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>      2 * d * (a * N ^ 2 + 1) * (h + c1 a N d * X) →</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    0 &lt; (10 * max a d : ℕ) * h ∧ (J₀ : ℝ) ≤ (10 * max a d : ℕ) * h ∧ (Q : ℝ) * X ≤ (10 * max a d : ℕ) * h ∧</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    (Q : ℝ) * (c1 a N d * X) ≤ (10 * max a d : ℕ) * h ∧</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    0 ≤ (h + c1 a N d * X) / ((10 * max a d : ℕ) * h) ∧</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    (h + c1 a N d * X) / ((10 * max a d : ℕ) * h) * ((10 * max a d : ℕ) * h) = h + c1 a N d * X ∧</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    (h + c1 a N d * X) / ((10 * max a d : ℕ) * h) ≤ 1 / 5 ∧</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    (h + c1 a N d * X) / ((10 * max a d : ℕ) * h) * a ≤ 1 / 5 ∧</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    lx ≤ (10 * max a d : ℕ) * h / 5 ∧</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    (d * jetWeightBound a N * ((h + c1 a N d * X) / ((10 * max a d : ℕ) * h)) : ℝ) + 1 / conjugateJetComplexity a N d ≤</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>      (jetWeightBound a N + 1 : ℕ) * (lx / ((10 * max a d : ℕ) * h)) ∧</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>    lE ≤ conjugateJetComplexity a N d * ((10 * max a d : ℕ) * h)</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a></span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a></span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a><b>theorem</b> <a href="../../graph/index.html#37062" title="Show dependencies">assembleIntegralData</a> {cm hLocal3 cr cg ci c1 hLocal2 mulValue_8 : ℕ → ℕ → ℕ → ℕ} (hm : NormalizeWeightedModel cm) (hq : BoundedIntegralCoordinates hLocal3) (hr : NormCommutesWithBaseChange)</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    (hs : ResultantHouseBound cr)</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    (hHyp_4661 : NormalizeWeightedModel cm → BoundedIntegralCoordinates hLocal3 → IntegralCoordinatesOrHeightBound c1) (h2 : RankPreservedOutsideSmallSet) (hk : ConstantQuotientCriterion)</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    (hg : RankPreservedOutsideSmallSet → NormCommutesWithBaseChange → ResultantHouseBound cr → ResultantGapAtGoodPrimes cg) (hw : WeightedDegreeOfMonicFactors)</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    (hi : RankPreservedOutsideSmallSet → NormCommutesWithBaseChange → ResultantHouseBound cr → ConstantQuotientCriterion → WeightedDegreeOfMonicFactors → IrreducibleAtGoodPrimes ci)</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    (hLe_1968 : ResultantGapAtGoodPrimes cg → IrreducibleAtGoodPrimes ci → AdmissibilityAtGoodPrimes hLocal2) (h4 : HeightAndWeightInequalities c1 hLocal2 mulValue_8)</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    (hLe_197 : NormCommutesWithBaseChange → ResultantHouseBound cr → ExcludeBadDiscriminants mulValue_8) :</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    BinaryPolynomialCondition (integralDataConstant c1 hLocal2 mulValue_8) := <b>by</b></span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  <b>have</b> h1 := hHyp_4661 hm hq</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  <b>have</b> h3 := hLe_1968 (hg h2 hr hs) (hi h2 hr hs hk hw)</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  <b>have</b> h5 := hLe_197 hr hs</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <i>intro</i> a N d J₀ Q F _ _ hd G α β lam hD s t hst hArg</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <i>obtain</i> ⟨hLe_225, hX1, hXD, hPart⟩ := h1 a N d F hd G α β lam hD s t hst</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <b>have</b> hStrict : ((integralDataConstant c1 hLocal2 mulValue_8 a N d * (J₀ + Q + 1) : ℕ) : ℝ) * curveHeightScale G α β lam &lt; AbcStatement.ht t := hArg</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <b>have</b> hBound : c1 a N d ≤ integralDataConstant c1 hLocal2 mulValue_8 a N d * (J₀ + Q + 1) := <b>by</b></span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <i>unfold</i> integralDataConstant</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <i>calc</i> c1 a N d ≤ c1 a N d + 1 := Nat.le_succ _</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>      _ ≤ (c1 a N d + 1) * ((hLocal2 a N d + mulValue_8 a N d + 1) * (4 * jetWeightBound a N + 4) * (J₀ + Q + 1)) :=</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>          Nat.le_mul_of_pos_right _ (<b>by</b> <i>positivity</i>)</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>      _ = _ := <b>by</b> <i>ring</i></span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <b>have</b> hcR : (c1 a N d : ℝ) * curveHeightScale G α β lam ≤ ((integralDataConstant c1 hLocal2 mulValue_8 a N d * (J₀ + Q + 1) : ℕ) : ℝ) * curveHeightScale G α β lam :=</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    mul_le_mul_of_nonneg_right (<b>by</b> exact_mod_cast hBound) (<b>by</b> <i>linarith</i>)</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>  <i>rcases</i> hPart <b>with</b> hLocal4 | ⟨BinaryCubeSpace_2, α₁, β₁, hLocal, m0, z, hPart2, hPart3, hPart4, hPart5, hLocal5, hLocal6, hLocal7, hLocal8, hz, hlo, hLocal9, hm0, hNezero_97,</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    hLocal10, hxz⟩</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  · exfalso</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    <i>linarith</i></span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  <b>have</b> hΛ : 0 ≤ (c1 a N d : ℝ) * curveHeightScale G α β lam := mul_nonneg (Nat.cast_nonneg _) (<b>by</b> <i>linarith</i>)</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  <b>have</b> hL : 0 ≤ AbcStatement.ht t + c1 a N d * curveHeightScale G α β lam := <b>by</b> <i>linarith</i></span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <i>obtain</i> ⟨E₃, hPart6, hPart7, hPart8⟩ := h3 a N d F hd BinaryCubeSpace_2 α₁ β₁ hLocal _ hΛ hPart2 hPart3 hLocal10 hPart4 hPart5 hLocal5 hLocal6</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <b>have</b> hBound2 : Real.log (max 1 (house ((z 0 : 𝓞 F) : F))) ≤ AbcStatement.ht t + c1 a N d * curveHeightScale G α β lam := <b>by</b></span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    <i>simpa</i> [wt] using hz 0</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  <b>have</b> hBound3 : Real.log (max 1 (house ((z 2 : 𝓞 F) : F))) ≤ AbcStatement.ht t + c1 a N d * curveHeightScale G α β lam := <b>by</b></span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    <i>simpa</i> [wt] using hz 2</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>  <i>obtain</i> ⟨E, hPart9, hPart10, hPart11, hPart12⟩ := h5 a N d F hd BinaryCubeSpace_2 m0 z E₃ _ _ hΛ hL hPart6 hPart2 hPart4 hLocal7 hBound2 hBound3 hm0 hNezero_97 hLocal10 hxz</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    (<b>fun</b> q =&gt; (hLocal8 q).2.2)</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>  <i>obtain</i> ⟨hPart13, hHyp_3383, hPart14, hPart15, hPart16, hPart17, hPart18, hPart19, hLocal11, hLocal12, hLocal13⟩ :=</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>    h4 a N d J₀ Q hD.a1 hD.N2 hLe_225 (curveHeightScale G α β lam) (AbcStatement.ht t) (logAbsMaxOne (Algebra.norm ℤ (z 0))) (logAbsMaxOne E) hX1 hStrict hlo hLocal9</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>      (<b>by</b> <i>linarith</i>)</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  generalize ((10 * max a d : ℕ) : ℝ) * AbcStatement.ht t = J at *</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  generalize (AbcStatement.ht t + c1 a N d * curveHeightScale G α β lam) / J = τ at *</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>  <i>refine</i> ⟨J, BinaryCubeSpace_2, m0, z, τ, E, hHyp_3383, ?_, hPart16, ?_, ?_, hLocal11, hLocal12, hPart9, hLocal13, ?_⟩</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>  · <i>exact</i> le_trans (mul_le_mul_of_nonneg_left hXD (Nat.cast_nonneg Q)) hPart14</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>  · <i>intro</i> l</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>    <i>constructor</i></span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>    · <i>calc</i> Real.log (max 1 (house ((z l : 𝓞 F) : F))) ≤ wt a l * (AbcStatement.ht t + c1 a N d * curveHeightScale G α β lam) := hz l</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>        _ = _ := <b>by</b> linear_combination (-(wt a l)) * hPart17</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>    · fin_cases l &lt;;&gt; <i>simp</i> [wt] &lt;;&gt; <i>linarith</i></span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  · <i>intro</i> i</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>    <i>refine</i> ⟨(hLocal8 i).1, <b>fun</b> m =&gt; ?_, (hLocal8 i).2.2⟩</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    <i>exact</i> le_trans (mul_le_mul_of_nonneg_left ((hLocal8 i).2.1 m) (Nat.cast_nonneg Q)) hPart15</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>  · <i>intro</i> p _ σ hArg2 hkp</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    <i>obtain</i> ⟨hPart20, hPart21, hPart22, hx', hm', hPart23⟩ := hPart12 p σ hArg2</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    <b>have</b> hp3 : ¬ (p : ℤ) ∣ E₃ := <b>fun</b> h =&gt; hArg2 (dvd_trans h hPart10)</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    <i>exact</i> ⟨_, _, _, hPart20, hPart8 p σ hp3 hkp, hPart21, hPart22, hx', hm', hPart23⟩</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a></span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a><b>end</b> Arithmetic.D</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

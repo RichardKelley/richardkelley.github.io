@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M19130 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>160 lines</span></div>
+<h1>P.M19130</h1>
+<div class="lean-file"><details class="lean-outline"><summary>3 declarations</summary><ul><li><a href="#L10"><span>10</span>exists_finitePlace</a></li><li><a href="#L21"><span>21</span>logHeight_eq_10</a></li><li><a href="#L54"><span>54</span>leadSystemBound_7_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M57851.html" title="Open imported module">P.M57851</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Arithmetic.V.BlockTangentSystems.FinitePlaceLemmas_5</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> Finset NumberField Height Module</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>theorem</b> <a href="../../graph/index.html#16139" title="Show dependencies">exists_finitePlace</a> {F : <b>Type</b>} [Field F] [NumberField F] {ι : <b>Type</b>} [Finite ι] (f : ι → F) :</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>    ∃ T : Finset (FinitePlace F), ∀ w ∉ T, ∀ i, f i ≠ 0 → w (f i) = 1 := <b>by</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  classical</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  <b>have</b> hfin : (⋃ i ∈ {i | f i ≠ 0}, Function.mulSupport <b>fun</b> w : FinitePlace F =&gt; w (f i)).Finite :=</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    Set.Finite.biUnion (Set.toFinite _) <b>fun</b> i hi =&gt; FinitePlace.hasFiniteMulSupport hi</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <i>refine</i> ⟨hfin.toFinset, <b>fun</b> w hw i hi =&gt; ?_⟩</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  by_contra hContradiction</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  <i>apply</i> hw</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>rw</i> [Set.Finite.mem_toFinset]</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>exact</i> Set.mem_biUnion hi hContradiction</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a><b>theorem</b> <a href="../../graph/index.html#16140" title="Show dependencies">logHeight_eq_10</a> {F : <b>Type</b>} [Field F] [NumberField F] {ι : <b>Type</b>} [Finite ι] (y : ι → F) (i0 : ι)</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    (hy : y i0 = 1) (T : Finset (FinitePlace F)) (hT : ∀ w ∉ T, ∀ i, y i ≠ 0 → w (y i) = 1) :</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    logHeight y = ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (⨆ i, v (y i)) +</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>      ∑ w ∈ T, Real.log (⨆ i, w (y i)) := <b>by</b></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  <b>have</b> hy0 : y ≠ 0 := <b>fun</b> h0 =&gt; <b>by</b></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    <b>have</b> := congrFun h0 i0</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <i>rw</i> [hy, Pi.zero_apply] at this</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <i>exact</i> one_ne_zero this</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> hinf : ∀ v : InfinitePlace F, 1 ≤ ⨆ i, v (y i) := <b>fun</b> v =&gt;</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    le_ciSup_of_le (Finite.bddAbove_range _) i0 (<b>by</b> <i>rw</i> [hy, map_one])</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <b>have</b> hfin : ∀ w : FinitePlace F, 1 ≤ ⨆ i, w (y i) := <b>fun</b> w =&gt;</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    le_ciSup_of_le (Finite.bddAbove_range _) i0 (<b>by</b> <i>rw</i> [hy, map_one])</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <b>have</b> hout : ∀ w ∉ T, (⨆ i, w (y i)) = 1 := <b>fun</b> w hw =&gt;</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    le_antisymm (Real.iSup_le (<b>fun</b> i =&gt; <b>by</b></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>      by_cases hi : y i = 0</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>      · <i>rw</i> [hi, map_zero]; <i>exact</i> zero_le_one</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>      · <i>rw</i> [hT w hw i hi]) zero_le_one) (hfin w)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>rw</i> [logHeight_eq_log_mulHeight, NumberField.mulHeight_eq hy0,</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    finprod_eq_prod_of_mulSupport_subset (s := T) _ (<b>fun</b> w hw =&gt; <b>by</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      by_contra hContradiction2</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>      <i>exact</i> hw (hout w hContradiction2))]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>have</b> h1 : 0 &lt; ∏ v : InfinitePlace F, (⨆ i, v (y i)) ^ v.mult :=</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    Finset.prod_pos <b>fun</b> v _ =&gt; pow_pos (lt_of_lt_of_le zero_lt_one (hinf v)) _</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>have</b> h2 : 0 &lt; ∏ w ∈ T, ⨆ i, w (y i) := Finset.prod_pos <b>fun</b> w _ =&gt; lt_of_lt_of_le zero_lt_one (hfin w)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>rw</i> [Real.log_mul h1.ne' h2.ne', Real.log_prod (<b>fun</b> v _ =&gt; (pow_pos (lt_of_lt_of_le zero_lt_one (hinf v)) _).ne'),</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    Real.log_prod (<b>fun</b> w _ =&gt; (lt_of_lt_of_le zero_lt_one (hfin w)).ne')]</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <i>simp</i> only [Real.log_pow]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a><b>end</b> Arithmetic.V.BlockTangentSystems.FinitePlaceLemmas_5</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a><b>namespace</b> Arithmetic.V.BlockTangentSystems</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a><b>open</b> Finset NumberField Height Module System TangentHeight FinitePlaceLemmas_5 LeadLemmas_4</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a><b>theorem</b> <a href="../../graph/index.html#16141" title="Show dependencies">leadSystemBound_7_holds</a> : LeadSystemBound_7 := <b>by</b></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <i>intro</i> S lead hl</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <i>refine</i> ⟨Fintype.card S.σ * Real.log (((Fintype.card S.σ : ℝ) + 1) * 3), ?_⟩</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>intro</i> F _ _ x v h hN</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  classical</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  set c0 : ℝ := Fintype.card S.σ * Real.log (((Fintype.card S.σ : ℝ) + 1) * 3) <b>with</b> hc0</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> hinf := <b>fun</b> w : InfinitePlace F =&gt; exists_leadFrame S h hl hN w</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <b>have</b> hfin := <b>fun</b> w : FinitePlace F =&gt; exists_leadFrame_2 S h hl hN w</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  choose a ha hab using hinf</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  choose b hb hbu hLocal using hfin</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <i>refine</i> ⟨a, b, ha, hb, ?_⟩</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>obtain</i> ⟨T1, hPart⟩ := exists_finitePlace x</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <i>obtain</i> ⟨hPart2, hPart3⟩ := exists_finitePlace (S.detValue_5 v)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <i>obtain</i> ⟨hPart4, hPart5⟩ := exists_finitePlace (<b>fun</b> k : S.Frame =&gt; S.leadInlValue lead x v k)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  set T := T1 ∪ hPart2 ∪ hPart4 <b>with</b> hT</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>have</b> hNotMem : ∀ w ∉ T, w ∉ T1 := <b>fun</b> w hw h1 =&gt; hw (<b>by</b> <i>simp</i> [hT, h1])</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <b>have</b> hNotMem2 : ∀ w ∉ T, w ∉ hPart2 := <b>fun</b> w hw h2 =&gt; hw (<b>by</b> <i>simp</i> [hT, h2])</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <b>have</b> hNotMem3 : ∀ w ∉ T, w ∉ hPart4 := <b>fun</b> w hw h3 =&gt; hw (<b>by</b> <i>simp</i> [hT, h3])</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <b>have</b> weightedPlanarTensorValue : S.detValue_5 v ⟨Sum.inl, <i>rfl</i>⟩ = 1 := <b>by</b></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    <b>have</b> hGiven := h.2.2.1</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    <b>show</b> (Matrix.of <b>fun</b> s t =&gt; v s (Sum.inl t)).det = 1</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    convert Matrix.det_one (n := S.σ) (R := F)</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <i>ext</i> s t</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    <i>simp</i> [hGiven, Matrix.one_apply]</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  set P : InfinitePlace F → ℝ := <b>fun</b> w =&gt; Real.log (⨆ J, w (S.detValue_5 v J)) <b>with</b> hP</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  set P' : FinitePlace F → ℝ := <b>fun</b> w =&gt; Real.log (⨆ J, w (S.detValue_5 v J)) <b>with</b> hP'</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  set M : S.σ → InfinitePlace F → ℝ := <b>fun</b> s w =&gt; Real.log (⨆ l : {l // S.β l = S.β (.inl s)}, w (x l)) <b>with</b> hM</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  set M' : S.σ → FinitePlace F → ℝ := <b>fun</b> s w =&gt; Real.log (⨆ l : {l // S.β l = S.β (.inl s)}, w (x l))</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <b>with</b> hM'</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  set auxMap : InfinitePlace F → ℝ := <b>fun</b> w =&gt; Real.log (w (S.leadInlValue lead x v (a w))) <b>with</b> hLocal2</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  set auxMap2 : FinitePlace F → ℝ := <b>fun</b> w =&gt; Real.log (w (S.leadInlValue lead x v (b w))) <b>with</b> hLocal3</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> hH : logHeight (S.detValue_5 v) = ∑ w : InfinitePlace F, (w.mult : ℝ) * P w + ∑ w ∈ T, P' w :=</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    logHeight_eq_10 (S.detValue_5 v) ⟨Sum.inl, <i>rfl</i>⟩ weightedPlanarTensorValue T <b>fun</b> w hw i hi =&gt; hPart3 w (hNotMem2 w hw) i hi</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <b>have</b> hB : ∀ s, blockLogHeight S.β x (S.β (.inl s)) =</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>      ∑ w : InfinitePlace F, (w.mult : ℝ) * M s w + ∑ w ∈ T, M' s w := <b>fun</b> s =&gt;</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    logHeight_eq_10 (<b>fun</b> l : {l // S.β l = S.β (.inl s)} =&gt; x l) ⟨.inl (lead (S.β (.inl s))), hl s⟩ (hN.2 s) T</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      <b>fun</b> w hw l hl' =&gt; hPart w (hNotMem w hw) l hl'</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <b>have</b> hF : correctedLocalLogSum (S.leadInlValue lead x v) (S.inlValue_14 lead x) a b =</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>      ∑ w : InfinitePlace F, (w.mult : ℝ) * auxMap w + ∑ w ∈ T, auxMap2 w := <b>by</b></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>rw</i> [correctedLocalLogSum]</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>congr</i> 1</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>refine</i> (finsum_congr (g := auxMap2) <b>fun</b> w =&gt; ?_).trans ?_</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    · <b>have</b> hn : ¬ ∃ i, w (S.inlValue_14 lead x (b w) i) ≠ 1 := <b>fun</b> ⟨i, hi⟩ =&gt; hi (hbu w i)</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>      <i>rw</i> [if_neg hn, sub_zero, hLocal3]</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <i>apply</i> finsum_eq_sum_of_support_subset</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <i>intro</i> w hw</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    by_contra hContradiction2</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <i>apply</i> hw</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <i>simp</i> only [hLocal3]</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <i>rw</i> [hPart5 w (hNotMem3 w hContradiction2) (b w) (hb w).1, Real.log_one]</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>  <b>have</b> hvb : ∀ w : InfinitePlace F, P w ≤ auxMap w + ∑ s, M s w + c0 := <b>by</b></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>intro</i> w</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <b>have</b> hPositive : 0 &lt; w (S.leadInlValue lead x v (a w)) := w.1.pos (ha w).1</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <b>have</b> hPos_123 : ∀ s, 0 &lt; ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := <b>fun</b> s =&gt;</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>      lt_of_lt_of_le zero_lt_one (le_ciSup_of_le (Finite.bddAbove_range _)</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>        (⟨.inl (lead (S.β (.inl s))), hl s⟩ : {l // S.β l = S.β (.inl s)}) (<b>by</b> <i>rw</i> [hN.2 s, map_one]))</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <b>have</b> hPositive2 : 0 &lt; ⨆ J, w (S.detValue_5 v J) := lt_of_lt_of_le zero_lt_one</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      (le_ciSup_of_le (Finite.bddAbove_range _) ⟨Sum.inl, <i>rfl</i>⟩ (<b>by</b> <i>rw</i> [weightedPlanarTensorValue, map_one]))</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <b>have</b> hK : 0 &lt; ((Fintype.card S.σ : ℝ) + 1) ^ Fintype.card S.σ * 3 ^ Fintype.card S.σ := <b>by</b> <i>positivity</i></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <b>have</b> hPositive3 : 0 &lt; ∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := Finset.prod_pos <b>fun</b> s _ =&gt; hPos_123 s</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <b>have</b> hle : (⨆ J, w (S.detValue_5 v J)) ≤ (((Fintype.card S.σ : ℝ) + 1) ^ Fintype.card S.σ * 3 ^ Fintype.card S.σ) *</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>        ((∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l)) * w (S.leadInlValue lead x v (a w))) :=</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>      Real.iSup_le (hab w) (<b>by</b> <i>positivity</i>)</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <b>have</b> hLog_le_log := Real.log_le_log hPositive2 hle</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <i>rw</i> [Real.log_mul hK.ne' (mul_pos hPositive3 hPositive).ne', Real.log_mul hPositive3.ne' hPositive.ne',</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>      Real.log_prod (<b>fun</b> s _ =&gt; (hPos_123 s).ne'), ← mul_pow, Real.log_pow] at hLog_le_log</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>simp</i> only [hP, hLocal2, hM, hc0]</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <i>linarith</i></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> hwb : ∀ w : FinitePlace F, P' w ≤ auxMap2 w + ∑ s, M' s w := <b>by</b></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>intro</i> w</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <b>have</b> hPositive : 0 &lt; w (S.leadInlValue lead x v (b w)) := w.1.pos (hb w).1</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <b>have</b> hPos_123 : ∀ s, 0 &lt; ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := <b>fun</b> s =&gt;</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      lt_of_lt_of_le zero_lt_one (le_ciSup_of_le (Finite.bddAbove_range _)</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>        (⟨.inl (lead (S.β (.inl s))), hl s⟩ : {l // S.β l = S.β (.inl s)}) (<b>by</b> <i>rw</i> [hN.2 s, map_one]))</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    <b>have</b> hPositive2 : 0 &lt; ⨆ J, w (S.detValue_5 v J) := lt_of_lt_of_le zero_lt_one</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>      (le_ciSup_of_le (Finite.bddAbove_range _) ⟨Sum.inl, <i>rfl</i>⟩ (<b>by</b> <i>rw</i> [weightedPlanarTensorValue, map_one]))</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <b>have</b> hPositive3 : 0 &lt; ∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := Finset.prod_pos <b>fun</b> s _ =&gt; hPos_123 s</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <b>have</b> hle : (⨆ J, w (S.detValue_5 v J)) ≤</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>        (∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l)) * w (S.leadInlValue lead x v (b w)) :=</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>      Real.iSup_le (hLocal w) (<b>by</b> <i>positivity</i>)</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    <b>have</b> hLog_le_log := Real.log_le_log hPositive2 hle</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    <i>rw</i> [Real.log_mul hPositive3.ne' hPositive.ne', Real.log_prod (<b>fun</b> s _ =&gt; (hPos_123 s).ne')] at hLog_le_log</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    <i>simp</i> only [hP', hLocal3, hM']</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <i>linarith</i></span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <b>have</b> hEq : ∑ w : InfinitePlace F, (w.mult : ℝ) = finrank ℚ F := <b>by</b></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    exact_mod_cast InfinitePlace.sum_mult_eq</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>have</b> e1 : ∑ w : InfinitePlace F, (w.mult : ℝ) * P w ≤ ∑ w : InfinitePlace F, (w.mult : ℝ) * auxMap w +</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>      ∑ s, ∑ w : InfinitePlace F, (w.mult : ℝ) * M s w + c0 * finrank ℚ F := <b>by</b></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <i>calc</i> ∑ w : InfinitePlace F, (w.mult : ℝ) * P w ≤</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>          ∑ w : InfinitePlace F, ((w.mult : ℝ) * auxMap w + ∑ s, (w.mult : ℝ) * M s w + (w.mult : ℝ) * c0) :=</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>        Finset.sum_le_sum <b>fun</b> w _ =&gt; <b>by</b></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>          <i>rw</i> [← Finset.mul_sum, ← mul_add, ← mul_add]</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>          <i>exact</i> mul_le_mul_of_nonneg_left (hvb w) (Nat.cast_nonneg _)</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>      _ = _ := <b>by</b></span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>        <i>rw</i> [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_comm, ← Finset.sum_mul, hEq,</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>          mul_comm (finrank ℚ F : ℝ)]</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> e2 : ∑ w ∈ T, P' w ≤ ∑ w ∈ T, auxMap2 w + ∑ s, ∑ w ∈ T, M' s w := <b>by</b></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>calc</i> ∑ w ∈ T, P' w ≤ ∑ w ∈ T, (auxMap2 w + ∑ s, M' s w) := Finset.sum_le_sum <b>fun</b> w _ =&gt; hwb w</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>      _ = _ := <b>by</b> <i>rw</i> [Finset.sum_add_distrib, Finset.sum_comm]</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <b>have</b> hLocal4 : ∑ s, blockLogHeight S.β x (S.β (.inl s)) =</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>      ∑ s, ∑ w : InfinitePlace F, (w.mult : ℝ) * M s w + ∑ s, ∑ w ∈ T, M' s w := <b>by</b></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    <i>rw</i> [← Finset.sum_add_distrib]</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> s _ =&gt; hB s</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <i>rw</i> [hH, hF, hLocal4]</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <i>linarith</i></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a><b>end</b> Arithmetic.V.BlockTangentSystems</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

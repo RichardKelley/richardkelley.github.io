@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M66335 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>393 lines</span></div>
+<h1>P.M66335</h1>
+<div class="lean-file"><details class="lean-outline"><summary>19 declarations</summary><ul><li><a href="#L22"><span>22</span>AbelianUniformizationIdentity</a></li><li><a href="#L25"><span>25</span>abelianUniformization_mem</a></li><li><a href="#L29"><span>29</span>inverse_eq_8</a></li><li><a href="#L32"><span>32</span>inj</a></li><li><a href="#L36"><span>36</span>mem_and</a></li><li><a href="#L41"><span>41</span>scalarMul_iff</a></li><li><a href="#L45"><span>45</span>abelianUniformizationIdentity_holds</a></li><li><a href="#L50"><span>50</span>abelianUniformizationIdentity_holds_2</a></li><li><a href="#L52"><span>52</span>ker_mem</a></li><li><a href="#L56"><span>56</span>exists_algebraicNumbersRingAut_5</a></li><li><a href="#L65"><span>65</span>conj</a></li><li><a href="#L168"><span>168</span>Int</a></li><li><a href="#L172"><span>172</span>SymIdentity_3</a></li><li><a href="#L178"><span>178</span>symIdentity_3_holds</a></li><li><a href="#L196"><span>196</span>genera_eq</a></li><li><a href="#L229"><span>229</span>exists_sym_7</a></li><li><a href="#L243"><span>243</span>kroneckerPowerValue</a></li><li><a href="#L253"><span>253</span>exists_algebraicNumbersRingAut_4</a></li><li><a href="#L303"><span>303</span>KerLaws.exists_algebraicNumbers_6</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M68431.html" title="Open imported module">P.M68431</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M72377.html" title="Open imported module">P.M72377</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> <a href="M26175.html" title="Open imported module">P.M26175</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>import</b> <a href="M79824.html" title="Open imported module">P.M79824</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>import</b> <a href="M73137.html" title="Open imported module">P.M73137</a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> GaloisUniformization.J</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> Matrix AbelianUniformization AddMonoidLemmas AddMonoidLemmas.T ProjectiveGroupLaws PeriodLattices.K Filter Topology</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> <b>scoped</b> ComplexOrder</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>variable</b> {g : ℕ} {Ω H : Matrix (Fin g) (Fin g) ℂ} {Λ : AddSubgroup (Fin g → ℂ)} {σ : RingAut ℂ} {M : NumberSubfield}</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  {e : AlgebraicNumbers →+* ℂ} {A : <b>Type</b>} [AddCommGroup A] {K : AddSubgroup (V (Fin g))}</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  {G : AddSubgroup ((Fin g → ℂ) × V (Fin g))}</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>namespace</b> RingAutLemmas</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>open</b> PeriodLattices.K.IsRatLemmas</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>open</b> LinearMapLemmas (addSubgroupClosureValue_iff_2 basisFunValue basisFunValue_mem addSubgroupClosureValue_le auxField_519 linearMap_eq_2)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>variable</b> {j : V (Fin g) →+ A} {φ : AbelianUniformization.oneMemMulMemValue (e '' M) →* Module.End ℤ A} {τ : RingAut ℂ}</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  {a a' a'' b b' : V (Fin g)} {n : ℕ}</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a><b>variable</b> (j φ) <b>in</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>def</b> <a href="../../graph/index.html#57641" title="Show dependencies">AbelianUniformizationIdentity</a> (σ : RingAut ℂ) (a a' : V (Fin g)) : <b>Prop</b> :=</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  ∃ h : σ ∈ AbelianUniformization.oneMemMulMemValue (e '' M), φ ⟨σ, h⟩ (j a) = j a'</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a><b>theorem</b> <a href="../../graph/index.html#57642" title="Show dependencies">abelianUniformization_mem</a> (hσ : ∀ z ∈ M, σ (e z) = e z) : σ ∈ AbelianUniformization.oneMemMulMemValue (e '' M) := <b>by</b></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>rintro</i> _ ⟨z, hz, <i>rfl</i>⟩</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>exact</i> hσ z hz</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>theorem</b> <a href="../../graph/index.html#57643" title="Show dependencies">inverse_eq_8</a> (s : AbelianUniformization.oneMemMulMemValue (e '' M)) (y : A) : φ s (φ s⁻¹ y) = y := <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>rw</i> [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a><b>theorem</b> <a href="../../graph/index.html#57644" title="Show dependencies">inj</a> (s : AbelianUniformization.oneMemMulMemValue (e '' M)) : Function.Injective (φ s) :=</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  Function.LeftInverse.injective (g := φ s⁻¹) <b>fun</b> y =&gt; <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>rw</i> [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a><b>theorem</b> <a href="../../graph/index.html#57645" title="Show dependencies">mem_and</a> (h : KerLaws Ω j φ) (hσ : ∀ z ∈ M, σ (e z) = e z) (a : V (Fin g)) :</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    (∃ a', AbelianUniformizationIdentity j φ σ a a') ∧ ∃ a', AbelianUniformizationIdentity j φ σ a' a :=</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  ⟨(h.mem ⟨σ, abelianUniformization_mem hσ⟩ a).imp <b>fun</b> _ k =&gt; ⟨_, k.symm⟩,</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    (h.mem (⟨σ, abelianUniformization_mem hσ⟩ : AbelianUniformization.oneMemMulMemValue _)⁻¹ a).imp <b>fun</b> _ k =&gt; ⟨abelianUniformization_mem hσ, (congrArg _ k).trans (inverse_eq_8 _ _)⟩⟩</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a><b>theorem</b> <a href="../../graph/index.html#57646" title="Show dependencies">scalarMul_iff</a> (_ : ∀ z ∈ M, σ (e z) = e z) (k : AbelianUniformizationIdentity j φ σ a a') (n : ℕ) :</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    j (n • a) = 0 ↔ j (n • a') = 0 := <b>by</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>rw</i> [map_nsmul, map_nsmul, ← k.2, ← map_nsmul (φ _), map_eq_zero_iff _ (inj _)]</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a><b>theorem</b> <a href="../../graph/index.html#57647" title="Show dependencies">abelianUniformizationIdentity_holds</a> (h : AbelianUniformizationIdentity j φ σ a a') (k : AbelianUniformizationIdentity j φ τ a' a'') : AbelianUniformizationIdentity j φ (τ * σ) a a'' :=</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  ⟨mul_mem k.1 h.1, <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    <i>rw</i> [← k.2, ← h.2, ← Module.End.mul_apply, ← map_mul]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <i>rfl</i>⟩</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a><b>theorem</b> <a href="../../graph/index.html#57648" title="Show dependencies">abelianUniformizationIdentity_holds_2</a> (a : V (Fin g)) : AbelianUniformizationIdentity j φ 1 a a := ⟨one_mem _, LinearMap.congr_fun φ.map_one _⟩</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a><b>theorem</b> <a href="../../graph/index.html#57649" title="Show dependencies">ker_mem</a> (h : AbelianUniformizationIdentity j φ σ a a') (k : AbelianUniformizationIdentity j φ σ a a'') : a' - a'' ∈ j.ker := <b>by</b></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <i>rw</i> [AddMonoidHom.mem_ker, map_sub, sub_eq_zero]</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>exact</i> h.2.symm.trans k.2</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a><b>theorem</b> <a href="../../graph/index.html#57650" title="Show dependencies">exists_algebraicNumbersRingAut_5</a> (h : KerLaws Ω j φ) (hn : n ≠ 0) (ha : j (n • a) = 0) : ∃ S : Finset AlgebraicNumbers,</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    ∀ σ τ : RingAut ℂ, (∀ z ∈ M, σ (e z) = e z) → (∀ z ∈ M, τ (e z) = e z) →</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>      (∀ z ∈ S, σ (e z) = τ (e z)) → ∀ a', AbelianUniformizationIdentity j φ σ a a' → AbelianUniformizationIdentity j φ τ a a' := <b>by</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>obtain</i> ⟨S, hS⟩ := h.tor n (j a) hn (map_nsmul j n a ▸ ha)</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>refine</i> ⟨S, <b>fun</b> σ τ hσ hτ q a' m =&gt; ⟨abelianUniformization_mem hτ, ?_⟩⟩</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <b>have</b> := hS ((⟨σ, abelianUniformization_mem hσ⟩ : AbelianUniformization.oneMemMulMemValue _)⁻¹ * ⟨τ, abelianUniformization_mem hτ⟩) <b>fun</b> z hz =&gt; σ.symm_apply_eq.2 (q z hz).symm</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>rw</i> [← m.2, ← inverse_eq_8 ⟨σ, abelianUniformization_mem hσ⟩ (φ _ (j a)), ← Module.End.mul_apply (φ _⁻¹), ← map_mul, this]</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a><b>open</b> EvalLemmas_5 (starValue_eq starRingEnd_eq) <b>in</b></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a><b>theorem</b> <a href="../../graph/index.html#57651" title="Show dependencies">conj</a> (h : KerLaws Ω j φ) (hσ : ∀ z ∈ M, σ (e z) = e z) :</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    ∃ (A : LinearMap.BilinForm ℝ (V (Fin g))) (F : V (Fin g) → ℂ),</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      (∀ a ∈ j.ker, ∀ b ∈ j.ker, ∃ n : ℤ, A a b = n) ∧</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>      ((∀ a b, A a b = 16 * sym a b) → DifferentiableIdentity Ω 1 F ∧ ∀ l ∈ j.ker, differentiableIdentity_holds 1 (16 • l) F = F) ∧</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>      ∀ n : ℕ, n ≠ 0 → ∃ (U : V (Fin g) →ₗ[ℝ] V (Fin g)) (d : ℂ), ∀ a, j (n • a) = 0 →</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>        AbelianUniformizationIdentity j φ σ a (U a) ∧ σ (isSymmValueValue Ω (4 • a)) = d * F (4 • U a) ∧</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>          ∀ b, j (n • b) = 0 → σ (ex (16 * sym a b)) = ex (A (U a) (U b)) := <b>by</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  classical</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>obtain</i> ⟨P, hP⟩ := h.sg.exists_dim</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>obtain</i> ⟨m, m0, hm⟩ := h.ker.2</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <b>let</b> Λ : AddSubgroup (Fin g → ℂ) := j.ker.map P.toLinearEquiv.toLinearMap.toAddMonoidHom</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> lt : DiscreteTopologyIdentity Λ := <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    <i>refine</i> ⟨discreteTopology_iff_isOpen_singleton_zero.2 ?_, eq_top_iff.2 <b>fun</b> z _ =&gt; ?_⟩</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    · convert (Metric.isOpen_ball (x := 0) (ε := 1)).preimage</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>        (P.symm.continuous.comp (continuous_subtype_val (p := (· ∈ Λ)))) using 1</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>      <i>ext</i> ⟨_, a, ha, <i>rfl</i>⟩</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      <i>obtain</i> ⟨l, <i>rfl</i>⟩ := EvalLemmas_5.addSubgroupClosureValue_iff_2 (h.ker.1 ha)</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>      <i>simp</i> only [Set.mem_singleton_iff, Set.mem_preimage, Function.comp_apply, mem_ball_zero_iff,</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>        Subtype.ext_iff]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>      <i>change</i> P (isSymmValue_2 l) = 0 ↔ ‖P.symm (P (isSymmValue_2 l))‖ &lt; 1</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>      <i>rw</i> [P.symm_apply_apply, map_eq_zero_iff P P.injective]</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>      <i>refine</i> ⟨<b>fun</b> e =&gt; <b>by</b> <i>simp</i> [e], <b>fun</b> e =&gt; ?_⟩</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>      <b>have</b> k : ∀ x : ℤ, ‖(x : ℝ)‖ &lt; 1 → (x : ℝ) = 0 := <b>fun</b> x hx =&gt; <b>by</b></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>        <i>rw</i> [Real.norm_eq_abs] at hx</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>        exact_mod_cast Int.abs_lt_one_iff.1 (<b>by</b> exact_mod_cast hx)</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      <i>exact</i> Prod.ext (<i>funext</i> <b>fun</b> i =&gt; k _ (((norm_le_pi_norm _ i).trans (norm_fst_le _)).trans_lt e))</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>        (<i>funext</i> <b>fun</b> i =&gt; k _ (((norm_le_pi_norm _ i).trans (norm_snd_le _)).trans_lt e))</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    · <i>obtain</i> ⟨a, <i>rfl</i>⟩ := P.surjective z</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>      <i>rw</i> [← (basisFunValue g).sum_repr a, map_sum]</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>      <i>refine</i> sum_mem <b>fun</b> i _ =&gt; ?_</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>      <i>rw</i> [← inv_smul_smul₀ (Nat.cast_ne_zero.2 m0 : (m : ℝ) ≠ 0) (basisFunValue g i), map_smul, map_smul,</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>        Nat.cast_smul_eq_nsmul]</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>      <i>exact</i> Submodule.smul_mem _ _ (Submodule.smul_mem _ _</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>        (Submodule.subset_span ⟨_, hm _ (basisFunValue_mem i), <i>rfl</i>⟩))</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>let</b> G : AddSubgroup ((Fin g → ℂ) × V (Fin g)) :=</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    ((φ ⟨σ, abelianUniformization_mem hσ⟩).toAddMonoidHom.comp (j.comp (AddMonoidHom.snd _ _))).eqLocus</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      (j.comp (P.symm.toLinearEquiv.toLinearMap.toAddMonoidHom.comp (AddMonoidHom.fst _ _)))</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <b>have</b> hLocal {z a} : (z, a) ∈ G ↔ φ ⟨σ, abelianUniformization_mem hσ⟩ (j a) = j (P.symm z) := Iff.rfl</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <b>have</b> cg : AddSubgroupLaws Ω σ Λ j.ker G := ⟨h.sg, lt, h.ker,</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <b>fun</b> z =&gt; (mem_and h hσ (P.symm z)).2.imp <b>fun</b> _ k =&gt; k.2,</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <b>fun</b> a =&gt; (mem_and h hσ a).1.elim <b>fun</b> a' k =&gt; ⟨P a', hLocal.2 (<b>by</b> <i>rw</i> [P.symm_apply_apply, k.2])⟩,</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <b>fun</b> z =&gt; <b>by</b></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      <i>rw</i> [hLocal, map_zero, map_zero]</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>      <i>exact</i> ⟨<b>fun</b> k =&gt; ⟨_, k.symm, P.apply_symm_apply z⟩, <b>by</b></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>        <i>rintro</i> ⟨l, hl, <i>rfl</i>⟩</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>        <i>exact</i> (hl.symm.trans (congrArg j (P.symm_apply_apply l).symm))⟩,</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <b>fun</b> a =&gt; <b>by</b> <i>rw</i> [hLocal, map_zero, map_zero, map_eq_zero_iff _ (inj _)]; <i>rfl</i>,</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    <b>fun</b> x =&gt; (h.exists_differentiable ⟨σ, abelianUniformization_mem hσ⟩ x).imp <b>fun</b> q k =&gt; k.mono <b>fun</b> z k =&gt; ⟨k.1, <b>fun</b> a c =&gt;</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>      k.2 a _ c (hP ▸ P.apply_symm_apply z)⟩⟩</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>  <i>obtain</i> ⟨H, ϑ, hPart, hPart2, hPart3, hPart4⟩ := cg.exists_expSym</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <b>let</b> η : V (Fin g) → ℂ := <b>fun</b> a =&gt; Complex.exp (-(Real.pi / 2) * starValue H (P a) (P a))</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <b>have</b> hStep := differentiable_pi.1 hPart.diff</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>let</b> A : LinearMap.BilinForm ℝ (V (Fin g)) := LinearMap.mk₂ ℝ (<b>fun</b> a b =&gt; (starValue H (P a) (P b)).im)</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    (<b>fun</b> _ _ _ =&gt; <b>by</b> <i>simp</i> [starValue, mulVec_add]) (<b>fun</b> _ _ _ =&gt; <b>by</b> <i>simp</i> [starValue, mulVec_smul])</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    (<b>fun</b> _ _ _ =&gt; <b>by</b> <i>simp</i> [starValue]) <b>fun</b> _ _ _ =&gt; <b>by</b> <i>simp</i> [starValue]</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <b>have</b> pe' : ∀ l, j l = 0 → ∀ a, η (a + l) • ϑ (P (a + l)) = ex (A a l) • η a • ϑ (P a) :=</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    <b>fun</b> l hl a =&gt; <b>by</b></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>      <i>simp</i> only [η, map_add, hPart2 (P l) ⟨l, hl, <i>rfl</i>⟩, smul_smul, ex]</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>      <i>congr</i> 1</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      <i>rw</i> [← Complex.exp_add, ← Complex.exp_add, starValue_eq, starRingEnd_eq hPart.isHermitianField (P a) (P l)]</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>      <i>congr</i> 1</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      <b>have</b> := Complex.sub_conj (starValue H (P a) (P l))</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>      push_cast at this</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>      <i>change</i> _ = _ * ((starValue H (P a) (P l)).im : ℂ) + _</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>      linear_combination (Real.pi / 2 : ℂ) * this</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <b>have</b> t0 : ϑ ≠ 0 := <b>fun</b> z =&gt; <b>by</b></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <i>obtain</i> ⟨c, hc⟩ := hPart3 0 0 G.zero_mem</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    <i>exact</i> (lawMultivariateLaws_holds h.sg).ne 0 (<i>funext</i> <b>fun</b> b =&gt; <b>by</b> <i>simpa</i> [z] using congrFun hc b)</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <i>refine</i> ⟨A, <b>fun</b> a =&gt; η ((4⁻¹ : ℝ) • a) * ϑ (P ((4⁻¹ : ℝ) • a)) 0, <b>fun</b> a ha b hb =&gt;</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    (IsHermitianDiffLaws.posSemidef_eq hPart lt t0).2.1 _ ⟨a, ha, <i>rfl</i>⟩ _ ⟨b, hb, <i>rfl</i>⟩,</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    <b>fun</b> k =&gt; ⟨?_, <b>fun</b> l hl =&gt; <i>funext</i> <b>fun</b> a =&gt; ?_⟩, <b>fun</b> n n0 =&gt; ?_⟩</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  · <i>obtain</i> ⟨f, f1, f2⟩ := EvalLemmas_5.exists_differentiable h.sg hPart.isHermitianField <b>fun</b> a b =&gt; hP ▸ k a b</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <i>refine</i> ⟨<b>fun</b> z =&gt; Complex.exp (-(Real.pi / 32) * f z) * ϑ ((4⁻¹ : ℂ) • z) 0,</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>      ((f1.const_mul _).cexp).mul ((hStep 0).comp (<b>by</b> fun_prop)), <b>fun</b> a =&gt; ?_⟩</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <b>have</b> e : P ((4⁻¹ : ℝ) • a) = (4⁻¹ : ℂ) • fromColsValue Ω a := <b>by</b></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>      <i>rw</i> [map_smul, hP, ← Complex.coe_smul]</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>      <i>norm_num</i></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <i>simp</i> only [η, e, f2, ex, ← mul_assoc, ← Complex.exp_add]</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>congr</i> 2</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <i>simp</i> only [starValue, star_smul, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul]</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>simp</i></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    <i>ring</i></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  · <b>have</b> e := congrFun (pe' (4 • l) (<b>by</b> <i>rw</i> [map_nsmul, <b>show</b> j l = 0 <b>from</b> hl, smul_zero])</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>      ((4⁻¹ : ℝ) • a)) 0</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    <i>rw</i> [differentiableIdentity_holds, <b>show</b> (4⁻¹ : ℝ) • (a + 16 • l) = (4⁻¹ : ℝ) • a + 4 • l <b>by</b> <b>module</b>]</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <i>simp</i> only [Pi.smul_apply, smul_eq_mul] at e</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>rw</i> [e, ← mul_assoc, ← IsRatLemmas.mul_eq_4, k, ← Nat.cast_smul_eq_nsmul ℝ, ← Nat.cast_smul_eq_nsmul ℝ,</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>      IsRatLemmas.sym_eq, IsRatLemmas.sym_eq, IsRatLemmas.sym_eq_2, IsRatLemmas.sym_eq_5 l]</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    push_cast</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    <i>rw</i> [<b>show</b> _ + _ = (0 : ℂ) <b>by</b> <i>ring</i>, IsRatLemmas.isRat_eq_one, one_mul]</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  · <i>obtain</i> ⟨U, d, hU⟩ := hPart4 n n0</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    <i>refine</i> ⟨P.symm.toLinearEquiv.toLinearMap ∘ₗ U, d, <b>fun</b> a ha =&gt; ?_⟩</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <i>obtain</i> ⟨u1, hPart5, hPart6⟩ := hU a ha</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>    <b>have</b> p (x) : P ((P.symm.toLinearEquiv.toLinearMap ∘ₗ U) x) = U x := P.apply_symm_apply _</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>    <i>refine</i> ⟨⟨abelianUniformization_mem hσ, u1⟩, ?_, <b>fun</b> b hb =&gt; (hPart6 b hb).trans (<b>by</b> <i>rw</i> [← p a, ← p b]; <i>rfl</i>)⟩</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    beta_reduce</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>rw</i> [<b>show</b> ∀ x : V (Fin g), (4⁻¹ : ℝ) • 4 • x = x <b>from</b> <b>fun</b> x =&gt; <b>by</b> <b>module</b>]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <i>simp</i> only [η, p]</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    <i>refine</i> Eq.trans (congrArg σ ?_) ((congrFun hPart5 0).trans (mul_assoc _ _ _))</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <b>have</b> : quotientValue (0 : IsSymmSpace (Fin g) 4) = 0 := <b>by</b> <i>ext</i> &lt;;&gt; <i>simp</i> [quotientValue]</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <i>rw</i> [PeriodLattices.K.exists_isRatIsAlgebraic, this, IsRatLemmas.sym_eq_15, Nat.cast_smul_eq_nsmul]</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a></span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a><b>variable</b> (j) <b>in</b></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a><b>def</b> <a href="../../graph/index.html#57652" title="Show dependencies">Int</a> (B : LinearMap.BilinForm ℝ (V (Fin g))) : <b>Prop</b> :=</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  ∀ a ∈ j.ker, ∀ b ∈ j.ker, ∃ n : ℤ, B a b = n</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a></span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a><b>variable</b> (j φ) <b>in</b></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a><b>def</b> <a href="../../graph/index.html#57653" title="Show dependencies">SymIdentity_3</a> (B : LinearMap.BilinForm ℝ (V (Fin g))) (σ : RingAut ℂ) : <b>Prop</b> :=</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  ∀ (n : ℕ) a b a' b', n ≠ 0 → j (n • a) = 0 → j (n • b) = 0 → AbelianUniformizationIdentity j φ σ a a' → AbelianUniformizationIdentity j φ σ b b' →</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    σ (ex (16 * sym a b) ^ (2 * n)) = ex (B a' b') ^ (2 * n)</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a></span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a><b>variable</b> {B B' : LinearMap.BilinForm ℝ (V (Fin g))}</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a></span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a><b>theorem</b> <a href="../../graph/index.html#57654" title="Show dependencies">symIdentity_3_holds</a> (hσ : ∀ z ∈ M, σ (e z) = e z) (hB : Int j B) (h : ∀ n : ℕ, n ≠ 0 →</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    ∃ U : V (Fin g) →ₗ[ℝ] V (Fin g), ∀ a, j (n • a) = 0 → AbelianUniformizationIdentity j φ σ a (U a) ∧</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>      ∀ b, j (n • b) = 0 → σ (ex (16 * sym a b)) = ex (B (U a) (U b))) : SymIdentity_3 j φ B σ := <b>by</b></span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>  <i>intro</i> n a b a' b' n0 ha hb m m'</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <i>obtain</i> ⟨U, hU⟩ := h n n0</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  <i>obtain</i> ⟨x, hx⟩ := hB _ (ker_mem m (hU a ha).1) _ ((scalarMul_iff hσ m' n).1 hb)</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>  <i>obtain</i> ⟨y, hy⟩ := hB _ ((scalarMul_iff hσ (hU a ha).1 n).1 ha) _ (ker_mem m' (hU b hb).1)</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>  <i>rw</i> [map_pow, (hU a ha).2 b hb, ← power_eq_16, ← power_eq_16]</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <i>simp</i> only [map_nsmul, map_sub, LinearMap.sub_apply, LinearMap.smul_apply, smul_sub] at hx hy</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  <i>simp</i> only [nsmul_eq_mul] at hx hy</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>  <i>refine</i> (pushCast_eq (x + y) ?_).symm</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>  <b>have</b> : ((n * (B a' b' - B (U a) (U b)) : ℝ) : ℂ) = (x + y : ℝ) := <b>by</b></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    <i>rw</i> [← hx, ← hy]</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    <i>congr</i> 1</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>    <i>ring</i></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>  push_cast at this ⊢</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  linear_combination 2 * this</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a></span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a><b>theorem</b> <a href="../../graph/index.html#57655" title="Show dependencies">genera_eq</a> (h : KerLaws Ω j φ) (hσ : ∀ z ∈ M, σ (e z) = e z) (k : SymIdentity_3 j φ B σ)</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    (k' : SymIdentity_3 j φ B' σ) : B = B' := <b>by</b></span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <i>obtain</i> ⟨m, m0, hm⟩ := h.ker.2</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <i>refine</i> linearMap_eq_2 m0 <b>fun</b> i i' =&gt; ?_</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <b>have</b> h1 := hm _ (basisFunValue_mem i)</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>  <b>have</b> h2 := hm _ (basisFunValue_mem i')</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>  generalize m • basisFunValue g i = x at h1</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>  generalize m • basisFunValue g i' = y at h2</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>  <i>obtain</i> ⟨n, hn⟩ := exists_nat_gt |B x y - B' x y|</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  <b>have</b> n1 : (0 : ℝ) &lt; n := (abs_nonneg _).trans_lt hn</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <b>have</b> n0 : n ≠ 0 := <b>by</b> exact_mod_cast n1.ne'</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>  <b>have</b> c : ∀ x : V (Fin g), n • (n : ℝ)⁻¹ • x = x := <b>fun</b> x =&gt; <b>by</b></span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    <i>rw</i> [← Nat.cast_smul_eq_nsmul ℝ, smul_inv_smul₀ n1.ne']</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>  <i>obtain</i> ⟨a, ha⟩ := (mem_and h hσ ((n : ℝ)⁻¹ • x)).2</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  <i>obtain</i> ⟨b, hb⟩ := (mem_and h hσ ((n : ℝ)⁻¹ • y)).2</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  <b>have</b> a1 := (scalarMul_iff hσ ha n).2 (<b>by</b> <i>rwa</i> [c])</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  <b>have</b> power_le_2 := (scalarMul_iff hσ hb n).2 (<b>by</b> <i>rwa</i> [c])</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  <b>have</b> q := (k n a b _ _ n0 a1 power_le_2 ha hb).symm.trans (k' n a b _ _ n0 a1 power_le_2 ha hb)</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <i>rw</i> [← power_eq_16, ← power_eq_16] at q</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <i>obtain</i> ⟨z, hz⟩ := exists_int (r := (B x y - B' x y) / n) (mul_right_cancel₀</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    (expNeZero_ne_zero ((2 * n : ℕ) * (B' ((n : ℝ)⁻¹ • x) ((n : ℝ)⁻¹ • y) : ℝ))) (<b>by</b></span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>      <b>have</b> : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.2 n0</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>      <i>rw</i> [← mul_eq_3, one_mul, ← q]</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>      <i>congr</i> 1</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>      <i>simp</i> only [map_smul, LinearMap.smul_apply, smul_eq_mul]</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>      push_cast</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>      <i>field_simp</i></span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>      <i>ring</i>))</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  <b>have</b> : |(z : ℝ)| &lt; 1 := <b>by</b> <i>rwa</i> [← hz, abs_div, abs_of_pos n1, div_lt_one n1]</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <i>rw</i> [Int.abs_lt_one_iff.1 (<b>show</b> |z| &lt; 1 <b>by</b> exact_mod_cast this), Int.cast_zero,</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>    div_eq_zero_iff] at hz</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>  <i>exact</i> sub_eq_zero.1 (hz.resolve_right n1.ne')</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a></span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a><b>theorem</b> <a href="../../graph/index.html#57656" title="Show dependencies">exists_sym_7</a> (h : KerLaws Ω j φ) (n0 : n ≠ 0) (ha : j (n • a) = 0) (hb : j (n • b) = 0) :</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>    ∃ z, e z = ex (16 * sym a b) ^ (2 * n) := <b>by</b></span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>  <i>obtain</i> ⟨l, hl⟩ := addSubgroupClosureValue_iff_2.1 (h.ker.1 ha)</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>  <i>obtain</i> ⟨l', hl'⟩ := addSubgroupClosureValue_iff_2.1 (h.ker.1 hb)</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  <b>have</b> := sym_eq_3 l l'</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  <i>rw</i> [hl, hl', ← Nat.cast_smul_eq_nsmul ℝ, ← Nat.cast_smul_eq_nsmul ℝ, sym_eq,</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    sym_eq_2] at this</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>  <i>refine</i> range_mem e (@IsAlgebraic.of_pow _ _ _ _ e.toAlgebra _ n (Nat.pos_of_ne_zero n0) ?_)</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>  <i>rw</i> [← pow_mul, ← power_eq_16, pushCast_eq (t := 0) (16 * (l.1 ⬝ᵥ l'.2 - l.2 ⬝ᵥ l'.1)) (<b>by</b></span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    <b>have</b> := congrArg ((↑) : ℝ → ℂ) this</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    push_cast at this ⊢</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    linear_combination 32 * this), isRat_eq_one]</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>  <i>exact</i> @isAlgebraic_one _ _ _ _ e.toAlgebra _</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a></span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a><b>theorem</b> <a href="../../graph/index.html#57657" title="Show dependencies">kroneckerPowerValue</a> (h : KerLaws Ω j φ) : {B | Int j B}.Countable := <b>by</b></span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  <i>obtain</i> ⟨m, m0, hm⟩ := h.ker.2</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  <i>refine</i> Set.Countable.mono (<b>fun</b> B k =&gt; ?_) (Set.Countable.preimage</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>    (f := <b>fun</b> (B : LinearMap.BilinForm ℝ (V (Fin g))) (i : (Fin g ⊕ Fin g) × (Fin g ⊕ Fin g)) =&gt;</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>      B (m • basisFunValue g i.1) (m • basisFunValue g i.2)) (Set.countable_univ_pi <b>fun</b> _ =&gt;</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>      Set.countable_range ((↑) : ℤ → ℝ)) <b>fun</b> B B' k =&gt; linearMap_eq_2 m0 <b>fun</b> i i' =&gt; congrFun k (i, i'))</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>  <i>intro</i> i _</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>  <i>obtain</i> ⟨z, hz⟩ := k _ (hm _ (basisFunValue_mem i.1)) _ (hm _ (basisFunValue_mem i.2))</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>  <i>exact</i> ⟨z, hz.symm⟩</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a></span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a><b>theorem</b> <a href="../../graph/index.html#57658" title="Show dependencies">exists_algebraicNumbersRingAut_4</a> (h : KerLaws Ω j φ) : ∃ S : Finset AlgebraicNumbers, ∀ γ : algebraicNumbersValue_2 M, (∀ z ∈ S, γ.1 z = z) →</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>    ∀ σ : RingAut ℂ, (∀ z, σ (e z) = e (γ.1 z)) → SymIdentity_3 j φ (auxField_519 g) σ := <b>by</b></span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>  <b>have</b> hMem : ∀ {γ : algebraicNumbersValue_2 M} {σ : RingAut ℂ}, (∀ z, σ (e z) = e (γ.1 z)) → ∀ z ∈ M, σ (e z) = e z :=</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>    <b>fun</b> {γ σ} h z hz =&gt; <b>by</b> <i>rw</i> [h, γ.2 z hz]</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>  <b>have</b> := (kroneckerPowerValue h).to_subtype</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>  <b>have</b> fin : ∀ (n : ℕ) a b, n ≠ 0 → j (n • a) = 0 → j (n • b) = 0 → ∃ S : Finset AlgebraicNumbers,</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>      ∀ (γ γ' : algebraicNumbersValue_2 M) (σ σ' : RingAut ℂ), (∀ z, σ (e z) = e (γ.1 z)) →</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>      (∀ z, σ' (e z) = e (γ'.1 z)) → (∀ z ∈ S, γ'.1 z = γ.1 z) →</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>      (∀ a', AbelianUniformizationIdentity j φ σ a a' → AbelianUniformizationIdentity j φ σ' a a') ∧ (∀ b', AbelianUniformizationIdentity j φ σ b b' → AbelianUniformizationIdentity j φ σ' b b') ∧</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>        σ (ex (16 * sym a b) ^ (2 * n)) = σ' (ex (16 * sym a b) ^ (2 * n)) := <b>fun</b> n a b n0 ha hb =&gt; <b>by</b></span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>    classical</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>    <i>obtain</i> ⟨S, hS⟩ := exists_algebraicNumbersRingAut_5 h n0 ha</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>    <i>obtain</i> ⟨S', hS'⟩ := exists_algebraicNumbersRingAut_5 h n0 hb</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>    <i>obtain</i> ⟨z, hz⟩ := exists_sym_7 h n0 ha hb</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>    <i>exact</i> ⟨insert z (S ∪ S'), <b>fun</b> γ γ' σ σ' h₃ h₄ h₅ =&gt; ⟨hS σ σ' (hMem h₃) (hMem h₄) <b>fun</b> z hz =&gt; <b>by</b></span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>      <i>rw</i> [h₃, h₄, h₅ z (<b>by</b> <i>simp</i> [hz])], hS' σ σ' (hMem h₃) (hMem h₄) <b>fun</b> z hz =&gt; <b>by</b></span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>      <i>rw</i> [h₃, h₄, h₅ z (<b>by</b> <i>simp</i> [hz])], <b>by</b> <i>rw</i> [← hz, h₃, h₄, h₅ z (<b>by</b> <i>simp</i>)]⟩⟩</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>  <i>obtain</i> ⟨B, γ₀, S, -, k⟩ := exists_algebraicNumbers_17 (M := M) (ι := {B | Int j B}) ∅</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>    (<b>fun</b> B =&gt; {γ | ∀ σ : RingAut ℂ, (∀ z, σ (e z) = e (γ.1 z)) → SymIdentity_3 j φ B.1 σ})</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>    (<b>fun</b> γ _ =&gt; <b>by</b></span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>      <i>obtain</i> ⟨σ₀, h₀⟩ := exists_ringAut_3 e γ.1</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>      <i>obtain</i> ⟨B, F, a1, -, a2⟩ := conj h (hMem h₀)</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>      <i>refine</i> ⟨⟨B, a1⟩, <b>fun</b> σ hσ n a b a' b' n0 ha hb m m' =&gt; ?_⟩</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>      <i>obtain</i> ⟨S, hS⟩ := fin n a b n0 ha hb</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>      <i>obtain</i> ⟨u₁, hPart7, u₃⟩ := hS γ γ σ σ₀ hσ h₀ <b>fun</b> _ _ =&gt; <i>rfl</i></span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>      <i>exact</i> u₃.trans (symIdentity_3_holds (hMem h₀) a1 (<b>fun</b> n n0 =&gt; <b>let</b> ⟨U, _, k⟩ := a2 n n0</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>        ⟨U, <b>fun</b> a ha =&gt; ⟨(k a ha).1, (k a ha).2.2⟩⟩) n a b a' b' n0 ha hb (u₁ _ m) (hPart7 _ m')))</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>    <b>fun</b> B γ _ q =&gt; <b>by</b></span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>      <i>simp</i> only [Set.mem_ofPred_eq, SymIdentity_3, not_forall] at q</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>      <i>obtain</i> ⟨σ, hσ, n, a, b, a', b', n0, ha, hb, m, m', q⟩ := q</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>      <i>obtain</i> ⟨S, hS⟩ := fin n a b n0 ha hb</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>      <i>refine</i> ⟨S, <b>fun</b> γ' _ h₂ h₃ =&gt; ?_⟩</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>      <i>obtain</i> ⟨σ', h'⟩ := exists_ringAut_3 e γ'.1</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>      <i>obtain</i> ⟨u₁, hPart7, u₃⟩ := hS γ γ' σ σ' hσ h' h₂</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a>      <i>exact</i> q (u₃.trans (h₃ σ' h' n a b a' b' n0 ha hb (u₁ _ m) (hPart7 _ m')))</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>  <i>refine</i> ⟨S, <b>fun</b> γ hγ σ hσ n a b a' b' n0 ha hb m m' =&gt; ?_⟩</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>  <i>obtain</i> ⟨σ₀, h₀⟩ := exists_ringAut_3 e γ₀.1</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>  <i>obtain</i> ⟨a'', q⟩ := (mem_and h (hMem h₀) a').1</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>  <i>obtain</i> ⟨b'', q'⟩ := (mem_and h (hMem h₀) b').1</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>  <b>have</b> e1 := k γ₀ (<b>by</b> <i>simp</i>) (<b>fun</b> _ _ =&gt; <i>rfl</i>) σ₀ h₀ n a' b' a'' b'' n0 ((scalarMul_iff (hMem hσ) m n).1 ha)</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>    ((scalarMul_iff (hMem hσ) m' n).1 hb) q q'</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>  <b>have</b> e2 := k (γ₀ * γ) (<b>by</b> <i>simp</i>) (<b>fun</b> z hz =&gt; congrArg γ₀.1 (hγ z hz)) (σ₀ * σ)</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>    (<b>fun</b> z =&gt; (congrArg σ₀ (hσ z)).trans (h₀ _)) n a b a'' b'' n0 ha hb (abelianUniformizationIdentity_holds m q) (abelianUniformizationIdentity_holds m' q')</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>  <i>refine</i> (σ₀.injective (e2.trans e1.symm)).trans ?_</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>  <i>simp</i> [auxField_519]</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a></span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a><b>end</b> RingAutLemmas</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a></span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a><b>open</b> RingAutLemmas PeriodLattices.K.IsRatLemmas <b>in</b></span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a><b>open</b> LinearMapLemmas (addSubgroupClosureValue_iff_2 basisFunValue basisFunValue_mem addSubgroupClosureValue_le auxField_519 linearMap_eq_2) <b>in</b></span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a><b>theorem</b> <a href="../../graph/index.html#57659" title="Show dependencies">KerLaws.exists_algebraicNumbers_6</a> [NumberField M] {j : V (Fin g) →+ A} {φ : AbelianUniformization.oneMemMulMemValue (e '' M) →* Module.End ℤ A}</span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>    (h : KerLaws Ω j φ) :</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>    ∃ S : Finset AlgebraicNumbers, ∀ σ : AbelianUniformization.oneMemMulMemValue (e '' M), (∀ z ∈ S, σ.1 (e z) = e z) → ∀ n : ℕ, n ≠ 0 →</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>      ∃ (U : V (Fin g) →ₗ[ℝ] V (Fin g)) (d : ℂ), (∀ l ∈ addSubgroupClosureValue g, U l ∈ addSubgroupClosureValue g) ∧ ∀ a, n • a ∈ addSubgroupClosureValue g →</span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>        φ σ (j a) = j (U a) ∧ σ.1 (isSymmValueValue Ω a) = d * isSymmValueValue Ω (U a) ∧</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>          ∀ b, n • b ∈ addSubgroupClosureValue g → σ.1 (ex (sym a b)) = ex (sym (U a) (U b)) := <b>by</b></span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>  classical</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>  <i>obtain</i> ⟨m, m0, hm⟩ := h.ker.2</span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>  <i>obtain</i> ⟨S₀, h₀⟩ := exists_algebraicNumbersRingAut_4 h</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>  <i>obtain</i> ⟨c, hc⟩ : ∃ c, c = 16 * m := ⟨_, <i>rfl</i>⟩</span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a>  <b>have</b> c0 : c ≠ 0 := <b>by</b> <i>omega</i></span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a>  <b>have</b> c1 : ((2 * c : ℕ) : ℝ) ≠ 0 := <b>by</b> <i>positivity</i></span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>  <b>have</b> inv : ∀ {k : ℕ} (x : V (Fin g)), (k : ℝ) ≠ 0 → k • (k : ℝ)⁻¹ • x = x := <b>fun</b> x hk =&gt; <b>by</b></span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>    <i>rw</i> [← Nat.cast_smul_eq_nsmul ℝ, smul_inv_smul₀ hk]</span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>  choose S hS using <b>fun</b> i =&gt; exists_algebraicNumbersRingAut_5 h (n := m * (2 * c))</span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>    (a := ((2 * c : ℕ) : ℝ)⁻¹ • basisFunValue g i) (<b>by</b> <i>positivity</i>) (<b>by</b></span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a>      <i>rw</i> [mul_smul, inv _ c1]</span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a>      <i>exact</i> hm _ (basisFunValue_mem i))</span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a>  <i>refine</i> ⟨S₀ ∪ Finset.univ.biUnion S, <b>fun</b> ⟨σ, h₁⟩ h₂ n n0 =&gt; ?_⟩</span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a>  <i>obtain</i> ⟨γ, hσ⟩ := exists_algebraicNumbersValue2 e (K := M) <b>fun</b> z hz =&gt; h₁ _ ⟨z, hz, <i>rfl</i>⟩</span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>  <b>have</b> hγ (z) (hz : z ∈ S₀ ∪ Finset.univ.biUnion S) : γ.1 z = z :=</span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>    e.injective ((hσ z).symm.trans (h₂ z hz))</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a>  <b>have</b> hMem : ∀ z ∈ M, σ (e z) = e z := <b>fun</b> z hz =&gt; <b>by</b> <i>rw</i> [hσ, γ.2 z hz]</span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a>  <i>obtain</i> ⟨B, F, a1, a2, a3⟩ := conj h hMem</span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>  <i>obtain</i> <i>rfl</i> := genera_eq h hMem (symIdentity_3_holds hMem a1 <b>fun</b> n n0 =&gt; <b>let</b> ⟨U, _, k⟩ := a3 n n0</span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a>    ⟨U, <b>fun</b> a ha =&gt; ⟨(k a ha).1, (k a ha).2.2⟩⟩)</span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a>    (h₀ γ (<b>fun</b> z hz =&gt; hγ z (Finset.mem_union_left _ hz)) σ hσ)</span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>  <i>obtain</i> ⟨f1, f2⟩ := a2 <b>fun</b> _ _ =&gt; <i>rfl</i></span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>  <i>obtain</i> ⟨U, d, hU⟩ := a3 (m * (n * (2 * c)) * 4) (<b>by</b> <i>positivity</i>)</span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a>  <b>let</b> Λ : AddSubgroup (V (Fin g)) := (addSubgroupClosureValue g).comap (nsmulAddMonoidHom (n * (2 * c)))</span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a>  <b>have</b> four : ∀ x : V (Fin g), 4 • (4 : ℝ)⁻¹ • x = x := <b>fun</b> x =&gt; <b>by</b></span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a>    <i>simpa</i> only [Nat.cast_ofNat] using inv (k := 4) x (<b>by</b> <i>norm_num</i>)</span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a>  <b>have</b> l1 : ∀ a ∈ Λ, j ((m * (n * (2 * c)) * 4) • (4 : ℝ)⁻¹ • a) = 0 := <b>fun</b> a ha =&gt; <b>by</b></span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a>    <i>rw</i> [mul_smul, four, mul_smul]</span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>    <i>exact</i> hm _ ha</span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a>  <b>have</b> auxField_70 : ∀ a ∈ Λ, AbelianUniformizationIdentity j φ σ a (U a) := <b>fun</b> a ha =&gt; (hU a (<b>by</b></span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a>    <i>rw</i> [mul_smul, smul_comm, map_nsmul, mul_smul, hm ((n * (2 * c)) • a) ha, smul_zero])).1</span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>  <b>have</b> power_le_15 : ∀ {k : ℕ} a, k ∣ n * (2 * c) → k • a ∈ addSubgroupClosureValue g → a ∈ Λ := <b>fun</b> a ⟨r, hr⟩ ha =&gt; <b>by</b></span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a>    <i>change</i> (n * (2 * c)) • a ∈ addSubgroupClosureValue g</span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>    <i>rw</i> [hr, mul_comm, mul_smul]</span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>    <i>exact</i> nsmul_mem ha r</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a>  <b>have</b> u0 : ∀ i, ((2 * c : ℕ) : ℝ)⁻¹ • (U (basisFunValue g i) - basisFunValue g i) ∈ addSubgroupClosureValue g := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a>    <b>have</b> := h.ker.1 (ker_mem (auxField_70 _ (power_le_15 _ (dvd_mul_left _ _) ((inv _ c1).symm ▸ basisFunValue_mem i)))</span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a>      (hS i 1 σ (<b>fun</b> _ _ =&gt; <i>rfl</i>) hMem (<b>fun</b> z hz =&gt; ((hσ z).trans (congrArg e (hγ z</span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a>        (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, hz⟩))))).symm) _</span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a>        (abelianUniformizationIdentity_holds_2 _)))</span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a>    <i>rwa</i> [map_smul, ← smul_sub] at this</span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a>  <b>have</b> u1 : ∀ l, ∃ l', U (isSymmValue_2 l) = isSymmValue_2 l + ((2 * c : ℕ) : ℝ) • isSymmValue_2 l' := <b>fun</b> l =&gt; <b>by</b></span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a>    <i>obtain</i> ⟨l', e⟩ := addSubgroupClosureValue_iff_2.1 (addSubgroupClosureValue_le (G := (addSubgroupClosureValue g).comap</span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>      (((2 * c : ℕ) : ℝ)⁻¹ • (U - LinearMap.id)).toAddMonoidHom) u0 (addSubgroupClosureValue_iff_2.2 ⟨l, <i>rfl</i>⟩))</span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a>    <i>exact</i> ⟨l', <b>by</b></span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a>      <i>rw</i> [e]</span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a>      <i>exact</i> eq_add_of_sub_eq' (smul_inv_smul₀ c1 _).symm⟩</span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a>  <b>have</b> hMem2 : ∀ a ∈ Λ, ∀ b ∈ Λ, σ (ex (sym a b)) = ex (sym (U a) (U b)) := <b>fun</b> a ha b hb =&gt; <b>by</b></span>
+<span id="L357"><a href="#L357" aria-label="Line 357"></a>    <b>have</b> := (hU _ (l1 a ha)).2.2 _ (l1 b hb)</span>
+<span id="L358"><a href="#L358" aria-label="Line 358"></a>    <i>simp</i> only [auxField_519, LinearMap.mk₂_apply] at this</span>
+<span id="L359"><a href="#L359" aria-label="Line 359"></a>    <i>simp</i> only [map_smul, sym_eq, sym_eq_2] at this</span>
+<span id="L360"><a href="#L360" aria-label="Line 360"></a>    convert this using 3 &lt;;&gt; push_cast &lt;;&gt; <i>ring</i></span>
+<span id="L361"><a href="#L361" aria-label="Line 361"></a>  <b>have</b> : NeZero c := ⟨c0⟩</span>
+<span id="L362"><a href="#L362" aria-label="Line 362"></a>  <i>obtain</i> ⟨d', hd⟩ := CardLemmas_31.exists_isSymmValueValue_2 (σ := σ) (m := c) h.sg h.sg (hc ▸ ⟨8 * m, <b>by</b> <i>ring</i>⟩) h.sg.exists_differentiable f1</span>
+<span id="L363"><a href="#L363" aria-label="Line 363"></a>    h.sg.isSymmValueValue_ne_zero (<b>fun</b> l =&gt; <b>by</b></span>
+<span id="L364"><a href="#L364" aria-label="Line 364"></a>      <i>rw</i> [← Int.cast_natCast, ← isSymmValue2_eq, h.sg.isSymmValue2_eq_3, Even.neg_one_zpow ⟨8 * m * c * (l.1 ⬝ᵥ l.2), <b>by</b></span>
+<span id="L365"><a href="#L365" aria-label="Line 365"></a>        <i>simp</i> only [Prod.smul_fst, Prod.smul_snd, smul_dotProduct, dotProduct_smul, smul_eq_mul, hc]</span>
+<span id="L366"><a href="#L366" aria-label="Line 366"></a>        push_cast</span>
+<span id="L367"><a href="#L367" aria-label="Line 367"></a>        <i>ring</i>⟩, one_smul])</span>
+<span id="L368"><a href="#L368" aria-label="Line 368"></a>    (<b>fun</b> l =&gt; <b>by</b></span>
+<span id="L369"><a href="#L369" aria-label="Line 369"></a>      <i>rw</i> [Nat.cast_smul_eq_nsmul, hc, mul_smul]</span>
+<span id="L370"><a href="#L370" aria-label="Line 370"></a>      <i>exact</i> f2 _ (hm _ (addSubgroupClosureValue_iff_2.2 ⟨l, <i>rfl</i>⟩))) U Λ (c := d)</span>
+<span id="L371"><a href="#L371" aria-label="Line 371"></a>    (<b>fun</b> l =&gt; (u1 l).elim <b>fun</b> l' e =&gt; ⟨(c : ℤ) • l', <b>by</b></span>
+<span id="L372"><a href="#L372" aria-label="Line 372"></a>      <i>rw</i> [e, isSymmValue2_eq_2, isSymmValue2_eq, isSymmValue2_eq, smul_smul]</span>
+<span id="L373"><a href="#L373" aria-label="Line 373"></a>      push_cast</span>
+<span id="L374"><a href="#L374" aria-label="Line 374"></a>      <i>rfl</i>⟩)</span>
+<span id="L375"><a href="#L375" aria-label="Line 375"></a>    (<b>fun</b> l l' e =&gt; (u1 l).elim <b>fun</b> l'' e' =&gt; ⟨l' + (-2 : ℤ) • l'', <b>by</b></span>
+<span id="L376"><a href="#L376" aria-label="Line 376"></a>      <i>rw</i> [isSymmValue2_eq_2, isSymmValue2_eq, smul_add, ← e, e']</span>
+<span id="L377"><a href="#L377" aria-label="Line 377"></a>      push_cast</span>
+<span id="L378"><a href="#L378" aria-label="Line 378"></a>      <b>module</b>⟩)</span>
+<span id="L379"><a href="#L379" aria-label="Line 379"></a>    (<b>fun</b> a ha =&gt; <b>by</b></span>
+<span id="L380"><a href="#L380" aria-label="Line 380"></a>      <b>have</b> := (hU _ (l1 a ha)).2.1</span>
+<span id="L381"><a href="#L381" aria-label="Line 381"></a>      <i>rwa</i> [← map_nsmul, four] at this) hMem2</span>
+<span id="L382"><a href="#L382" aria-label="Line 382"></a>    (<b>fun</b> l =&gt; power_le_15 _ (one_dvd _) (<b>by</b> <i>simpa</i> using addSubgroupClosureValue_iff_2.2 ⟨l, <i>rfl</i>⟩))</span>
+<span id="L383"><a href="#L383" aria-label="Line 383"></a>    <b>fun</b> b =&gt; power_le_15 (k := c) _ ⟨n * 2, <b>by</b> <i>ring</i>⟩ ((exists_quotientValue_2 b).elim <b>fun</b> l e =&gt;</span>
+<span id="L384"><a href="#L384" aria-label="Line 384"></a>      addSubgroupClosureValue_iff_2.2 ⟨l, <b>by</b> <i>rw</i> [← e, Nat.cast_smul_eq_nsmul]⟩)</span>
+<span id="L385"><a href="#L385" aria-label="Line 385"></a>  <b>have</b> log_le : ∀ a, n • a ∈ addSubgroupClosureValue g → a ∈ Λ := <b>fun</b> a =&gt; power_le_15 a (dvd_mul_right _ _)</span>
+<span id="L386"><a href="#L386" aria-label="Line 386"></a>  <i>refine</i> ⟨U, d', <b>fun</b> l hl =&gt; ?_, <b>fun</b> a ha =&gt; ⟨(auxField_70 a (log_le a ha)).2, hd a (log_le a ha),</span>
+<span id="L387"><a href="#L387" aria-label="Line 387"></a>    <b>fun</b> b hb =&gt; hMem2 a (log_le a ha) b (log_le b hb)⟩⟩</span>
+<span id="L388"><a href="#L388" aria-label="Line 388"></a>  <i>obtain</i> ⟨l, <i>rfl</i>⟩ := addSubgroupClosureValue_iff_2.1 hl</span>
+<span id="L389"><a href="#L389" aria-label="Line 389"></a>  <i>obtain</i> ⟨l', e⟩ := u1 l</span>
+<span id="L390"><a href="#L390" aria-label="Line 390"></a>  <i>rw</i> [e, Nat.cast_smul_eq_nsmul]</span>
+<span id="L391"><a href="#L391" aria-label="Line 391"></a>  <i>exact</i> add_mem hl (nsmul_mem (addSubgroupClosureValue_iff_2.2 ⟨l', <i>rfl</i>⟩) _)</span>
+<span id="L392"><a href="#L392" aria-label="Line 392"></a></span>
+<span id="L393"><a href="#L393" aria-label="Line 393"></a><b>end</b> GaloisUniformization.J</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M60125 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>134 lines</span></div>
+<h1>P.M60125</h1>
+<div class="lean-file"><details class="lean-outline"><summary>12 declarations</summary><ul><li><a href="#L18"><span>18</span>expLog_eq_7</a></li><li><a href="#L22"><span>22</span>maxValue_24</a></li><li><a href="#L25"><span>25</span>realBound_holds_12</a></li><li><a href="#L39"><span>39</span>entropyGeometryIdentity_3_holds</a></li><li><a href="#L68"><span>68</span>filterBound3_lemma_3</a></li><li><a href="#L71"><span>71</span>exists_filterExp_3</a></li><li><a href="#L87"><span>87</span>LamLaws_2</a></li><li><a href="#L97"><span>97</span>rangeFinValue</a></li><li><a href="#L101"><span>101</span>unitValue4_le_2</a></li><li><a href="#L111"><span>111</span>rangeFinValue_le</a></li><li><a href="#L116"><span>116</span>rangeFinValue_lemma</a></li><li><a href="#L118"><span>118</span>degreeToShiftedDimensionSystem_le_2</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M34102.html" title="Open imported module">P.M34102</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>public</b> <b>import</b> <a href="M34001.html" title="Open imported module">P.M34001</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>import</b> <a href="M17767.html" title="Open imported module">P.M17767</a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> MeasureTheory Filter Topology</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> <b>scoped</b> NNReal ENNReal BigOperators</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>namespace</b> EntropyGeometry</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>open</b> MetricCone HadamardSpace</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>namespace</b> AsymptoticLinearForm</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>open</b> ArithmeticFiltrationModel</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>variable</b> {A : ArithmeticFiltrationModel} {σ : UltrafilterAtTopData}</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>theorem</b> <a href="../../graph/index.html#52066" title="Show dependencies">expLog_eq_7</a> {x : ℚ} (hx : x ≠ 0) (i : ℤ) :</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    |((x ^ i : ℚ) : ℝ)| = Real.exp (i * Real.log |(x : ℝ)|) := <b>by</b></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>rw</i> [← Real.log_zpow, Real.exp_log (zpow_pos (<b>by</b> <i>positivity</i>) i), Rat.cast_zpow, abs_zpow]</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>def</b> <a href="../../graph/index.html#52067" title="Show dependencies">maxValue_24</a> (x : ℚ) (r : ℕ) (a : ℝ) (N : ℚ) : Matrix (Fin (2 * r + 1)) Unit ℚ :=</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  .of <b>fun</b> i _ =&gt; <b>if</b> ((i : ℕ) : ℤ) - r = max ⌈a⌉ (-r) <b>then</b> N * x ^ (-(((i : ℕ) : ℤ) - r)) <b>else</b> 0</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a><b>theorem</b> <a href="../../graph/index.html#52068" title="Show dependencies">realBound_holds_12</a> {x : ℚ} (hx : 1 ≤ |x|) (r : ℕ) (a : ℝ) {N : ℚ} (hN : 0 &lt; N) :</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    RealBound (maxValue_24 x r a N) (Real.exp (Real.log N - a * Real.log |(x : ℝ)|)) := <b>fun</b> i _ =&gt; <b>by</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <b>have</b> hx' : (1 : ℝ) ≤ |(x : ℝ)| := <b>by</b> exact_mod_cast hx</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <b>have</b> hN' : (0 : ℝ) &lt; N := <b>by</b> exact_mod_cast hN</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>rw</i> [maxValue_24, Matrix.of_apply]</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  split_ifs <b>with</b> h</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  · <i>rw</i> [Rat.cast_mul, abs_mul, expLog_eq_7 (abs_pos.1 (one_pos.trans_le hx)), abs_of_pos hN',</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>      sub_eq_add_neg (Real.log N), Real.exp_add, Real.exp_log hN', ← neg_mul]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    <i>gcongr</i></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    · <i>exact</i> Real.log_nonneg hx'</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    · <i>rw</i> [h, Int.cast_neg, neg_le_neg_iff]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>      <i>exact</i> (Int.le_ceil a).trans (Int.cast_le.2 (le_max_left _ _))</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  · <i>simpa</i> using (Real.exp_pos _).le</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>theorem</b> <a href="../../graph/index.html#52069" title="Show dependencies">entropyGeometryIdentity_3_holds</a> {z : A.M.F} {r : ℕ} (hz : ProjectiveFiltrations.IsBoundedIntegral z r) {x : ℚ} (hx : x ≠ 0) (a : ℝ) (N : ℚ)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    {S : A.M.Sub Unit} (hS : S ≤ z.step a) :</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    EntropyGeometryIdentity_3 (maxValue_24 x r a N) S (N • 1) (projectiveFiltrationsValue z r) (unitValue_3 x r) := <b>fun</b> w hw =&gt; <b>by</b></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>have</b> col : ∀ i, matrixAction A.M.W (maxValue_24 x r a N) w i = maxValue_24 x r a N i () • w () := <b>fun</b> i =&gt; <b>by</b> <i>simp</i> [matrixAction_apply]</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>constructor</i></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  · <i>refine</i> ProjectiveFiltrationsLemmas_2.projectiveFiltrations_iff_2.2 <b>fun</b> i =&gt; ?_</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    <i>rw</i> [col, maxValue_24, Matrix.of_apply]</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    split_ifs <b>with</b> h</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    · <b>have</b> le : z.step a ≤ z.step (((i : ℕ) : ℝ) - r) := <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>        <b>have</b> e : ((i : ℕ) : ℝ) - r = (max ⌈a⌉ (-r) : ℤ) := <b>by</b> exact_mod_cast h</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>        <i>rcases</i> max_choice ⌈a⌉ (-r) <b>with</b> h' | h' &lt;;&gt; <i>rw</i> [e, h']</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>        · <i>exact</i> (hz.1 a).le</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>        · exact_mod_cast hz.2.1.ge.trans' le_top</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>      <i>exact</i> Submodule.smul_mem _ _ (le (hS hw))</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    · <i>rw</i> [zero_smul]</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>      <i>exact</i> Submodule.zero_mem _</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  · <i>rcases</i> le_or_gt a r <b>with</b> h | h</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    · <b>have</b> h' : ⌈a⌉ ≤ r := Int.ceil_le.2 (<b>by</b> exact_mod_cast h)</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>      <b>let</b> j : Fin (2 * r + 1) := ⟨(max ⌈a⌉ (-r) + r).toNat, <b>by</b> <i>omega</i>⟩</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>      <b>have</b> hj : ((j : ℕ) : ℤ) - r = max ⌈a⌉ (-r) := <b>by</b> <i>simp</i> only [j]; <i>omega</i></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>      <i>funext</i> u</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>      <i>rw</i> [matrixAction_smul_apply, matrixAction_one_apply, matrixAction_apply, Finset.sum_eq_single j (<b>fun</b> i _ hi =&gt; ?_) (<b>by</b> <i>simp</i>), col, smul_smul, maxValue_24,</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>        Matrix.of_apply, ite_eq_left hj, unitValue_3, mul_left_comm, ← zpow_add₀ hx, add_neg_cancel, zpow_zero, mul_one]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>      · <i>rfl</i></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      · <i>rw</i> [col, maxValue_24, Matrix.of_apply, ite_eq_right <b>fun</b> e =&gt; hi (Fin.ext (<b>by</b> <i>omega</i>)), zero_smul, _root_.smul_zero]</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    · <i>rw</i> [ProjectiveFiltrationsLemmas_2.sub_iff.1 ((hz.hasBoundedSupportLam_lemma.high a h).le (hS hw)), map_zero, map_zero, map_zero]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a><b>variable</b> {lam r : ℕ → ℕ} {c : ℕ} {z : ℕ → A.M.F} {x : ℕ → ℚ} {ξ : ℝ}</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a><b>theorem</b> <a href="../../graph/index.html#52070" title="Show dependencies">filterBound3_lemma_3</a> (hl : σ.FilterBound_3 lam) (hr : ∀ J, r J ≤ c * lam J) : σ.FilterBound_3 <b>fun</b> J =&gt; 2 * r J + 1 :=</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  (((hl.filterBound3_lemma c).mono hr).filterBound3_lemma 2).add σ.filterBound3_lemma_2</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a><b>theorem</b> <a href="../../graph/index.html#52071" title="Show dependencies">exists_filterExp_3</a> (hr : ∀ J, r J ≤ c * lam J) (h₁ : ∀ J, 1 ≤ |x J|)</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    (hx : Tendsto (<b>fun</b> J =&gt; lam J * Real.log |(x J : ℝ)| / σ.u J) σ.𝒰 (𝓝 ξ)) :</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    ∃ C : ℝ, ∀ᶠ J <b>in</b> (σ.𝒰 : Filter ℕ), RealBound (unitValue_3 (x J) (r J)) (Real.exp (C * σ.u J)) := <b>by</b></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>refine</i> ⟨c * (ξ + 1), ?_⟩</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>filter_upwards</i> [hx.eventually_le_const (lt_add_one ξ), σ.filter_lt_2] <b>with</b> J hThreshold hu k i</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> log : 0 ≤ Real.log |(x J : ℝ)| := Real.log_nonneg (<b>by</b> exact_mod_cast h₁ J)</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> le : ((((i : ℕ) : ℤ) - r J : ℤ) : ℝ) ≤ c * lam J := <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <b>have</b> := i.2</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <b>have</b> := hr J</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    exact_mod_cast (<b>by</b> <i>omega</i> : ((i : ℕ) : ℤ) - r J ≤ (c * lam J : ℕ))</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <i>rw</i> [unitValue_3, expLog_eq_7 (abs_pos.1 (one_pos.trans_le (h₁ J))), Real.exp_le_exp]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <i>rw</i> [div_le_iff₀ hu] at hThreshold</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <i>refine</i> (mul_le_mul_of_nonneg_right le log).trans ?_</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <i>rw</i> [mul_assoc, mul_assoc]</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <i>exact</i> mul_le_mul_of_nonneg_left hThreshold c.cast_nonneg</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a><b>structure</b> <a href="../../graph/index.html#52072" title="Show dependencies">LamLaws_2</a> (σ : UltrafilterAtTopData) (lam : ℕ → ℕ) (c : ℕ) (z : ℕ → A.M.F) (r : ℕ → ℕ) (x : ℕ → ℚ) (ξ : ℝ) : <b>Prop</b> <b>where</b></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  lamField_6 : σ.FilterBound_3 lam</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  fin : ∀ J, A.IsFinitelyGeneratedFiltration (z J)</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  int : ∀ J, ProjectiveFiltrations.IsBoundedIntegral (z J) (r J)</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  range : ∀ J, r J ≤ c * lam J</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  one_le : ∀ J, 1 ≤ |x J|</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  lim : Tendsto (<b>fun</b> J =&gt; lam J * Real.log |(x J : ℝ)| / σ.u J) σ.𝒰 (𝓝 ξ)</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a><b>namespace</b> LamLaws_2</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a><b>variable</b> (h : LamLaws_2 σ lam c z r x ξ)</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a><b>def</b> <a href="../../graph/index.html#52073" title="Show dependencies">rangeFinValue</a> : AsymptoticLinearForm A σ :=</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  ⟨<b>fun</b> J =&gt; 2 * r J + 1, <b>fun</b> J =&gt; projectiveFiltrationsValue (z J) (r J), <b>fun</b> J =&gt; unitValue_3 (x J) (r J),</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <b>fun</b> J =&gt; isGenerated_lemma_10 (h.fin J) _, filterBound3_lemma_3 h.lamField_6 h.range, exists_filterExp_3 h.range h.one_le h.lim⟩</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a><b>theorem</b> <a href="../../graph/index.html#52074" title="Show dependencies">unitValue4_le_2</a> (b : ℝ) {S : ℕ → A.M.Sub Unit} (hS : ∀ J, A.IsGenerated (S J))</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    (le : ∀ J, S J ≤ (z J).step (b * lam J)) : wordRankValue (ξ * b) (unitValue_4 S hS) ≤ h.rangeFinValue := <b>by</b></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <i>refine</i> withinTower_iff_5.2 ⟨<b>fun</b> J =&gt; maxValue_24 (x J) (r J) (b * lam J) (expValue_7 (σ.u J) (ξ * b)), <b>fun</b> ε hε =&gt; ?_,</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    .of_forall <b>fun</b> J =&gt; entropyGeometryIdentity_3_holds (h.int J) (abs_pos.1 (one_pos.trans_le (h.one_le J))) _ _ (le J)⟩</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>have</b> lim := (σ.tendstoLog_lemma_4 (ξ * b)).sub (h.lim.const_mul b)</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>  <i>rw</i> [mul_comm b ξ, sub_self] at lim</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  <i>filter_upwards</i> [lim.eventually_le_const hε, σ.filter_lt_2] <b>with</b> J hThreshold hu k i</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>refine</i> (realBound_holds_12 (h.one_le J) _ _ (expValue7_pos _ _) k i).trans (Real.exp_le_exp.2 ?_)</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <i>rwa</i> [← mul_div_assoc, ← sub_div, div_le_iff₀ hu, ← mul_assoc] at hThreshold</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a><b>theorem</b> <a href="../../graph/index.html#52075" title="Show dependencies">rangeFinValue_le</a> : wordRankValue (ξ * -c) o ≤ h.rangeFinValue :=</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  h.unitValue4_le_2 (-c) _ <b>fun</b> J =&gt; ((h.int J).hasBoundedSupportLam_lemma.low _ (<b>by</b></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    <i>rw</i> [neg_mul, neg_le_neg_iff]</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    exact_mod_cast h.range J)).ge</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a><b>theorem</b> <a href="../../graph/index.html#52076" title="Show dependencies">rangeFinValue_lemma</a> : h.rangeFinValue.UnitBound := ⟨ξ * c, <b>by</b> <i>simpa</i> only [mul_neg] using h.rangeFinValue_le⟩</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a><b>theorem</b> <a href="../../graph/index.html#52077" title="Show dependencies">degreeToShiftedDimensionSystem_le_2</a> {d : ArithmeticDegree A} (R : (unitValue_6 d σ).Real) {μ : ℝ}</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    (hμ : Tendsto (<b>fun</b> J =&gt; (z J).degreeAux * Real.log |(x J : ℝ)| / σ.u J) σ.𝒰 (𝓝 μ)) :</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    R.C.toShiftedDimensionSystem.degree_2 (R.U h.rangeFinValue) ≤ μ := <b>by</b></span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <i>obtain</i> ⟨C, hC, hHyp_2659⟩ := d.degreeLog_le</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> err : Tendsto (<b>fun</b> J =&gt; C * (r J : ℝ) ^ 2 * Real.log (2 * r J) / σ.u J) σ.𝒰 (𝓝 0) := <b>by</b></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>refine</i> ((h.lamField_6.filterBound3_lemma c).mono h.range).tendsto_lemma_6 (C := C) (.of_forall <b>fun</b> J =&gt; le_of_eq ?_)</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <i>rw</i> [<b>show</b> C * (r J : ℝ) ^ 2 * Real.log (2 * r J) = C * (r J * logValue_3 (r J)) <b>by</b> <i>rw</i> [logValue_3]; <i>ring</i>]</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <i>exact</i> abs_of_nonneg (mul_nonneg hC (mul_nonneg (r J).cast_nonneg (logValue3_nonneg _)))</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <i>refine</i> le_of_tendsto_of_tendsto (h.rangeFinValue_lemma.U R).2.2 (add_zero μ ▸ hμ.add err) ?_</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>filter_upwards</i> [σ.filter_lt_2] <b>with</b> J hu</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <i>rw</i> [← add_div]</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <i>gcongr</i></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  <i>exact</i> hHyp_2659 _ _ _ (h.fin J) (h.int J) (h.one_le J)</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a><b>end</b> LamLaws_2</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a><b>end</b> AsymptoticLinearForm</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a><b>end</b> EntropyGeometry</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

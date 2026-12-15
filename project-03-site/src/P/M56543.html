@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M56543 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>170 lines</span></div>
+<h1>P.M56543</h1>
+<div class="lean-file"><details class="lean-outline"><summary>4 declarations</summary><ul><li><a href="#L13"><span>13</span>weightLEDep_mem_40</a></li><li><a href="#L25"><span>25</span>wittPolynomialRing_mem_43</a></li><li><a href="#L30"><span>30</span>powerBound21Value_le</a></li><li><a href="#L48"><span>48</span>deriveVanishingRulesBound_3_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M38878.html" title="Open imported module">P.M38878</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M06461.html" title="Open imported module">P.M06461</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> <a href="M31250.html" title="Open imported module">P.M31250</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> <b>scoped</b> NNReal BigOperators</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Arithmetic.E.AuxiliaryCoordinates</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> EntropyGeometry EntropyGeometry.WittVanishing.TruncatedWittPolynomials MvPolynomial VanishingRules VanishingRules.WeightLELemmas_6</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>section</b> Degrees</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>variable</b> {p : ℕ} [Fact p.Prime] {K : <b>Type</b>} [Field K] {L : <b>Type</b>} {dep : L → ℕ}</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#48818" title="Show dependencies">weightLEDep_mem_40</a> {ω ω₁ ω₂ : L → ℝ} {x y a b : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    (h : ∀ l, ω l ≤ x * ω₁ l + y * ω₂ l) {P : WittPolynomialRing K dep} (h₁ : P ∈ weightLE p dep K ω₁ a) (h₂ : P ∈ weightLE p dep K ω₂ b) :</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    P ∈ weightLE p dep K ω (x * a + y * b) := mem_weightLE.2 <b>fun</b> m hm =&gt; <b>by</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <b>have</b> e : ∀ m : TruncatedExponents dep, wittWeight p (<b>fun</b> l =&gt; x * ω₁ l + y * ω₂ l) m = x * wittWeight p ω₁ m + y * wittWeight p ω₂ m := <b>fun</b> m =&gt; <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>induction</i> m using Finsupp.induction_linear <b>with</b></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    | zero =&gt; <i>simp</i> [wittWeight]</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    | add a b ha hb =&gt; <i>rw</i> [wittWeight_add, wittWeight_add, wittWeight_add, ha, hb]; <i>ring</i></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    | single v c =&gt; <i>simp</i> only [wittWeight, Finsupp.weight_single, nsmul_eq_mul]; <i>ring</i></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>refine</i> (wittWeight_mono h m).trans ((e m).le.trans (add_le_add ?_ ?_))</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  · <i>exact</i> mul_le_mul_of_nonneg_left (mem_weightLE.1 h₁ m hm) hx</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  · <i>exact</i> mul_le_mul_of_nonneg_left (mem_weightLE.1 h₂ m hm) hy</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#48819" title="Show dependencies">wittPolynomialRing_mem_43</a> {ω : L → ℝ} {x : ℝ} (hx : 0 ≤ x) : (1 : WittPolynomialRing K dep) ∈ weightLE p dep K ω x := <b>by</b></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>refine</i> weightLEDep_le hx ?_</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>simpa</i> using pow_mem_weightLE (Q := 0) (γ := x) (p := p) (ω := ω) (Submodule.zero_mem _) 0</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a><b>end</b> Degrees</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#48820" title="Show dependencies">powerBound21Value_le</a> {n k : ℕ} (hk : 1 ≤ k) {γ : ℕ → ℝ} {j : ℕ} (h : γ j ≤ (k : ℝ) ^ 2 / 4) :</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    powerBound21Value n k γ j + ((n + 1) * k ^ 2 * k + n * k) ≤ powerBound21Bound n k := <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <b>have</b> h1 : ⌈(powerBound_21 n k : ℝ) * γ j⌉₊ ≤ (n + 1) * k ^ 4 := Nat.ceil_le.2 (<b>by</b></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    <i>refine</i> (mul_le_mul_of_nonneg_left h (Nat.cast_nonneg _)).trans (le_of_eq ?_)</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>rw</i> [powerBound_21]</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    push_cast</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>ring</i>)</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <b>have</b> kroneckerPower : ∀ a ≤ 5, (n + 1) * k ^ a ≤ (n + 1) * k ^ 5 := <b>fun</b> a ha =&gt;</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hk ha)</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <b>have</b> h2 := kroneckerPower 4 (<b>by</b> <i>norm_num</i>)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  <b>have</b> h3 := kroneckerPower 3 (<b>by</b> <i>norm_num</i>)</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  <b>have</b> h4 := kroneckerPower 1 (<b>by</b> <i>norm_num</i>)</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <b>have</b> e : powerBound21Bound n k = 12 * ((n + 1) * k ^ 5) := <b>by</b> <i>rw</i> [powerBound21Bound, powerBound_21]; <i>ring</i></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <b>have</b> hEq : (n + 1) * k ^ 2 * k = (n + 1) * k ^ 3 := <b>by</b> <i>ring</i></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>have</b> e1 : (n + 1) * k ^ 1 = n * k + k := <b>by</b> <i>ring</i></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>rw</i> [powerBound21Value, e, hEq]</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <i>omega</i></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a><b>theorem</b> <a href="../../graph/index.html#48821" title="Show dependencies">deriveVanishingRulesBound_3_holds</a> : DeriveVanishingRulesBound_3 := <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>intro</i> hH hΦ hR hP h1 hB hN ι κ φ _ _ _ n s k hn _ _ hArg condValue _ hLocal J z ρ u g τ γ hThreshold hyp p _</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <b>have</b> hk : 1 ≤ k := <b>by</b> <i>omega</i></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <b>have</b> hp : ((p : ℝ) ^ (n - 1)) ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>obtain</i> ⟨hPart, hPart2, hPart3⟩ := hN ι κ φ n s k hArg hn condValue hLocal J z ρ u g τ γ hThreshold hyp</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> hτ : ∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4 := <b>fun</b> l =&gt; ⟨(hPart l).1, (hyp.1 l).2⟩</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <b>have</b> law := hH ι φ n s k hn τ p (PrimePowerFiltrations.FpBar p)</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> phi := hΦ ι φ n s k hn τ p (PrimePowerFiltrations.FpBar p)</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> rel := hR ι κ φ n s k hn condValue τ ρ u p hτ <b>fun</b> i =&gt; (hyp.2.1 i).1.1</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <b>have</b> pairwiseCoprime := hP ι κ φ n s k hn condValue τ ρ u g p hτ</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> one := h1 ι κ φ n s k hn τ ρ u p</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>have</b> hStep := <b>fun</b> i =&gt; (hB ι κ φ n s k hn hk τ ρ u p i).2</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> hBound : 4 * (powerBound21Bound n k : ℝ) + 2 * k ≤ powerBound_5 k := <b>by</b> exact_mod_cast hPart3</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <b>have</b> hLt_65 : (0 : ℝ) ≤ k := Nat.cast_nonneg _</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <b>have</b> hBound2 : (0 : ℝ) ≤ powerBound21Bound n k := Nat.cast_nonneg _</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  generalize universalWittTupleValue_2 (s := s) (φ := φ) p (PrimePowerFiltrations.FpBar p) n k τ = Φ at phi rel pairwiseCoprime ⊢</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <b>have</b> mul : ∀ {a b : ℕ} {F G : WittPolynomialRing (PrimePowerFiltrations.FpBar p) <b>fun</b> _ : EnlargedVariables ι φ s =&gt; n}, F ∈ weightLE p _ _ (enlargedVariablesValue_2 n k τ) a →</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>      G ∈ weightLE p _ _ (enlargedVariablesValue_2 n k τ) b → wittPolynomialRingValue_3 p _ n k hn τ (a + b) (F * G) = wittPolynomialRingValue_3 p _ n k hn τ a F * wittPolynomialRingValue_3 p _ n k hn τ b G := <b>by</b></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <i>intro</i> a b F G hF hG</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    <i>rw</i> [wittPolynomialRingValue_3, mul_add]</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    <i>exact</i> (law _ _ F G).1 (((law 0 0 F F).2.2.2.2.2.2.2.1 a).1 hF) (((law 0 0 G G).2.2.2.2.2.2.2.1 b).1 hG)</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <b>have</b> dg : ∀ (a : ℕ) {d : ℝ} {F : WittPolynomialRing (PrimePowerFiltrations.FpBar p) <b>fun</b> _ : EnlargedVariables ι φ s =&gt; n}, F ∈ weightLE p _ _ 1 d →</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>      wittPolynomialRingValue_3 p _ n k hn τ a F ∈ weightLE p _ _ 1 (d + a) := <b>by</b></span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <i>intro</i> a d F hF</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    <b>have</b> := (law (p ^ (n - 1) * a) 0 F F).2.2.2.2.2.1 d hF</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    <i>rwa</i> [Nat.cast_mul, Nat.cast_pow, mul_div_cancel_left₀ _ hp] at this</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>have</b> cof : ∀ A ∈ weightLE p (<b>fun</b> _ : ι =&gt; n) (PrimePowerFiltrations.FpBar p) 1 k,</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      Φ A ∈ weightLE p _ _ (enlargedVariablesValue_2 n k τ) ((n + 1) * k ^ 2 * k + n * k : ℕ) ∧ Φ A ∈ weightLE p _ _ 1 (n * k) := <b>fun</b> A hA =&gt; <b>by</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <b>have</b> h2 := (phi A).2.2.1 _ _ hA (weightLEDep_mem_40 (x := ((n + 1) * k ^ 2 : ℕ)) (Nat.cast_nonneg _) le_rfl</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>      (<b>fun</b> l =&gt; <b>by</b> <i>rw</i> [Pi.one_apply, mul_one, zero_mul, add_zero]; <i>exact</i> Nat.cast_le.2 (hPart l).2.2) hA hA)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>refine</i> ⟨weightLEDep_le ?_ h2.1, h2.2⟩</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    push_cast</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>linarith</i></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <i>intro</i> i</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <i>induction</i> i using Nat.strong_induction_on <b>with</b></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  | _ i ih =&gt;</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <i>intro</i> hi P hArg2</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <i>obtain</i> ⟨-, -, d1, d2, d3⟩ := hPart2 i hi</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <b>have</b> hBound3 : (n : ℝ) * k + powerBound21Value n k γ i ≤ powerBound21Bound n k := <b>by</b> exact_mod_cast d2</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <b>have</b> wt : Φ P ∈ weightLE p _ _ (enlargedVariablesValue_2 n k τ) (powerBound21Value n k γ i) := <b>by</b></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    <i>refine</i> weightLEDep_le ?_ ((phi P).2.2.1 _ _ hArg2.1.1 (weightLEDep_mem_40 (Nat.cast_nonneg (powerBound_21 n k)) zero_le_one</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      (<b>fun</b> l =&gt; <b>by</b> <i>rw</i> [Pi.one_apply, mul_one]; <i>exact</i> (hPart l).2.1) hArg2.1.2 hArg2.1.1)).1</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>linarith</i></span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <b>have</b> hWeightLEDep_le := weightLEDep_le hBound3 (dg (powerBound21Value n k γ i) (cof P hArg2.1.1).2)</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>refine</i> ⟨wt, ?_⟩</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <i>rw</i> [null_eq_2]</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <i>refine</i> Submodule.mem_sup_right ⟨⟨weightLEDep_le (<b>by</b> <i>linarith</i>) hWeightLEDep_le, ?_⟩, (Submodule.mem_iInf _).2 <b>fun</b> f =&gt; ?_⟩</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  · <b>have</b> h2 : wittPolynomialRingValue_3 p _ n k hn τ (powerBound21Value n k γ i) (Φ P) ∈ weightLE p _ _ (enlargedVariablesValue_2 n k τ) (powerBound21Value n k γ i) :=</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      ((law 0 0 _ 0).2.2.2.2.2.2.2.1 _).2 <b>fun</b> a ha =&gt; le_of_eq</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>        ((law _ 0 (Φ P) 0).2.2.2.2.1 (((law 0 0 _ 0).2.2.2.2.2.2.2.1 _).1 wt) ha)</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    <b>have</b> h3 := (law (p ^ (n - 1) * powerBound21Value n k γ i) 0 (Φ P) 0).2.2.2.2.2.2.1 0 (phi P).2.1</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <b>have</b> t0 : 0 ≤ powerBound21Value_2 n k := <b>by</b> <i>unfold</i> powerBound21Value_2 powerValue_28; <i>positivity</i></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <i>refine</i> weightLEDep_le (<b>by</b> <i>linarith</i>) (weightLEDep_mem_40 (y := ∑ l, |enlargedVariablesValue (s := s) n k τ u l|) t0</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      (Finset.sum_nonneg <b>fun</b> _ _ =&gt; abs_nonneg _) (<b>fun</b> l =&gt; ?_) h2 h3)</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <b>have</b> h4 := (le_abs_self _).trans (Finset.single_le_sum (f := <b>fun</b> l =&gt; |enlargedVariablesValue (s := s) n k τ u l|)</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>      (<b>fun</b> _ _ =&gt; abs_nonneg _) (Finset.mem_univ l))</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>rcases</i> l <b>with</b> l | l | l</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    · <i>exact</i> le_of_eq (<b>by</b> <i>simp</i> only [enlargedVariablesValue, enlargedVariablesValue_2, enlargedVariablesValue_4]; <i>ring</i>)</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    · <i>exact</i> le_of_eq (<b>by</b> <i>simp</i> only [enlargedVariablesValue, enlargedVariablesValue_2, enlargedVariablesValue_4]; <i>ring</i>)</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    · <i>simpa</i> only [enlargedVariablesValue_2, enlargedVariablesValue_4, mul_zero, mul_one, zero_add] using h4</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>obtain</i> ⟨S, hS⟩ : ∃ S, S = Submodule.span _ {frobeniusLiftVariablesValue_2 (s := s) p n g i f} ⊔</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    relationSpace p (PrimePowerFiltrations.FpBar p) n (powerBound_5 k) (universalWittTupleValue_4 (s := s) p n k τ ρ u) ⊔ null p (PrimePowerFiltrations.FpBar p) n (powerBound_5 k)</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      (universalWittTupleValue_4 (s := s) p n k τ ρ u) (enlargedVariablesValue (s := s) n k τ u) (mulValue_19 k γ) (frobeniusLiftVariablesValue_2 (s := s) p n g) i := ⟨_, <i>rfl</i>⟩</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <b>have</b> s1 : Submodule.span _ {frobeniusLiftVariablesValue_2 (s := s) p n g i f} ⊔</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    relationSpace p (PrimePowerFiltrations.FpBar p) n (powerBound_5 k) (universalWittTupleValue_4 (s := s) p n k τ ρ u) ≤ S := hS ▸ le_sup_left</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  <b>have</b> s2 : null p (PrimePowerFiltrations.FpBar p) n (powerBound_5 k) (universalWittTupleValue_4 (s := s) p n k τ ρ u) (enlargedVariablesValue (s := s) n k τ u) (mulValue_19 k γ)</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    (frobeniusLiftVariablesValue_2 (s := s) p n g) i ≤ S := hS ▸ le_sup_right</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <i>rw</i> [← hS]</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <i>obtain</i> ⟨Z, integerInterpolation⟩ : ∃ Z : Submodule (PrimePowerFiltrations.FpBar p) (WittPolynomialRing (PrimePowerFiltrations.FpBar p) <b>fun</b> _ : ι =&gt; n),</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>      ∀ X, X ∈ Z ↔ wittPolynomialRingValue_3 p _ n k hn τ (powerBound21Bound n k) (Φ X) ∈ S * weightLE p _ _ 1 (2 * (powerBound21Bound n k : ℝ)) :=</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    ⟨(S * weightLE p _ _ 1 (2 * (powerBound21Bound n k : ℝ))).comap (({</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>      toFun := wittPolynomialRingValue_3 p _ n k hn τ (powerBound21Bound n k)</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      map_add' := <b>fun</b> F G =&gt; (law _ 0 F G).2.2.1</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>      map_smul' := <b>fun</b> c F =&gt; (law _ 0 F F).2.2.2.1 c } : _ →ₗ[PrimePowerFiltrations.FpBar p] _) ∘ₗ Φ.toLinearMap), <b>fun</b> _ =&gt; Iff.rfl⟩</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <i>obtain</i> ⟨⟨du, -⟩, hPart4, -⟩ := (hyp.2.2 i hi).1 f</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <b>have</b> hBound4 : ∀ j ≤ i, null p _ n k (universalWittTupleValue_6 p n ρ) τ γ (frobeniusLiftVariablesValue_3 p n u g) j * weightLE p _ _ 1 k ≤ Z := <b>by</b></span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <i>intro</i> j hj</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    <i>induction</i> j <b>with</b></span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>    | zero =&gt; <i>exact</i> (Submodule.bot_mul _).le.trans bot_le</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    | succ j hLocal2 =&gt;</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>      <i>rw</i> [null_eq_2, Submodule.sup_mul]</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>      <i>refine</i> sup_le (hLocal2 (<b>by</b> <i>omega</i>)) (Submodule.mul_le.2 <b>fun</b> Q hQ A hA =&gt; (integerInterpolation _).2 ?_)</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>      <i>obtain</i> ⟨w, hw⟩ := ih j hj (<b>by</b> <i>omega</i>) Q hQ</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>      <b>have</b> power_le_23 := powerBound21Value_le (n := n) hk (hPart2 j (<b>by</b> <i>omega</i>)).2.1</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>      <i>obtain</i> ⟨b, hb⟩ : ∃ b, powerBound21Bound n k = powerBound21Value n k γ j + b := Nat.exists_eq_add_of_le (<b>by</b> <i>omega</i>)</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>      <b>have</b> hb' : (n : ℝ) * k + b ≤ 2 * powerBound21Bound n k := <b>by</b> exact_mod_cast (<b>show</b> n * k + b ≤ 2 * powerBound21Bound n k <b>by</b> <i>omega</i>)</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>      <b>have</b> e := mul w (weightLEDep_le (Nat.cast_le.2 (<b>show</b> _ ≤ b <b>by</b> <i>omega</i>)) (cof A hA).1)</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      <i>rw</i> [← hb] at e</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>      <i>rw</i> [map_mul, e]</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>      <i>exact</i> Submodule.mul_mem_mul (s2 (null_le p _ n _ _ _ _ _ hj hw)) (weightLEDep_le hb' (dg b (cof A hA).2))</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <b>have</b> auxField_574 : P ∈ Z := <b>by</b></span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <i>refine</i> (?_ : _ ≤ Z) ((Submodule.mem_iInf _).1 hArg2.2 f)</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>rw</i> [Submodule.sup_mul, Submodule.sup_mul]</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <i>refine</i> sup_le (sup_le ?_ ?_) (hBound4 i le_rfl) &lt;;&gt; <i>refine</i> Submodule.mul_le.2 <b>fun</b> c hc A hA =&gt; ?_</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    · <i>obtain</i> ⟨t, <i>rfl</i>⟩ := Submodule.mem_span_singleton.1 hc</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>      <i>rw</i> [smul_mul_assoc]</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>      <i>exact</i> Z.smul_mem t ((integerInterpolation _).2 (mul_le_mul' s1 le_rfl (pairwiseCoprime i hi f du hPart4 A hA).2))</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    · <i>exact</i> (integerInterpolation _).2 (mul_le_mul' (le_sup_right.trans s1) le_rfl (rel c hc A hA).2)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <i>obtain</i> ⟨a, ha⟩ : ∃ a, powerBound21Bound n k = powerBound21Value n k γ i + a := Nat.exists_eq_add_of_le (<b>by</b> <i>omega</i>)</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <b>have</b> ha' : (a : ℝ) ≤ powerBound21Bound n k := Nat.cast_le.2 (<b>by</b> <i>omega</i>)</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  <b>have</b> hBound5 : (g i f : ℝ) ≤ k := Nat.cast_le.2 hPart4</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <b>have</b> e := mul wt (wittPolynomialRing_mem_43 (Nat.cast_nonneg a))</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> e1 : wittPolynomialRingValue_3 (ι := ι) (φ := φ) (s := s) p (PrimePowerFiltrations.FpBar p) n k hn τ a 1 = inrInlValueValue2Value p _ n hn ^ a := <b>by</b></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>rw</i> [inrInlValueValue2Value, ← pow_mul]</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    <i>exact</i> (law 0 _ 0 0).2.1</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>rw</i> [← ha, mul_one, e1] at e</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <i>rw</i> [integerInterpolation, e] at auxField_574</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>obtain</i> ⟨α, β, γ', hα, hβ, hγ, hPart5⟩ := one ⟨i, hi⟩ f a (g i f)</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <b>have</b> hLocal3 : frobeniusLiftVariablesValue_2 (ι := ι) (s := s) p n g i f = frobeniusLiftVariables p _ _ (X (inrValue_10 ⟨i, hi⟩ f 0)) ^ g i f := <b>by</b></span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    <i>simp</i> only [frobeniusLiftVariablesValue_2, inrInlValueValue, dif_pos hi, map_X]</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <i>rw</i> [← hLocal3] at hPart5</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <b>have</b> hb := hStep (Sum.inr ((⟨i, hi⟩, f), 1))</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>  generalize wittPolynomialRingValue_3 p (PrimePowerFiltrations.FpBar p) n k hn τ (powerBound21Value n k γ i) (Φ P) = T at auxField_574 hWeightLEDep_le ⊢</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  <i>rw</i> [← mul_one T, hPart5, mul_add, mul_add, ← mul_assoc, mul_left_comm T, mul_left_comm T]</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  <i>refine</i> Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  · <b>have</b> := Submodule.mul_mem_mul auxField_574 hα</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <i>rw</i> [mul_assoc S] at this</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <i>exact</i> mul_le_mul' le_rfl (weightLEDep_le_7.trans (weightLEDep_le (<b>by</b> <i>linarith</i>))) this</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  · <i>exact</i> Submodule.mul_mem_mul (s1 (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _)))</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      (weightLEDep_le (<b>by</b> <i>linarith</i>) (mul_mem_weightLE hWeightLEDep_le hβ))</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>  · <i>exact</i> Submodule.mul_mem_mul (s1 (Submodule.mem_sup_right hb)) (weightLEDep_le (<b>by</b> <i>linarith</i>) (mul_mem_weightLE hWeightLEDep_le hγ))</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a></span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a><b>end</b> Arithmetic.E.AuxiliaryCoordinates</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

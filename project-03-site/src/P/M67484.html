@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M67484 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>79 lines</span></div>
+<h1>P.M67484</h1>
+<div class="lean-file"><details class="lean-outline"><summary>5 declarations</summary><ul><li><a href="#L9"><span>9</span>evalRingHomValue_2</a></li><li><a href="#L12"><span>12</span>coeff_le_30</a></li><li><a href="#L30"><span>30</span>natDegree_le_74</a></li><li><a href="#L45"><span>45</span>natDegreeCoeff_ne_zero_3</a></li><li><a href="#L56"><span>56</span>weightedDegreeOfMonicFactors_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M67629.html" title="Open imported module">P.M67629</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>namespace</b> Arithmetic.D</span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> Polynomial</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>variable</b> {K : <b>Type</b>} [Field K]</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>def</b> <a href="../../graph/index.html#58623" title="Show dependencies">evalRingHomValue_2</a> (a : ℕ) : K[X][X] →+* K[X][X] :=</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a>  eval₂RingHom (mapRingHom C) (C X * X ^ a)</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>theorem</b> <a href="../../graph/index.html#58624" title="Show dependencies">coeff_le_30</a> (a : ℕ) (u : K[X][X]) (m i : ℕ) :</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>    ((evalRingHomValue_2 a u).coeff m).coeff i =</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>      <b>if</b> a * i ≤ m <b>then</b> (u.coeff i).coeff (m - a * i) <b>else</b> 0 := <b>by</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <i>induction</i> u using Polynomial.induction_on' <b>with</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  | add p q hp hq =&gt;</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>rw</i> [map_add, coeff_add, coeff_add, hp, hq, coeff_add]</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    split_ifs &lt;;&gt; <i>simp</i></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  | monomial i' c =&gt;</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    <b>have</b> h : evalRingHomValue_2 a (monomial i' c) = (c.map C * C (X ^ i')) * X ^ (a * i') := <b>by</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>      <i>rw</i> [evalRingHomValue_2, coe_eval₂RingHom, eval₂_monomial, coe_mapRingHom, mul_pow, ← C_pow, ← pow_mul]</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>      <i>ring</i></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <i>rw</i> [h, coeff_mul_X_pow', coeff_monomial]</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    by_cases hi : i = i'</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    · subst hi</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>      split_ifs &lt;;&gt; <i>simp</i> only [coeff_mul_C, coeff_map, coeff_C_mul_X_pow, coeff_zero] &lt;;&gt; <i>simp_all</i></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    · <b>have</b> hi' : i' ≠ i := Ne.symm hi</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>      split_ifs &lt;;&gt; <i>simp</i> only [coeff_mul_C, coeff_map, coeff_C_mul_X_pow, coeff_zero] &lt;;&gt; <i>simp_all</i></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>theorem</b> <a href="../../graph/index.html#58625" title="Show dependencies">natDegree_le_74</a> {a n : ℕ} {u : K[X][X]} (hu : WeightedDegreeLe a (n : ℤ) u) :</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    (evalRingHomValue_2 a u).natDegree ≤ n := <b>by</b></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>rw</i> [natDegree_le_iff_coeff_eq_zero]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>intro</i> m hm</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <i>ext</i> i</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>rw</i> [coeff_le_30, coeff_zero]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  split_ifs <b>with</b> h</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  · by_cases hc : u.coeff i = 0</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    · <i>simp</i> [hc]</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    · <i>apply</i> coeff_eq_zero_of_natDegree_lt</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      <b>have</b> h' : (u.coeff i).natDegree + a * i ≤ n := <b>by</b> exact_mod_cast hu i hc</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>      generalize a * i = w at h h'</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>      <i>omega</i></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  · <i>rfl</i></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a><b>theorem</b> <a href="../../graph/index.html#58626" title="Show dependencies">natDegreeCoeff_ne_zero_3</a> {a i : ℕ} {u : K[X][X]} (hc : u.coeff i ≠ 0) :</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    (u.coeff i).natDegree + a * i ≤ (evalRingHomValue_2 a u).natDegree ∧ evalRingHomValue_2 a u ≠ 0 := <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <b>have</b> h1 : ((evalRingHomValue_2 a u).coeff ((u.coeff i).natDegree + a * i)).coeff i ≠ 0 := <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    <i>rw</i> [coeff_le_30]</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    split_ifs <b>with</b> h</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    · <i>rw</i> [Nat.add_sub_cancel]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>      <i>exact</i> leadingCoeff_ne_zero.mpr hc</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    · <i>exact</i> absurd (Nat.le_add_left _ _) h</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> h2 : (evalRingHomValue_2 a u).coeff ((u.coeff i).natDegree + a * i) ≠ 0 := <b>fun</b> h =&gt; h1 (<b>by</b> <i>rw</i> [h, coeff_zero])</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  <i>exact</i> ⟨le_natDegree_of_ne_zero h2, <b>fun</b> h =&gt; h2 (<b>by</b> <i>rw</i> [h, coeff_zero])⟩</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a><b>theorem</b> <a href="../../graph/index.html#58627" title="Show dependencies">weightedDegreeOfMonicFactors_holds</a> : WeightedDegreeOfMonicFactors := <b>by</b></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>intro</i> K _ a N G G₁ G₂ hG h₁ h₂ hN hw</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> hStep := natDegree_le_74 hw</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <b>have</b> hBound : N = G₁.natDegree + G₂.natDegree := <b>by</b> <i>rw</i> [← hN, hG, h₁.natDegree_mul h₂]</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <b>have</b> l₁ := natDegreeCoeff_ne_zero_3 (a := a) (i := G₁.natDegree) (u := G₁)</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    (<b>by</b> <i>rw</i> [h₁.coeff_natDegree]; <i>exact</i> one_ne_zero)</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <b>have</b> l₂ := natDegreeCoeff_ne_zero_3 (a := a) (i := G₂.natDegree) (u := G₂)</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    (<b>by</b> <i>rw</i> [h₂.coeff_natDegree]; <i>exact</i> one_ne_zero)</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <b>have</b> hmul : (evalRingHomValue_2 a G).natDegree =</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>      (evalRingHomValue_2 a G₁).natDegree + (evalRingHomValue_2 a G₂).natDegree := <b>by</b></span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    <i>rw</i> [hG, map_mul, natDegree_mul l₁.2 l₂.2]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <b>have</b> b₁ := l₁.1</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <b>have</b> b₂ := l₂.1</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>simp</i> only [h₁.coeff_natDegree, h₂.coeff_natDegree, natDegree_one, zero_add] at b₁ b₂</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>rw</i> [hBound, mul_add] at hStep</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>refine</i> ⟨<b>fun</b> i hi =&gt; ?_, <b>fun</b> i hi =&gt; ?_⟩</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  · <b>have</b> := (natDegreeCoeff_ne_zero_3 (a := a) hi).1</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    <b>have</b> key : (G₁.coeff i).natDegree + a * i ≤ a * G₁.natDegree := <b>by</b> <i>linarith</i></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    exact_mod_cast key</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  · <b>have</b> := (natDegreeCoeff_ne_zero_3 (a := a) hi).1</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    <b>have</b> key : (G₂.coeff i).natDegree + a * i ≤ a * G₂.natDegree := <b>by</b> <i>linarith</i></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    exact_mod_cast key</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a><b>end</b> Arithmetic.D</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

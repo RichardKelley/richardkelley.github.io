@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M36315 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>315 lines</span></div>
+<h1>P.M36315</h1>
+<div class="lean-file"><details class="lean-outline"><summary>33 declarations</summary><ul><li><a href="#L18"><span>18</span>step_eq_65</a></li><li><a href="#L20"><span>20</span>mapFiltrationValue2_eq_2</a></li><li><a href="#L23"><span>23</span>stepValue_eq_zero</a></li><li><a href="#L26"><span>26</span>mapFiltrationValue2_eq_zero</a></li><li><a href="#L30"><span>30</span>stepValue_eq_zero_2</a></li><li><a href="#L34"><span>34</span>mapFiltrationValue2_eq</a></li><li><a href="#L40"><span>40</span>translate_eq_18</a></li><li><a href="#L42"><span>42</span>coneNorm_eq_36</a></li><li><a href="#L44"><span>44</span>conePairing_le_76</a></li><li><a href="#L47"><span>47</span>dist_le_8</a></li><li><a href="#L51"><span>51</span>stepIdentity_iff</a></li><li><a href="#L58"><span>58</span>stepValue_eq</a></li><li><a href="#L67"><span>67</span>translate_eq_13</a></li><li><a href="#L70"><span>70</span>stepValue_le</a></li><li><a href="#L73"><span>73</span>conePairing_mem</a></li><li><a href="#L97"><span>97</span>conePairingToReal_le_2</a></li><li><a href="#L123"><span>123</span>conePairingToReal_lemma</a></li><li><a href="#L130"><span>130</span>conePairingDist_lemma</a></li><li><a href="#L147"><span>147</span>coneNorm_eq_70</a></li><li><a href="#L153"><span>153</span>conePairingConeNorm_iff</a></li><li><a href="#L159"><span>159</span>conePairingL2Filtration_eq_8</a></li><li><a href="#L167"><span>167</span>conePairing_lemma_5</a></li><li><a href="#L172"><span>172</span>projectivePair_lemma_6</a></li><li><a href="#L180"><span>180</span>projectivePairStep_eq</a></li><li><a href="#L195"><span>195</span>conePairing_le_92</a></li><li><a href="#L208"><span>208</span>exists_distBound</a></li><li><a href="#L232"><span>232</span>DistBound.coneNorm_eq_29</a></li><li><a href="#L245"><span>245</span>DistBound.conePairing_le_53</a></li><li><a href="#L248"><span>248</span>DistBound.coneNorm_le_19</a></li><li><a href="#L252"><span>252</span>DistBound.coneNormValue</a></li><li><a href="#L272"><span>272</span>finiteDimensionSystem_eq_79</a></li><li><a href="#L276"><span>276</span>exists_l2Filtration_7</a></li><li><a href="#L287"><span>287</span>exists_l2Filtration_4</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M47483.html" title="Open imported module">P.M47483</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>import</b> <a href="M78503.html" title="Open imported module">P.M78503</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> Filter Topology MeasureTheory</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> <b>scoped</b> NNReal ENNReal BigOperators</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>namespace</b> EntropyGeometry.PrimePowerFiltrations</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>open</b> MetricCone</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>namespace</b> CompleteValuedLatticeData</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>variable</b> {K : <b>Type</b>} [Field K] [Infinite K] {M : FiniteDimensionSystem.{0} K} {hM : M.totalMass = 1} (L : CompleteValuedLatticeData M hM)</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>variable</b> {ι : <b>Type</b>} [Fintype ι] [Nonempty ι] {ν : ι → K} {ϑ π R : ℝ}</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#30563" title="Show dependencies">step_eq_65</a> (s : K) (ξ : L2Filtration L.S) (a : ℝ) : (L.mapFiltrationValue_2 s ξ).step a = L.ev s (ξ.step a) := <i>rfl</i></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a><b>theorem</b> <a href="../../graph/index.html#30564" title="Show dependencies">mapFiltrationValue2_eq_2</a> (s : K) (x : M.F) : L.mapFiltrationValue_2 s (L.baseChangeMapFiltrationValue x) = x :=</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  L2Filtration.ext (<i>funext</i> <b>fun</b> a =&gt; L.baseChangeField_2 s (x.step a))</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a><b>theorem</b> <a href="../../graph/index.html#30565" title="Show dependencies">stepValue_eq_zero</a> (x : M.F) : L.stepValue (L.baseChangeMapFiltrationValue x) = 0 :=</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  (lintegral_congr <b>fun</b> a =&gt; L.baseChange_eq_zero (x.step a)).trans lintegral_zero</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#30566" title="Show dependencies">mapFiltrationValue2_eq_zero</a> (s : K) : L.mapFiltrationValue_2 s 0 = 0 := <b>by</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>ext</i> a</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>rw</i> [step_eq_65, L2Filtration.zero_step, L2Filtration.zero_step, apply_ite (L.ev s), L.onePointField, L.completeValuedLattice_eq_2]</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#30567" title="Show dependencies">stepValue_eq_zero_2</a> : L.stepValue 0 = 0 := <b>by</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>refine</i> (lintegral_congr <b>fun</b> a =&gt; ?_).trans lintegral_zero</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>rw</i> [L2Filtration.zero_step, apply_ite L.dg, L.botRankDistanceLaws_holds.top, L.botRankDistanceLaws_holds.bot, ite_self]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>theorem</b> <a href="../../graph/index.html#30568" title="Show dependencies">mapFiltrationValue2_eq</a> (s : K) (c : ℝ≥0) (ξ : L2Filtration L.S) : L.mapFiltrationValue_2 s (c • ξ) = c • L.mapFiltrationValue_2 s ξ := <b>by</b></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>  <i>rcases</i> eq_or_ne c 0 <b>with</b> <i>rfl</i> | hc</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  · <i>rw</i> [zero_smul', zero_smul', mapFiltrationValue2_eq_zero]</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  · <i>ext</i> a</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <i>rw</i> [step_eq_65, L2Filtration.smul_step hc, L2Filtration.smul_step hc, step_eq_65]</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a><b>theorem</b> <a href="../../graph/index.html#30569" title="Show dependencies">translate_eq_18</a> (s : K) (c : ℝ) (ξ : L2Filtration L.S) : L.mapFiltrationValue_2 s (ξ.translateAux c) = (L.mapFiltrationValue_2 s ξ).translateAux c := <i>rfl</i></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>theorem</b> <a href="../../graph/index.html#30570" title="Show dependencies">coneNorm_eq_36</a> (s : K) (ξ : L2Filtration L.S) : coneNorm (L.mapFiltrationValue_2 s ξ) = coneNorm ξ := (L2Filtration.mapFiltration_eq _ _ _ ξ ξ).2</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#30571" title="Show dependencies">conePairing_le_76</a> (s : K) (ξ ζ : L2Filtration L.S) : conePairing ξ ζ ≤ conePairing (L.mapFiltrationValue_2 s ξ) (L.mapFiltrationValue_2 s ζ) :=</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  (L2Filtration.mapFiltration_eq _ _ _ ξ ζ).1</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>theorem</b> <a href="../../graph/index.html#30572" title="Show dependencies">dist_le_8</a> (s : K) (ξ ζ : L2Filtration L.S) : dist (L.mapFiltrationValue_2 s ξ) (L.mapFiltrationValue_2 s ζ) ≤ dist ξ ζ := <b>by</b></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <i>rw</i> [← sq_le_sq₀ dist_nonneg dist_nonneg, dist_sq_eqAux, dist_sq_eqAux, coneNorm_eq_36, coneNorm_eq_36]</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>linarith</i> [L.conePairing_le_76 s ξ ζ]</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a><b>theorem</b> <a href="../../graph/index.html#30573" title="Show dependencies">stepIdentity_iff</a> (s : K) {ξ : L2Filtration L.S} : StepIdentity (L.mapFiltrationValue_2 s ξ) R ↔ StepIdentity ξ R := <b>by</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  <i>refine</i> ⟨<b>fun</b> h =&gt; ⟨CompleteValuedLattice.latticeValuation_eq_6 ?_, <b>fun</b> a ha =&gt; CompleteValuedLattice.latticeValuation_eq_4 ?_⟩, <b>fun</b> h =&gt; ⟨?_, <b>fun</b> a ha =&gt; ?_⟩⟩</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  · <i>rw</i> [totalMass, ← L.onePoint_eq s, ← L.onePoint_eq s, ← step_eq_65, h.1, L.onePointField]</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>  · <i>rw</i> [← L.onePoint_eq s, ← step_eq_65, h.2 a ha, CompleteValuedLattice.val_bot]</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  · <i>rw</i> [step_eq_65, h.1, L.onePointField]</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  · <i>rw</i> [step_eq_65, h.2 a ha, L.completeValuedLattice_eq_2]</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a></span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a><b>theorem</b> <a href="../../graph/index.html#30574" title="Show dependencies">stepValue_eq</a> (c : ℝ≥0) (ξ : L2Filtration L.S) : L.stepValue (c • ξ) = c * L.stepValue ξ := <b>by</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>rcases</i> eq_or_ne c 0 <b>with</b> <i>rfl</i> | hc</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  · <i>rw</i> [zero_smul', stepValue_eq_zero_2, ENNReal.coe_zero, zero_mul]</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  · <b>have</b> hc' : (c : ℝ)⁻¹ ≠ 0 := inv_ne_zero (NNReal.coe_ne_zero.2 hc)</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <b>have</b> h := lintegral_map (μ := volume) (L.botRankDistanceLaws_holds.measurableStep_lemma ξ) (measurable_mul_const (c : ℝ)⁻¹)</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    <i>rw</i> [Real.map_volume_mul_right hc', lintegral_smul_measure, inv_inv, NNReal.abs_eq, ENNReal.ofReal_coe_nnreal,</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>      smul_eq_mul] at h</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    <i>simp</i> only [stepValue, L2Filtration.smul_step hc, div_eq_mul_inv, h]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a><b>theorem</b> <a href="../../graph/index.html#30575" title="Show dependencies">translate_eq_13</a> (c : ℝ) (ξ : L2Filtration L.S) : L.stepValue (ξ.translateAux c) = L.stepValue ξ :=</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  lintegral_sub_right_eq_self (<b>fun</b> a =&gt; L.dg (ξ.step a)) c</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a><b>theorem</b> <a href="../../graph/index.html#30576" title="Show dependencies">stepValue_le</a> {ξ ζ : L2Filtration L.S} (hξ : StepIdentity ξ R) (hζ : StepIdentity ζ R) : L.stepValue (ξ ⊞₂ ζ) ≤ L.stepValue ξ + L.stepValue ζ :=</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  L.botRankDistanceLaws_holds.step_le_14 L.totalMassField hξ hζ</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#30577" title="Show dependencies">conePairing_mem</a> {ξ : L2Filtration L.S} (hR : 0 ≤ R) (hξ : StepIdentity ξ R) (h₁ : L.stepValue ξ ≠ ∞) {y : L.S}</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    (hy : L.dg y ≠ ∞) (T : Finset K) : ∑ s ∈ T, (conePairing (L2Filtration.indicatorFiltration (L.ev s y)) (L.mapFiltrationValue_2 s ξ) - conePairing (L2Filtration.indicatorFiltration y) ξ) ≤</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      (L.stepValue ξ).toReal + 2 * R * (L.dg y).toReal := <b>by</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <b>have</b> int : ∀ s, IntervalIntegrable (<b>fun</b> a =&gt; L.meetValuationDefect s (ξ.step a) y) volume (-R) R := <b>fun</b> s =&gt;</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    (intervalIntegrableStep_lemma (L.mapFiltrationValue_2 s ξ) (L.ev s y) _ _).sub (intervalIntegrableStep_lemma ξ y _ _)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <b>have</b> hEq : ∀ s, conePairing (L2Filtration.indicatorFiltration (L.ev s y)) (L.mapFiltrationValue_2 s ξ) - conePairing (L2Filtration.indicatorFiltration y) ξ = ∫ a <b>in</b> -R..R, L.meetValuationDefect s (ξ.step a) y := <b>by</b></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    <i>intro</i> s</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>    <i>rw</i> [conePairing_comm, conePairing_comm _ ξ, ((L.stepIdentity_iff s).2 hξ).conePairing_eq_36 hR, hξ.conePairing_eq_36 hR, L.onePoint_eq, sub_sub_sub_cancel_right,</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>      ← intervalIntegral.integral_sub (intervalIntegrableStep_lemma _ _ _ _)</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>        (intervalIntegrableStep_lemma _ _ _ _)]</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>rfl</i></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <b>have</b> hD := (integrableStep_lemma_5 h₁).intervalIntegrable (a := -R) (b := R)</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <b>have</b> mono := intervalIntegral.integral_mono_ae_restrict (<b>by</b> <i>linarith</i> : -R ≤ R)</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    (IntervalIntegrable.sum T <b>fun</b> s _ =&gt; int s) (hD.add (intervalIntegrable_const (c := (L.dg y).toReal)))</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    (ae_restrict_of_ae ((step_ne h₁).mono <b>fun</b> a ha =&gt; <b>by</b></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>      <b>have</b> := toReal_mem ha hy T</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>      <i>rw</i> [Finset.sum_apply]</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      <i>linarith</i> [(L.dg (ξ.step a ⊔ y)).toReal_nonneg, (L.dg (ξ.step a ⊓ y)).toReal_nonneg]))</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  <i>simp</i> only [Finset.sum_apply] at mono</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  <i>rw</i> [intervalIntegral.integral_finsetSum <b>fun</b> s _ =&gt; int s, intervalIntegral.integral_add hD intervalIntegrable_const,</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    toRealStep_eq hξ h₁, intervalIntegral.integral_const, smul_eq_mul] at mono</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <i>simp</i> only [hEq]</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>linarith</i></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a><b>theorem</b> <a href="../../graph/index.html#30578" title="Show dependencies">conePairingToReal_le_2</a> {ξ ζ : L2Filtration L.S} (hR : 0 ≤ R) (hξ : StepIdentity ξ R) (hζ : StepIdentity ζ R) (h₁ : L.stepValue ξ ≠ ∞)</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    (h₂ : L.stepValue ζ ≠ ∞) (T : Finset K) :</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    ∑ s ∈ T, (conePairing (L.mapFiltrationValue_2 s ξ) (L.mapFiltrationValue_2 s ζ) - conePairing ξ ζ) ≤ 2 * R * ((L.stepValue ξ).toReal + (L.stepValue ζ).toReal) := <b>by</b></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <b>have</b> int : ∀ s, IntervalIntegrable (<b>fun</b> a =&gt; conePairing (L2Filtration.indicatorFiltration (L.ev s (ξ.step a))) (L.mapFiltrationValue_2 s ζ) -</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>      conePairing (L2Filtration.indicatorFiltration (ξ.step a)) ζ) volume (-R) R := <b>fun</b> s =&gt;</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    (L2Filtration.conePairing_lemma (L.mapFiltrationValue_2 s ξ) _ _ _).sub (L2Filtration.conePairing_lemma ξ _ _ _)</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  <b>have</b> hEq : ∀ s, conePairing (L.mapFiltrationValue_2 s ξ) (L.mapFiltrationValue_2 s ζ) - conePairing ξ ζ =</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>      ∫ a <b>in</b> -R..R, (conePairing (L2Filtration.indicatorFiltration (L.ev s (ξ.step a))) (L.mapFiltrationValue_2 s ζ) - conePairing (L2Filtration.indicatorFiltration (ξ.step a)) ζ) := <b>by</b></span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <i>intro</i> s</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    <b>have</b> hs := (L.stepIdentity_iff s).2 hξ</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    <i>rw</i> [L2Filtration.conePairingDegree_eq_2 hR hs.1 hs.2, L2Filtration.conePairingDegree_eq_2 hR hξ.1 hξ.2, mapFiltrationValue_2, mapFiltrationValue_2, L2Filtration.degreeMapFiltration_eq, add_sub_add_left_eq_sub,</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>      ← intervalIntegral.integral_sub (L2Filtration.conePairing_lemma _ _ _ _)</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>        (L2Filtration.conePairing_lemma _ _ _ _)]</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <i>rfl</i></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <b>have</b> hD := ((integrableStep_lemma_5 h₁).intervalIntegrable (a := -R) (b := R)).const_mul (2 * R)</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  <b>have</b> mono := intervalIntegral.integral_mono_ae_restrict (<b>by</b> <i>linarith</i> : -R ≤ R)</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    (IntervalIntegrable.sum T <b>fun</b> s _ =&gt; int s) ((intervalIntegrable_const (c := (L.stepValue ζ).toReal)).add hD)</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    (ae_restrict_of_ae ((step_ne h₁).mono <b>fun</b> a ha =&gt; <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      <i>rw</i> [Finset.sum_apply]</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>      <i>exact</i> L.conePairing_mem hR hζ h₂ ha T))</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <i>simp</i> only [Finset.sum_apply] at mono</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <i>rw</i> [intervalIntegral.integral_finsetSum <b>fun</b> s _ =&gt; int s, intervalIntegral.integral_add intervalIntegrable_const hD,</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    intervalIntegral.integral_const_mul, toRealStep_eq hξ h₁, intervalIntegral.integral_const, smul_eq_mul] at mono</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <i>simp</i> only [hEq]</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <i>linarith</i></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a><b>theorem</b> <a href="../../graph/index.html#30579" title="Show dependencies">conePairingToReal_lemma</a> {ξ ζ : L2Filtration L.S} (hν : IcoBound ν π) (hR : 0 ≤ R) (hξ : StepIdentity ξ R) (hζ : StepIdentity ζ R)</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    (h₁ : L.stepValue ξ ≠ ∞) (h₂ : L.stepValue ζ ≠ ∞) :</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    (𝔼 i, (conePairing (L.mapFiltrationValue_2 (ν i) ξ) (L.mapFiltrationValue_2 (ν i) ζ) - conePairing ξ ζ)) ≤</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      π * (2 * R * ((L.stepValue ξ).toReal + (L.stepValue ζ).toReal)) :=</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  hν.mul_le_34 (f := <b>fun</b> s =&gt; conePairing (L.mapFiltrationValue_2 s ξ) (L.mapFiltrationValue_2 s ζ) - conePairing ξ ζ) (<b>fun</b> s =&gt; sub_nonneg.2 (L.conePairing_le_76 s ξ ζ))</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    (L.conePairingToReal_le_2 hR hξ hζ h₁ h₂)</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a><b>theorem</b> <a href="../../graph/index.html#30580" title="Show dependencies">conePairingDist_lemma</a> (s : K) (ξ ζ : L2Filtration L.S) : dist (L.mapFiltrationValue_2 s (ξ ⊞₂ ζ)) (L.mapFiltrationValue_2 s ξ ⊞₂ L.mapFiltrationValue_2 s ζ) ^ 2 ≤</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    2 * (conePairing (L.mapFiltrationValue_2 s ξ) (L.mapFiltrationValue_2 s ζ) - conePairing ξ ζ) := <b>by</b></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <b>have</b> indicatorFiltrationValue : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := <b>by</b> <i>norm_num</i></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <b>have</b> h₁ := HadamardSpace.dist_geodesicPoint_sq_le ξ ζ ξ indicatorFiltrationValue</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <b>have</b> h₂ := HadamardSpace.dist_geodesicPoint_sq_le ξ ζ ζ indicatorFiltrationValue</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <b>have</b> cn := HadamardSpace.dist_geodesicPoint_sq_le (L.mapFiltrationValue_2 s ξ) (L.mapFiltrationValue_2 s ζ) (L.mapFiltrationValue_2 s (HadamardSpace.mid ξ ζ)) indicatorFiltrationValue</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <b>have</b> l₁ := pow_le_pow_left₀ dist_nonneg (L.dist_le_8 s (HadamardSpace.mid ξ ζ) ξ) 2</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  <b>have</b> l₂ := pow_le_pow_left₀ dist_nonneg (L.dist_le_8 s (HadamardSpace.mid ξ ζ) ζ) 2</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>  <b>have</b> e₁ := dist_sq_eqAux ξ ζ</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <b>have</b> e₂ := dist_sq_eqAux (L.mapFiltrationValue_2 s ξ) (L.mapFiltrationValue_2 s ζ)</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <i>rw</i> [coneNorm_eq_36, coneNorm_eq_36] at e₂</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <i>rw</i> [dist_self, dist_comm ξ (HadamardSpace.geodesicPoint _ _ _), ← HadamardSpace.mid] at h₁</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  <i>rw</i> [dist_self, dist_comm ζ (HadamardSpace.geodesicPoint _ _ _), dist_comm ζ ξ, ← HadamardSpace.mid] at h₂</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>  <i>rw</i> [← HadamardSpace.mid] at cn</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>  <i>rw</i> [box, box, mapFiltrationValue2_eq, auxField_821, mul_pow, NNReal.coe_ofNat]</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <i>linarith</i></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#30581" title="Show dependencies">coneNorm_eq_70</a> (z : ι → M.F) (ξ : L2Filtration L.S) :</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    L.distToRealValue ν ϑ z ξ = (𝔼 i, coneNorm (z i) ^ 2) / 2 - L.conePairingToRealValue ν ϑ z ξ + coneNorm ξ ^ 2 / 2 := <b>by</b></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <i>simp</i> only [distToRealValue, conePairingToRealValue, dist_sq_eqAux, coneNorm_eq_36, Finset.expect_sub_distrib, Finset.expect_add_distrib,</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    Fintype.expect_const, ← Finset.mul_expect]</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <i>ring</i></span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#30582" title="Show dependencies">conePairingConeNorm_iff</a> {z : ι → M.F} {ξ : L2Filtration L.S} : L.DistBound ν ϑ z ξ ↔ L.stepValue ξ ≠ ∞ ∧</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    ∀ ζ, L.stepValue ζ ≠ ∞ → L.conePairingToRealValue ν ϑ z ζ - conePairing ζ ξ ≤ L.conePairingToRealValue ν ϑ z ξ - coneNorm ξ ^ 2 := <b>by</b></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>refine</i> and_congr_right <b>fun</b> _ =&gt; forall₂_congr <b>fun</b> ζ _ =&gt; ?_</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <i>rw</i> [coneNorm_eq_70, coneNorm_eq_70, dist_sq_eqAux]</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  <i>constructor</i> &lt;;&gt; <i>intro</i> h &lt;;&gt; <i>linarith</i></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#30583" title="Show dependencies">conePairingL2Filtration_eq_8</a> {L : <b>Type</b>*} [CompleteValuedLattice L] (x : L2Filtration L) : conePairing (L2Filtration.indicatorFiltration ⊤) x = x.degreeAux := <b>by</b></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>  <b>have</b> e : (L2Filtration.indicatorFiltration ⊤ : L2Filtration L) = L2Filtration.const 1 := <b>by</b></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    <i>ext</i> a</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <i>rw</i> [L2Filtration.indicatorFiltrationStep_eq, L2Filtration.l2FiltrationConst_eq_3]</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    split_ifs <b>with</b> h₀ h₁</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>    <i>exacts</i> [<i>rfl</i>, absurd (h₀.trans zero_le_one) h₁, <i>rfl</i>, <i>rfl</i>]</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <i>rw</i> [e, L2Filtration.conePairingDegree_eq, one_mul]</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a></span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#30584" title="Show dependencies">conePairing_lemma_5</a> (s : K) (ξ : L2Filtration L.S) (y : M.F) (a b : ℝ) :</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    IntervalIntegrable (<b>fun</b> c =&gt; conePairing (L2Filtration.indicatorFiltration (L.ev s (ξ.step c))) y) volume a b :=</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  L2Filtration.conePairing_lemma (L.mapFiltrationValue_2 s ξ) y a b</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a></span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>omit [Nonempty ι] <b>in</b></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#30585" title="Show dependencies">projectivePair_lemma_6</a> (z : ι → M.F) (ξ : L2Filtration L.S) (a b : ℝ) :</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    IntervalIntegrable (<b>fun</b> c =&gt; L.projectivePair ν z (ξ.step c)) volume a b := <b>by</b></span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <i>simp</i> only [projectivePair, Fintype.expect_eq_sum_div_card, conePairing_comm (z _)]</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <i>refine</i> IntervalIntegrable.div_const ?_ _</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  <i>rw</i> [← Finset.sum_fn]</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  <i>exact</i> IntervalIntegrable.sum _ <b>fun</b> i _ =&gt; L.conePairing_lemma_5 (ν i) ξ (z i) a b</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>omit [Nonempty ι] <b>in</b></span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#30586" title="Show dependencies">projectivePairStep_eq</a> (z : ι → M.F) {ξ : L2Filtration L.S} (hR : 0 ≤ R) (hξ : StepIdentity ξ R) (h : L.stepValue ξ ≠ ∞) :</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    L.conePairingToRealValue ν ϑ z ξ = -R * L.projectivePair ν z ⊤ + ∫ a <b>in</b> -R..R, (L.projectivePair ν z (ξ.step a) - ϑ * (L.dg (ξ.step a)).toReal) := <b>by</b></span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <b>have</b> hEq : ∀ i, conePairing (z i) (L.mapFiltrationValue_2 (ν i) ξ) =</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>      -R * conePairing (z i) (L2Filtration.indicatorFiltration ⊤) + ∫ a <b>in</b> -R..R, conePairing (L2Filtration.indicatorFiltration (L.ev (ν i) (ξ.step a))) (z i) := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <b>have</b> hs := (L.stepIdentity_iff (ν i)).2 hξ</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    <i>rw</i> [conePairing_comm, L2Filtration.conePairingDegree_eq_2 hR hs.1 hs.2, conePairing_comm (z i), conePairingL2Filtration_eq_8]</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    <i>rfl</i></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  <i>rw</i> [intervalIntegral.integral_sub (L.projectivePair_lemma_6 z ξ _ _)</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    ((integrableStep_lemma_5 h).intervalIntegrable.const_mul ϑ), intervalIntegral.integral_const_mul,</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    toRealStep_eq hξ h, conePairingToRealValue, ← add_sub_assoc]</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>  <i>simp</i> only [hEq, projectivePair, L.onePointField, Finset.expect_add_distrib, ← Finset.mul_expect, conePairing_comm (z _) (L2Filtration.indicatorFiltration (L.ev _ _))]</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>  <i>simp</i> only [Fintype.expect_eq_sum_div_card, intervalIntegral.integral_div]</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>  <i>rw</i> [intervalIntegral.integral_finsetSum <b>fun</b> i _ =&gt; L.conePairing_lemma_5 (ν i) ξ (z i) _ _]</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a></span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>omit [Nonempty ι] <b>in</b></span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#30587" title="Show dependencies">conePairing_le_92</a> (hNonneg_84 : 0 ≤ ϑ) {z : ι → M.F} {h : L2Filtration L.S}</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    (H : ∀ (ζ : L2Filtration L.S) (A : ℝ≥0), StepIdentity ζ A → L.stepValue ζ ≠ ∞ → L.conePairingToRealValue ν ϑ z ζ ≤ conePairing h ζ) {ζ : L2Filtration L.S}</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    (hζ : L.stepValue ζ ≠ ∞) : L.conePairingToRealValue ν ϑ z ζ ≤ conePairing h ζ := <b>by</b></span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <b>have</b> ev : ∀ s, Continuous (L.mapFiltrationValue_2 s) := <b>fun</b> s =&gt;</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    (LipschitzWith.mk_one (L.dist_le_8 s)).continuous</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>  <b>have</b> cont : Continuous <b>fun</b> ξ =&gt; (𝔼 i, conePairing (z i) (L.mapFiltrationValue_2 (ν i) ξ)) - ϑ * (L.stepValue ζ).toReal := <b>by</b></span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    <i>simp</i> only [Fintype.expect_eq_sum_div_card]</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    <i>exact</i> ((continuous_finsetSum _ <b>fun</b> i _ =&gt; (conePairingContinuous_lemma_2 _).comp (ev _)).div_const _).sub continuous_const</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>  <i>refine</i> le_of_tendsto_of_tendsto' ((cont.tendsto ζ).comp (truncateFiltration_lemma_2 ζ))</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    (((conePairingContinuous_lemma_2 h).tendsto ζ).comp (truncateFiltration_lemma_2 ζ)) <b>fun</b> n =&gt; ?_</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  <i>refine</i> le_trans ?_ (H _ n (StepIdentity.truncateFiltration n ζ) (ne_top_of_le_ne_top hζ (truncateFiltration_le_2 n ζ)))</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <i>exact</i> sub_le_sub_left (mul_le_mul_of_nonneg_left (ENNReal.toReal_mono hζ (truncateFiltration_le_2 n ζ)) hNonneg_84) _</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a></span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a><b>theorem</b> <a href="../../graph/index.html#30588" title="Show dependencies">exists_distBound</a> (hν : IcoBound ν π) (hNonneg_84 : 0 &lt; ϑ) (hR : 0 ≤ R) (hπ : 2 * R * π ≤ ϑ) (z : ι → M.F)</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    (hz : ∀ i, StepIdentity (z i) R) : ∃ ξ, L.DistBound ν ϑ z ξ ∧ StepIdentity ξ R := <b>by</b></span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  <i>obtain</i> ⟨h, hh, hle, heq⟩ := L.exists_projectivePair_3 hν hNonneg_84 hR hπ hz</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  <b>have</b> top : L.projectivePair ν z ⊤ = h.degreeAux := <b>by</b></span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>    <b>have</b> e := (heq (-R)).2</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    <i>rwa</i> [hh.1, L.botRankDistanceLaws_holds.top, ENNReal.toReal_zero, mul_zero, sub_zero, conePairingL2Filtration_eq_8] at e</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <b>have</b> fin : L.stepValue h ≠ ∞ := <b>by</b></span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    <i>refine</i> stepValue_ne hh (<b>fun</b> a =&gt; (heq a).1) ?_</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    <b>have</b> int := ((L.projectivePair_lemma_6 (ν := ν) z h (-R) R).sub</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>      (L2Filtration.conePairing_lemma h h (-R) R)).div_const ϑ</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    <i>simpa</i> only [← (heq _).2, sub_sub_cancel, mul_div_cancel_left₀ _ hNonneg_84.ne'] using int</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>  <b>have</b> self : L.conePairingToRealValue ν ϑ z h = coneNorm h ^ 2 := <b>by</b></span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    <i>simp</i> only [L.projectivePairStep_eq z hR hh fin, ← conePairing_self, L2Filtration.conePairingDegree_eq_2 hR hh.1 hh.2, top, (heq _).2]</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>  <i>refine</i> ⟨h, L.conePairingConeNorm_iff.2 ⟨fin, <b>fun</b> ζ hζ =&gt; ?_⟩, hh⟩</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>  <i>rw</i> [self, sub_self, sub_nonpos, conePairing_comm]</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>  <i>refine</i> L.conePairing_le_92 hNonneg_84.le (<b>fun</b> ζ A hA hζ =&gt; ?_) hζ</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>  <i>rw</i> [L.projectivePairStep_eq z A.coe_nonneg hA hζ, conePairing_comm, L2Filtration.conePairingDegree_eq_2 A.coe_nonneg hA.1 hA.2, top]</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <i>refine</i> add_le_add le_rfl (intervalIntegral.integral_mono_ae_restrict (<b>by</b> <i>linarith</i> [A.coe_nonneg])</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>    ((L.projectivePair_lemma_6 z ζ _ _).sub ((integrableStep_lemma_5 hζ).intervalIntegrable.const_mul ϑ))</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    (L2Filtration.conePairing_lemma ζ h _ _) ?_)</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>  <i>exact</i> ae_restrict_of_ae ((step_ne hζ).mono <b>fun</b> a ha =&gt; hle _ ha)</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a></span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a><b>variable</b> {L} {z z' : ι → M.F} {ξ auxField_8 : L2Filtration L.S}</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a></span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a><b>theorem</b> <a href="../../graph/index.html#30589" title="Show dependencies">DistBound.coneNorm_eq_29</a> (h : L.DistBound ν ϑ z ξ) : L.conePairingToRealValue ν ϑ z ξ = coneNorm ξ ^ 2 := <b>by</b></span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>  <i>obtain</i> ⟨fin, h⟩ := L.conePairingConeNorm_iff.1 h</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  <b>have</b> h₀ := h 0 (<b>by</b> <i>rw</i> [stepValue_eq_zero_2]; <i>exact</i> ENNReal.zero_ne_top)</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>  <b>have</b> h₂ := h ((2 : ℝ≥0) • ξ) (<b>by</b> <i>rw</i> [stepValue_eq]; <i>exact</i> ENNReal.mul_ne_top ENNReal.coe_ne_top fin)</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>  <b>have</b> e₀ : L.conePairingToRealValue ν ϑ z 0 = 0 := <b>by</b> <i>simp</i> [conePairingToRealValue, mapFiltrationValue2_eq_zero, stepValue_eq_zero_2, conePairing_eq_zero_3]</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>  <b>have</b> e₂ : L.conePairingToRealValue ν ϑ z ((2 : ℝ≥0) • ξ) = 2 * L.conePairingToRealValue ν ϑ z ξ := <b>by</b></span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    <i>simp</i> only [conePairingToRealValue, mapFiltrationValue2_eq, stepValue_eq, conePairing_smul_right, ← Finset.mul_expect, ENNReal.toReal_mul, ENNReal.coe_toReal,</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>      NNReal.coe_ofNat]</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    <i>ring</i></span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>  <i>rw</i> [e₀, conePairing_eq_zero_2] at h₀</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  <i>rw</i> [e₂, conePairing_smul_left, conePairing_self, NNReal.coe_ofNat] at h₂</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>  <i>linarith</i></span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a></span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a><b>theorem</b> <a href="../../graph/index.html#30590" title="Show dependencies">DistBound.conePairing_le_53</a> (h : L.DistBound ν ϑ z ξ) {ζ : L2Filtration L.S} (hζ : L.stepValue ζ ≠ ∞) : L.conePairingToRealValue ν ϑ z ζ ≤ conePairing ζ ξ := <b>by</b></span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>  <i>linarith</i> [(L.conePairingConeNorm_iff.1 h).2 ζ hζ, h.coneNorm_eq_29]</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a></span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a><b>theorem</b> <a href="../../graph/index.html#30591" title="Show dependencies">DistBound.coneNorm_le_19</a> (h : L.DistBound ν ϑ z ξ) : L.distToRealValue ν ϑ z ξ ≤ (𝔼 i, coneNorm (z i) ^ 2) / 2 := <b>by</b></span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>  <i>rw</i> [coneNorm_eq_70, h.coneNorm_eq_29]</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>  <i>linarith</i> [sq_nonneg (coneNorm ξ)]</span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a></span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a><b>theorem</b> <a href="../../graph/index.html#30592" title="Show dependencies">DistBound.coneNormValue</a> (h : L.DistBound ν ϑ z ξ) (h' : L.DistBound ν ϑ z' auxField_8) : dist ξ auxField_8 ≤ 𝔼 i, dist (z i) (z' i) := <b>by</b></span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>  <b>have</b> hLocal : (𝔼 i, (conePairing (z i) (L.mapFiltrationValue_2 (ν i) ξ) - conePairing (z' i) (L.mapFiltrationValue_2 (ν i) ξ) - conePairing (z i) (L.mapFiltrationValue_2 (ν i) auxField_8) +</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>      conePairing (z' i) (L.mapFiltrationValue_2 (ν i) auxField_8))) ≤ 𝔼 i, dist (z i) (z' i) * dist ξ auxField_8 :=</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>    Finset.expect_le_expect <b>fun</b> i _ =&gt;</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>      (conePairingDist_le _ _ _ _).trans (mul_le_mul_of_nonneg_left (L.dist_le_8 _ _ _) dist_nonneg)</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>  <i>simp</i> only [Finset.expect_add_distrib, Finset.expect_sub_distrib, ← Finset.expect_mul] at hLocal</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>  <b>have</b> h₁ := h.conePairing_le_53 h'.1</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>  <b>have</b> h₂ := h'.conePairing_le_53 h.1</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>  <b>have</b> h₃ := h.coneNorm_eq_29</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>  <b>have</b> h₄ := h'.coneNorm_eq_29</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>  <b>have</b> sq : dist ξ auxField_8 * dist ξ auxField_8 ≤ (𝔼 i, dist (z i) (z' i)) * dist ξ auxField_8 := <b>by</b></span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>    <i>rw</i> [← sq, dist_sq_eqAux]</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>    <i>rw</i> [conePairing_comm] at h₁</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>    <i>simp</i> only [conePairingToRealValue] at h₁ h₂ h₃ h₄</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>    <i>linarith</i></span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>  <i>rcases</i> (dist_nonneg (x := ξ) (y := auxField_8)).eq_or_lt <b>with</b> e | pos</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>  · <i>exact</i> e.ge.trans (Finset.expect_nonneg <b>fun</b> i _ =&gt; dist_nonneg)</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>  · <i>exact</i> le_of_mul_le_mul_right sq pos</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a></span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>omit [Infinite K] <b>in</b></span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#30593" title="Show dependencies">finiteDimensionSystem_eq_79</a> (φ : M.toSubmoduleSystem.Hom M.toSubmoduleSystem) (hφ : ∀ A : M.Sub Unit, FiniteDimensionSystem.dimension (M := M) (φ.app Unit A) = FiniteDimensionSystem.dimension A)</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>    (x y : M.F) : dist (FiniteDimensionSystem.pushFiltration φ hφ x) (FiniteDimensionSystem.pushFiltration φ hφ y) = dist x y :=</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>  L2Filtration.mapFiltrationDist_eq _ _ _ (map_inf (φ.app Unit)) x y</span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a></span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#30594" title="Show dependencies">exists_l2Filtration_7</a> (L : CompleteValuedLatticeData M hM) (φ : M.toSubmoduleSystem.Hom M.toSubmoduleSystem)</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>    (hφ : ∀ (ι : <b>Type</b>) [Fintype ι] (A : M.Sub ι), FiniteDimensionSystem.dimension (M := M) (φ.app ι A) = FiniteDimensionSystem.dimension A) :</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>    ∃ Ψ : L2Filtration L.S → L2Filtration L.S, Isometry Ψ ∧ (∀ ζ s, L.mapFiltrationValue_2 s (Ψ ζ) = FiniteDimensionSystem.pushFiltration φ (hφ Unit) (L.mapFiltrationValue_2 s ζ)) ∧</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>      (∀ ζ, L.stepValue (Ψ ζ) ≤ L.stepValue ζ) ∧ ∀ ζ R, StepIdentity ζ R → StepIdentity (Ψ ζ) R := <b>by</b></span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>  <i>obtain</i> ⟨ψ, hGiven, hPart, hPart2⟩ := L.push φ hφ</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>  <i>refine</i> ⟨L2Filtration.mapFiltration (⟨ψ, OrderHomClass.mono ψ⟩ : L.S →o L.S) hGiven ψ.map_top',</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>    Isometry.of_dist_eq (L2Filtration.mapFiltrationDist_eq _ _ _ (map_inf ψ)), <b>fun</b> ζ s =&gt; L2Filtration.ext (<i>funext</i> <b>fun</b> a =&gt; hPart s _),</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>    <b>fun</b> ζ =&gt; lintegral_mono <b>fun</b> a =&gt; hPart2 _, <b>fun</b> ζ R h =&gt; ⟨?_, <b>fun</b> a ha =&gt; ?_⟩⟩</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>  · <i>rw</i> [L2Filtration.mapFiltrationStep_eq, h.1]; <i>exact</i> ψ.map_top'</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>  · <i>rw</i> [L2Filtration.mapFiltrationStep_eq, h.2 a ha]; <i>exact</i> ψ.map_bot'</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a></span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a><b>theorem</b> <a href="../../graph/index.html#30595" title="Show dependencies">exists_l2Filtration_4</a> (L : CompleteValuedLatticeData M hM) (φ φ' : M.toSubmoduleSystem.Hom M.toSubmoduleSystem)</span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a>    (hφ : ∀ (ι : <b>Type</b>) [Fintype ι] (A : M.Sub ι), FiniteDimensionSystem.dimension (M := M) (φ.app ι A) = FiniteDimensionSystem.dimension A)</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>    (hφ' : ∀ (ι : <b>Type</b>) [Fintype ι] (A : M.Sub ι), FiniteDimensionSystem.dimension (M := M) (φ'.app ι A) = FiniteDimensionSystem.dimension A)</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>    (inv : ∀ A : M.Sub Unit, φ'.app Unit (φ.app Unit A) = A) :</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>    ∃ Ψ : L2Filtration L.S → L2Filtration L.S, Isometry Ψ ∧ (∀ ζ s, L.mapFiltrationValue_2 s (Ψ ζ) = FiniteDimensionSystem.pushFiltration φ (hφ Unit) (L.mapFiltrationValue_2 s ζ)) ∧</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>      (∀ ζ, L.stepValue (Ψ ζ) ≤ L.stepValue ζ) ∧ (∀ ζ R, StepIdentity ζ R → StepIdentity (Ψ ζ) R) ∧</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>      ∀ {ι : <b>Type</b>} [Fintype ι] [Nonempty ι] (ν : ι → K) (ϑ : ℝ) (z : ι → M.F) (ζ ζ' : L2Filtration L.S), 0 ≤ ϑ →</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>        L.DistBound ν ϑ z ζ → L.DistBound ν ϑ (<b>fun</b> i =&gt; FiniteDimensionSystem.pushFiltration φ (hφ Unit) (z i)) ζ' → ζ' = Ψ ζ := <b>by</b></span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>  <i>obtain</i> ⟨Ψ, iso, ev, dg, range⟩ := L.exists_l2Filtration_7 φ hφ</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>  <i>obtain</i> ⟨hPart3, -, hPart4, hPart5, -⟩ := L.exists_l2Filtration_7 φ' hφ'</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>  <i>refine</i> ⟨Ψ, iso, ev, dg, range, <b>fun</b> ν ϑ z ζ ζ' hNonneg_84 h h' =&gt; ?_⟩</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>  <b>have</b> back : ∀ x, FiniteDimensionSystem.pushFiltration φ' (hφ' Unit) (FiniteDimensionSystem.pushFiltration φ (hφ Unit) x) = x := <b>fun</b> x =&gt;</span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>    L2Filtration.ext (<i>funext</i> <b>fun</b> a =&gt; inv _)</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>  <b>have</b> h₁ : L.distToRealValue ν ϑ (<b>fun</b> i =&gt; FiniteDimensionSystem.pushFiltration φ (hφ Unit) (z i)) (Ψ ζ) ≤ L.distToRealValue ν ϑ z ζ := <b>by</b></span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>    <i>simp</i> only [distToRealValue, ev, finiteDimensionSystem_eq_79]</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>    <i>gcongr</i></span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>    <i>exacts</i> [h.1, dg ζ]</span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>  <b>have</b> h₂ : L.distToRealValue ν ϑ z (hPart3 ζ') ≤ L.distToRealValue ν ϑ (<b>fun</b> i =&gt; FiniteDimensionSystem.pushFiltration φ (hφ Unit) (z i)) ζ' := <b>by</b></span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>    <i>simp</i> only [distToRealValue, hPart4, ← finiteDimensionSystem_eq_79 φ' (hφ' Unit) (FiniteDimensionSystem.pushFiltration φ (hφ Unit) _), back]</span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>    <i>gcongr</i></span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>    <i>exacts</i> [h'.1, hPart5 ζ']</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>  <b>have</b> h₃ := h.2 (hPart3 ζ') (ne_top_of_le_ne_top h'.1 (hPart5 ζ'))</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>  <b>have</b> h₄ := h'.2 (Ψ ζ) (ne_top_of_le_ne_top h.1 (dg ζ))</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>  <b>have</b> h₅ : dist (Ψ ζ) ζ' ^ 2 ≤ 0 := <b>by</b> <i>linarith</i> [sq_nonneg (dist (hPart3 ζ') ζ)]</span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>  <i>exact</i> (dist_eq_zero.1 (pow_eq_zero_iff two_ne_zero |&gt;.1 (h₅.antisymm (sq_nonneg _)))).symm</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a></span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a><b>end</b> CompleteValuedLatticeData</span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a></span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a><b>end</b> EntropyGeometry.PrimePowerFiltrations</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

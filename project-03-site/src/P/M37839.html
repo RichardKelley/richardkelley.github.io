@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M37839 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>253 lines</span></div>
+<h1>P.M37839</h1>
+<div class="lean-file"><details class="lean-outline"><summary>12 declarations</summary><ul><li><a href="#L14"><span>14</span>aevalMultivariateValue_3</a></li><li><a href="#L31"><span>31</span>aevalMultivariate_iff_2</a></li><li><a href="#L35"><span>35</span>aevalNotDvdOneValue</a></li><li><a href="#L41"><span>41</span>isDiscreteValuationRing_ne</a></li><li><a href="#L72"><span>72</span>aevalIntermediateField_mem</a></li><li><a href="#L76"><span>76</span>intermediateFieldAdjoin_mem</a></li><li><a href="#L93"><span>93</span>isFractionRing_lemma_3</a></li><li><a href="#L113"><span>113</span>intermediateFieldAdjoin_lemma_10</a></li><li><a href="#L128"><span>128</span>exists_multivariatePrime</a></li><li><a href="#L161"><span>161</span>exists_minpolyAdjoin</a></li><li><a href="#L177"><span>177</span>not_isIntegral</a></li><li><a href="#L193"><span>193</span>intermediateFieldCriterion_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M77983.html" title="Open imported module">P.M77983</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.V.TranscendenceDerivations</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> MvPolynomial IsLocalRing</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>section</b> Fractions</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>variable</b> {K : <b>Type</b>} [Field K] [CharZero K] {κ : IntermediateField ℚ K} {s : ℕ} (T : Fin s → K) {q : MvPolynomial (Fin s) κ}</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>def</b> <a href="../../graph/index.html#32188" title="Show dependencies">aevalMultivariateValue_3</a> (hq : Prime q) : Subalgebra ℚ K <b>where</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  carrier := {x | ∃ a b : MvPolynomial (Fin s) κ, ¬ q ∣ b ∧ aeval T b ≠ 0 ∧ x * aeval T b = aeval T a}</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  mul_mem' := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>rintro</i> x y ⟨a, b, hb, hPart, hx⟩ ⟨c, d, hd, hEqzero_65, hy⟩</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <i>refine</i> ⟨a * c, b * d, <b>fun</b> h =&gt; (hq.dvd_or_dvd h).elim hb hd, <b>by</b> <i>rw</i> [map_mul]; <i>exact</i> mul_ne_zero hPart hEqzero_65, ?_⟩</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    <i>simp</i> only [map_mul]</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    <i>rw</i> [← hx, ← hy]</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    <i>ring</i></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  add_mem' := <b>by</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <i>rintro</i> x y ⟨a, b, hb, hPart, hx⟩ ⟨c, d, hd, hEqzero_65, hy⟩</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    <i>refine</i> ⟨a * d + b * c, b * d, <b>fun</b> h =&gt; (hq.dvd_or_dvd h).elim hb hd, <b>by</b> <i>rw</i> [map_mul]; <i>exact</i> mul_ne_zero hPart hEqzero_65, ?_⟩</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    <i>simp</i> only [map_mul, map_add]</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    <i>rw</i> [← hx, ← hy]</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <i>ring</i></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  algebraMap_mem' r := ⟨C (algebraMap ℚ κ r), 1, hq.not_dvd_one, <b>by</b> <i>simp</i>, <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <i>rw</i> [map_one, mul_one, aeval_C, IsScalarTower.algebraMap_apply ℚ κ K]⟩</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>theorem</b> <a href="../../graph/index.html#32189" title="Show dependencies">aevalMultivariate_iff_2</a> (hq : Prime q) {x : K} :</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    x ∈ aevalMultivariateValue_3 T hq ↔ ∃ a b : MvPolynomial (Fin s) κ, ¬ q ∣ b ∧ aeval T b ≠ 0 ∧ x * aeval T b = aeval T a :=</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  Iff.rfl</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a><b>noncomputable</b> <b>def</b> <a href="../../graph/index.html#32190" title="Show dependencies">aevalNotDvdOneValue</a> (hq : Prime q) : MvPolynomial (Fin s) κ →+* aevalMultivariateValue_3 T hq :=</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  (aeval T : MvPolynomial (Fin s) κ →ₐ[κ] K).toRingHom.codRestrict (aevalMultivariateValue_3 T hq) <b>fun</b> p =&gt;</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    ⟨p, 1, hq.not_dvd_one, <b>by</b> <i>simp</i>, <b>by</b> <i>simp</i>⟩</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>noncomputable</b> <b>instance</b> (hq : Prime q) : Algebra (MvPolynomial (Fin s) κ) (aevalMultivariateValue_3 T hq) := (aevalNotDvdOneValue T hq).toAlgebra</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a><b>theorem</b> <a href="../../graph/index.html#32191" title="Show dependencies">isDiscreteValuationRing_ne</a> (hT : Function.Injective (aeval T : MvPolynomial (Fin s) κ →ₐ[κ] K)) (hq : Prime q) :</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    IsDiscreteValuationRing (aevalMultivariateValue_3 T hq) ∧ ∀ I : Ideal (aevalMultivariateValue_3 T hq), I.IsPrime → I ≠ ⊥ →</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>      algebraMap (MvPolynomial (Fin s) κ) (aevalMultivariateValue_3 T hq) q ∈ I := <b>by</b></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <b>have</b> : (Ideal.span {q}).IsPrime := (Ideal.span_singleton_prime hq.ne_zero).2 hq</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <b>have</b> : IsLocalization.AtPrime (aevalMultivariateValue_3 T hq) (Ideal.span {q}) := <b>by</b></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <i>refine</i> ⟨<b>fun</b> b =&gt; ?_, <b>fun</b> z =&gt; ?_, <b>fun</b> {x y} h =&gt; ?_⟩</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    · <b>have</b> hb : ¬ q ∣ (b : MvPolynomial (Fin s) κ) := <b>fun</b> h =&gt; b.2 (Ideal.mem_span_singleton.2 h)</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>      <b>have</b> hPart : aeval T (b : MvPolynomial (Fin s) κ) ≠ 0 := <b>fun</b> h =&gt;</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>        hb (<b>by</b> <i>rw</i> [hT (h.trans (map_zero _).symm)]; <i>exact</i> dvd_zero q)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      <i>exact</i> isUnit_iff_exists_inv.2 ⟨⟨(aeval T (b : MvPolynomial (Fin s) κ))⁻¹, 1, b, hb, hPart, <b>by</b></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>        <i>rw</i> [map_one, inv_mul_cancel₀ hPart]⟩, Subtype.ext (mul_inv_cancel₀ hPart)⟩</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    · <i>obtain</i> ⟨a, b, hb, -, h⟩ := (aevalMultivariate_iff_2 T hq).1 z.2</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>      <i>exact</i> ⟨(a, ⟨b, <b>fun</b> hm =&gt; hb (Ideal.mem_span_singleton.1 hm)⟩), Subtype.ext h⟩</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    · <i>exact</i> ⟨1, <b>by</b> <i>rw</i> [hT (congrArg Subtype.val h)]⟩</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  <b>have</b> : IsLocalRing (aevalMultivariateValue_3 T hq) := IsLocalization.AtPrime.isLocalRing (aevalMultivariateValue_3 T hq) (Ideal.span {q})</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <b>have</b> : IsNoetherianRing (aevalMultivariateValue_3 T hq) :=</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    IsLocalization.isNoetherianRing (Ideal.span {q}).primeCompl _ inferInstance</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <b>have</b> hmax : maximalIdeal (aevalMultivariateValue_3 T hq) = Ideal.span {algebraMap (MvPolynomial (Fin s) κ) (aevalMultivariateValue_3 T hq) q} := <b>by</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    <i>rw</i> [← IsLocalization.AtPrime.map_eq_maximalIdeal (Ideal.span {q}) (aevalMultivariateValue_3 T hq), Ideal.map_span,</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>      Set.image_singleton]</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <b>have</b> hLocal : ¬ IsField (aevalMultivariateValue_3 T hq) := <b>fun</b> h =&gt; <b>by</b></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <b>have</b> h0 := isField_iff_maximalIdeal_eq.1 h</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    <i>rw</i> [hmax, Ideal.span_singleton_eq_bot] at h0</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>exact</i> hq.ne_zero (hT ((congrArg Subtype.val h0).trans (map_zero (aeval T)).symm))</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> : IsDiscreteValuationRing (aevalMultivariateValue_3 T hq) :=</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    ((IsDiscreteValuationRing.TFAE (aevalMultivariateValue_3 T hq) hLocal).out 1 5).2</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>      (⟨⟨_, hmax⟩⟩ : (maximalIdeal (aevalMultivariateValue_3 T hq)).IsPrincipal)</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <i>refine</i> ⟨inferInstance, <b>fun</b> I hI hI0 =&gt; ?_⟩</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>rw</i> [IsLocalRing.eq_maximalIdeal (hI.isMaximal hI0), hmax]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>exact</i> Ideal.mem_span_singleton_self _</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a><b>theorem</b> <a href="../../graph/index.html#32192" title="Show dependencies">aevalIntermediateField_mem</a> (p : MvPolynomial (Fin s) κ) : aeval T p ∈ IntermediateField.adjoin κ (Set.range T) :=</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  IntermediateField.algebra_adjoin_le_adjoin κ _</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    (<b>by</b> <i>rw</i> [Algebra.adjoin_range_eq_range_aeval]; <i>exact</i> AlgHom.mem_range_self _ p)</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a><b>theorem</b> <a href="../../graph/index.html#32193" title="Show dependencies">intermediateFieldAdjoin_mem</a> (hq : Prime q) {x : K} (hx : x ∈ aevalMultivariateValue_3 T hq) :</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    x ∈ IntermediateField.adjoin κ (Set.range T) := <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <i>obtain</i> ⟨a, b, -, hPart, h⟩ := (aevalMultivariate_iff_2 T hq).1 hx</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <i>rw</i> [eq_div_of_mul_eq hPart h]</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>exact</i> div_mem (aevalIntermediateField_mem T a) (aevalIntermediateField_mem T b)</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a><b>noncomputable</b> <b>instance</b> (hq : Prime q) : Algebra (aevalMultivariateValue_3 T hq) (IntermediateField.adjoin κ (Set.range T)) :=</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  RingHom.toAlgebra</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    { toFun := <b>fun</b> x =&gt; ⟨x, intermediateFieldAdjoin_mem T hq x.2⟩</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>      map_one' := <i>rfl</i></span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>      map_mul' := <b>fun</b> _ _ =&gt; <i>rfl</i></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>      map_zero' := <i>rfl</i></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>      map_add' := <b>fun</b> _ _ =&gt; <i>rfl</i> }</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a><b>instance</b> (hq : Prime q) : IsScalarTower (aevalMultivariateValue_3 T hq) (IntermediateField.adjoin κ (Set.range T)) K :=</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>  IsScalarTower.of_algebraMap_eq <b>fun</b> _ =&gt; <i>rfl</i></span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a><b>theorem</b> <a href="../../graph/index.html#32194" title="Show dependencies">isFractionRing_lemma_3</a> (hq : Prime q) :</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    IsFractionRing (aevalMultivariateValue_3 T hq) (IntermediateField.adjoin κ (Set.range T)) := <b>by</b></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>refine</i> ⟨<b>fun</b> y =&gt; ?_, <b>fun</b> z =&gt; ?_, <b>fun</b> {x y} h =&gt; ⟨1, <b>by</b></span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    <b>have</b> hxy : (x : K) = y := congrArg ((↑) : IntermediateField.adjoin κ (Set.range T) → K) h</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>    <i>rw</i> [Subtype.ext hxy]⟩⟩</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  · <i>refine</i> IsUnit.mk0 _ <b>fun</b> h =&gt; nonZeroDivisors.coe_ne_zero y ?_</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    <b>have</b> hy : ((y : aevalMultivariateValue_3 T hq) : K) = 0 := congrArg ((↑) : IntermediateField.adjoin κ (Set.range T) → K) h</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <i>exact</i> Subtype.ext hy</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  · <i>obtain</i> ⟨r, hr, t, ht, hz⟩ := IntermediateField.mem_adjoin_iff_div.1 z.2</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <i>rw</i> [Algebra.adjoin_range_eq_range_aeval] at hr ht</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <i>obtain</i> ⟨a, <i>rfl</i>⟩ := (AlgHom.mem_range _).1 hr</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <i>obtain</i> ⟨b, <i>rfl</i>⟩ := (AlgHom.mem_range _).1 ht</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    by_cases hPart : aeval T b = 0</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>    · <i>refine</i> ⟨(0, 1), Subtype.ext ?_⟩</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      <i>simp</i> [hz, hPart]</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    · <i>refine</i> ⟨(aevalNotDvdOneValue T hq a, ⟨aevalNotDvdOneValue T hq b, mem_nonZeroDivisors_of_ne_zero <b>fun</b> h =&gt; hPart (congrArg Subtype.val h)⟩),</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>        Subtype.ext ?_⟩</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      <b>show</b> (z : K) * aeval T b = aeval T a</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      <i>rw</i> [hz, div_mul_cancel₀ _ hPart]</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a><b>theorem</b> <a href="../../graph/index.html#32195" title="Show dependencies">intermediateFieldAdjoin_lemma_10</a> (hK : (⊤ : IntermediateField κ K).FG) (hT : IsTranscendenceBasis κ T) :</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    FiniteDimensional (IntermediateField.adjoin κ (Set.range T)) K := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>  <i>obtain</i> ⟨S, hS⟩ := hK</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>  <b>have</b> := hT.isAlgebraic_field</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>have</b> htop : IntermediateField.adjoin (IntermediateField.adjoin κ (Set.range T)) (S : Set K) = ⊤ := <b>by</b></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <i>refine</i> eq_top_iff.2 <b>fun</b> x _ =&gt; ?_</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <b>have</b> hx : x ∈ IntermediateField.adjoin κ (S : Set K) := hS ▸ IntermediateField.mem_top</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>exact</i> (IntermediateField.adjoin_le_iff.2 (IntermediateField.subset_adjoin _ (S : Set K)) :</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>      IntermediateField.adjoin κ (S : Set K) ≤</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>        (IntermediateField.adjoin (IntermediateField.adjoin κ (Set.range T)) (S : Set K)).restrictScalars κ) hx</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <b>have</b> hfd : FiniteDimensional (IntermediateField.adjoin κ (Set.range T))</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      (IntermediateField.adjoin (IntermediateField.adjoin κ (Set.range T)) (S : Set K)) :=</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    IntermediateField.finiteDimensional_adjoin <b>fun</b> x _ =&gt; (Algebra.IsAlgebraic.isAlgebraic x).isIntegral</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <i>exact</i> ((IntermediateField.equivOfEq htop).trans IntermediateField.topEquiv).toLinearEquiv.finiteDimensional</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a></span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a><b>theorem</b> <a href="../../graph/index.html#32196" title="Show dependencies">exists_multivariatePrime</a> (hT : Function.Injective (aeval T : MvPolynomial (Fin s) κ →ₐ[κ] K)) {c : K}</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    (hc : c ∈ IntermediateField.adjoin κ (Set.range T)) (hMem_403 : c ∉ Algebra.adjoin κ (Set.range T)) :</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    ∃ (p : MvPolynomial (Fin s) κ) (hp : Prime p), c ∉ aevalMultivariateValue_3 T hp := <b>by</b></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <b>let</b> D : Set (MvPolynomial (Fin s) κ) := {b | b ≠ 0 ∧ ∃ a : MvPolynomial (Fin s) κ, c * aeval T b = aeval T a}</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <b>have</b> hD : D.Nonempty := <b>by</b></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    <i>obtain</i> ⟨r, hr, t, ht, hz⟩ := IntermediateField.mem_adjoin_iff_div.1 hc</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    <i>rw</i> [Algebra.adjoin_range_eq_range_aeval] at hr ht</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    <i>obtain</i> ⟨a, <i>rfl</i>⟩ := (AlgHom.mem_range _).1 hr</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    <i>obtain</i> ⟨b, <i>rfl</i>⟩ := (AlgHom.mem_range _).1 ht</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <b>have</b> hPart : aeval T b ≠ 0 := <b>fun</b> h =&gt; hMem_403 (<b>by</b> <i>rw</i> [hz, h, div_zero]; <i>exact</i> zero_mem _)</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <i>exact</i> ⟨b, <b>fun</b> h =&gt; hPart (<b>by</b> <i>rw</i> [h, map_zero]), a, <b>by</b> <i>rw</i> [hz, div_mul_cancel₀ _ hPart]⟩</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  <i>obtain</i> ⟨b, ⟨hPart, a, hab⟩, hPart2⟩ := wellFounded_dvdNotUnit.has_min D hD</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  <b>have</b> hbu : ¬ IsUnit b := <b>by</b></span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <i>rintro</i> ⟨u, <i>rfl</i>⟩</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <i>apply</i> hMem_403</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>rw</i> [Algebra.adjoin_range_eq_range_aeval]</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <i>refine</i> (AlgHom.mem_range _).2 ⟨a * ↑u⁻¹, ?_⟩</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>rw</i> [map_mul, ← hab, mul_assoc, ← map_mul, Units.mul_inv, map_one, mul_one]</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <i>obtain</i> ⟨p, hpi, hpb⟩ := WfDvdMonoid.exists_irreducible_factor hbu hPart</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <b>have</b> hp : Prime p := UniqueFactorizationMonoid.irreducible_iff_prime.1 hpi</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>  <i>refine</i> ⟨p, hp, <b>fun</b> hcp =&gt; ?_⟩</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>  <i>obtain</i> ⟨a', b', hb', -, hab'⟩ := (aevalMultivariate_iff_2 T hp).1 hcp</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <b>have</b> key : a * b' = a' * b := hT (<b>by</b> <i>rw</i> [map_mul, map_mul, ← hab, ← hab']; <i>ring</i>)</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <i>obtain</i> ⟨a₁, <i>rfl</i>⟩ : p ∣ a :=</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    (hp.dvd_or_dvd (<b>by</b> <i>rw</i> [key]; <i>exact</i> dvd_mul_of_dvd_right hpb a')).resolve_right hb'</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>obtain</i> ⟨b₁, <i>rfl</i>⟩ := hpb</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>have</b> hp0 : aeval T p ≠ 0 := <b>fun</b> h =&gt; hp.ne_zero (hT (h.trans (map_zero _).symm))</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>rw</i> [map_mul, map_mul] at hab</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  <i>refine</i> hPart2 b₁ ⟨right_ne_zero_of_mul hPart, a₁, mul_left_cancel₀ hp0 ?_⟩</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>    ⟨right_ne_zero_of_mul hPart, p, hpi.not_isUnit, mul_comm _ _⟩</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <i>rw</i> [← hab]</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <i>ring</i></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a><b>theorem</b> <a href="../../graph/index.html#32197" title="Show dependencies">exists_minpolyAdjoin</a> {ρ : K} (hρ : ¬ IsIntegral (Algebra.adjoin κ (Set.range T)) ρ)</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    (hLocal2 : IsIntegral (IntermediateField.adjoin κ (Set.range T)) ρ) :</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    ∃ n, ((minpoly (IntermediateField.adjoin κ (Set.range T)) ρ).coeff n : K) ∉ Algebra.adjoin κ (Set.range T) := <b>by</b></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  by_contra! h</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <i>apply</i> hρ</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <b>have</b> hlift : (minpoly (IntermediateField.adjoin κ (Set.range T)) ρ).map</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>      (algebraMap (IntermediateField.adjoin κ (Set.range T)) K) ∈</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>        Polynomial.lifts (algebraMap (Algebra.adjoin κ (Set.range T)) K) := <b>by</b></span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    <i>rw</i> [Polynomial.lifts_iff_coeff_lifts]</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <i>intro</i> n</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>rw</i> [Polynomial.coeff_map]</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    <i>exact</i> ⟨⟨_, h n⟩, <i>rfl</i>⟩</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <i>obtain</i> ⟨f, hf, -, hfm⟩ := Polynomial.lifts_and_natDegree_eq_and_monic hlift ((minpoly.monic hLocal2).map _)</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <i>refine</i> ⟨f, hfm, ?_⟩</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <i>rw</i> [← Polynomial.eval_map, hf, Polynomial.eval_map_algebraMap, minpoly.aeval]</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a></span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a><b>theorem</b> <a href="../../graph/index.html#32198" title="Show dependencies">not_isIntegral</a> (hq : Prime q) [IsIntegrallyClosed (aevalMultivariateValue_3 T hq)] {ρ : K} {n : ℕ}</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>    (hc : ((minpoly (IntermediateField.adjoin κ (Set.range T)) ρ).coeff n : K) ∉ aevalMultivariateValue_3 T hq) :</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    ¬ IsIntegral (aevalMultivariateValue_3 T hq) ρ := <b>by</b></span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  <i>intro</i> h</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>  <b>have</b> := isFractionRing_lemma_3 T hq</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <i>apply</i> hc</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  <i>rw</i> [minpoly.isIntegrallyClosed_eq_field_fractions' (IntermediateField.adjoin κ (Set.range T)) h,</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    Polynomial.coeff_map]</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>  <i>exact</i> ((minpoly (aevalMultivariateValue_3 T hq) ρ).coeff n).2</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a><b>end</b> Fractions</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a></span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a><b>section</b> SumSum14Space</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a></span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a><b>open</b> IsDedekindDomain</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a></span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a><b>theorem</b> <a href="../../graph/index.html#32199" title="Show dependencies">intermediateFieldCriterion_holds</a> : IntermediateFieldCriterion := <b>by</b></span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  classical</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  <i>intro</i> K _ _ κ hK s T hT ρ hρ</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  <b>have</b> hinj : Function.Injective (aeval T : MvPolynomial (Fin s) κ →ₐ[κ] K) := hT.1</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  <b>have</b> : FiniteDimensional (IntermediateField.adjoin κ (Set.range T)) K := intermediateFieldAdjoin_lemma_10 T hK hT</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  <b>have</b> : Algebra.IsAlgebraic (IntermediateField.adjoin κ (Set.range T)) K := hT.isAlgebraic_field</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <b>have</b> : Algebra.IsSeparable (IntermediateField.adjoin κ (Set.range T)) K :=</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    Algebra.IsAlgebraic.isSeparable_of_perfectField</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>  <i>obtain</i> ⟨n, hn⟩ := exists_minpolyAdjoin T hρ (Algebra.IsIntegral.isIntegral ρ)</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>  <i>obtain</i> ⟨q, hq, hPart3⟩ :=</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    exists_multivariatePrime T hinj ((minpoly (IntermediateField.adjoin κ (Set.range T)) ρ).coeff n).2 hn</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>  <i>obtain</i> ⟨hPart4, hprime⟩ := isDiscreteValuationRing_ne T hinj hq</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  <b>have</b> := hPart4</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <b>have</b> := isFractionRing_lemma_3 T hq</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>  <b>have</b> hLocal3 : ¬ IsIntegral (aevalMultivariateValue_3 T hq) ρ := not_isIntegral T hq hPart3</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>  <b>have</b> : IsDedekindDomain (integralClosure (aevalMultivariateValue_3 T hq) K) :=</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    integralClosure.isDedekindDomain (aevalMultivariateValue_3 T hq) (IntermediateField.adjoin κ (Set.range T)) K</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  <b>have</b> : IsFractionRing (integralClosure (aevalMultivariateValue_3 T hq) K) K :=</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    integralClosure.isFractionRing_of_finite_extension (IntermediateField.adjoin κ (Set.range T)) K</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  <b>have</b> : Module.Finite (aevalMultivariateValue_3 T hq) (integralClosure (aevalMultivariateValue_3 T hq) K) :=</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    IsIntegralClosure.finite (aevalMultivariateValue_3 T hq) (IntermediateField.adjoin κ (Set.range T)) K</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>      (integralClosure (aevalMultivariateValue_3 T hq) K)</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <i>obtain</i> ⟨v, hGiven⟩ : ∃ v : HeightOneSpectrum (integralClosure (aevalMultivariateValue_3 T hq) K), 1 &lt; v.valuation K ρ := <b>by</b></span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    by_contra! h</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>    <i>obtain</i> ⟨b, hb⟩ := RingHom.mem_range.1 (HeightOneSpectrum.mem_integers_of_valuation_le_one K ρ h)</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    <i>exact</i> hLocal3 (<b>by</b> <i>rw</i> [← hb]; <i>exact</i> b.2)</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>  <b>have</b> hqv : v.valuation K (aeval T q) &lt; 1 := <b>by</b></span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    <b>have</b> hmem : algebraMap (aevalMultivariateValue_3 T hq) (integralClosure (aevalMultivariateValue_3 T hq) K)</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>        (algebraMap (MvPolynomial (Fin s) κ) (aevalMultivariateValue_3 T hq) q) ∈ v.asIdeal := <b>by</b></span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>      <i>rw</i> [← Ideal.mem_comap]</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>      <i>exact</i> hprime _ (<b>by</b> <b>have</b> := v.isPrime; infer_instance) <b>fun</b> h =&gt; v.ne_bot (Ideal.eq_bot_of_under_eq_bot h)</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    <i>exact</i> (v.valuation_lt_one_iff_mem _).2 hmem</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <i>obtain</i> ⟨m, g, hg⟩ := Module.Finite.exists_fin (R := aevalMultivariateValue_3 T hq) (M := integralClosure (aevalMultivariateValue_3 T hq) K)</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>  <i>refine</i> ⟨q, v.valuation K, aevalMultivariateValue_3 T hq, (integralClosure (aevalMultivariateValue_3 T hq) K).restrictScalars ℚ,</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>    Finset.univ.image <b>fun</b> i =&gt; (g i : K), hq, hGiven, hqv, <b>fun</b> x =&gt; ?_, <b>fun</b> x =&gt; ?_, <b>fun</b> x =&gt; ?_,</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>    <b>fun</b> b hb =&gt; v.valuation_le_one ⟨b, hb⟩, <b>fun</b> x hx =&gt; ?_⟩</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>  · <i>rw</i> [aevalMultivariate_iff_2]</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>    <i>constructor</i></span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>    · <i>rintro</i> ⟨a, b, hb, -, h⟩</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>      <i>exact</i> ⟨a, b, hb, h⟩</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    · <i>rintro</i> ⟨a, b, hb, h⟩</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>      <i>exact</i> ⟨a, b, hb, <b>fun</b> h0 =&gt; hb (<b>by</b> <i>rw</i> [hinj (h0.trans (map_zero _).symm)]; <i>exact</i> dvd_zero q), h⟩</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>  · <i>rw</i> [Subalgebra.mem_restrictScalars, mem_integralClosure_iff]</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>  · <i>rw</i> [Finset.coe_image, Finset.coe_univ, Set.image_univ, Subalgebra.mem_restrictScalars]</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    <i>constructor</i></span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    · <i>intro</i> hx</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>      <b>have</b> h1 : (⟨x, hx⟩ : integralClosure (aevalMultivariateValue_3 T hq) K) ∈ Submodule.span (aevalMultivariateValue_3 T hq) (Set.range g) := <b>by</b></span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>        <i>rw</i> [hg]</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>        <i>exact</i> Submodule.mem_top</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>      <b>have</b> h2 := Submodule.mem_map_of_mem (f := (integralClosure (aevalMultivariateValue_3 T hq) K).val.toLinearMap) h1</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>      <i>rwa</i> [Submodule.map_span, ← Set.range_comp] at h2</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>    · <i>intro</i> hx</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>      <i>exact</i> (Submodule.span_le (p := Subalgebra.toSubmodule (integralClosure (aevalMultivariateValue_3 T hq) K))).2</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>        (<b>by</b> <i>rintro</i> _ ⟨i, <i>rfl</i>⟩; <i>exact</i> (g i).2) hx</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>  · <i>obtain</i> ⟨a, d, h⟩ := HeightOneSpectrum.exists_primeCompl_mul_eq_of_integer v x hx.le</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>    <i>refine</i> ⟨_, a.2, _, (d : integralClosure (aevalMultivariateValue_3 T hq) K).2, ?_, h⟩</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    <i>exact</i> le_antisymm (v.valuation_le_one _) (not_lt.1 <b>fun</b> hlt =&gt; d.2 ((v.valuation_lt_one_iff_mem _).1 hlt))</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a></span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a><b>end</b> SumSum14Space</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a></span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a><b>end</b> Arithmetic.V.TranscendenceDerivations</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

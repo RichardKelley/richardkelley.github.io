@@ -1,0 +1,378 @@
+"""Build the offline declaration graph. Run from Arithmetic/project-03.
+
+Full reconstruction from the original source and the verified JSON exports:
+    python3 tools/graph.py --original /path/to/original/src --exports /path/to/exports
+
+The checked-in graph also serves as a line-to-original-name index. Pass only
+--exports to reconstruct the kernel edges from it. For a rename-only change,
+without moving declarations, run python3 tools/graph.py --refresh-names.
+This last mode reuses the old kernel edges and recomputes the lexical ones.
+In either mode, add --refs DIR to incorporate a local object-file snapshot:
+    lean --run tools/References.lean --out DIR .lake/build/lib/lean
+    python3 tools/graph.py --refresh-names --refs DIR
+Keep the object files and the readable tree in sync. With --refs, the local
+snapshot replaces any prior local-only edges. Without it, --refresh-names
+keeps previously loaded object-file references.
+
+Each JS row is [original name, current name, module, line, kind, solution mask,
+type dependencies, proof/value dependencies, source-only flag]. Edges index
+rows in (module, line) order. Mask bits use sorted solution filenames.
+An unmarked row with mask zero comes from local .olean files.
+"""
+import argparse
+import collections as co
+from graphlib import TopologicalSorter
+import json
+from pathlib import Path
+import re
+
+import index as lean
+
+PROJECT = Path(__file__).resolve().parents[1]
+HEADER = "const nodes = [\n"
+TRAILER = "];\n"
+NAME = r"[\w'][\w']*"
+QUALIFIED = NAME + r"(?:\." + NAME + r")*"
+IDENT = re.compile(QUALIFIED)
+OPENS = re.compile(r"(" + QUALIFIED + r")(?:\s*\(([^()]*)\))?")
+BINDERS = re.compile(r"[\(\[\{⦃]\s*(" + NAME + r"(?:\s+" + NAME + r")*)\s*:(?!=)\s*(" + QUALIFIED + r")?")
+DELIMITER = re.compile(r":=|[()\[\]{}⦃⦄⟨⟩]|\b(?:where|let)\b|\n[ \t]*\|(?=\s+[^\n]*=>)")
+PUBLIC = re.compile(r"^public import ((?:P|Q|Statements)\.\w+)", re.M)
+
+
+def split_declaration(body, kind):
+    """Ignore named arguments such as (R := K) when finding the proof boundary."""
+    body = body[lean.DECL.match(body).end():]
+    if kind in {"structure", "class", "inductive"}:
+        return body, ""  # Fields and constructor signatures are types.
+    depth = lets = 0
+    for hit in DELIMITER.finditer(body):
+        token = hit.group()
+        if token in "([{⦃⟨":
+            depth += 1
+        elif token in ")]}⦄⟩":
+            depth -= 1
+        elif depth == 0:
+            if token == "let":
+                lets += 1
+            elif token == ":=" and lets:
+                lets -= 1
+            else:
+                return body[:hit.start()], body[hit.end():]
+    return body, ""
+
+
+def visible_imports(modules, *, kernel=False):
+    """Track direct imports and their transitive closure as integer bitsets.
+
+    Lexical lookup respects public re-exports. Kernel references also reach
+    helpers and instances in transitively imported private dependencies.
+    """
+    bits = {name: 1 << i for i, name in enumerate(sorted(modules))}
+    visible, exported = {}, {}
+    for mod in TopologicalSorter({m: imports for m, (imports, _) in modules.items()}).static_order():
+        imports, text = modules[mod]
+        public = set(PUBLIC.findall(text)) if text.startswith("module\n") else set(imports)
+        visible[mod] = exported[mod] = bits[mod]
+        for dep in imports:
+            visible[mod] |= exported[dep]
+            if kernel or dep in public:
+                exported[mod] |= exported[dep]
+    return bits, visible
+
+
+def ancestors(ns):
+    while ns:
+        yield ns + "."
+        ns = ns.rpartition(".")[0]
+    yield ""
+
+
+def contexts(text, wanted):
+    """Yield namespace openings and section variables at each relevant line."""
+    opened, variables, stack, pending = [], [], [], []
+    for line, raw in enumerate(text.splitlines(), 1):
+        if not raw or raw[0].isspace():
+            continue
+        if line in wanted:
+            yield line, opened + pending, variables
+        if raw.startswith("open ") and not raw.startswith("open scoped "):
+            target = pending if raw.endswith(" in") else opened
+            spec = raw[5:].removesuffix(" in")
+            spec, _, hidden = spec.partition(" hiding ")
+            for path, only in OPENS.findall(spec):
+                target.append((path, set(only.split()), set(hidden.split())))
+            continue
+        pending.clear()
+        if match := lean.SCOPE.match(raw):
+            if match[1] == "end":
+                a, b = stack.pop()
+                del opened[a:]
+                del variables[b:]
+            else:
+                stack.append((len(opened), len(variables)))
+        if raw.startswith("variable "):
+            variables.extend(BINDERS.findall(raw))
+
+
+class SourceReferences:
+    """Conservative lexical references for declarations absent from exports.
+
+    No elaboration is attempted. Tactic-generated uses, implicit arguments and
+    dot notation with unknown receiver type can be missing. Keep these edges
+    explicitly marked in the graph rather than combining them with kernel data.
+    """
+    def __init__(self, modules, items):
+        self.modules, self.items = modules, items
+        self.bits, self.visible = visible_imports(modules)
+        self.names = co.defaultdict(list)
+        self.bases = set()
+        self.namespaces = set()
+        for key in items:
+            full = lean.PRIVATE.sub("", key)
+            self.names[full].append(key)
+            self.bases.add(full.rsplit(".", 1)[-1])
+            self.namespaces.update(ancestors(full.rpartition(".")[0]))
+
+    def references(self, key, opened, variables):
+        mod, line, kind, ns, body = self.items[key]
+        scope = list(ancestors(ns))
+        extras = []
+        for path, only, hidden in reversed(opened):
+            for prefix in scope:
+                name = prefix + path + "."
+                if name in self.namespaces:
+                    extras.append((name, only, hidden))
+
+        def visible(full):
+            for other in self.names.get(full, ()):
+                m, l, *_ = self.items[other]
+                if m == mod:
+                    if l < line:
+                        return other
+                elif not other.startswith("_private.") and self.visible[mod] & self.bits[m]:
+                    return other
+
+        def resolve(token):
+            if not token or token.rsplit(".", 1)[-1] not in self.bases:
+                return None
+            if token.startswith("_root_."):
+                return visible(token[7:])
+            for prefix in scope:
+                if target := visible(prefix + token):
+                    return target
+            first = token.partition(".")[0]
+            for prefix, only, hidden in extras:
+                if first not in hidden and (not only or first in only):
+                    if target := visible(prefix + token):
+                        return target
+
+        signature, value = split_declaration(body, kind)
+        local = {}
+        for names, head in variables + BINDERS.findall(signature):
+            for name in names.split():
+                local[name] = head
+
+        def scan(text):
+            targets = set()
+            for token in set(IDENT.findall(text)):
+                first, dot, rest = token.partition(".")
+                if first in local:
+                    if dot and (receiver := resolve(local[first])):
+                        owner = lean.PRIVATE.sub("", receiver)
+                        if target := visible(owner + "." + rest):
+                            targets.add(target)
+                    continue
+                # A trailing projection can follow a named declaration.
+                while token:
+                    if target := resolve(token):
+                        targets.add(target)
+                        break
+                    token = token.rpartition(".")[0]
+            return targets
+        return scan(signature), scan(value)
+
+    def complete(self, keys):
+        by_module = co.defaultdict(dict)
+        for key in keys:
+            mod, line, *_ = self.items[key]
+            by_module[mod][line] = key
+        for mod in sorted(by_module):
+            wanted = by_module[mod]
+            for line, opened, variables in contexts(self.modules[mod][1], wanted):
+                key = wanted[line]
+                yield key, self.references(key, opened, variables)
+
+
+def locations(items):
+    result = {(d[0], d[1]): (key, d[2]) for key, d in items.items()}
+    if len(result) != len(items):
+        raise ValueError("Expected one named declaration per source line")
+    return result
+
+
+def previous(path):
+    text = path.read_text(encoding="utf-8")
+    if not (text.startswith(HEADER) and text.endswith(TRAILER)):
+        raise ValueError(f"Unexpected graph format in {path}")
+    return json.loads("[" + text[len(HEADER):-len(TRAILER)] + "]")
+
+
+def local_references(folder, modules, items):
+    """Contract local compiler helpers until we meet a named declaration.
+
+    Use the originating module for the occasional repeated kernel name. A
+    named dependency still counts when its own object file is unavailable.
+    Generated helpers can only be expanded within the supplied snapshot.
+    """
+    bits, visible = visible_imports(modules, kernel=True)
+    named, helpers, direct = co.defaultdict(dict), co.defaultdict(dict), {}
+    for key, (mod, *_) in items.items():
+        full = lean.PRIVATE.sub("", key, count=1) if key.startswith("_alt.") else key
+        named[full][mod] = key
+    loaded = set()
+    for path in sorted(folder.rglob("*.json")):
+        mod = ".".join(path.relative_to(folder).with_suffix("").parts)
+        if mod not in modules:
+            continue
+        loaded.add(mod)
+        for name, (_, ty, val) in json.loads(path.read_bytes()).items():
+            if key := named.get(name, {}).get(mod):
+                direct[key] = ty, val
+            else:
+                helpers[name][mod] = ty + val
+    if not loaded:
+        raise ValueError(f"No module references in {folder}, expected files like P/M00017.json")
+    complete = set()
+    deps = {m: imports for m, (imports, _) in modules.items()}
+    for mod in TopologicalSorter(deps).static_order():
+        if mod in loaded and all(d in complete for d in deps[mod]):
+            complete.add(mod)
+    if loaded != complete:
+        print(f"Warning: {len(loaded - complete)} local modules have incomplete import snapshots. "
+              "References through missing compiler helpers may be absent.")
+    unmatched = [key for key, (mod, *_) in items.items() if mod in loaded and key not in direct]
+    print(f"{len(loaded)} local modules, {len(direct)} matched declarations, "
+          f"{len(unmatched)} unmatched" + (f" including {unmatched[:3]}" if unmatched else ""), flush=True)
+
+    def lookup(group, mod):
+        if not group:
+            return None
+        if mod in group:
+            return group[mod]
+        matches = [v for m, v in group.items() if visible[mod] & bits[m]]
+        # Independent imports can emit the same equation lemma, e.g. f.eq_1.
+        # Accept duplicate helpers only if their reference lists agree.
+        return matches[0] if matches and all(v == matches[0] for v in matches[1:]) else None
+
+    def contract(refs, key):
+        mod = items[key][0]
+        todo, seen, targets = list(refs), set(), set()
+        while todo:
+            dep = todo.pop()
+            if dep in seen:
+                continue
+            seen.add(dep)
+            if name := lookup(named.get(dep), mod):
+                if name != key:
+                    targets.add(name)
+            elif expansion := lookup(helpers.get(dep), mod):
+                todo.extend(expansion)
+        return targets
+
+    for key, (ty, val) in direct.items():
+        yield key, (contract(ty, key), contract(val, key))
+
+
+def build(source, original, exports, output, refs):
+    modules, items = lean.index(source)
+    current = locations(items)
+    if any(k.startswith("_alt.") for k in items):
+        raise ValueError("Duplicate readable declaration name")
+    if original:
+        old = locations(lean.index(original)[1])
+    else:
+        saved = previous(output)
+        old = {(r[2], r[3]): (r[0], r[4]) for r in saved}
+    if old.keys() != current.keys():
+        diff = sorted(old.keys() ^ current.keys())
+        raise ValueError(f"{len(diff)} unmatched declaration locations, starting with {diff[:5]}")
+    order = sorted(current)
+    old_ids = {old[p][0]: i for i, p in enumerate(order)}
+    new_ids = {current[p][0]: i for i, p in enumerate(order)}
+    if exports:
+        kernel, masks = lean.kernel(exports, old_ids)
+    else:
+        kernel = {r[0]: ({saved[i][0] for i in r[6]}, {saved[i][0] for i in r[7]})
+                  for r in saved if not r[8] and (not refs or r[5])}
+        masks = {r[0]: r[5] for r in saved}
+        del saved
+
+    if refs:
+        original_names = {current[p][0]: old[p][0] for p in order}
+        overlap, differing = 0, []
+        for name, groups in local_references(refs, modules, items):
+            orig = original_names[name]
+            edges = tuple({original_names[n] for n in deps} for deps in groups)
+            if orig in kernel:
+                overlap += 1
+                if edges != kernel[orig]:
+                    differing.append(name)
+            else:
+                kernel[orig] = edges
+        print(f"Local/archive comparison: {overlap-len(differing)}/{overlap} identical, "
+              f"{len(differing)} different. Archive edges take precedence.")
+        if differing:
+            print("Check snapshot coverage and compiler helpers for", sorted(differing)[:5])
+    missing = [current[p][0] for p in order if old[p][0] not in kernel]
+    print(f"{len(kernel)} kernel declarations, {len(missing)} source-only", flush=True)
+    lexical = dict(SourceReferences(modules, items).complete(missing)) if missing else {}
+    counts = co.Counter()
+    staging = output.with_suffix(".js.tmp")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with staging.open("w", encoding="utf-8", newline="\n") as out:
+        out.write(HEADER)
+        for i, pos in enumerate(order):
+            mod, line = pos
+            orig, original_kind = old[pos]
+            name, kind = current[pos]
+            if original_kind != kind:
+                raise ValueError(f"Declaration kind changed in {mod}:{line}")
+            scan = orig not in kernel
+            ids = new_ids if scan else old_ids
+            ty, val = lexical[name] if scan else kernel[orig]
+            row = [orig, name, mod, line, kind, masks.get(orig, 0),
+                   sorted(ids[n] for n in ty), sorted(ids[n] for n in val), scan]
+            if i:
+                out.write(",\n")
+            out.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")))
+            group = "Scan" if scan else "Archive" if row[5] else "Local"
+            counts[group, "nodes"] += 1
+            counts[group, "theorems"] += kind in lean.THEOREM
+            counts[group, "type"] += len(ty)
+            counts[group, "body"] += len(val)
+            counts[group, "edges"] += len(ty | val)
+            counts[group, "leaves"] += not (ty or val)
+        out.write("\n" + TRAILER)
+    staging.replace(output)
+    groups = ("Archive", "Local", "Scan")
+    for group in groups:
+        print(group, {k: counts[group, k] for k in ("nodes", "theorems", "type", "body", "edges", "leaves")})
+    print(f"{len(order)} declarations, {sum(counts[g,'edges'] for g in groups)} unique directed edges in {output}")
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    cli.add_argument("--source", type=Path, default=PROJECT / "src", help="readable Lean source root")
+    cli.add_argument("--original", type=Path, help="original Lean source root, default to locations in existing data.js")
+    cli.add_argument("--output", type=Path, default=PROJECT / "graph/data.js")
+    cli.add_argument("--refs", type=Path, help="mirrored local JSON tree from References.lean --out DIR")
+    mode = cli.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--exports", type=Path, help="directory containing extract.py's nine verified JSON exports")
+    mode.add_argument("--refresh-names", action="store_true", help="reuse the existing data.js kernel edges after a rename")
+    args = cli.parse_args()
+    if args.refresh_names and args.original:
+        cli.error("--refresh-names uses the original names already in data.js")
+    if args.exports and len(list(args.exports.glob("*Proved*.json"))) != 9:
+        cli.error("--exports requires all nine *Proved*.json files")
+    build(args.source, args.original, args.exports, args.output, args.refs)

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M15442 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>223 lines</span></div>
+<h1>P.M15442</h1>
+<div class="lean-file"><details class="lean-outline"><summary>18 declarations</summary><ul><li><a href="#L14"><span>14</span>LogCastSuccData</a></li><li><a href="#L19"><span>19</span>shannonEntropyTendsto_lemma</a></li><li><a href="#L34"><span>34</span>exists_tendstoLog</a></li><li><a href="#L47"><span>47</span>convexHull_mem_2</a></li><li><a href="#L59"><span>59</span>euclideanPlane_eq_zero</a></li><li><a href="#L67"><span>67</span>castSuccLog_eq</a></li><li><a href="#L81"><span>81</span>log_eq_27</a></li><li><a href="#L98"><span>98</span>recInferInstanceValue2_lemma</a></li><li><a href="#L116"><span>116</span>planarTensorFamilyValue2_lemma</a></li><li><a href="#L145"><span>145</span>statementComparison</a></li><li><a href="#L153"><span>153</span>finSumFinEquivSymmValue</a></li><li><a href="#L155"><span>155</span>finSumFinEquiv_eq</a></li><li><a href="#L158"><span>158</span>finSumFinEquivSymmValue_eq</a></li><li><a href="#L162"><span>162</span>finSumFinEquivInl_eq</a></li><li><a href="#L168"><span>168</span>equivValue_12</a></li><li><a href="#L171"><span>171</span>finSumFinEquivSymm_iff</a></li><li><a href="#L179"><span>179</span>eqv_lemma_28</a></li><li><a href="#L215"><span>215</span>LogCastSuccData.exists_prodCongr</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M70938.html" title="Open imported module">P.M70938</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>public</b> <b>import</b> <a href="M41170.html" title="Open imported module">P.M41170</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>public</b> <b>import</b> <a href="M42797.html" title="Open imported module">P.M42797</a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> Finset Filter Topology MeasureTheory</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>namespace</b> EntropyGeometry.PlanarTensors.PlanarTensorFamilyLemmas_2</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>variable</b> {I : Finset BinaryIndex} {j : ℕ}</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>structure</b> <a href="../../graph/index.html#12998" title="Show dependencies">LogCastSuccData</a> (c : PartitionBinaryIndexData I) (j : ℕ) (n : Fin c.q → ℕ) <b>where</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  e : PowerSpace I j ≃ ∀ i, Fin (n i)</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  log : ∀ i, Real.log (n i) = logUnivValue (c.Y i.castSucc) I j - logUnivValue (c.Y i.succ) I j</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  projectivePair : ∀ m ω ω', ω.projectivePair (c.Y m) = ω'.projectivePair (c.Y m) ↔ ∀ i : Fin c.q, m ≤ i.castSucc → e ω i = e ω' i</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a><b>theorem</b> <a href="../../graph/index.html#12999" title="Show dependencies">shannonEntropyTendsto_lemma</a> (I : Finset BinaryIndex) (Y : PartitionAux BinaryIndex) :</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    Tendsto (<b>fun</b> j =&gt; logUnivValue Y I j / 2 ^ j) atTop (𝓝 (shannonEntropy I Y)) := <b>by</b></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <i>obtain</i> ⟨C, hC⟩ := exists_partitionBinaryIndex_2 I</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  <b>have</b> hlim : Tendsto (<b>fun</b> j : ℕ =&gt; C * ((j + 1) / 2 ^ j : ℝ)) atTop (𝓝 0) := <b>by</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <b>have</b> h₁ := tendsto_pow_const_div_const_pow_of_one_lt 1 (one_lt_two (α := ℝ))</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    <b>have</b> h₀ := tendsto_pow_const_div_const_pow_of_one_lt 0 (one_lt_two (α := ℝ))</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    <i>simpa</i> [add_div] using (h₁.add h₀).const_mul C</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <i>rw</i> [tendsto_iff_dist_tendsto_zero]</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>refine</i> squeeze_zero' (.of_forall <b>fun</b> _ =&gt; dist_nonneg) ?_ hlim</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>filter_upwards</i> [eventually_ge_atTop #I] <b>with</b> j hj</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> hpos : (0 : ℝ) &lt; 2 ^ j := <b>by</b> <i>positivity</i></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>rw</i> [Real.dist_eq, ← mul_div_assoc, le_div_iff₀ hpos, ← abs_of_pos hpos, ← abs_mul, abs_of_pos hpos, sub_mul,</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    div_mul_cancel₀ _ hpos.ne', mul_comm (shannonEntropy I Y)]</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>exact</i> hC Y j hj</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a><b>theorem</b> <a href="../../graph/index.html#13000" title="Show dependencies">exists_tendstoLog</a> (c : PartitionBinaryIndexData I) : ∃ n : ℕ → Fin c.q → ℕ, (∀ j, #I ≤ j → Nonempty (LogCastSuccData c j (n j))) ∧</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    ∀ i, Tendsto (<b>fun</b> j =&gt; Real.log (n j i) / 2 ^ j) atTop (𝓝 (c.e i)) := <b>by</b></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>  <b>have</b> key : ∀ j, ∃ n : Fin c.q → ℕ, #I ≤ j → Nonempty (LogCastSuccData c j n) := <b>fun</b> j =&gt; <b>by</b></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    by_cases hj : #I ≤ j</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    · <i>obtain</i> ⟨n, e, h₁, h₂⟩ := exists_castSuccLog hj c.Y c.mono.monotone c.bot.le c.top</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>      <i>exact</i> ⟨n, <b>fun</b> _ =&gt; ⟨⟨e, h₁, h₂⟩⟩⟩</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    · <i>exact</i> ⟨0, <b>fun</b> h =&gt; absurd h hj⟩</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  choose n hn using key</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>  <i>refine</i> ⟨n, hn, <b>fun</b> i =&gt; ((shannonEntropyTendsto_lemma I _).sub (shannonEntropyTendsto_lemma I _)).congr' ?_⟩</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>filter_upwards</i> [eventually_ge_atTop #I] <b>with</b> j hj</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>obtain</i> ⟨R⟩ := hn j hj</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>rw</i> [R.log, sub_div]</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#13001" title="Show dependencies">convexHull_mem_2</a> {S : Set EuclideanPlane} {a b w : ℝ} (h0 : 0 ∈ S) (hb : !₂[b * w, 0] ∈ S) (ha : 0 ≤ a)</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>    (hab : a ≤ b) : !₂[a * w, 0] ∈ convexHull ℝ S := <b>by</b></span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <b>have</b> h := (convex_convexHull ℝ S).smul_mem_of_zero_mem (subset_convexHull ℝ S h0) (subset_convexHull ℝ S hb)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    (t := a / b) ⟨div_nonneg ha (ha.trans hab), div_le_one_of_le₀ hab (ha.trans hab)⟩</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <b>have</b> hmul : a / b * b = a := <b>by</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>rcases</i> eq_or_ne b 0 <b>with</b> <i>rfl</i> | hb</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    · <i>rw</i> [mul_zero, le_antisymm hab ha]</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    · <i>exact</i> div_mul_cancel₀ a hb</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  convert h using 1</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  <i>ext</i> i</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  fin_cases i &lt;;&gt; <i>simp</i> [← mul_assoc, hmul]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#13002" title="Show dependencies">euclideanPlane_eq_zero</a> {a w : ℝ} (h : a = 0) : (!₂[a * w, 0] : EuclideanPlane) = 0 := <b>by</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  <i>ext</i> i</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  fin_cases i &lt;;&gt; <i>simp</i> [h]</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>namespace</b> LogCastSuccData</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a><b>variable</b> {c : PartitionBinaryIndexData I} {n : Fin c.q → ℕ} (R : LogCastSuccData c j n) {x : PartitionFiltration BinaryIndex} {ξ : Fin c.q → ℝ}</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>include R</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a><b>theorem</b> <a href="../../graph/index.html#13003" title="Show dependencies">castSuccLog_eq</a> (m : Fin (c.q + 1)) :</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    logUnivValue (c.Y m) I j = ∑ i : Fin c.q, <b>if</b> m ≤ i.castSucc <b>then</b> Real.log (n i) <b>else</b> 0 := <b>by</b></span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  <i>induction</i> m using Fin.reverseInduction <b>with</b></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  | last =&gt;</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    <i>rw</i> [c.top, logUnivValue_eq_zero]</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    <i>exact</i> (Finset.sum_eq_zero <b>fun</b> i _ =&gt; ite_eq_right (Fin.castSucc_lt_last i).not_ge).symm</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  | cast k ih =&gt;</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    <b>have</b> split : ∀ i : Fin c.q, (<b>if</b> k.castSucc ≤ i.castSucc <b>then</b> Real.log (n i) <b>else</b> 0) =</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>        (<b>if</b> i = k <b>then</b> Real.log (n i) <b>else</b> 0) + <b>if</b> k.succ ≤ i.castSucc <b>then</b> Real.log (n i) <b>else</b> 0 := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>      <i>simp</i> only [Fin.le_def, Fin.ext_iff, Fin.val_succ, Fin.val_castSucc]</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>      split_ifs &lt;;&gt; first | <i>omega</i> | <i>simp</i></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>rw</i> [Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; split i, Finset.sum_add_distrib, ← ih, Finset.sum_ite_eq' univ k,</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>      ite_eq_left (mem_univ k), R.log, sub_add_cancel]</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a><b>theorem</b> <a href="../../graph/index.html#13004" title="Show dependencies">log_eq_27</a> (h : c.PrimeFamily x ξ) : ioiValue x I j = powerValue_4 j / 2 * ∑ i, ξ i * Real.log (n i) := <b>by</b></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <b>have</b> key : ∀ t ∈ Set.Ioi (0 : ℝ), logUnivValue (x t) I j =</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>      ∑ i, (Set.Iic (ξ i)).indicator (<b>fun</b> _ =&gt; Real.log (n i)) t := <b>fun</b> t ht =&gt; <b>by</b></span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <i>obtain</i> ⟨m, hm, hi⟩ := h.eq t ht</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>rw</i> [hm, R.castSuccLog_eq]</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; <b>by</b> <i>simp</i> only [hi, Set.indicator_apply, Set.mem_Iic]</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>  <b>have</b> hint : ∀ i, Integrable ((Set.Iic (ξ i)).indicator <b>fun</b> _ =&gt; Real.log (n i))</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>      (volume.restrict (Set.Ioi (0 : ℝ))) := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    <i>rw</i> [integrable_indicator_iff measurableSet_Iic]</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    <i>refine</i> integrableOn_const ?_</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>rw</i> [Measure.restrict_apply measurableSet_Iic, Set.Iic_inter_Ioi]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>exact</i> measure_Ioc_lt_top.ne</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  <i>rw</i> [ioiValue, setIntegral_congr_fun measurableSet_Ioi key, integral_finsetSum _ <b>fun</b> i _ =&gt; hint i]</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  <i>refine</i> congrArg _ (Finset.sum_congr <i>rfl</i> <b>fun</b> i _ =&gt; ?_)</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  <i>rw</i> [setIntegral_indicator measurableSet_Iic, Set.Ioi_inter_Iic, setIntegral_const,</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    Real.volume_real_Ioc_of_le (h.nonneg i), sub_zero, smul_eq_mul]</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a></span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a><b>theorem</b> <a href="../../graph/index.html#13005" title="Show dependencies">recInferInstanceValue2_lemma</a> (h : c.PrimeFamily x ξ) (hx : x.IsAdmissible_2) : ((recInferInstanceValue_2 n j ξ).planarTensorFamily_lemma_2 R.e).RelationReflTransGenCondition (planarTensorFamilyValue_2 I j x) := <b>by</b></span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>have</b> hmem : ∀ i, ξ i ≠ 0 → ξ i ∈ chooseFilterValue x := <b>fun</b> i hi =&gt;</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    h.membership_mem_37 (membershipIdentity_holds hx) ((h.nonneg i).lt_of_ne' hi)</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>refine</i> ((planarTensorFamilyLaws_holds_2 n j ξ).planarTensorFamily_lemma_2 R.e).isGeneratedFinData2Identity_holds (planarTensorFamilyLaws_holds I j x (chooseFilterValue x)) ?_ (neg_le_neg (R.log_eq_27 h).le) ?_</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  · <i>rintro</i> (_ | i)</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    · <i>exact</i> .inl <i>rfl</i></span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    · by_cases hi : ξ i = 0</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>      · <i>exact</i> .inl (euclideanPlane_eq_zero hi)</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      · <i>exact</i> .inr ⟨some ⟨ξ i, hmem i hi⟩, <i>rfl</i>⟩</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>  · <i>rintro</i> (_ | i) ω ω' hω</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    · <i>exact</i> congrArg R.e (hω none <i>rfl</i>)</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    · by_cases hi : ξ i = 0</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>      · <i>exact</i> congrArg (R.e · i) (hω none (euclideanPlane_eq_zero hi).symm)</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      · <i>obtain</i> ⟨m, hm, hle⟩ := h.eq (ξ i) ((h.nonneg i).lt_of_ne' hi)</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>        <b>have</b> hEq : ω.projectivePair (x (ξ i)) = ω'.projectivePair (x (ξ i)) := hω (some ⟨ξ i, hmem i hi⟩) <i>rfl</i></span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>        <i>rw</i> [hm] at hEq</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>        <i>exact</i> (R.projectivePair m ω ω').1 hEq i ((hle i).2 le_rfl)</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a></span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a><b>theorem</b> <a href="../../graph/index.html#13006" title="Show dependencies">planarTensorFamilyValue2_lemma</a> (h : c.PrimeFamily x ξ) : (planarTensorFamilyValue_2 I j x).EuclideanPlaneIdentity_2 ((recInferInstanceValue_2 n j ξ).planarTensorFamily_lemma_2 R.e) := <b>by</b></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  classical</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  <b>have</b> hMem : ∀ t ∈ chooseFilterValue x, 0 &lt; t ∧ ∃ i, ξ i = t := <b>fun</b> t ht =&gt; <b>by</b></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    <b>have</b> := mem_filter.1 (chooseFilterValue_subset h.univImage_lt ht)</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    <i>exact</i> ⟨this.2, <b>by</b> <i>simpa</i> using this.1⟩</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <i>refine</i> ⟨chooseFilterValue x × Fin c.q, inferInstance, <b>fun</b> p =&gt; Option (Fin (n p.2)), inferInstance,</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <b>fun</b> p ω =&gt; some (R.e ω p.2), <b>fun</b> p =&gt; !₂[min (p.1 : ℝ) (ξ p.2) * powerValue_4 j, 0], ?_, ?_⟩</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  · <i>refine</i> (planarTensorFamilyLaws_holds I j x (chooseFilterValue x)).isGeneratedFinData2Identity_holds (((planarTensorFamilyLaws_holds_2 n j ξ).planarTensorFamily_lemma_2 R.e).partitionBinaryIndexValue_lemma _ _ _) ?_</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>      (neg_le_neg (R.log_eq_27 h).ge) ?_</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    · <i>rintro</i> (_ | t)</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      · <i>exact</i> .inl <i>rfl</i></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>      · <i>obtain</i> ⟨i, hi⟩ := (hMem t t.2).2</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>        <i>exact</i> .inr ⟨.inl (some i), congrArg (<b>fun</b> s =&gt; (!₂[s * powerValue_4 j, 0] : EuclideanPlane)) hi⟩</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    · <i>rintro</i> (_ | t) ω ω' hω</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>      · <i>exact</i> R.e.injective (hω (.inl none) <i>rfl</i>)</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>      · <i>obtain</i> ⟨m, hm, hle⟩ := h.eq t (hMem t t.2).1</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>        <i>change</i> ω.projectivePair (x t) = ω'.projectivePair (x t)</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>        <i>rw</i> [hm, R.projectivePair]</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>        <i>exact</i> <b>fun</b> i hi =&gt; Option.some.inj (hω (.inr (t, i))</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>          (congrArg (<b>fun</b> s =&gt; (!₂[s * powerValue_4 j, 0] : EuclideanPlane)) (min_eq_left ((hle i).1 hi))))</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  · <i>rintro</i> ⟨t, i⟩</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <i>refine</i> ⟨{none, some i}, Option.rec (<b>fun</b> ω =&gt; some (ω i)) <b>fun</b> i' a =&gt; <b>if</b> e : i' = i <b>then</b> some (e ▸ a) <b>else</b> none,</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>      convexHull_mem_2 ⟨none, .inl <i>rfl</i>, <i>rfl</i>⟩ ⟨some i, .inr <i>rfl</i>, <i>rfl</i>⟩</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>        (le_min (hMem t t.2).1.le (h.nonneg i)) (min_le_right _ _), <b>fun</b> ω z hz =&gt; ?_⟩</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>rw</i> [((planarTensorFamilyLaws_holds_2 n j ξ).planarTensorFamily_lemma_2 R.e).planarTensorFamily_eq_5 hz]</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <i>rintro</i> _ (<i>rfl</i> | <i>rfl</i>)</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    · <i>rfl</i></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    · <i>exact</i> dite_eq_left <i>rfl</i></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a></span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a><b>theorem</b> <a href="../../graph/index.html#13007" title="Show dependencies">statementComparison</a> (h : c.PrimeFamily x ξ) (hx : x.IsAdmissible_2) : EuclideanPlaneIdentity2Condition (planarTensorFamilyValue_2 I j x) ((recInferInstanceValue_2 n j ξ).planarTensorFamily_lemma_2 R.e) :=</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  ⟨R.planarTensorFamilyValue2_lemma h, (R.recInferInstanceValue2_lemma h hx).euclideanPlaneIdentity2_lemma⟩</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a></span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a><b>end</b> LogCastSuccData</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a><b>section</b> glue</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a><b>variable</b> {q q' : ℕ}</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a><b>def</b> <a href="../../graph/index.html#13008" title="Show dependencies">finSumFinEquivSymmValue</a> {α : <b>Type</b>} (f : Fin q → α) (g : Fin q' → α) (i : Fin (q + q')) : α := Sum.elim f g (finSumFinEquiv.symm i)</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a><b>theorem</b> <a href="../../graph/index.html#13009" title="Show dependencies">finSumFinEquiv_eq</a> {α : <b>Type</b>} (f : Fin q → α) (g : Fin q' → α) (p : Fin q ⊕ Fin q') :</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    finSumFinEquivSymmValue f g (finSumFinEquiv p) = Sum.elim f g p := <b>by</b> <i>rw</i> [finSumFinEquivSymmValue, Equiv.symm_apply_apply]</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a><b>theorem</b> <a href="../../graph/index.html#13010" title="Show dependencies">finSumFinEquivSymmValue_eq</a> (y : ℝ) (f : Fin q → ℝ) (g : Fin q' → ℝ) : y • finSumFinEquivSymmValue f g = finSumFinEquivSymmValue (y • f) (y • g) := <b>by</b></span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <i>funext</i> i</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>  <i>obtain</i> ⟨p | p, <i>rfl</i>⟩ := finSumFinEquiv.surjective i &lt;;&gt; <i>simp</i> only [Pi.smul_apply, finSumFinEquiv_eq] &lt;;&gt; <i>rfl</i></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a><b>theorem</b> <a href="../../graph/index.html#13011" title="Show dependencies">finSumFinEquivInl_eq</a> (φ : Fin (q + q') → ℝ) :</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>    ∑ i, φ i = ∑ a, φ (finSumFinEquiv (.inl a)) + ∑ b, φ (finSumFinEquiv (.inr b)) := <b>by</b></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  <i>rw</i> [← Equiv.sum_comp finSumFinEquiv, Fintype.sum_sum_type]</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a></span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a><b>variable</b> (n : Fin q → ℕ) (n' : Fin q' → ℕ)</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a><b>def</b> <a href="../../graph/index.html#13012" title="Show dependencies">equivValue_12</a> : ((∀ i, Fin (n i)) × ∀ i, Fin (n' i)) ≃ ∀ i, Fin (finSumFinEquivSymmValue n n' i) :=</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  (Equiv.sumPiEquivProdPi <b>fun</b> p =&gt; Fin (Sum.elim n n' p)).symm.trans (Equiv.piCongrLeft' _ finSumFinEquiv)</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a></span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a><b>theorem</b> <a href="../../graph/index.html#13013" title="Show dependencies">finSumFinEquivSymm_iff</a> (ω ω' : (∀ i, Fin (n i)) × ∀ i, Fin (n' i)) (i : Fin (q + q')) :</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    equivValue_12 n n' ω i = equivValue_12 n n' ω' i ↔</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>      Sum.elim (<b>fun</b> a =&gt; ω.1 a = ω'.1 a) (<b>fun</b> b =&gt; ω.2 b = ω'.2 b) (finSumFinEquiv.symm i) := <b>by</b></span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <i>change</i> (Equiv.sumPiEquivProdPi <b>fun</b> p =&gt; Fin (Sum.elim n n' p)).symm ω (finSumFinEquiv.symm i) =</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    (Equiv.sumPiEquivProdPi <b>fun</b> p =&gt; Fin (Sum.elim n n' p)).symm ω' (finSumFinEquiv.symm i) ↔ _</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  generalize finSumFinEquiv.symm i = p</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  <i>cases</i> p &lt;;&gt; <i>exact</i> Iff.rfl</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a><b>theorem</b> <a href="../../graph/index.html#13014" title="Show dependencies">eqv_lemma_28</a> (j : ℕ) (ξ : Fin q → ℝ) (auxField_8 : Fin q' → ℝ) :</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    ((recInferInstanceValue_2 n j ξ).mul (recInferInstanceValue_2 n' j auxField_8)).Eqv ((recInferInstanceValue_2 (finSumFinEquivSymmValue n n') j (finSumFinEquivSymmValue ξ auxField_8)).planarTensorFamily_lemma_2 (equivValue_12 n n')) := <b>by</b></span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>  <b>have</b> h₁ := (planarTensorFamilyLaws_holds_2 n j ξ).mul (planarTensorFamilyLaws_holds_2 n' j auxField_8)</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <b>have</b> h₂ := (planarTensorFamilyLaws_holds_2 (finSumFinEquivSymmValue n n') j (finSumFinEquivSymmValue ξ auxField_8)).planarTensorFamily_lemma_2 (equivValue_12 n n')</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  <b>have</b> hw : ((recInferInstanceValue_2 n j ξ).mul (recInferInstanceValue_2 n' j auxField_8)).leadingCoordinateWeight = (recInferInstanceValue_2 (finSumFinEquivSymmValue n n') j (finSumFinEquivSymmValue ξ auxField_8)).leadingCoordinateWeight := <b>by</b></span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <i>simp</i> only [PlanarTensorFamily.mul, recInferInstanceValue_2, finSumFinEquivInl_eq (q := q) (q' := q'), finSumFinEquiv_eq, Sum.elim_inl, Sum.elim_inr]</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    <i>ring</i></span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>  <b>have</b> hd : ∀ p, ((recInferInstanceValue_2 (finSumFinEquivSymmValue n n') j (finSumFinEquivSymmValue ξ auxField_8)).planarTensorFamily_lemma_2 (equivValue_12 n n')).d (some (finSumFinEquiv p)) =</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>      ((recInferInstanceValue_2 n j ξ).mul (recInferInstanceValue_2 n' j auxField_8)).d (p.map some some) := <b>fun</b> p =&gt; <b>by</b></span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    <i>change</i> (!₂[finSumFinEquivSymmValue ξ auxField_8 (finSumFinEquiv p) * powerValue_4 j, 0] : EuclideanPlane) = _</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    <i>rw</i> [finSumFinEquiv_eq]</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    <i>cases</i> p &lt;;&gt; <i>rfl</i></span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>  <i>refine</i> ⟨h₁.isGeneratedFinData2Identity_holds h₂ ?_ hw.le ?_, h₂.isGeneratedFinData2Identity_holds h₁ ?_ hw.ge ?_⟩</span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>  · <i>rintro</i> ((_ | a) | (_ | b))</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    <i>exacts</i> [.inl <i>rfl</i>, .inr ⟨_, hd (.inl a)⟩, .inl <i>rfl</i>, .inr ⟨_, hd (.inr b)⟩]</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>  · <i>rintro</i> ((_ | a) | (_ | b)) ω ω' hω</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    · <i>exact</i> congrArg Prod.fst ((equivValue_12 n n').injective (hω none <i>rfl</i>))</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    · <b>have</b> := (finSumFinEquivSymm_iff n n' ω ω' _).1 (hω _ (hd (.inl a)))</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>      <i>rwa</i> [Equiv.symm_apply_apply] at this</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>    · <i>exact</i> congrArg Prod.snd ((equivValue_12 n n').injective (hω none <i>rfl</i>))</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    · <b>have</b> := (finSumFinEquivSymm_iff n n' ω ω' _).1 (hω _ (hd (.inr b)))</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>      <i>rwa</i> [Equiv.symm_apply_apply] at this</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>  · <i>rintro</i> (_ | i)</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>    · <i>exact</i> .inl <i>rfl</i></span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    · <i>obtain</i> ⟨p, <i>rfl</i>⟩ := finSumFinEquiv.surjective i</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>      <i>exact</i> .inr ⟨_, (hd p).symm⟩</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  · <i>rintro</i> (_ | i) ω ω' hω</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>    · <i>exact</i> congrArg (equivValue_12 n n') (Prod.ext (hω (.inl none) <i>rfl</i>) (hω (.inr none) <i>rfl</i>))</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    · <i>obtain</i> ⟨p, <i>rfl</i>⟩ := finSumFinEquiv.surjective i</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>      <i>refine</i> (finSumFinEquivSymm_iff n n' ω ω' _).2 ?_</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>      <i>rw</i> [Equiv.symm_apply_apply]</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>      <b>have</b> := hω _ (hd p).symm</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>      <i>cases</i> p &lt;;&gt; <i>exact</i> this</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a></span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a><b>end</b> glue</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a></span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a><b>theorem</b> <a href="../../graph/index.html#13015" title="Show dependencies">LogCastSuccData.exists_prodCongr</a> {I' : Finset BinaryIndex} {c : PartitionBinaryIndexData I} {c' : PartitionBinaryIndexData I'} {n : Fin c.q → ℕ} {n' : Fin c'.q → ℕ}</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    (R : LogCastSuccData c j n) (R' : LogCastSuccData c' j n') {x x' : PartitionFiltration BinaryIndex} {ξ : Fin c.q → ℝ} {auxField_8 : Fin c'.q → ℝ}</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>    (h : c.PrimeFamily x ξ) (h' : c'.PrimeFamily x' auxField_8) (hx : x.IsAdmissible_2) (hx' : x'.IsAdmissible_2) :</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    ∃ e, EuclideanPlaneIdentity2Condition ((planarTensorFamilyValue_2 I j x).mul (planarTensorFamilyValue_2 I' j x')) e ∧</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>      EuclideanPlaneIdentity2Condition e ((recInferInstanceValue_2 (finSumFinEquivSymmValue n n') j (finSumFinEquivSymmValue ξ auxField_8)).planarTensorFamily_lemma_2 ((R.e.prodCongr R'.e).trans (equivValue_12 n n'))) :=</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>  ⟨_, (R.statementComparison h hx).mul (R'.statementComparison h' hx'), ((eqv_lemma_28 n n' j ξ auxField_8).1.planarTensorFamily_lemma_2 (R.e.prodCongr R'.e)).euclideanPlaneIdentity2_lemma,</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>    ((eqv_lemma_28 n n' j ξ auxField_8).2.planarTensorFamily_lemma_2 (R.e.prodCongr R'.e)).euclideanPlaneIdentity2_lemma⟩</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a></span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a><b>end</b> EntropyGeometry.PlanarTensors.PlanarTensorFamilyLemmas_2</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

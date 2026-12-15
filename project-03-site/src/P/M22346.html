@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M22346 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>33 lines</span></div>
+<h1>P.M22346</h1>
+<div class="lean-file"><details class="lean-outline"><summary>1 declaration</summary><ul><li><a href="#L10"><span>10</span>deriveTopologicalSpaceIdentity_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M53833.html" title="Open imported module">P.M53833</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>namespace</b> Arithmetic.AbelianHeights.MultiplicationMaps</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>open</b> Dual</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> <b>scoped</b> NNReal ENNReal</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> Order TopologicalSpace</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>public</b> <b>theorem</b> <a href="../../graph/index.html#19089" title="Show dependencies">deriveTopologicalSpaceIdentity_holds</a> : DeriveTopologicalSpaceIdentity := <b>by</b></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>  <i>intro</i> _ X _ _ _ _ _ f hf hd inj</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>  <b>let</b> _ := specializationOrder X</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  <i>rw</i> [topologicalKrullDim, krullDim_eq_of_orderIso irreducibleSetEquivPoints] at hd</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  <b>have</b> mono : StrictMono f := <b>fun</b> x y h =&gt;</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    lt_of_le_of_ne (Specializes.map (<b>show</b> y ⤳ x <b>from</b> h.le) hf) <b>fun</b> e =&gt; h.ne' (inj y x h.le e.symm)</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  <i>obtain</i> ⟨x₀, h₀⟩ : ∃ x₀ : X, ∀ x, height x ≤ height x₀ := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    <i>obtain</i> ⟨x₀, h₀⟩ := ENat.exists_eq_iSup_of_lt_top (f := <b>fun</b> x : X =&gt; height x) (<b>by</b></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>      <i>rwa</i> [krullDim_eq_iSup_height_of_nonempty, ← WithBot.coe_top, WithBot.coe_lt_coe] at hd)</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    <i>exact</i> ⟨x₀, <b>fun</b> x =&gt; h₀ ▸ le_iSup (<b>fun</b> x : X =&gt; height x) x⟩</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <b>have</b> fin : height x₀ &lt; ⊤ := WithBot.coe_lt_coe.1 ((height_le_krullDim x₀).trans_lt hd)</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  <b>have</b> top : ∀ x, height x₀ ≤ height x → ∀ y, y ⤳ x → y = x := <b>fun</b> x hx y hy =&gt; by_contra <b>fun</b> ne =&gt;</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    (height_strictMono (lt_of_le_of_ne (<b>show</b> x ≤ y <b>from</b> hy) (Ne.symm ne)) ((h₀ x).trans_lt fin)).not_ge ((h₀ y).trans hx)</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <b>have</b> it : ∀ n, height x₀ ≤ height (f^[n] x₀) := <b>fun</b> n =&gt; height_le_height_apply_of_strictMono _ (mono.iterate n) x₀</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <b>have</b> gen : ∀ n, f^[n] x₀ ∈ genericPoints X := <b>fun</b> n =&gt; <b>by</b></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>    <i>refine</i> ⟨isIrreducible_singleton.closure, <b>fun</b> t ht le =&gt; ?_⟩</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    <b>have</b> := ht.isGenericPoint_genericPoint_closure</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>    <i>rw</i> [← top _ (it n) _ (this.specializes (subset_closure (le (subset_closure <i>rfl</i>)))), this]</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    <i>exact</i> subset_closure</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>obtain</i> ⟨a, b, lt, e⟩ := (genericPoints.finite NoetherianSpace.finite_irreducibleComponents).exists_lt_map_eq_of_forall_mem gen</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>obtain</i> ⟨m, <i>rfl</i>⟩ := Nat.exists_eq_add_of_lt lt</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>exact</i> ⟨f^[a] x₀, m + 1, m.succ_pos, <b>by</b> <i>rw</i> [← Function.iterate_add_apply, add_comm, ← add_assoc, ← e], top _ (it a)⟩</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>end</b> Arithmetic.AbelianHeights.MultiplicationMaps</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

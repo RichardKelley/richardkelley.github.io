@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M24345 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>531 lines</span></div>
+<h1>P.M24345</h1>
+<div class="lean-file"><details class="lean-outline"><summary>34 declarations</summary><ul><li><a href="#L15"><span>15</span>complexityIncrementValue_4</a></li><li><a href="#L17"><span>17</span>complexityIncrement_le_31</a></li><li><a href="#L22"><span>22</span>unfold_le_8</a></li><li><a href="#L26"><span>26</span>size_le_3</a></li><li><a href="#L29"><span>29</span>coefficientOneNorm_eq_6</a></li><li><a href="#L36"><span>36</span>coefficientOneNorm_eq_one_3</a></li><li><a href="#L40"><span>40</span>coefficientOneNormDet_le</a></li><li><a href="#L57"><span>57</span>exists_submodule_8</a></li><li><a href="#L75"><span>75</span>exists_detSubmodule</a></li><li><a href="#L95"><span>95</span>rank_le_7</a></li><li><a href="#L106"><span>106</span>exists_submatrixDet_6</a></li><li><a href="#L118"><span>118</span>exists_submoduleLaws_9</a></li><li><a href="#L149"><span>149</span>sum_eq_34</a></li><li><a href="#L161"><span>161</span>specialization_eq</a></li><li><a href="#L164"><span>164</span>zeroMem_eq_zero</a></li><li><a href="#L168"><span>168</span>lift</a></li><li><a href="#L172"><span>172</span>det_eq_2</a></li><li><a href="#L185"><span>185</span>avoidsSmallEquations_lemma_5</a></li><li><a href="#L194"><span>194</span>regularOfComplexity_lemma</a></li><li><a href="#L198"><span>198</span>regularOfComplexity_lemma_18</a></li><li><a href="#L220"><span>220</span>regularOfComplexity_lemma_10</a></li><li><a href="#L225"><span>225</span>regularOfComplexity_lemma_4</a></li><li><a href="#L230"><span>230</span>regularOfComplexity_lemma_2</a></li><li><a href="#L242"><span>242</span>regularOfComplexityDet_lemma</a></li><li><a href="#L261"><span>261</span>regularOfComplexity_ne</a></li><li><a href="#L266"><span>266</span>rank_eq_3</a></li><li><a href="#L288"><span>288</span>regularOfComplexity_eq</a></li><li><a href="#L336"><span>336</span>germRegularity_eq_zero_4</a></li><li><a href="#L341"><span>341</span>sum_eq_73</a></li><li><a href="#L345"><span>345</span>germRegularity_eq_zero_3</a></li><li><a href="#L351"><span>351</span>derivation_le</a></li><li><a href="#L365"><span>365</span>exists_regularOfComplexity_2</a></li><li><a href="#L421"><span>421</span>exists_controlledIndependentDerivati</a></li><li><a href="#L511"><span>511</span>germLinearAlgebra</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M81242.html" title="Open imported module">P.M81242</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>public</b> <b>import</b> <a href="M28704.html" title="Open imported module">P.M28704</a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>namespace</b> Arithmetic.V.LogTangent</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>open</b> MvPolynomial Matrix</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>open</b> Arithmetic.AbcDescent.ResolventDescent (HasPolynomialBound coefficientOneNorm)</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>open</b> Arithmetic.AbcDescent.ResolventDescent.CoefficientOneNormLemmas</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>open</b> Fintype (card)</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#20635" title="Show dependencies">complexityIncrementValue_4</a> (a : ℕ) : ℕ := a + 4 + scaleEstimate (2 * a + 4) 1</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20636" title="Show dependencies">complexityIncrement_le_31</a> (a : ℕ) : 3 * complexityIncrementValue_4 a + 1 ≤ scaleEstimate a 2 := <b>by</b></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>unfold</i> complexityIncrementValue_4 scaleEstimate</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  <i>simp</i> only [pow_one]</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <i>nlinarith</i> [Nat.zero_le a]</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20637" title="Show dependencies">unfold_le_8</a> (a : ℕ) : 4 ≤ complexityIncrementValue_4 a := <b>by</b></span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>  <i>unfold</i> complexityIncrementValue_4</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  <i>omega</i></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20638" title="Show dependencies">size_le_3</a> {L L' : ℕ} (h : L ≤ L') : size L ≤ size L' :=</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos h)</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20639" title="Show dependencies">coefficientOneNorm_eq_6</a> {ι : <b>Type</b>} (u : ℤˣ) (P : MvPolynomial ι ℤ) :</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>    coefficientOneNorm (u • P) = coefficientOneNorm P ∧ (u • P).totalDegree = P.totalDegree := <b>by</b></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>rcases</i> Int.units_eq_one_or u <b>with</b> <i>rfl</i> | <i>rfl</i></span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  · <i>simp</i></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  · <i>rw</i> [Units.neg_smul, one_smul, coefficientOneNorm_eq_2, totalDegree_neg]</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>exact</i> ⟨<i>rfl</i>, <i>rfl</i>⟩</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20640" title="Show dependencies">coefficientOneNorm_eq_one_3</a> {ι : <b>Type</b>} (i : ι) : coefficientOneNorm (X i : MvPolynomial ι ℤ) = 1 := <b>by</b></span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  <i>rw</i> [X, coefficientOneNorm_eq]</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>rfl</i></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20641" title="Show dependencies">coefficientOneNormDet_le</a> {ι n : <b>Type</b>} [Fintype n] [DecidableEq n] (M : Matrix n n (MvPolynomial ι ℤ))</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    (h : ∀ i j, coefficientOneNorm (M i j) ≤ 1 ∧ (M i j).totalDegree ≤ 1) :</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    coefficientOneNorm M.det ≤ (card n).factorial ∧ M.det.totalDegree ≤ card n := <b>by</b></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>rw</i> [det_apply]</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>constructor</i></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  · <i>refine</i> (coefficientOneNorm_le_3 _ _).trans ?_</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>    <i>calc</i> ∑ σ : Equiv.Perm n, coefficientOneNorm (Equiv.Perm.sign σ • ∏ i, M (σ i) i) ≤ ∑ _σ : Equiv.Perm n, 1 := <b>by</b></span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>          <i>refine</i> Finset.sum_le_sum <b>fun</b> σ _ =&gt; ?_</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>          <i>rw</i> [(coefficientOneNorm_eq_6 _ _).1]</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>          <i>exact</i> (coefficientOneNorm_le_5 _ _).trans (Finset.prod_le_one <b>fun</b> i _ =&gt; (h _ _).1)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>      _ = (card n).factorial := <b>by</b> <i>simp</i> [Fintype.card_perm]</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  · <i>refine</i> (totalDegree_finsetSum _ _).trans (Finset.sup_le <b>fun</b> σ _ =&gt; ?_)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>rw</i> [(coefficientOneNorm_eq_6 _ _).2]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>refine</i> (totalDegree_finsetProd _ _).trans ?_</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    <i>calc</i> ∑ i, (M (σ i) i).totalDegree ≤ ∑ _i : n, 1 := Finset.sum_le_sum <b>fun</b> i _ =&gt; (h _ _).2</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>      _ = card n := <b>by</b> <i>simp</i></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20642" title="Show dependencies">exists_submodule_8</a> {K V α : <b>Type</b>} [Field K] [AddCommGroup V] [Module K V]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    [FiniteDimensional K V] (u : α → V) :</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>    ∃ (r : ℕ) (f : Fin r → α), LinearIndependent K (u ∘ f) ∧</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>      Submodule.span K (Set.range (u ∘ f)) = Submodule.span K (Set.range u) := <b>by</b></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  <i>obtain</i> ⟨s, hs, hSubmodule_14, hli⟩ := exists_linearIndependent K (Set.range u)</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <b>have</b> hfin : s.Finite := hli.setFinite</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <b>have</b> := hfin.fintype</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  <b>let</b> eqv := (Fintype.equivFin s).symm</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <b>have</b> hpre : ∀ k : Fin (Fintype.card s), ∃ a, u a = (eqv k : V) := <b>fun</b> k =&gt; hs (eqv k).2</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  choose f hf using hpre</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <b>have</b> hcomp : u ∘ f = Subtype.val ∘ eqv := <i>funext</i> hf</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <i>refine</i> ⟨Fintype.card s, f, ?_, ?_⟩</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  · <i>rw</i> [hcomp]</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    <i>exact</i> hli.comp eqv eqv.injective</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  · <b>have</b> hrange : Set.range (u ∘ f) = s := <b>by</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      <i>rw</i> [hcomp, Set.range_comp, eqv.range_eq_univ, Set.image_univ, Subtype.range_coe]</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    <i>rw</i> [hrange, hSubmodule_14]</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a></span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20643" title="Show dependencies">exists_detSubmodule</a> {K μ ι : <b>Type</b>} [Field K] [Fintype ι] (A : μ → ι → K) :</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>    ∃ (r : ℕ) (f : Fin r → μ) (e : Fin r → ι), (Matrix.of <b>fun</b> k k' =&gt; A (f k) (e k')).det ≠ 0 ∧</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>      ∀ m, A m ∈ Submodule.span K (Set.range (A ∘ f)) := <b>by</b></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <i>obtain</i> ⟨r, f, hli, hSubmodule_14⟩ := exists_submodule_8 (K := K) A</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <b>let</b> B : Matrix (Fin r) ι K := Matrix.of (A ∘ f)</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>obtain</i> ⟨r', e, hPart, hPart2⟩ := exists_submodule_8 (K := K) B.col</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <b>have</b> hr : r' = r := <b>by</b></span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>    <b>have</b> h1 := finrank_span_eq_card hPart</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    <i>rw</i> [hPart2, ← Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_row] at h1</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    <b>have</b> h2 := finrank_span_eq_card hli</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>    <i>simp</i> only [Fintype.card_fin] at h1 h2</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>    <i>rw</i> [← h1]</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a>    <i>exact</i> h2</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  subst hr</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <i>refine</i> ⟨r', f, e, ?_, <b>fun</b> m =&gt; ?_⟩</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  · <b>have</b> hcols : LinearIndependent K (Matrix.of <b>fun</b> k k' =&gt; A (f k) (e k')).col := hPart</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>exact</i> ((Matrix.isUnit_iff_isUnit_det _).mp (Matrix.linearIndependent_cols_iff_isUnit.mp hcols)).ne_zero</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>  · <i>rw</i> [hSubmodule_14]</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    <i>exact</i> Submodule.subset_span ⟨m, <i>rfl</i>⟩</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20644" title="Show dependencies">rank_le_7</a> {K μ ν : <b>Type</b>} [Field K] [Fintype μ] [Fintype ν] (N : Matrix μ ν K) {r : ℕ}</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>    (f : Fin r → μ) (e : Fin r → ν) (h : (N.submatrix f e).det ≠ 0) : r ≤ N.rank := <b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  classical</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <b>have</b> hli : LinearIndependent K (N.submatrix f e).row :=</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    linearIndependent_rows_iff_isUnit.2 ((isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 h))</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <b>have</b> hPart : LinearIndependent K (N.row ∘ f) := LinearIndependent.of_comp (LinearMap.funLeft K K e) hli</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  <i>rw</i> [rank_eq_finrank_span_row]</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  <i>calc</i> r = Module.finrank K (Submodule.span K (Set.range (N.row ∘ f))) := <b>by</b></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>        <i>rw</i> [finrank_span_eq_card hPart, Fintype.card_fin]</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    _ ≤ _ := Submodule.finrank_mono (Submodule.span_mono (Set.range_comp_subset_range _ _))</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20645" title="Show dependencies">exists_submatrixDet_6</a> {K μ ν : <b>Type</b>} [Field K] [Fintype μ] [Fintype ν] (N : Matrix μ ν K) :</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>    ∃ (r : ℕ) (f : Fin r → μ) (e : Fin r → ν), (N.submatrix f e).det ≠ 0 ∧ N.rank ≤ r := <b>by</b></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>  <i>obtain</i> ⟨r, f, e, hPart3, hSubmodule_14⟩ := exists_detSubmodule N</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>  <i>refine</i> ⟨r, f, e, hPart3, ?_⟩</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  <i>rw</i> [rank_eq_finrank_span_row]</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>  <i>calc</i> _ ≤ Module.finrank K (Submodule.span K (Set.range (N.row ∘ f))) :=</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>        Submodule.finrank_mono (Submodule.span_le.2 (<b>by</b> <i>rintro</i> _ ⟨m, <i>rfl</i>⟩; <i>exact</i> hSubmodule_14 m))</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    _ ≤ r := <b>by</b></span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>      <b>have</b> h := finrank_range_le_card (R := K) (N.row ∘ f)</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      <i>rw</i> [Set.finrank] at h</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>      <i>simpa</i> using h</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a></span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20646" title="Show dependencies">exists_submoduleLaws_9</a> {K μ : <b>Type</b>} [Field K] {s : ℕ} (A : μ → Fin s → K) :</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    ∃ auxField_177 : Finset (Fin s), (∀ t : Fin s → K, ∃ x : Fin s → K, (∀ m, ∑ i, A m i * x i = 0) ∧</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      ∀ f ∈ auxField_177, x f = t f) ∧</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>      ∀ x : Fin s → K, (∀ m, ∑ i, A m i * x i = 0) → (∀ f ∈ auxField_177, x f = 0) → x = 0 := <b>by</b></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  classical</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <b>let</b> P : Finset (Fin s) → <b>Prop</b> := <b>fun</b> auxField_177 =&gt; ∀ t : Fin s → K, ∃ x : Fin s → K,</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    (∀ m, ∑ i, A m i * x i = 0) ∧ ∀ f ∈ auxField_177, x f = t f</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <b>have</b> hP0 : P ∅ := <b>fun</b> t =&gt; ⟨0, <b>fun</b> m =&gt; <b>by</b> <i>simp</i>, <b>by</b> <i>simp</i>⟩</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <i>obtain</i> ⟨auxField_177, hF, hmax⟩ := Finset.exists_max_image (Finset.univ.filter P) Finset.card</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>    ⟨∅, Finset.mem_filter.2 ⟨Finset.mem_univ _, hP0⟩⟩</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>have</b> hLocal : P auxField_177 := (Finset.mem_filter.1 hF).2</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <i>refine</i> ⟨auxField_177, hLocal, <b>fun</b> x hx h0 =&gt; ?_⟩</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>  by_contra hContradiction</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <i>obtain</i> ⟨i, hi⟩ : ∃ i, x i ≠ 0 := Function.ne_iff.1 hContradiction</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <b>have</b> hNotMem : i ∉ auxField_177 := <b>fun</b> h =&gt; hi (h0 i h)</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <b>have</b> hPi : P (insert i auxField_177) := <b>by</b></span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>    <i>intro</i> t</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>    <i>obtain</i> ⟨w, hw, hPart4⟩ := hLocal t</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    <i>refine</i> ⟨w + ((t i - w i) / x i) • x, <b>fun</b> m =&gt; ?_, <b>fun</b> f hf =&gt; ?_⟩</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    · <i>simp</i> only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add, Finset.sum_add_distrib, hw m, zero_add]</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>      simp_rw [mul_left_comm (A m _)]</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>      <i>rw</i> [← Finset.mul_sum, hx m, mul_zero]</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    · <i>rcases</i> Finset.mem_insert.1 hf <b>with</b> <i>rfl</i> | hf</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>      · <i>simp</i> only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>        <i>rw</i> [div_mul_cancel₀ _ hi]</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>        <i>ring</i></span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>      · <i>simp</i> [hPart4 f hf, h0 f hf]</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>  <b>have</b> := hmax (insert i auxField_177) (Finset.mem_filter.2 ⟨Finset.mem_univ _, hPi⟩)</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  <i>rw</i> [Finset.card_insert_of_notMem hNotMem] at this</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>  <i>omega</i></span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20647" title="Show dependencies">sum_eq_34</a> {K ι : <b>Type</b>} [Field K] [CharZero K] (s : Finset ι) (c : ι → K)</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    (v : ι → Derivation ℚ K K) (x : K) : (∑ a ∈ s, c a • v a) x = ∑ a ∈ s, c a * v a x := <b>by</b></span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  classical</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <i>induction</i> s using Finset.induction_on <b>with</b></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  | empty =&gt; <i>simp</i></span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  | insert a s ha ih =&gt;</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>    <i>rw</i> [Finset.sum_insert ha, Finset.sum_insert ha, Derivation.add_apply, ih, Derivation.smul_apply,</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>      smul_eq_mul]</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a></span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a><b>namespace</b> Germ</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a><b>variable</b> {F : <b>Type</b>} [Field F] (𝒢 : Germ F)</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a></span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20648" title="Show dependencies">specialization_eq</a> {y : 𝒢.K} (h : y ∈ 𝒢.z.A) : 𝒢.z.val y = 𝒢.z.φ ⟨y, h⟩ := <b>by</b></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>  <i>simp</i> [Specialization.val, h]</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20649" title="Show dependencies">zeroMem_eq_zero</a> : 𝒢.z.val 0 = 0 := <b>by</b></span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <i>rw</i> [specialization_eq 𝒢 (zero_mem _)]</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <i>exact</i> map_zero 𝒢.z.φ</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20650" title="Show dependencies">lift</a> {m n : <b>Type</b>} (M : Matrix m n 𝒢.K) (h : ∀ i j, M i j ∈ 𝒢.z.A) :</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>    ∃ M' : Matrix m n 𝒢.z.A, M = M'.map (↑) ∧ M.map 𝒢.z.val = M'.map 𝒢.z.φ :=</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>  ⟨Matrix.of <b>fun</b> i j =&gt; ⟨M i j, h i j⟩, <b>by</b> <i>ext</i> i j; <i>rfl</i>, <b>by</b> <i>ext</i> i j; <i>exact</i> specialization_eq 𝒢 (h i j)⟩</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a></span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20651" title="Show dependencies">det_eq_2</a> {n : <b>Type</b>} [Fintype n] [DecidableEq n] (M : Matrix n n 𝒢.K) (h : ∀ i j, M i j ∈ 𝒢.z.A) :</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>    M.det ∈ 𝒢.z.A ∧ (M.map 𝒢.z.val).det = 𝒢.z.val M.det := <b>by</b></span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <i>obtain</i> ⟨M', hM, hGiven⟩ := lift 𝒢 M h</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <b>have</b> hPart3 : M.det = (M'.det : 𝒢.K) := <b>by</b></span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    <i>rw</i> [hM, <b>show</b> M'.map (↑) = 𝒢.z.A.subtype.mapMatrix M' <b>from</b> <i>rfl</i>, ← RingHom.map_det]</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>rfl</i></span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  <i>refine</i> ⟨hPart3 ▸ M'.det.2, ?_⟩</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>  <i>rw</i> [hGiven, specialization_eq 𝒢 (hPart3 ▸ M'.det.2), <b>show</b> M'.map 𝒢.z.φ = 𝒢.z.φ.mapMatrix M' <b>from</b> <i>rfl</i>, ← RingHom.map_det]</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>  <i>congr</i> 1</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>  <i>exact</i> Subtype.ext hPart3.symm</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a></span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a><b>variable</b> {𝒢}</span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a></span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20652" title="Show dependencies">avoidsSmallEquations_lemma_5</a> {a X L L' : ℕ} (h : 𝒢.AvoidsSmallEquations a X L 2) (hL : L ≤ L') (hL' : L' + 1 ≤ L + scaleEstimate a 2) :</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    𝒢.AvoidsSmallEquations a X L' 0 := <b>by</b></span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>  <i>obtain</i> ⟨hs, hPart5, hX, hH⟩ := h</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>  <b>have</b> hStep := size_le_3 (<b>show</b> L' + scaleEstimate a 0 ≤ L + scaleEstimate a 2 <b>by</b> <i>simpa</i> [scaleEstimate] using hL')</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>  <i>exact</i> ⟨hs, hPart5.trans hL, hX, <b>fun</b> H hPart6 hPart7 =&gt;</span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    hH H hPart6 ⟨hPart7.1.trans hStep, hPart7.2.trans (Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) hStep)⟩⟩</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a><b>variable</b> [CharZero F]</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a></span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20653" title="Show dependencies">regularOfComplexity_lemma</a> (hR : GermRegularity) {X L L' : ℕ} {f : 𝒢.K} (hX : 2 ≤ X) (h : L ≤ L') (hf : 𝒢.RegularOfComplexity X L f) :</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    𝒢.RegularOfComplexity X L' f :=</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>  (hR F 𝒢 0 X L).1 X L' f (<b>by</b> <i>omega</i>) le_rfl h hf</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a></span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20654" title="Show dependencies">regularOfComplexity_lemma_18</a> (hR : GermRegularity) {a X L : ℕ} (hs : 𝒢.s ≤ a) (hPart5 : a ≤ L) (hX : 2 ≤ X) {ι : <b>Type</b>}</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    [Fintype ι] (hι : card ι ≤ (a + 2) * (a + 2)) (y : ι → 𝒢.K) (hy : ∀ l, 𝒢.RegularOfComplexity X L (y l))</span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    (P : MvPolynomial ι ℤ) (hBound : P.totalDegree ≤ a + 2) (hBound2 : coefficientOneNorm P ≤ (a + 2) ^ (a + 2)) :</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>    𝒢.RegularOfComplexity X (L + complexityIncrementValue_4 a) (aeval y P) := <b>by</b></span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>  <b>have</b> h2 : a + 2 ≤ 2 ^ (a + 2) := Nat.lt_two_pow_self.le</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>  <b>have</b> hsq : (a + 2) * (a + 2) ≤ 2 ^ (2 * a + 4) := <b>by</b></span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    <i>rw</i> [<b>show</b> 2 * a + 4 = (a + 2) + (a + 2) <b>by</b> <i>ring</i>, pow_add]</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>    <i>exact</i> Nat.mul_le_mul h2 h2</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <b>have</b> hN : (a + 2) * (a + 2) ≤ size (L + a + 4) := <b>by</b></span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    <i>refine</i> hsq.trans ((Nat.pow_le_pow_right two_pos (<b>by</b> <i>omega</i> : 2 * a + 4 ≤ L + a + 4)).trans ?_)</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>    <i>exact</i> Nat.pow_le_pow_right two_pos Nat.lt_two_pow_self.le</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>  <b>have</b> hLocal2 : HasPolynomialBound X (size (L + a + 4)) P := <b>by</b></span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    <i>refine</i> ⟨hBound.trans ((Nat.le_mul_self _).trans hN), hBound2.trans ?_⟩</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>    <i>calc</i> (a + 2) ^ (a + 2) ≤ (2 ^ (a + 2)) ^ (a + 2) := Nat.pow_le_pow_left h2 _</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>      _ = 2 ^ ((a + 2) * (a + 2)) := <b>by</b> <i>rw</i> [← pow_mul]</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>      _ ≤ 2 ^ size (L + a + 4) := Nat.pow_le_pow_right two_pos hN</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>      _ ≤ X ^ size (L + a + 4) := Nat.pow_le_pow_left hX _</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <b>have</b> h := (hR F 𝒢 (2 * a + 4) X (L + a + 4)).2.2.2.1 ι y P (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>) hX (hι.trans hsq)</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    (<b>fun</b> l =&gt; regularOfComplexity_lemma hR hX (<b>by</b> <i>omega</i>) (hy l)) hLocal2</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>  <b>have</b> he : L + complexityIncrementValue_4 a = L + a + 4 + scaleEstimate (2 * a + 4) 1 := <b>by</b> <i>unfold</i> complexityIncrementValue_4; <i>ring</i></span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>  <i>rwa</i> [he]</span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a></span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20655" title="Show dependencies">regularOfComplexity_lemma_10</a> (hR : GermRegularity) {a X L : ℕ} (hs : 𝒢.s ≤ a) (hPart5 : a ≤ L) (hX : 2 ≤ X) :</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>    𝒢.RegularOfComplexity X (L + complexityIncrementValue_4 a) 0 := <b>by</b></span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>  <i>simpa</i> using regularOfComplexity_lemma_18 hR hs hPart5 hX (ι := Empty) (<b>by</b> <i>simp</i>) Empty.elim (<b>fun</b> l =&gt; l.elim) 0 (<b>by</b> <i>simp</i>)</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>    (<b>by</b> <i>simp</i> [coefficientOneNorm_eq_zero])</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a></span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20656" title="Show dependencies">regularOfComplexity_lemma_4</a> (hR : GermRegularity) {a X L : ℕ} (hs : 𝒢.s ≤ a) (hPart5 : a ≤ L) (hX : 2 ≤ X) :</span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>    𝒢.RegularOfComplexity X (L + complexityIncrementValue_4 a) 1 := <b>by</b></span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>  <i>simpa</i> using regularOfComplexity_lemma_18 hR hs hPart5 hX (ι := Empty) (<b>by</b> <i>simp</i>) Empty.elim (<b>fun</b> l =&gt; l.elim) 1 (<b>by</b> <i>simp</i>)</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>    (<b>by</b> <i>rw</i> [coefficientOneNorm_eq_one]; <i>exact</i> Nat.one_le_pow _ _ (<b>by</b> <i>omega</i>))</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a></span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20657" title="Show dependencies">regularOfComplexity_lemma_2</a> (hR : GermRegularity) {a X L : ℕ} (hs : 𝒢.s ≤ a) (hPart5 : a ≤ L) (hX : 2 ≤ X) {f g : 𝒢.K}</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>    (hf : 𝒢.RegularOfComplexity X L f) (hg : 𝒢.RegularOfComplexity X L g) : 𝒢.RegularOfComplexity X (L + complexityIncrementValue_4 a) (f * g) := <b>by</b></span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>  <b>have</b> h := regularOfComplexity_lemma_18 hR hs hPart5 hX (ι := Fin 2) (<b>by</b> <i>simp</i>; <i>nlinarith</i>) ![f, g]</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    (<b>fun</b> l =&gt; <b>by</b> fin_cases l &lt;;&gt; <i>assumption</i>) (MvPolynomial.X 0 * MvPolynomial.X 1) ?_ ?_</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>  · <i>simpa</i> using h</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>  · <i>refine</i> (totalDegree_mul _ _).trans ?_</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>    <i>rw</i> [totalDegree_X, totalDegree_X]</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>    <i>omega</i></span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>  · <i>refine</i> (coefficientOneNorm_le_2 _ _).trans ?_</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    <i>rw</i> [coefficientOneNorm_eq_one_3, coefficientOneNorm_eq_one_3]</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    <i>exact</i> Nat.one_le_pow _ _ (<b>by</b> <i>omega</i>)</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a></span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20658" title="Show dependencies">regularOfComplexityDet_lemma</a> (hR : GermRegularity) {a X L : ℕ} (hs : 𝒢.s ≤ a) (hPart5 : a ≤ L) (hX : 2 ≤ X) {n : <b>Type</b>}</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>    [Fintype n] [DecidableEq n] (hn : card n ≤ a) (M : Matrix n n 𝒢.K) (hM : ∀ i j, 𝒢.RegularOfComplexity X L (M i j)) :</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>    𝒢.RegularOfComplexity X (L + complexityIncrementValue_4 a) M.det := <b>by</b></span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  <b>let</b> P : Matrix n n (MvPolynomial (n × n) ℤ) := Matrix.of <b>fun</b> i j =&gt; MvPolynomial.X (i, j)</span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>  <b>have</b> hb := coefficientOneNormDet_le P <b>fun</b> i j =&gt; <b>by</b></span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>    <i>simp</i> only [P, Matrix.of_apply, coefficientOneNorm_eq_one_3, totalDegree_X, le_refl, and_self]</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>  <b>have</b> h := regularOfComplexity_lemma_18 hR hs hPart5 hX (ι := n × n) (<b>by</b> <i>rw</i> [Fintype.card_prod]; <i>exact</i> Nat.mul_le_mul (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>))</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    (<b>fun</b> p =&gt; M p.1 p.2) (<b>fun</b> p =&gt; hM _ _) P.det (hb.2.trans (<b>by</b> <i>omega</i>)) ?_</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>  · <b>have</b> he : aeval (<b>fun</b> p : n × n =&gt; M p.1 p.2) P.det = M.det := <b>by</b></span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>      <i>rw</i> [AlgHom.map_det]</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>      <i>congr</i> 1</span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>      <i>ext</i> i j</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>      <i>simp</i> [P]</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>    <i>rwa</i> [he] at h</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>  · <i>calc</i> coefficientOneNorm P.det ≤ (card n).factorial := hb.1</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>      _ ≤ card n ^ card n := Nat.factorial_le_pow _</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>      _ ≤ (a + 2) ^ card n := Nat.pow_le_pow_left (<b>by</b> <i>omega</i>) _</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>      _ ≤ (a + 2) ^ (a + 2) := Nat.pow_le_pow_right (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>)</span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a></span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20659" title="Show dependencies">regularOfComplexity_ne</a> (hR : GermRegularity) {a X L L' : ℕ} (h : 𝒢.AvoidsSmallEquations a X L 2) (hL : L ≤ L')</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>    (hL' : L' + 1 ≤ L + scaleEstimate a 2) {f : 𝒢.K} (hf : 𝒢.RegularOfComplexity X L' f) :</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>    (f ≠ 0 → 𝒢.z.val f ≠ 0) ∧ 𝒢.RegularOfComplexity X (L' + 1) f⁻¹ :=</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>  (hR F 𝒢 a X L').2.2.2.2.1 f (avoidsSmallEquations_lemma_5 h hL hL') hf</span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a></span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20660" title="Show dependencies">rank_eq_3</a> (hR : GermRegularity) {a X L : ℕ} (hr : 𝒢.AvoidsSmallEquations a X L 2) {μ ν : <b>Type</b>} [Fintype μ] [Fintype ν]</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>    (M : Matrix μ ν 𝒢.K) (hν : card ν ≤ a) (hM : ∀ i j, 𝒢.RegularOfComplexity X L (M i j)) :</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>    (M.map 𝒢.z.val).rank = M.rank := <b>by</b></span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a>  classical</span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a>  <b>have</b> ⟨hs, hPart5, hX, _⟩ := hr</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>  <b>have</b> hb := complexityIncrement_le_31 a</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>  <b>have</b> hBound3 : ∀ (r : ℕ) (f : Fin r → μ) (e : Fin r → ν), r ≤ card ν →</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>      ((M.map 𝒢.z.val).submatrix f e).det = 𝒢.z.val (M.submatrix f e).det ∧</span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>        ((M.submatrix f e).det ≠ 0 → 𝒢.z.val (M.submatrix f e).det ≠ 0) := <b>by</b></span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>    <i>intro</i> r f e hArg</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>    <i>refine</i> ⟨(det_eq_2 𝒢 (M.submatrix f e) <b>fun</b> i j =&gt; (hM _ _).1).2, ?_⟩</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>    <i>refine</i> (regularOfComplexity_ne hR hr (Nat.le_add_right L (complexityIncrementValue_4 a)) (<b>by</b> <i>omega</i>)</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>      (regularOfComplexityDet_lemma hR hs hPart5 hX (<b>by</b> <i>simp</i>; <i>omega</i>) _ <b>fun</b> i j =&gt; hM _ _)).1</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>  <i>obtain</i> ⟨r, f, e, h1, h2⟩ := exists_submatrixDet_6 M</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>  <i>obtain</i> ⟨r', f', e', hHyp_4661, h2'⟩ := exists_submatrixDet_6 (M.map 𝒢.z.val)</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>  <b>have</b> hr1 : r ≤ card ν := (rank_le_7 M f e h1).trans (rank_le_card_width M)</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>  <b>have</b> hBound4 : r' ≤ card ν := (rank_le_7 _ f' e' hHyp_4661).trans (rank_le_card_width _)</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>  <i>apply</i> le_antisymm</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>  · <i>refine</i> h2'.trans (rank_le_7 M f' e' <b>fun</b> h0 =&gt; hHyp_4661 ?_)</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a>    <i>rw</i> [(hBound3 r' f' e' hBound4).1, h0, zeroMem_eq_zero]</span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a>  · <i>exact</i> h2.trans (rank_le_7 _ f e (<b>by</b> <i>rw</i> [(hBound3 r f e hr1).1]; <i>exact</i> (hBound3 r f e hr1).2 h1))</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a></span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20661" title="Show dependencies">regularOfComplexity_eq</a> (hR : GermRegularity) {a X L : ℕ} (hr : 𝒢.AvoidsSmallEquations a X L 2) {μ : <b>Type</b>} [Fintype μ] [DecidableEq μ]</span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>    (M : Matrix μ μ 𝒢.K) (hμ : card μ ≤ a) (hM : ∀ i j, 𝒢.RegularOfComplexity X L (M i j)) :</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>    𝒢.RegularOfComplexity X (L + scaleEstimate a 2) M.det ∧ (∀ i j, 𝒢.RegularOfComplexity X (L + scaleEstimate a 2) (M⁻¹ i j)) ∧</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>      M⁻¹.map 𝒢.z.val = (M.map 𝒢.z.val)⁻¹ := <b>by</b></span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>  <b>have</b> ⟨hs, hPart5, hX, _⟩ := hr</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a>  <b>have</b> hb := complexityIncrement_le_31 a</span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a>  <b>have</b> h4 := unfold_le_8 a</span>
+<span id="L295"><a href="#L295" aria-label="Line 295"></a>  <b>have</b> hPart3 := regularOfComplexityDet_lemma hR hs hPart5 hX hμ M hM</span>
+<span id="L296"><a href="#L296" aria-label="Line 296"></a>  <b>have</b> hA : ∀ i j, M i j ∈ 𝒢.z.A := <b>fun</b> i j =&gt; (hM i j).1</span>
+<span id="L297"><a href="#L297" aria-label="Line 297"></a>  <b>have</b> hStep2 := (det_eq_2 𝒢 M hA).2</span>
+<span id="L298"><a href="#L298" aria-label="Line 298"></a>  <b>have</b> hAll : ∀ i j, 𝒢.RegularOfComplexity X (L + 3 * complexityIncrementValue_4 a) (M⁻¹ i j) := <b>by</b></span>
+<span id="L299"><a href="#L299" aria-label="Line 299"></a>    <i>intro</i> i j</span>
+<span id="L300"><a href="#L300" aria-label="Line 300"></a>    by_cases hd : M.det = 0</span>
+<span id="L301"><a href="#L301" aria-label="Line 301"></a>    · <i>rw</i> [nonsing_inv_apply_not_isUnit M (<b>by</b> <i>rw</i> [hd]; <i>exact</i> not_isUnit_zero)]</span>
+<span id="L302"><a href="#L302" aria-label="Line 302"></a>      <i>exact</i> regularOfComplexity_lemma hR hX (<b>by</b> <i>omega</i>) (regularOfComplexity_lemma_10 hR hs hPart5 hX)</span>
+<span id="L303"><a href="#L303" aria-label="Line 303"></a>    · <i>rw</i> [inv_def, Ring.inverse_eq_inv', Matrix.smul_apply, smul_eq_mul, adjugate_apply]</span>
+<span id="L304"><a href="#L304" aria-label="Line 304"></a>      <b>have</b> hi := (regularOfComplexity_ne hR hr (Nat.le_add_right L (complexityIncrementValue_4 a)) (<b>by</b> <i>omega</i>) hPart3).2</span>
+<span id="L305"><a href="#L305" aria-label="Line 305"></a>      <b>have</b> hadj : 𝒢.RegularOfComplexity X (L + complexityIncrementValue_4 a + complexityIncrementValue_4 a) (M.updateRow j (Pi.single i 1)).det := <b>by</b></span>
+<span id="L306"><a href="#L306" aria-label="Line 306"></a>        <i>refine</i> regularOfComplexityDet_lemma hR hs (<b>by</b> <i>omega</i>) hX hμ _ <b>fun</b> i' j' =&gt; ?_</span>
+<span id="L307"><a href="#L307" aria-label="Line 307"></a>        <i>rw</i> [updateRow_apply]</span>
+<span id="L308"><a href="#L308" aria-label="Line 308"></a>        split_ifs</span>
+<span id="L309"><a href="#L309" aria-label="Line 309"></a>        · <i>rw</i> [Pi.single_apply]</span>
+<span id="L310"><a href="#L310" aria-label="Line 310"></a>          split_ifs</span>
+<span id="L311"><a href="#L311" aria-label="Line 311"></a>          <i>exacts</i> [regularOfComplexity_lemma_4 hR hs hPart5 hX, regularOfComplexity_lemma_10 hR hs hPart5 hX]</span>
+<span id="L312"><a href="#L312" aria-label="Line 312"></a>        · <i>exact</i> regularOfComplexity_lemma hR hX (<b>by</b> <i>omega</i>) (hM _ _)</span>
+<span id="L313"><a href="#L313" aria-label="Line 313"></a>      <b>have</b> := regularOfComplexity_lemma_2 hR hs (<b>by</b> <i>omega</i>) hX (regularOfComplexity_lemma hR hX (<b>by</b> <i>omega</i>) hi) hadj</span>
+<span id="L314"><a href="#L314" aria-label="Line 314"></a>      <i>exact</i> regularOfComplexity_lemma hR hX (<b>by</b> <i>omega</i>) this</span>
+<span id="L315"><a href="#L315" aria-label="Line 315"></a>  <i>refine</i> ⟨regularOfComplexity_lemma hR hX (<b>by</b> <i>omega</i>) hPart3, <b>fun</b> i j =&gt; regularOfComplexity_lemma hR hX (<b>by</b> <i>omega</i>) (hAll i j), ?_⟩</span>
+<span id="L316"><a href="#L316" aria-label="Line 316"></a>  by_cases hd : M.det = 0</span>
+<span id="L317"><a href="#L317" aria-label="Line 317"></a>  · <b>have</b> hZero : (M.map 𝒢.z.val).det = 0 := <b>by</b> <i>rw</i> [hStep2, hd, zeroMem_eq_zero]</span>
+<span id="L318"><a href="#L318" aria-label="Line 318"></a>    <i>rw</i> [nonsing_inv_apply_not_isUnit M (<b>by</b> <i>rw</i> [hd]; <i>exact</i> not_isUnit_zero),</span>
+<span id="L319"><a href="#L319" aria-label="Line 319"></a>      nonsing_inv_apply_not_isUnit _ (<b>by</b> <i>rw</i> [hZero]; <i>exact</i> not_isUnit_zero)]</span>
+<span id="L320"><a href="#L320" aria-label="Line 320"></a>    <i>ext</i> i j</span>
+<span id="L321"><a href="#L321" aria-label="Line 321"></a>    <i>simp</i> [zeroMem_eq_zero]</span>
+<span id="L322"><a href="#L322" aria-label="Line 322"></a>  · <b>have</b> hu : IsUnit M.det := isUnit_iff_ne_zero.2 hd</span>
+<span id="L323"><a href="#L323" aria-label="Line 323"></a>    <i>obtain</i> ⟨M', hM', hPart8⟩ := lift 𝒢 M hA</span>
+<span id="L324"><a href="#L324" aria-label="Line 324"></a>    <i>obtain</i> ⟨N', hN', hPart9⟩ := lift 𝒢 M⁻¹ <b>fun</b> i j =&gt; (hAll i j).1</span>
+<span id="L325"><a href="#L325" aria-label="Line 325"></a>    <b>have</b> hinj : Function.Injective (𝒢.z.A.subtype.mapMatrix : Matrix μ μ 𝒢.z.A →+* Matrix μ μ 𝒢.K) :=</span>
+<span id="L326"><a href="#L326" aria-label="Line 326"></a>      <b>fun</b> x y h =&gt; <b>by</b> <i>ext</i> i j; <i>exact</i> congrFun (congrFun h i) j</span>
+<span id="L327"><a href="#L327" aria-label="Line 327"></a>    <b>have</b> h1 : M' * N' = 1 := hinj (<b>by</b></span>
+<span id="L328"><a href="#L328" aria-label="Line 328"></a>      <i>rw</i> [map_mul, map_one, <b>show</b> 𝒢.z.A.subtype.mapMatrix M' = M <b>from</b> hM'.symm,</span>
+<span id="L329"><a href="#L329" aria-label="Line 329"></a>        <b>show</b> 𝒢.z.A.subtype.mapMatrix N' = M⁻¹ <b>from</b> hN'.symm]</span>
+<span id="L330"><a href="#L330" aria-label="Line 330"></a>      <i>exact</i> mul_nonsing_inv M hu)</span>
+<span id="L331"><a href="#L331" aria-label="Line 331"></a>    symm</span>
+<span id="L332"><a href="#L332" aria-label="Line 332"></a>    <i>refine</i> inv_eq_right_inv ?_</span>
+<span id="L333"><a href="#L333" aria-label="Line 333"></a>    <i>rw</i> [hPart8, hPart9, <b>show</b> M'.map 𝒢.z.φ * N'.map 𝒢.z.φ = 𝒢.z.φ.mapMatrix (M' * N') <b>by</b> <i>rw</i> [map_mul]; <i>rfl</i>, h1,</span>
+<span id="L334"><a href="#L334" aria-label="Line 334"></a>      map_one]</span>
+<span id="L335"><a href="#L335" aria-label="Line 335"></a></span>
+<span id="L336"><a href="#L336" aria-label="Line 336"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20662" title="Show dependencies">germRegularity_eq_zero_4</a> (hR : GermRegularity) (d : Derivation ℚ 𝒢.K 𝒢.K) (h : ∀ i, d (𝒢.T i) = 0) : d = 0 := <b>by</b></span>
+<span id="L337"><a href="#L337" aria-label="Line 337"></a>  <i>rw</i> [(hR F 𝒢 0 2 0).2.2.1 d]</span>
+<span id="L338"><a href="#L338" aria-label="Line 338"></a>  <i>simp</i> [h]</span>
+<span id="L339"><a href="#L339" aria-label="Line 339"></a></span>
+<span id="L340"><a href="#L340" aria-label="Line 340"></a>omit [CharZero F] <b>in</b></span>
+<span id="L341"><a href="#L341" aria-label="Line 341"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20663" title="Show dependencies">sum_eq_73</a> (w : Fin 𝒢.s → 𝒢.K) (i : Fin 𝒢.s) : (∑ j, w j • 𝒢.D j) (𝒢.T i) = w i := <b>by</b></span>
+<span id="L342"><a href="#L342" aria-label="Line 342"></a>  <i>rw</i> [sum_eq_34]</span>
+<span id="L343"><a href="#L343" aria-label="Line 343"></a>  <i>simp</i> [𝒢.dual]</span>
+<span id="L344"><a href="#L344" aria-label="Line 344"></a></span>
+<span id="L345"><a href="#L345" aria-label="Line 345"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20664" title="Show dependencies">germRegularity_eq_zero_3</a> (hR : GermRegularity) {κ : <b>Type</b>} [Fintype κ] (v : κ → Derivation ℚ 𝒢.K 𝒢.K)</span>
+<span id="L346"><a href="#L346" aria-label="Line 346"></a>    (hGiven : LinearIndependent 𝒢.K v) (c : κ → 𝒢.K) (hc : ∀ i, ∑ b, c b * v b (𝒢.T i) = 0) : c = 0 := <b>by</b></span>
+<span id="L347"><a href="#L347" aria-label="Line 347"></a>  <b>have</b> h0 : ∑ b, c b • v b = 0 := germRegularity_eq_zero_4 hR _ <b>fun</b> i =&gt; <b>by</b> <i>rw</i> [sum_eq_34]; <i>exact</i> hc i</span>
+<span id="L348"><a href="#L348" aria-label="Line 348"></a>  <i>funext</i> b</span>
+<span id="L349"><a href="#L349" aria-label="Line 349"></a>  <i>exact</i> Fintype.linearIndependent_iff.1 hGiven c h0 b</span>
+<span id="L350"><a href="#L350" aria-label="Line 350"></a></span>
+<span id="L351"><a href="#L351" aria-label="Line 351"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20665" title="Show dependencies">derivation_le</a> (hR : GermRegularity) {κ : <b>Type</b>} [Fintype κ] (v : κ → Derivation ℚ 𝒢.K 𝒢.K)</span>
+<span id="L352"><a href="#L352" aria-label="Line 352"></a>    (hGiven : LinearIndependent 𝒢.K v) : card κ ≤ 𝒢.s := <b>by</b></span>
+<span id="L353"><a href="#L353" aria-label="Line 353"></a>  <b>let</b> auxValue : Derivation ℚ 𝒢.K 𝒢.K →ₗ[𝒢.K] (Fin 𝒢.s → 𝒢.K) :=</span>
+<span id="L354"><a href="#L354" aria-label="Line 354"></a>    { toFun := <b>fun</b> d i =&gt; d (𝒢.T i), map_add' := <b>fun</b> d e =&gt; <b>by</b> <i>ext</i> i; <i>simp</i></span>
+<span id="L355"><a href="#L355" aria-label="Line 355"></a>      map_smul' := <b>fun</b> c d =&gt; <b>by</b> <i>ext</i> i; <i>simp</i> }</span>
+<span id="L356"><a href="#L356" aria-label="Line 356"></a>  <b>have</b> hL : LinearIndependent 𝒢.K (auxValue ∘ v) := <b>by</b></span>
+<span id="L357"><a href="#L357" aria-label="Line 357"></a>    <i>rw</i> [Fintype.linearIndependent_iff]</span>
+<span id="L358"><a href="#L358" aria-label="Line 358"></a>    <i>intro</i> c hc</span>
+<span id="L359"><a href="#L359" aria-label="Line 359"></a>    <b>have</b> h := germRegularity_eq_zero_3 hR v hGiven c <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L360"><a href="#L360" aria-label="Line 360"></a>      <b>have</b> := congrFun hc i</span>
+<span id="L361"><a href="#L361" aria-label="Line 361"></a>      <i>simpa</i> [auxValue, Finset.sum_apply] using this</span>
+<span id="L362"><a href="#L362" aria-label="Line 362"></a>    <i>exact</i> <b>fun</b> b =&gt; congrFun h b</span>
+<span id="L363"><a href="#L363" aria-label="Line 363"></a>  <i>simpa</i> using hL.fintype_card_le_finrank</span>
+<span id="L364"><a href="#L364" aria-label="Line 364"></a></span>
+<span id="L365"><a href="#L365" aria-label="Line 365"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20666" title="Show dependencies">exists_regularOfComplexity_2</a> (hR : GermRegularity) {a X L L₁ : ℕ} (hr : 𝒢.AvoidsSmallEquations a X L 2) (hL : L ≤ L₁)</span>
+<span id="L366"><a href="#L366" aria-label="Line 366"></a>    (hL₁ : L₁ + 2 * complexityIncrementValue_4 a + 1 ≤ L + scaleEstimate a 2) {μ ι : <b>Type</b>} [Fintype ι] (hι : card ι ≤ a) (A : μ → ι → 𝒢.K)</span>
+<span id="L367"><a href="#L367" aria-label="Line 367"></a>    (b : μ → 𝒢.K) (hA : ∀ m j, 𝒢.RegularOfComplexity X L₁ (A m j)) (hb : ∀ m, 𝒢.RegularOfComplexity X L₁ (b m))</span>
+<span id="L368"><a href="#L368" aria-label="Line 368"></a>    (hEq : ∃ c : ι → 𝒢.K, ∀ m, ∑ j, A m j * c j = b m) :</span>
+<span id="L369"><a href="#L369" aria-label="Line 369"></a>    ∃ c : ι → 𝒢.K, (∀ j, 𝒢.RegularOfComplexity X (L₁ + 2 * complexityIncrementValue_4 a + 1) (c j)) ∧ ∀ m, ∑ j, A m j * c j = b m := <b>by</b></span>
+<span id="L370"><a href="#L370" aria-label="Line 370"></a>  classical</span>
+<span id="L371"><a href="#L371" aria-label="Line 371"></a>  <b>have</b> ⟨hs, hPart5, hX, _⟩ := hr</span>
+<span id="L372"><a href="#L372" aria-label="Line 372"></a>  <i>obtain</i> ⟨c', hc'⟩ := hEq</span>
+<span id="L373"><a href="#L373" aria-label="Line 373"></a>  <i>obtain</i> ⟨r, f, e, hPart3, hSubmodule_14⟩ := exists_detSubmodule A</span>
+<span id="L374"><a href="#L374" aria-label="Line 374"></a>  set M : Matrix (Fin r) (Fin r) 𝒢.K := Matrix.of <b>fun</b> k k' =&gt; A (f k) (e k')</span>
+<span id="L375"><a href="#L375" aria-label="Line 375"></a>  <b>have</b> he : Function.Injective e := <b>by</b></span>
+<span id="L376"><a href="#L376" aria-label="Line 376"></a>    <i>intro</i> k k' hArg2</span>
+<span id="L377"><a href="#L377" aria-label="Line 377"></a>    by_contra hContradiction</span>
+<span id="L378"><a href="#L378" aria-label="Line 378"></a>    <i>exact</i> hPart3 (Matrix.det_zero_of_column_eq hContradiction <b>fun</b> i =&gt; <b>by</b> <i>simp</i> [M, hArg2])</span>
+<span id="L379"><a href="#L379" aria-label="Line 379"></a>  <b>let</b> c0 : Fin r → 𝒢.K := M.det⁻¹ • M.cramer (b ∘ f)</span>
+<span id="L380"><a href="#L380" aria-label="Line 380"></a>  <b>let</b> c : ι → 𝒢.K := Function.extend e c0 0</span>
+<span id="L381"><a href="#L381" aria-label="Line 381"></a>  <b>have</b> hsum : ∀ w : ι → 𝒢.K, ∑ j, w j * c j = ∑ k, w (e k) * c0 k := <b>fun</b> w =&gt; <b>by</b></span>
+<span id="L382"><a href="#L382" aria-label="Line 382"></a>    <i>rw</i> [← Finset.sum_subset (Finset.subset_univ (Finset.univ.map ⟨e, he⟩)), Finset.sum_map]</span>
+<span id="L383"><a href="#L383" aria-label="Line 383"></a>    · <i>simp</i> [c, he.extend_apply]</span>
+<span id="L384"><a href="#L384" aria-label="Line 384"></a>    · <i>intro</i> j _ hj</span>
+<span id="L385"><a href="#L385" aria-label="Line 385"></a>      <b>have</b> hj' : ¬∃ k, e k = j := <b>by</b></span>
+<span id="L386"><a href="#L386" aria-label="Line 386"></a>        <i>rintro</i> ⟨k, <i>rfl</i>⟩</span>
+<span id="L387"><a href="#L387" aria-label="Line 387"></a>        <i>exact</i> hj (<b>by</b> <i>simp</i>)</span>
+<span id="L388"><a href="#L388" aria-label="Line 388"></a>      <i>simp</i> [c, Function.extend_apply' _ _ _ hj']</span>
+<span id="L389"><a href="#L389" aria-label="Line 389"></a>  <b>have</b> hEq2 : ∀ k, ∑ j, A (f k) j * c j = b (f k) := <b>fun</b> k =&gt; <b>by</b></span>
+<span id="L390"><a href="#L390" aria-label="Line 390"></a>    <b>have</b> hmul : M.mulVec c0 = b ∘ f := <b>by</b></span>
+<span id="L391"><a href="#L391" aria-label="Line 391"></a>      <i>rw</i> [Matrix.mulVec_smul, Matrix.mulVec_cramer, inv_smul_smul₀ hPart3]</span>
+<span id="L392"><a href="#L392" aria-label="Line 392"></a>    <b>have</b> hk := congrFun hmul k</span>
+<span id="L393"><a href="#L393" aria-label="Line 393"></a>    <i>rw</i> [hsum]</span>
+<span id="L394"><a href="#L394" aria-label="Line 394"></a>    <i>simpa</i> [M, Matrix.mulVec, dotProduct] using hk</span>
+<span id="L395"><a href="#L395" aria-label="Line 395"></a>  <b>have</b> hr' : card (Fin r) ≤ a := (Fintype.card_le_of_injective e he).trans hι</span>
+<span id="L396"><a href="#L396" aria-label="Line 396"></a>  <i>refine</i> ⟨c, <b>fun</b> j =&gt; ?_, <b>fun</b> m =&gt; ?_⟩</span>
+<span id="L397"><a href="#L397" aria-label="Line 397"></a>  · by_cases hj : ∃ k, e k = j</span>
+<span id="L398"><a href="#L398" aria-label="Line 398"></a>    · <i>obtain</i> ⟨k, <i>rfl</i>⟩ := hj</span>
+<span id="L399"><a href="#L399" aria-label="Line 399"></a>      <b>have</b> hEq3 : c (e k) = M.det⁻¹ * (M.updateCol k (b ∘ f)).det := <b>by</b></span>
+<span id="L400"><a href="#L400" aria-label="Line 400"></a>        <i>simp</i> [c, he.extend_apply, c0, Matrix.cramer_apply]</span>
+<span id="L401"><a href="#L401" aria-label="Line 401"></a>      <i>rw</i> [hEq3]</span>
+<span id="L402"><a href="#L402" aria-label="Line 402"></a>      <b>have</b> hd := regularOfComplexityDet_lemma hR hs (hPart5.trans hL) hX hr' M <b>fun</b> k₁ k₂ =&gt; hA _ _</span>
+<span id="L403"><a href="#L403" aria-label="Line 403"></a>      <b>have</b> hi := (regularOfComplexity_ne hR hr (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>) hd).2</span>
+<span id="L404"><a href="#L404" aria-label="Line 404"></a>      <b>have</b> hn := regularOfComplexityDet_lemma hR hs (hPart5.trans hL) hX hr' (M.updateCol k (b ∘ f)) <b>fun</b> k₁ k₂ =&gt; <b>by</b></span>
+<span id="L405"><a href="#L405" aria-label="Line 405"></a>        <i>rw</i> [Matrix.updateCol_apply]</span>
+<span id="L406"><a href="#L406" aria-label="Line 406"></a>        split_ifs</span>
+<span id="L407"><a href="#L407" aria-label="Line 407"></a>        <i>exacts</i> [hb _, hA _ _]</span>
+<span id="L408"><a href="#L408" aria-label="Line 408"></a>      <b>have</b> := regularOfComplexity_lemma_2 hR hs (<b>by</b> <i>omega</i>) hX hi (regularOfComplexity_lemma hR hX (<b>by</b> <i>omega</i>) hn)</span>
+<span id="L409"><a href="#L409" aria-label="Line 409"></a>      <i>exact</i> regularOfComplexity_lemma hR hX (<b>by</b> <i>omega</i>) this</span>
+<span id="L410"><a href="#L410" aria-label="Line 410"></a>    · <i>rw</i> [<b>show</b> c j = 0 <b>by</b> <i>simp</i> [c, Function.extend_apply' _ _ _ hj]]</span>
+<span id="L411"><a href="#L411" aria-label="Line 411"></a>      <i>exact</i> regularOfComplexity_lemma hR hX (<b>by</b> <i>omega</i>) (regularOfComplexity_lemma_10 hR hs (hPart5.trans hL) hX)</span>
+<span id="L412"><a href="#L412" aria-label="Line 412"></a>  · <i>obtain</i> ⟨l, hl⟩ := (Submodule.mem_span_range_iff_exists_fun 𝒢.K).mp (hSubmodule_14 m)</span>
+<span id="L413"><a href="#L413" aria-label="Line 413"></a>    <b>have</b> hEq4 : ∀ w : ι → 𝒢.K, ∑ j, A m j * w j = ∑ k, l k * ∑ j, A (f k) j * w j := <b>fun</b> w =&gt; <b>by</b></span>
+<span id="L414"><a href="#L414" aria-label="Line 414"></a>      <i>rw</i> [← hl]</span>
+<span id="L415"><a href="#L415" aria-label="Line 415"></a>      <i>simp</i> only [Finset.sum_apply, Pi.smul_apply, Function.comp_apply, smul_eq_mul, Finset.sum_mul,</span>
+<span id="L416"><a href="#L416" aria-label="Line 416"></a>        Finset.mul_sum, mul_assoc]</span>
+<span id="L417"><a href="#L417" aria-label="Line 417"></a>      <i>exact</i> Finset.sum_comm</span>
+<span id="L418"><a href="#L418" aria-label="Line 418"></a>    <i>rw</i> [hEq4, ← hc', hEq4]</span>
+<span id="L419"><a href="#L419" aria-label="Line 419"></a>    <i>simp</i> only [hEq2, hc']</span>
+<span id="L420"><a href="#L420" aria-label="Line 420"></a></span>
+<span id="L421"><a href="#L421" aria-label="Line 421"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#20667" title="Show dependencies">exists_controlledIndependentDerivati</a> (hR : GermRegularity) {a X L : ℕ} (hr : 𝒢.AvoidsSmallEquations a X L 2) {κ : <b>Type</b>} [Fintype κ]</span>
+<span id="L422"><a href="#L422" aria-label="Line 422"></a>    (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (hLocal3 : 𝒢.ControlledIndependentDerivations X L v) (μ : <b>Type</b>) (A : μ → Fin 𝒢.s → 𝒢.K)</span>
+<span id="L423"><a href="#L423" aria-label="Line 423"></a>    (hA : ∀ m i, 𝒢.RegularOfComplexity X L (A m i)) (hZero2 : ∀ m b, ∑ i, A m i * v b (𝒢.T i) = 0) :</span>
+<span id="L424"><a href="#L424" aria-label="Line 424"></a>    ∃ (n : ℕ) (u : Fin n → Derivation ℚ 𝒢.K 𝒢.K), 𝒢.ControlledIndependentDerivations X (L + scaleEstimate a 2) (Sum.elim v u) ∧</span>
+<span id="L425"><a href="#L425" aria-label="Line 425"></a>      ∀ d : Derivation ℚ 𝒢.K 𝒢.K, d ∈ Submodule.span 𝒢.K (Set.range (Sum.elim v u)) ↔</span>
+<span id="L426"><a href="#L426" aria-label="Line 426"></a>        ∀ m, ∑ i, A m i * d (𝒢.T i) = 0 := <b>by</b></span>
+<span id="L427"><a href="#L427" aria-label="Line 427"></a>  classical</span>
+<span id="L428"><a href="#L428" aria-label="Line 428"></a>  <b>have</b> ⟨hs, hPart5, hX, _⟩ := hr</span>
+<span id="L429"><a href="#L429" aria-label="Line 429"></a>  <b>have</b> hb := complexityIncrement_le_31 a</span>
+<span id="L430"><a href="#L430" aria-label="Line 430"></a>  <i>obtain</i> ⟨auxField_177, hsurj, hinj⟩ := exists_submoduleLaws_9 A</span>
+<span id="L431"><a href="#L431" aria-label="Line 431"></a>  <b>have</b> hw : ∀ f : auxField_177, ∃ w : Fin 𝒢.s → 𝒢.K, (∀ j, 𝒢.RegularOfComplexity X (L + complexityIncrementValue_4 a + 2 * complexityIncrementValue_4 a + 1) (w j)) ∧</span>
+<span id="L432"><a href="#L432" aria-label="Line 432"></a>      (∀ m, ∑ i, A m i * w i = 0) ∧ ∀ f' : auxField_177, w f' = <b>if</b> f' = f <b>then</b> 1 <b>else</b> 0 := <b>by</b></span>
+<span id="L433"><a href="#L433" aria-label="Line 433"></a>    <i>intro</i> f</span>
+<span id="L434"><a href="#L434" aria-label="Line 434"></a>    <b>have</b> h0 : 𝒢.RegularOfComplexity X (L + complexityIncrementValue_4 a) 0 := regularOfComplexity_lemma_10 hR hs hPart5 hX</span>
+<span id="L435"><a href="#L435" aria-label="Line 435"></a>    <b>have</b> h1 : 𝒢.RegularOfComplexity X (L + complexityIncrementValue_4 a) 1 := regularOfComplexity_lemma_4 hR hs hPart5 hX</span>
+<span id="L436"><a href="#L436" aria-label="Line 436"></a>    <i>obtain</i> ⟨x, hx, hxF⟩ := hsurj (<b>fun</b> i =&gt; <b>if</b> i = (f : Fin 𝒢.s) <b>then</b> 1 <b>else</b> 0)</span>
+<span id="L437"><a href="#L437" aria-label="Line 437"></a>    <i>obtain</i> ⟨c, hc, hPart10⟩ := exists_regularOfComplexity_2 hR hr (L₁ := L + complexityIncrementValue_4 a) (<b>by</b> <i>omega</i>) (<b>by</b> <i>omega</i>) (μ := μ ⊕ auxField_177)</span>
+<span id="L438"><a href="#L438" aria-label="Line 438"></a>      (ι := Fin 𝒢.s) (<b>by</b> <i>simpa</i> using hs)</span>
+<span id="L439"><a href="#L439" aria-label="Line 439"></a>      (Sum.elim A <b>fun</b> f' i =&gt; <b>if</b> i = (f' : Fin 𝒢.s) <b>then</b> 1 <b>else</b> 0)</span>
+<span id="L440"><a href="#L440" aria-label="Line 440"></a>      (Sum.elim 0 <b>fun</b> f' =&gt; <b>if</b> f' = f <b>then</b> 1 <b>else</b> 0)</span>
+<span id="L441"><a href="#L441" aria-label="Line 441"></a>      (<b>by</b> <i>rintro</i> (m | f') j; <i>exacts</i> [regularOfComplexity_lemma hR hX (<b>by</b> <i>omega</i>) (hA m j), <b>by</b> <i>simp</i> only [Sum.elim_inr]; split_ifs &lt;;&gt; <i>assumption</i>])</span>
+<span id="L442"><a href="#L442" aria-label="Line 442"></a>      (<b>by</b> <i>rintro</i> (m | f'); <i>exacts</i> [h0, <b>by</b> <i>simp</i> only [Sum.elim_inr]; split_ifs &lt;;&gt; <i>assumption</i>])</span>
+<span id="L443"><a href="#L443" aria-label="Line 443"></a>      ⟨x, <b>by</b> <i>rintro</i> (m | f'); <i>exacts</i> [<b>by</b> <i>simpa</i> using hx m, <b>by</b> <i>simp</i> [hxF _ f'.2]]⟩</span>
+<span id="L444"><a href="#L444" aria-label="Line 444"></a>    <i>exact</i> ⟨c, hc, <b>fun</b> m =&gt; <b>by</b> <i>simpa</i> using hPart10 (.inl m), <b>fun</b> f' =&gt; <b>by</b> <i>simpa</i> using hPart10 (.inr f')⟩</span>
+<span id="L445"><a href="#L445" aria-label="Line 445"></a>  choose w hLocal4 hLocal5 hPart4 using hw</span>
+<span id="L446"><a href="#L446" aria-label="Line 446"></a>  <b>let</b> U : auxField_177 → Derivation ℚ 𝒢.K 𝒢.K := <b>fun</b> f =&gt; ∑ j, w f j • 𝒢.D j</span>
+<span id="L447"><a href="#L447" aria-label="Line 447"></a>  <b>have</b> hUT : ∀ f i, U f (𝒢.T i) = w f i := <b>fun</b> f =&gt; sum_eq_73 (w f)</span>
+<span id="L448"><a href="#L448" aria-label="Line 448"></a>  <b>let</b> Q : Submodule 𝒢.K (Derivation ℚ 𝒢.K 𝒢.K) :=</span>
+<span id="L449"><a href="#L449" aria-label="Line 449"></a>    { carrier := {d | ∀ m, ∑ i, A m i * d (𝒢.T i) = 0}</span>
+<span id="L450"><a href="#L450" aria-label="Line 450"></a>      add_mem' := <b>fun</b> {d e} hd he m =&gt; <b>by</b></span>
+<span id="L451"><a href="#L451" aria-label="Line 451"></a>        <i>simp</i> only [Derivation.add_apply, mul_add, Finset.sum_add_distrib]</span>
+<span id="L452"><a href="#L452" aria-label="Line 452"></a>        <i>rw</i> [hd m, he m, add_zero]</span>
+<span id="L453"><a href="#L453" aria-label="Line 453"></a>      zero_mem' := <b>fun</b> m =&gt; <b>by</b> <i>simp</i></span>
+<span id="L454"><a href="#L454" aria-label="Line 454"></a>      smul_mem' := <b>fun</b> c d hd m =&gt; <b>by</b></span>
+<span id="L455"><a href="#L455" aria-label="Line 455"></a>        <i>simp</i> only [Derivation.smul_apply, smul_eq_mul]</span>
+<span id="L456"><a href="#L456" aria-label="Line 456"></a>        simp_rw [mul_left_comm (A m _)]</span>
+<span id="L457"><a href="#L457" aria-label="Line 457"></a>        <i>rw</i> [← Finset.mul_sum, hd m, mul_zero] }</span>
+<span id="L458"><a href="#L458" aria-label="Line 458"></a>  <b>let</b> t₀ : Set (Derivation ℚ 𝒢.K 𝒢.K) := Set.range v ∪ Set.range U</span>
+<span id="L459"><a href="#L459" aria-label="Line 459"></a>  <b>have</b> hSubset : t₀ ⊆ Q := <b>by</b></span>
+<span id="L460"><a href="#L460" aria-label="Line 460"></a>    <i>rintro</i> d (⟨b, <i>rfl</i>⟩ | ⟨f, <i>rfl</i>⟩)</span>
+<span id="L461"><a href="#L461" aria-label="Line 461"></a>    · <i>exact</i> <b>fun</b> m =&gt; hZero2 m b</span>
+<span id="L462"><a href="#L462" aria-label="Line 462"></a>    · <i>exact</i> <b>fun</b> m =&gt; <b>by</b> <i>simp</i> only [hUT]; <i>exact</i> hLocal5 f m</span>
+<span id="L463"><a href="#L463" aria-label="Line 463"></a>  <b>have</b> hMem : ∀ d ∈ t₀, ∀ i, 𝒢.RegularOfComplexity X (L + scaleEstimate a 2) (d (𝒢.T i)) := <b>by</b></span>
+<span id="L464"><a href="#L464" aria-label="Line 464"></a>    <i>rintro</i> d (⟨b, <i>rfl</i>⟩ | ⟨f, <i>rfl</i>⟩) i</span>
+<span id="L465"><a href="#L465" aria-label="Line 465"></a>    · <i>exact</i> regularOfComplexity_lemma hR hX (<b>by</b> <i>omega</i>) (hLocal3.2 b i)</span>
+<span id="L466"><a href="#L466" aria-label="Line 466"></a>    · <i>rw</i> [hUT]</span>
+<span id="L467"><a href="#L467" aria-label="Line 467"></a>      <i>exact</i> regularOfComplexity_lemma hR hX (<b>by</b> <i>omega</i>) (hLocal4 f i)</span>
+<span id="L468"><a href="#L468" aria-label="Line 468"></a>  <b>have</b> hLocal6 : Function.Injective v := hLocal3.1.injective</span>
+<span id="L469"><a href="#L469" aria-label="Line 469"></a>  <i>obtain</i> ⟨B, hBt, hsB, hPart11, hB⟩ := exists_linearIndepOn_id_extension</span>
+<span id="L470"><a href="#L470" aria-label="Line 470"></a>    ((linearIndepOn_id_range_iff hLocal6).2 hLocal3.1) (Set.subset_union_left : Set.range v ⊆ t₀)</span>
+<span id="L471"><a href="#L471" aria-label="Line 471"></a>  <b>have</b> hfin : (B \ Set.range v).Finite :=</span>
+<span id="L472"><a href="#L472" aria-label="Line 472"></a>    ((Set.finite_range v).union (Set.finite_range U)).subset (Set.sdiff_subset.trans hBt)</span>
+<span id="L473"><a href="#L473" aria-label="Line 473"></a>  <b>let</b> e := hfin.toFinset.equivFin.symm</span>
+<span id="L474"><a href="#L474" aria-label="Line 474"></a>  <b>let</b> u : Fin hfin.toFinset.card → Derivation ℚ 𝒢.K 𝒢.K := <b>fun</b> k =&gt; (e k : Derivation ℚ 𝒢.K 𝒢.K)</span>
+<span id="L475"><a href="#L475" aria-label="Line 475"></a>  <b>have</b> hu : ∀ k, u k ∈ B \ Set.range v := <b>fun</b> k =&gt; hfin.mem_toFinset.1 (e k).2</span>
+<span id="L476"><a href="#L476" aria-label="Line 476"></a>  <b>have</b> hLocal7 : Function.Injective u := <b>fun</b> k l h =&gt; e.injective (Subtype.ext h)</span>
+<span id="L477"><a href="#L477" aria-label="Line 477"></a>  <b>have</b> hrange : Set.range (Sum.elim v u) = B := <b>by</b></span>
+<span id="L478"><a href="#L478" aria-label="Line 478"></a>    <i>rw</i> [Set.Sum.elim_range]</span>
+<span id="L479"><a href="#L479" aria-label="Line 479"></a>    <b>have</b> : Set.range u = B \ Set.range v := <b>by</b></span>
+<span id="L480"><a href="#L480" aria-label="Line 480"></a>      <i>ext</i> d</span>
+<span id="L481"><a href="#L481" aria-label="Line 481"></a>      <i>exact</i> ⟨<b>fun</b> ⟨k, hk⟩ =&gt; hk ▸ hu k, <b>fun</b> hd =&gt; ⟨e.symm ⟨d, hfin.mem_toFinset.2 hd⟩, <b>by</b> <i>simp</i> [u]⟩⟩</span>
+<span id="L482"><a href="#L482" aria-label="Line 482"></a>    <i>rw</i> [this, Set.union_sdiff_cancel hsB]</span>
+<span id="L483"><a href="#L483" aria-label="Line 483"></a>  <b>have</b> hLocal8 : Function.Injective (Sum.elim v u) :=</span>
+<span id="L484"><a href="#L484" aria-label="Line 484"></a>    hLocal6.sumElim hLocal7 (<b>fun</b> b k h =&gt; (hu k).2 ⟨b, h⟩)</span>
+<span id="L485"><a href="#L485" aria-label="Line 485"></a>  <b>have</b> hli : LinearIndependent 𝒢.K (Sum.elim v u) :=</span>
+<span id="L486"><a href="#L486" aria-label="Line 486"></a>    (linearIndepOn_id_range_iff hLocal8).1 (<b>by</b> <i>rw</i> [hrange]; <i>exact</i> hB)</span>
+<span id="L487"><a href="#L487" aria-label="Line 487"></a>  <b>have</b> hSubmodule_14 : Submodule.span 𝒢.K (Set.range (Sum.elim v u)) = Submodule.span 𝒢.K t₀ := <b>by</b></span>
+<span id="L488"><a href="#L488" aria-label="Line 488"></a>    <i>rw</i> [hrange]</span>
+<span id="L489"><a href="#L489" aria-label="Line 489"></a>    <i>exact</i> le_antisymm (Submodule.span_mono hBt) (Submodule.span_le.2 hPart11)</span>
+<span id="L490"><a href="#L490" aria-label="Line 490"></a>  <b>have</b> hmem : ∀ b, Sum.elim v u b ∈ t₀ := <b>fun</b> b =&gt; hBt (hrange.subset (Set.mem_range_self b))</span>
+<span id="L491"><a href="#L491" aria-label="Line 491"></a>  <i>refine</i> ⟨_, u, ⟨hli, <b>fun</b> b i =&gt; hMem _ (hmem b) i⟩, <b>fun</b> d =&gt; ?_⟩</span>
+<span id="L492"><a href="#L492" aria-label="Line 492"></a>  <i>rw</i> [hSubmodule_14]</span>
+<span id="L493"><a href="#L493" aria-label="Line 493"></a>  <i>refine</i> ⟨<b>fun</b> hd =&gt; Submodule.span_le.2 hSubset hd, <b>fun</b> hd =&gt; ?_⟩</span>
+<span id="L494"><a href="#L494" aria-label="Line 494"></a>  · <b>have</b> hEq5 : d = ∑ f : auxField_177, d (𝒢.T f) • U f := <b>by</b></span>
+<span id="L495"><a href="#L495" aria-label="Line 495"></a>      <i>rw</i> [← sub_eq_zero]</span>
+<span id="L496"><a href="#L496" aria-label="Line 496"></a>      <b>have</b> hy := hinj (<b>fun</b> i =&gt; (d - ∑ f : auxField_177, d (𝒢.T f) • U f) (𝒢.T i)) (<b>fun</b> m =&gt; ?_) (<b>fun</b> f hf =&gt; ?_)</span>
+<span id="L497"><a href="#L497" aria-label="Line 497"></a>      · <i>exact</i> germRegularity_eq_zero_4 hR _ <b>fun</b> i =&gt; congrFun hy i</span>
+<span id="L498"><a href="#L498" aria-label="Line 498"></a>      · <i>simp</i> only [Derivation.sub_apply, sum_eq_34, hUT, mul_sub, Finset.sum_sub_distrib, hd m,</span>
+<span id="L499"><a href="#L499" aria-label="Line 499"></a>          zero_sub, neg_eq_zero]</span>
+<span id="L500"><a href="#L500" aria-label="Line 500"></a>        simp_rw [Finset.mul_sum, mul_left_comm (A m _)]</span>
+<span id="L501"><a href="#L501" aria-label="Line 501"></a>        <i>rw</i> [Finset.sum_comm]</span>
+<span id="L502"><a href="#L502" aria-label="Line 502"></a>        simp_rw [← Finset.mul_sum, hLocal5 _ m, mul_zero, Finset.sum_const_zero]</span>
+<span id="L503"><a href="#L503" aria-label="Line 503"></a>      · <b>have</b> h := <b>fun</b> f' : auxField_177 =&gt; hPart4 f' ⟨f, hf⟩</span>
+<span id="L504"><a href="#L504" aria-label="Line 504"></a>        <i>simp</i> only at h</span>
+<span id="L505"><a href="#L505" aria-label="Line 505"></a>        <i>simp</i> [hUT, h]</span>
+<span id="L506"><a href="#L506" aria-label="Line 506"></a>    <i>rw</i> [hEq5]</span>
+<span id="L507"><a href="#L507" aria-label="Line 507"></a>    <i>exact</i> Submodule.sum_mem _ <b>fun</b> f _ =&gt; Submodule.smul_mem _ _ (Submodule.subset_span (Or.inr ⟨f, <i>rfl</i>⟩))</span>
+<span id="L508"><a href="#L508" aria-label="Line 508"></a></span>
+<span id="L509"><a href="#L509" aria-label="Line 509"></a><b>end</b> Germ</span>
+<span id="L510"><a href="#L510" aria-label="Line 510"></a></span>
+<span id="L511"><a href="#L511" aria-label="Line 511"></a><b>theorem</b> <a href="../../graph/index.html#20668" title="Show dependencies">germLinearAlgebra</a> : DeriveGermLinearAlgebra_6 := <b>by</b></span>
+<span id="L512"><a href="#L512" aria-label="Line 512"></a>  <i>intro</i> hR F _ _ 𝒢 a X L hr</span>
+<span id="L513"><a href="#L513" aria-label="Line 513"></a>  <b>have</b> ⟨hs, hPart5, hX, _⟩ := hr</span>
+<span id="L514"><a href="#L514" aria-label="Line 514"></a>  <b>have</b> hb := complexityIncrement_le_31 a</span>
+<span id="L515"><a href="#L515" aria-label="Line 515"></a>  <i>refine</i> ⟨<b>fun</b> μ ν _ _ M hν hM =&gt; Germ.rank_eq_3 hR hr M hν hM,</span>
+<span id="L516"><a href="#L516" aria-label="Line 516"></a>    <b>fun</b> μ _ _ M hμ hM =&gt; Germ.regularOfComplexity_eq hR hr M hμ hM, <b>fun</b> κ _ v hGiven =&gt; ?_⟩</span>
+<span id="L517"><a href="#L517" aria-label="Line 517"></a>  <b>have</b> hκ := Germ.derivation_le hR v hGiven.1</span>
+<span id="L518"><a href="#L518" aria-label="Line 518"></a>  <i>refine</i> ⟨hκ, <b>fun</b> c hc b =&gt; ?_, <b>fun</b> μ A hA hZero2 =&gt; Germ.exists_controlledIndependentDerivati hR hr v hGiven μ A hA hZero2⟩</span>
+<span id="L519"><a href="#L519" aria-label="Line 519"></a>  <i>obtain</i> ⟨c', hc', heq⟩ := Germ.exists_regularOfComplexity_2 hR hr le_rfl (<b>by</b> <i>omega</i>) (μ := Fin 𝒢.s) (ι := κ) (hκ.trans hs)</span>
+<span id="L520"><a href="#L520" aria-label="Line 520"></a>    (<b>fun</b> i b =&gt; v b (𝒢.T i)) (<b>fun</b> i =&gt; (∑ b, c b • v b) (𝒢.T i)) (<b>fun</b> i b =&gt; hGiven.2 b i) hc</span>
+<span id="L521"><a href="#L521" aria-label="Line 521"></a>    ⟨c, <b>fun</b> i =&gt; <b>by</b> <i>rw</i> [sum_eq_34]; <i>simp</i> only [mul_comm]⟩</span>
+<span id="L522"><a href="#L522" aria-label="Line 522"></a>  <b>have</b> h : c - c' = 0 := Germ.germRegularity_eq_zero_3 hR v hGiven.1 _ <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L523"><a href="#L523" aria-label="Line 523"></a>    <b>have</b> h := heq i</span>
+<span id="L524"><a href="#L524" aria-label="Line 524"></a>    <i>rw</i> [sum_eq_34] at h</span>
+<span id="L525"><a href="#L525" aria-label="Line 525"></a>    <i>simp</i> only [Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]</span>
+<span id="L526"><a href="#L526" aria-label="Line 526"></a>    <i>rw</i> [sub_eq_zero, ← h]</span>
+<span id="L527"><a href="#L527" aria-label="Line 527"></a>    <i>simp</i> only [mul_comm]</span>
+<span id="L528"><a href="#L528" aria-label="Line 528"></a>  <i>rw</i> [sub_eq_zero.1 h]</span>
+<span id="L529"><a href="#L529" aria-label="Line 529"></a>  <i>exact</i> Germ.regularOfComplexity_lemma hR hX (<b>by</b> <i>omega</i>) (hc' b)</span>
+<span id="L530"><a href="#L530" aria-label="Line 530"></a></span>
+<span id="L531"><a href="#L531" aria-label="Line 531"></a><b>end</b> Arithmetic.V.LogTangent</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

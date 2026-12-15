@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M22428 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>225 lines</span></div>
+<h1>P.M22428</h1>
+<div class="lean-file"><details class="lean-outline"><summary>8 declarations</summary><ul><li><a href="#L14"><span>14</span>valuation_lt_34</a></li><li><a href="#L39"><span>39</span>isFractionRingLiftValue_5</a></li><li><a href="#L43"><span>43</span>isFractionRingLiftValue5_eq</a></li><li><a href="#L48"><span>48</span>algebraMap_eq_61</a></li><li><a href="#L65"><span>65</span>powerSeriesDerivative_eq_2</a></li><li><a href="#L88"><span>88</span>isAlgebraicPowerSeries_lemma</a></li><li><a href="#L143"><span>143</span>valuationPowerSeries_lt_2</a></li><li><a href="#L204"><span>204</span>relativeAlgClosureCondition_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>public</b> <b>import</b> <a href="M63656.html" title="Open imported module">P.M63656</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M06160.html" title="Open imported module">P.M06160</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>namespace</b> Corollaries.Curves</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>open</b> Polynomial KaehlerDifferential IntermediateField RelativeAlgClosureImplication</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>section</b> Valuation</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>variable</b> {E M : <b>Type</b>} [Field E] [CharZero E] [Field M] [CharZero M] [IsAlgClosed M] [Algebra E M]</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19123" title="Show dependencies">valuation_lt_34</a> (alg : Arithmetic.V.RelativeAlgebraicClosure.StrictIsAlgClosedMembership) (hLocal : Derivation ℚ M M)</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>    {O : ValuationSubring M} (hE : ∀ a : E, algebraMap E M a ∈ O) {τ : M} (hτ : τ ≠ 0)</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    (hσ : O.valuation τ⁻¹ &lt; 1) (hD0 : ∀ a : E, hLocal (algebraMap E M a) = 0) (hEq : hLocal τ = τ) {m : M}</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>    (hm : m ∈ O) (halg : IsAlgebraic E⟮τ⟯ m) : O.valuation (τ⁻¹ * hLocal m) &lt; 1 := <b>by</b></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  <i>obtain</i> ⟨hPart, hPart2, himp⟩ := alg M O (<b>fun</b> q =&gt; <b>by</b> <i>rw</i> [← map_ratCast (algebraMap E M)]; <i>exact</i> hE q)</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    (E⟮τ⟯.restrictScalars ℚ) m halg</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>  <b>have</b> hLocal2 : Arithmetic.V.RelativeAlgebraicClosure.ValuationStrictIdentity O False hLocal m := himp False hLocal <b>fun</b> z hz =&gt;</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    ⟨(O.valuation_le_one_iff _).2</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>      (quotient_mem_4 hE hσ hτ hLocal hD0 hEq ((mem_restrictScalars ℚ).1 (hPart2 z hz))),</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>      False.elim⟩</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>  by_cases hm0 : m = 0</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  · <i>simp</i> [hm0]</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>  <b>have</b> hd : τ⁻¹ * hLocal m = τ⁻¹ * (hLocal m / m * m) := <b>by</b> <i>rw</i> [div_mul_cancel₀ _ hm0]</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>rw</i> [hd, map_mul, map_mul]</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <b>have</b> h1 := hLocal2.1</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <b>have</b> h2 := (O.valuation_le_one_iff _).2 hm</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>calc</i> _ ≤ O.valuation τ⁻¹ * (1 * 1) := <b>by</b> <i>gcongr</i></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>    _ &lt; 1 := <b>by</b> <i>simpa</i> using hσ</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>end</b> Valuation</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a><b>section</b> Term</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a><b>variable</b> {F K : <b>Type</b>} [Field F] [Field K] [Algebra F K] (𝓑 : TraceDualBasisData F K)</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  {E : <b>Type</b>} [Field E] {M : <b>Type</b>} [Field M] [Algebra E M]</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>private</b> <b>def</b> <a href="../../graph/index.html#19124" title="Show dependencies">isFractionRingLiftValue_5</a> (ιM : PowerSeries E →ₐ[E] M) (hι : Function.Injective ιM)</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    {Q : ValuationSubring K} (φ : Q →+* PowerSeries E) (hinj : Function.Injective φ) : K →+* M :=</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>  IsFractionRing.lift (g := (ιM : PowerSeries E →+* M).comp φ) <b>fun</b> _ _ h =&gt; hinj (hι h)</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19125" title="Show dependencies">isFractionRingLiftValue5_eq</a> (ιM : PowerSeries E →ₐ[E] M) (hι : Function.Injective ιM)</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>    {Q : ValuationSubring K} (φ : Q →+* PowerSeries E) (hinj : Function.Injective φ) (f : Q) :</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>    isFractionRingLiftValue_5 ιM hι φ hinj (f : K) = ιM (φ f) :=</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  IsFractionRing.lift_algebraMap (g := (ιM : PowerSeries E →+* M).comp φ) _ f</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19126" title="Show dependencies">algebraMap_eq_61</a> [Algebra F E] (ιM : PowerSeries E →ₐ[E] M)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    (hι : Function.Injective ιM) {Q : ValuationSubring K} (φ : Q →+* PowerSeries E)</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    (hinj : Function.Injective φ)</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>    (hc : ∀ c (h : algebraMap F K c ∈ Q), φ ⟨_, h⟩ = PowerSeries.C (algebraMap F E c)) (c : F) :</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    isFractionRingLiftValue_5 ιM hι φ hinj (algebraMap F K c) = algebraMap E M (algebraMap F E c) := <b>by</b></span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>  <b>have</b> key : ∀ c (h : algebraMap F K c ∈ Q),</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>      isFractionRingLiftValue_5 ιM hι φ hinj (algebraMap F K c) = algebraMap E M (algebraMap F E c) := <b>fun</b> c h =&gt; <b>by</b></span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <b>have</b> := isFractionRingLiftValue5_eq ιM hι φ hinj ⟨_, h⟩</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    <i>rw</i> [hc] at this</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    <i>exact</i> this.trans (ιM.commutes _)</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  <i>rcases</i> Q.mem_or_inv_mem (algebraMap F K c) <b>with</b> h | h</span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  · <i>exact</i> key c h</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  · <i>rw</i> [← map_inv₀] at h</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    <b>have</b> := key _ h</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>rw</i> [map_inv₀, map_inv₀, map_inv₀, map_inv₀] at this</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>    <i>exact</i> inv_injective this</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a></span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19127" title="Show dependencies">powerSeriesDerivative_eq_2</a> [CharZero E] [CharZero M] (ιM : PowerSeries E →ₐ[E] M)</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>    (hι : Function.Injective ιM)</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>    (hLocal : Derivation ℚ M M) (hEq2 : ∀ r, hLocal (ιM r) = ιM (powerSeriesValue_3 E r)) {Q : ValuationSubring K}</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    (φ : Q →+* PowerSeries E) (hinj : Function.Injective φ) (hMem : 𝓑.t ∈ Q)</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    (hMem2 : ∀ f ∈ Q, 𝓑.D f ∈ Q) (hAll : ∀ f : Q, PowerSeries.derivative (R := E) (φ f) =</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>      φ ⟨_, hMem2 f f.2⟩ * PowerSeries.derivative (R := E) (φ ⟨_, hMem⟩)) (u : K) :</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    hLocal (isFractionRingLiftValue_5 ιM hι φ hinj u) = ιM PowerSeries.X *</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>      (isFractionRingLiftValue_5 ιM hι φ hinj (𝓑.D u) * ιM (PowerSeries.derivative (R := E) (φ ⟨_, hMem⟩))) := <b>by</b></span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  set Ψ := isFractionRingLiftValue_5 ιM hι φ hinj</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <b>have</b> hQ : ∀ f : Q, hLocal (Ψ (algebraMap Q K f)) = ιM PowerSeries.X *</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>      (Ψ (𝓑.D (algebraMap Q K f)) * ιM (PowerSeries.derivative (R := E) (φ ⟨_, hMem⟩))) :=</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>      <b>fun</b> f =&gt; <b>by</b></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>    <i>change</i> hLocal (Ψ (f : K)) = ιM PowerSeries.X * (Ψ ((⟨_, hMem2 f f.2⟩ : Q) : K) * _)</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    <i>rw</i> [isFractionRingLiftValue5_eq, isFractionRingLiftValue5_eq, hEq2, powerSeriesDerivative_eq, hAll, map_mul, map_mul]</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>  <i>obtain</i> ⟨a, b, hb, <i>rfl</i>⟩ := IsFractionRing.div_surjective (A := Q) u</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <b>have</b> hNonzero : algebraMap Q K b ≠ 0 :=</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>    IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hb</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <b>have</b> hNonzero2 : Ψ (algebraMap Q K b) ≠ 0 := (map_ne_zero Ψ).2 hNonzero</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  <i>rw</i> [map_div₀ Ψ, Derivation.leibniz_div, 𝓑.D.leibniz_div]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>  <i>simp</i> only [smul_eq_mul, map_mul, map_sub, map_pow, map_inv₀]</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <i>rw</i> [hQ a, hQ b]</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a>  <i>field_simp</i></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19128" title="Show dependencies">isAlgebraicPowerSeries_lemma</a> [Algebra F E] (ιM : PowerSeries E →ₐ[E] M)</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    (hι : Function.Injective ιM)</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>    {Q : ValuationSubring K} (φ : Q →+* PowerSeries E) (hinj : Function.Injective φ) (hMem : 𝓑.t ∈ Q)</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    (hc : ∀ c (h : algebraMap F K c ∈ Q), φ ⟨_, h⟩ = PowerSeries.C (algebraMap F E c))</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    (halg : ∃ W : E[X][X], W ≠ 0 ∧ W.eval₂ Polynomial.coeToPowerSeries.ringHom (φ ⟨_, hMem⟩) = 0)</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>    (u : K) :</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    IsAlgebraic E⟮ιM PowerSeries.X⟯ (isFractionRingLiftValue_5 ιM hι φ hinj u) := <b>by</b></span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>  set Ψ := isFractionRingLiftValue_5 ιM hι φ hinj</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>  set τ := ιM PowerSeries.X</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  set A : IntermediateField E M := E⟮τ⟯</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <b>have</b> hτ := transcendental_lemma_8 E ιM hι</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <b>have</b> hLocal3 : IsAlgebraic A (Ψ 𝓑.t) := <b>by</b></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>    <i>obtain</i> ⟨W, hPart3, hW⟩ := halg</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <b>let</b> auxValue : E[X] →+* A := (aeval (AdjoinSimple.gen E τ)).toRingHom</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>    <b>have</b> hφA : ∀ p, algebraMap A M (auxValue p) = aeval τ p := <b>fun</b> p =&gt; <b>by</b></span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>      <i>change</i> algebraMap A M (aeval (AdjoinSimple.gen E τ) p) = _</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>      <i>rw</i> [← aeval_algebraMap_apply, AdjoinSimple.algebraMap_gen]</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>    <b>have</b> hLocal4 : Function.Injective auxValue := <b>fun</b> p p' h =&gt; <b>by</b></span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      <i>apply</i> transcendental_iff_injective.1 hτ</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      <b>have</b> := congrArg (algebraMap A M) h</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>      <i>rwa</i> [hφA, hφA] at this</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <b>have</b> hcomp : (algebraMap A M).comp auxValue =</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>        (ιM : PowerSeries E →+* M).comp Polynomial.coeToPowerSeries.ringHom := <b>by</b></span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>      <i>refine</i> RingHom.ext <b>fun</b> p =&gt; ?_</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>      <i>change</i> algebraMap A M (auxValue p) = ιM (p : PowerSeries E)</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>      <i>rw</i> [hφA, powerSeriesAeval_eq E ιM p]</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    <i>refine</i> ⟨W.map auxValue, (Polynomial.map_ne_zero_iff hLocal4).2 hPart3, ?_⟩</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>    <b>have</b> h0 := congrArg (ιM : PowerSeries E →+* M) hW</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <i>rw</i> [Polynomial.hom_eval₂, map_zero, ← hcomp, ← eval₂_map] at h0</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>    <i>rw</i> [<b>show</b> Ψ 𝓑.t = ιM (φ ⟨_, hMem⟩) <b>from</b> isFractionRingLiftValue5_eq ιM hι φ hinj ⟨_, hMem⟩, aeval_def]</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>    <i>exact</i> h0</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>  <b>let</b> C : IntermediateField A M := algebraicClosure A M</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <b>have</b> hCE : ∀ e : E, algebraMap E M e ∈ C := <b>fun</b> e =&gt; C.algebraMap_mem ⟨_, A.algebraMap_mem e⟩</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  <b>have</b> hMem3 : Ψ 𝓑.t ∈ C := mem_algebraicClosure_iff.2 hLocal3</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>  <b>have</b> hMem4 : ∀ p : F[X], Ψ (aeval 𝓑.t p) ∈ C := <b>fun</b> p =&gt; <b>by</b></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>induction</i> p using Polynomial.induction_on' <b>with</b></span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    | add p p' hp hp' =&gt; <i>rw</i> [map_add, map_add]; <i>exact</i> C.add_mem hp hp'</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>    | monomial n a =&gt;</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>      <i>rw</i> [aeval_monomial, map_mul, map_pow, algebraMap_eq_61 ιM hι φ hinj hc]</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>      <i>exact</i> C.mul_mem (hCE _) (pow_mem hMem3 n)</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>have</b> hCF : ∀ r : F⟮𝓑.t⟯, Ψ (algebraMap F⟮𝓑.t⟯ K r) ∈ C := <b>fun</b> r =&gt; <b>by</b></span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    <i>obtain</i> ⟨p, p', hr⟩ := (IntermediateField.mem_adjoin_simple_iff (F := F) _).1 r.2</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>change</i> Ψ (r : K) ∈ C</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <i>rw</i> [hr, map_div₀]</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>    <i>exact</i> C.div_mem (hMem4 p) (hMem4 p')</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  <b>have</b> : FiniteDimensional F⟮𝓑.t⟯ K := Module.Finite.of_basis 𝓑.ω</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <i>obtain</i> ⟨p, hp0, hpu⟩ := Algebra.IsAlgebraic.isAlgebraic (R := F⟮𝓑.t⟯) u</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <b>let</b> auxValue2 : F⟮𝓑.t⟯ →+* C := (Ψ.comp (algebraMap F⟮𝓑.t⟯ K)).codRestrict C hCF</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <b>have</b> hLocal5 : IsAlgebraic C (Ψ u) := <b>by</b></span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <i>refine</i> ⟨p.map auxValue2, (Polynomial.map_ne_zero_iff auxValue2.injective).2 hp0, ?_⟩</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <i>rw</i> [aeval_def, eval₂_map]</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>    <b>have</b> : (algebraMap C M).comp auxValue2 = Ψ.comp (algebraMap F⟮𝓑.t⟯ K) := <i>rfl</i></span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>    <i>rw</i> [this, ← Polynomial.hom_eval₂, ← aeval_def, hpu, map_zero]</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>  <i>exact</i> hLocal5.restrictScalars A</span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a></span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#19129" title="Show dependencies">valuationPowerSeries_lt_2</a> [CharZero E] [CharZero M] [IsAlgClosed M] [Algebra F E]</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    (alg : Arithmetic.V.RelativeAlgebraicClosure.StrictIsAlgClosedMembership) (ιM : PowerSeries E →ₐ[E] M) (hι : Function.Injective ιM)</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    (hLocal : Derivation ℚ M M) (hEq2 : ∀ r, hLocal (ιM r) = ιM (powerSeriesValue_3 E r)) {O : ValuationSubring M}</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>    (hMem5 : ∀ a : E, algebraMap E M a ∈ O) (hσ : O.valuation (ιM PowerSeries.X)⁻¹ &lt; 1)</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    {Q : ValuationSubring K} (φ : Q →+* PowerSeries E) (hinj : Function.Injective φ) (hMem : 𝓑.t ∈ Q)</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    (hMem2 : ∀ f ∈ Q, 𝓑.D f ∈ Q)</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>    (hc : ∀ c (h : algebraMap F K c ∈ Q), φ ⟨_, h⟩ = PowerSeries.C (algebraMap F E c))</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    (hAll : ∀ f : Q, PowerSeries.derivative (R := E) (φ f) =</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>      φ ⟨_, hMem2 f f.2⟩ * PowerSeries.derivative (R := E) (φ ⟨_, hMem⟩))</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>    (halg : ∃ W : E[X][X], W ≠ 0 ∧ W.eval₂ Polynomial.coeToPowerSeries.ringHom (φ ⟨_, hMem⟩) = 0)</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>    {s : K} (hMem6 : s ∈ Q) (hreg : IsRegularDifferentialCoefficient F 𝓑.t s) :</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>    O.valuation (ιM (φ ⟨s, hMem6⟩ * PowerSeries.derivative (R := E) (φ ⟨_, hMem⟩))) &lt; 1 := <b>by</b></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  set Ψ := isFractionRingLiftValue_5 ιM hι φ hinj</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>  set τ := ιM PowerSeries.X</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  set w := ιM (PowerSeries.derivative (R := E) (φ ⟨_, hMem⟩))</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  <b>have</b> hNonzero3 : τ ≠ 0 := <b>fun</b> h =&gt; PowerSeries.X_ne_zero (hι (h.trans (map_zero ιM).symm))</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  <b>have</b> hD : ∀ r, hLocal (ιM r) = τ * ιM (PowerSeries.derivative (R := E) r) := <b>fun</b> r =&gt; <b>by</b></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <i>rw</i> [hEq2, powerSeriesDerivative_eq, map_mul]</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>  <b>have</b> hD0 : ∀ a : E, hLocal (algebraMap E M a) = 0 := <b>fun</b> a =&gt; <b>by</b></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    <i>rw</i> [← ιM.commutes, hD, Derivation.map_algebraMap, map_zero, mul_zero]</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>  <b>have</b> hEq : hLocal τ = τ := <b>by</b> <i>rw</i> [hD, PowerSeries.derivative_X, map_one, mul_one]</span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  <b>have</b> hMem7 : ∀ u : K, Ψ u ∈ O → O.valuation (Ψ (𝓑.D u) * w) &lt; 1 := <b>fun</b> u hu =&gt; <b>by</b></span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>    <b>have</b> h := valuation_lt_34 alg hLocal hMem5 hNonzero3 hσ hD0 hEq hu</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>      (isAlgebraicPowerSeries_lemma 𝓑 ιM hι φ hinj hMem hc halg u)</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>    <i>rwa</i> [powerSeriesDerivative_eq_2 𝓑 ιM hι hLocal hEq2 φ hinj hMem hMem2 hAll u, ← mul_assoc,</span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>      inv_mul_cancel₀ hNonzero3, one_mul] at h</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>  <b>have</b> hk : ∀ c : F, algebraMap F K c ∈ O.comap Ψ := <b>fun</b> c =&gt; <b>by</b></span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <i>rw</i> [ValuationSubring.mem_comap, algebraMap_eq_61 ιM hι φ hinj hc]</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>exact</i> hMem5 _</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>  <i>simp</i> only [IsRegularDifferentialCoefficient, regularDifferentials, Submodule.mem_iInf] at hreg</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <b>have</b> hSubmodule_14 := hreg (O.comap Ψ) hk</span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>  <b>let</b> lam : Ω[K⁄F] →ₗ[K] K := 𝓑.D.liftKaehlerDifferential</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>  <b>have</b> auxField_536 : lam (s • KaehlerDifferential.D F K 𝓑.t) = s := <b>by</b> <i>simp</i> [lam, 𝓑.deriv_parameter]</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>  <b>have</b> hEq3 : Ψ s = ιM (φ ⟨s, hMem6⟩) := isFractionRingLiftValue5_eq ιM hι φ hinj ⟨s, hMem6⟩</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>  <i>suffices</i> h : ∀ ω ∈ Submodule.span F</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>      {r | ∃ c ∈ O.comap Ψ, ∃ u ∈ O.comap Ψ, r = c • KaehlerDifferential.D F K u},</span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>      O.valuation (Ψ (lam ω) * w) &lt; 1 <b>by</b></span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <b>have</b> := h _ hSubmodule_14</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <i>rwa</i> [auxField_536, hEq3, ← map_mul] at this</span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>  <i>intro</i> ω hω</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>  <i>induction</i> hω using Submodule.span_induction <b>with</b></span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>  | mem z hz =&gt;</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    <i>obtain</i> ⟨c, hc', u, hu, <i>rfl</i>⟩ := hz</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    <b>have</b> e1 : lam (c • KaehlerDifferential.D F K u) = c * 𝓑.D u := <b>by</b> <i>simp</i> [lam]</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    <i>rw</i> [e1, map_mul Ψ, mul_assoc, map_mul]</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>    <b>have</b> h1 := (O.valuation_le_one_iff _).2 (ValuationSubring.mem_comap.1 hc')</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>    <i>calc</i> _ ≤ 1 * O.valuation (Ψ (𝓑.D u) * w) := <b>by</b> <i>gcongr</i></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>      _ &lt; 1 := <b>by</b> <i>simpa</i> using hMem7 u (ValuationSubring.mem_comap.1 hu)</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>  | zero =&gt; <i>simp</i></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>  | add z₁ z₂ _ _ h₁ h₂ =&gt;</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>    <i>rw</i> [map_add, map_add, add_mul]</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    <i>exact</i> Valuation.map_add_lt _ h₁ h₂</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>  | smul c z _ hz =&gt;</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <i>rw</i> [LinearMap.map_smul_of_tower, Algebra.smul_def, map_mul Ψ, mul_assoc, map_mul]</span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>    <b>have</b> h1 : O.valuation (Ψ (algebraMap F K c)) ≤ 1 :=</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>      (O.valuation_le_one_iff _).2 (ValuationSubring.mem_comap.1 (hk c))</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>    <i>calc</i> _ ≤ 1 * O.valuation (Ψ (lam z) * w) := <b>by</b> <i>gcongr</i></span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>      _ &lt; 1 := <b>by</b> <i>simpa</i> using hz</span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a></span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a><b>end</b> Term</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a></span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a><b>theorem</b> <a href="../../graph/index.html#19130" title="Show dependencies">relativeAlgClosureCondition_holds</a> : RelativeAlgClosureCondition := <b>by</b></span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>  <i>intro</i> alg F K _ _ _ _ 𝓑 E _ _ _ _ q ψ v ht hs hD hArg hc hAll hinj halg hsum</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <i>obtain</i> ⟨M, _, _, _, _, ιM, hLocal, hι, hEq2⟩ := exists_isAlgClosedPowerSeries E</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>  <i>obtain</i> ⟨O, hMem5, hσ⟩ := exists_valuationSubring_4 (transcendental_lemma_8 E ιM hι)</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>  <i>funext</i> b</span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>  <i>change</i> v b = 0</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>  by_contra hb</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  <b>have</b> key : ∀ j, O.valuation (ιM (ψ j ⟨_, hs j b⟩ *</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>      PowerSeries.derivative (R := E) (ψ j ⟨_, ht j⟩))) &lt; 1 := <b>by</b></span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>    <i>intro</i> j</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>    by_cases hw : PowerSeries.derivative (R := E) (ψ j ⟨_, ht j⟩) = 0</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>    · <i>simp</i> [hw]</span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    · <i>exact</i> valuationPowerSeries_lt_2 𝓑 alg ιM hι hLocal hEq2 hMem5 hσ (ψ j) (hinj j hw) (ht j) (hD j) (hc j)</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>        (hAll j) (halg j) (hs j b) (hArg b)</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>  <b>have</b> hlt : O.valuation (ιM (PowerSeries.C (v b))) &lt; 1 := <b>by</b></span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>    <i>rw</i> [← hsum b, map_sum]</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>    <i>exact</i> Valuation.map_sum_lt _ one_ne_zero <b>fun</b> j _ =&gt; key j</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>  <b>have</b> hC : ιM (PowerSeries.C (v b)) = algebraMap E M (v b) := ιM.commutes (v b)</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>  <i>rw</i> [hC, valuationAlgebraMap_eq_one_3 hMem5 hb] at hlt</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>  <i>exact</i> lt_irrefl _ hlt</span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a></span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a><b>end</b> Corollaries.Curves</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

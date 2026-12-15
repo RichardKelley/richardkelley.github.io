@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M20280 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>294 lines</span></div>
+<h1>P.M20280</h1>
+<div class="lean-file"><details class="lean-outline"><summary>12 declarations</summary><ul><li><a href="#L11"><span>11</span>power_le_161</a></li><li><a href="#L28"><span>28</span>supremum_le_2</a></li><li><a href="#L41"><span>41</span>supremum_le_5</a></li><li><a href="#L57"><span>57</span>power_le_566</a></li><li><a href="#L68"><span>68</span>power_le_267</a></li><li><a href="#L83"><span>83</span>toMultiset_eq</a></li><li><a href="#L87"><span>87</span>multiset_mem_2</a></li><li><a href="#L97"><span>97</span>multiset_mem</a></li><li><a href="#L119"><span>119</span>aevalEval_mem</a></li><li><a href="#L160"><span>160</span>exists_finrankSpan</a></li><li><a href="#L270"><span>270</span>finrankSubmodule_eq_3</a></li><li><a href="#L288"><span>288</span>submoduleInfiniteIdentity_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M90124.html" title="Open imported module">P.M90124</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>open</b> MvPolynomial Finsupp Submodule Module</span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>namespace</b> Arithmetic.BoundedSpan</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>section</b> LocalProofs</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a></span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a><b>variable</b> {L A : <b>Type</b>*} [Field L] [CommRing A] [Algebra L A]</span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a></span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#17185" title="Show dependencies">power_le_161</a> (X Y : Submodule L A) (n : ℕ) :</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    (X ⊔ Y) ^ (n + 1) ≤ X * (X ⊔ Y) ^ n ⊔ Y ^ (n + 1) := <b>by</b></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a>  <i>induction</i> n <b>with</b></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>  | zero =&gt; <i>simp</i></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  | succ n ih =&gt;</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    <i>calc</i> (X ⊔ Y) ^ (n + 1 + 1) = X * (X ⊔ Y) ^ (n + 1) ⊔ Y * (X ⊔ Y) ^ (n + 1) := <b>by</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>          <i>rw</i> [pow_succ' _ (n + 1), Submodule.sup_mul]</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>      _ ≤ X * (X ⊔ Y) ^ (n + 1) ⊔ (X * (Y * (X ⊔ Y) ^ n) ⊔ Y ^ (n + 1 + 1)) := <b>by</b></span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>          <i>refine</i> sup_le_sup_left ?_ _</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>          <i>calc</i> Y * (X ⊔ Y) ^ (n + 1) ≤ Y * (X * (X ⊔ Y) ^ n ⊔ Y ^ (n + 1)) := mul_le_mul' le_rfl ih</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>            _ = X * (Y * (X ⊔ Y) ^ n) ⊔ Y ^ (n + 1 + 1) := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>              <i>rw</i> [Submodule.mul_sup, pow_succ' Y (n + 1), mul_left_comm]</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>      _ ≤ X * (X ⊔ Y) ^ (n + 1) ⊔ Y ^ (n + 1 + 1) := <b>by</b></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>          <i>refine</i> sup_le le_sup_left (sup_le (le_sup_of_le_left ?_) le_sup_right)</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>          <i>rw</i> [pow_succ' _ n]</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>          <i>exact</i> mul_le_mul' le_rfl (mul_le_mul' le_sup_right le_rfl)</span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a></span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#17186" title="Show dependencies">supremum_le_2</a> (W : Submodule L A) (n : ℕ) : (1 ⊔ W) ^ n ≤ ⨆ j ≤ n, W ^ j := <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>  <i>induction</i> n <b>with</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  | zero =&gt; <i>exact</i> le_iSup₂_of_le 0 le_rfl (<b>by</b> <i>rw</i> [pow_zero, pow_zero])</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  | succ n ih =&gt;</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    <i>rw</i> [pow_succ, Submodule.mul_sup, mul_one]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>    <i>refine</i> sup_le (ih.trans (iSup₂_mono' <b>fun</b> j hj =&gt; ⟨j, hj.trans n.le_succ, le_rfl⟩)) ?_</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>    <i>refine</i> (mul_le_mul' ih le_rfl).trans ?_</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <i>rw</i> [Submodule.iSup_mul]</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>refine</i> iSup_le <b>fun</b> j =&gt; ?_</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    <i>rw</i> [Submodule.iSup_mul]</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>    <i>refine</i> iSup_le <b>fun</b> hj =&gt; le_iSup₂_of_le (j + 1) (<b>by</b> <i>omega</i>) ?_</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>    <i>rw</i> [pow_succ]</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a></span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#17187" title="Show dependencies">supremum_le_5</a> {W W' : Submodule L A} (h' : W' ≤ W) (s : ℕ)</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>    (h : (1 ⊔ W) ^ (s + 1) ≤ (1 ⊔ W') * (1 ⊔ W) ^ s) :</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    W ^ (s + 1) ≤ W' * W ^ s ⊔ ⨆ j ≤ s, W ^ j := <b>by</b></span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>refine</i> (pow_le_pow_left' le_sup_right _).trans (h.trans ?_)</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>rw</i> [Submodule.sup_mul, one_mul]</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <i>refine</i> sup_le ((supremum_le_2 W s).trans le_sup_right) ((mul_le_mul' le_rfl (supremum_le_2 W s)).trans ?_)</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>  <i>rw</i> [Submodule.mul_iSup]</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <i>refine</i> iSup_le <b>fun</b> j =&gt; ?_</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>rw</i> [Submodule.mul_iSup]</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>  <i>refine</i> iSup_le <b>fun</b> hj =&gt; ?_</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  <i>rcases</i> hj.lt_or_eq <b>with</b> hj | <i>rfl</i></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>  · <i>refine</i> le_sup_of_le_right (le_iSup₂_of_le (j + 1) hj ?_)</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    <i>rw</i> [pow_succ']</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>    <i>exact</i> mul_le_mul' h' le_rfl</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>  · <i>exact</i> le_sup_left</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#17188" title="Show dependencies">power_le_566</a> {E E₁ : Submodule L A} (a : ℕ) (h : E ^ (a + 1) ≤ E₁ * E ^ a) (j : ℕ) :</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>    E ^ (a + j) ≤ E₁ ^ j * E ^ a := <b>by</b></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a>  <i>induction</i> j <b>with</b></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  | zero =&gt; <i>simp</i></span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>  | succ j ih =&gt;</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>    <i>calc</i> E ^ (a + (j + 1)) = E ^ (a + j) * E := <b>by</b> <i>rw</i> [← add_assoc, pow_succ]</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      _ ≤ E₁ ^ j * E ^ a * E := mul_le_mul' ih le_rfl</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>      _ = E₁ ^ j * E ^ (a + 1) := <b>by</b> <i>rw</i> [mul_assoc, pow_succ]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>      _ ≤ E₁ ^ j * (E₁ * E ^ a) := mul_le_mul' le_rfl h</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      _ = E₁ ^ (j + 1) * E ^ a := <b>by</b> <i>rw</i> [pow_succ, mul_assoc]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#17189" title="Show dependencies">power_le_267</a> {E E₁ E₂ : Submodule L A} (h₁ : E₁ ≤ E) (a b : ℕ)</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    (ha : E ^ (a + 1) ≤ E₁ * E ^ a) (hb : E₁ ^ (b + 1) ≤ E₂ * E₁ ^ b) :</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    E ^ (a + b + 1) ≤ E₂ * E ^ (a + b) :=</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>calc</i> E ^ (a + b + 1) = E ^ (a + (b + 1)) := <b>by</b> <i>rw</i> [add_assoc]</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>    _ ≤ E₁ ^ (b + 1) * E ^ a := power_le_566           a ha (b + 1)</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>    _ ≤ E₂ * E₁ ^ b * E ^ a := mul_le_mul' hb le_rfl</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>    _ ≤ E₂ * E ^ b * E ^ a := mul_le_mul' (mul_le_mul' le_rfl (pow_le_pow_left' h₁ b)) le_rfl</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>    _ = E₂ * E ^ (a + b) := <b>by</b> <i>rw</i> [mul_assoc, ← pow_add, add_comm b]</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a></span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a><b>end</b> LocalProofs</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a><b>section</b> LocalProofs2</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a><b>variable</b> {σ L A : <b>Type</b>*} [Field L] [CommRing A] [Algebra L A]</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a></span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#17190" title="Show dependencies">toMultiset_eq</a> {M : <b>Type</b>*} [CommMonoid M] (d : σ →₀ ℕ) (f : σ → M) :</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>    (d.prod <b>fun</b> i k =&gt; f i ^ k) = ((toMultiset d).map f).prod := <b>by</b></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>  <i>simp</i> [toMultiset_map, prod_toMultiset, prod_mapDomain_index, pow_add]</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#17191" title="Show dependencies">multiset_mem_2</a> {W : Submodule L A} {v : σ → A} (hGiven : ∀ i, v i ∈ W) (S : Multiset σ) :</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>    (S.map v).prod ∈ W ^ Multiset.card S := <b>by</b></span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>  <i>induction</i> S using Multiset.induction_on <b>with</b></span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>  | empty =&gt;</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>    <i>rw</i> [Multiset.map_zero, Multiset.prod_zero, Multiset.card_zero, pow_zero]</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>    <i>exact</i> one_le.mp le_rfl</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>  | cons i S ih =&gt;</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>    <i>rw</i> [Multiset.map_cons, Multiset.prod_cons, Multiset.card_cons, pow_succ']</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    <i>exact</i> mul_mem_mul (hGiven i) ih</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#17192" title="Show dependencies">multiset_mem</a> {W W₁ : Submodule L A} {v : σ → A} {ξ : σ → L} {u : A} (hu : u ∈ W)</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>    (hGiven : ∀ i, v i ∈ W) (hv₁ : ∀ i, v i - ξ i • u ∈ W₁) (S : Multiset σ) :</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>    (S.map v).prod - (S.map ξ).prod • u ^ Multiset.card S ∈ W₁ * W ^ (Multiset.card S - 1) := <b>by</b></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  <i>induction</i> S using Multiset.induction_on <b>with</b></span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>  | empty =&gt; <i>simp</i></span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  | cons i S ih =&gt;</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    <i>simp</i> only [Multiset.map_cons, Multiset.prod_cons, Multiset.card_cons, Nat.add_sub_cancel]</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <b>have</b> key : v i * (S.map v).prod - (ξ i * (S.map ξ).prod) • u ^ (Multiset.card S + 1) =</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>        v i * ((S.map v).prod - (S.map ξ).prod • u ^ Multiset.card S) +</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>          (v i - ξ i • u) * ((S.map ξ).prod • u ^ Multiset.card S) := <b>by</b></span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>      <i>simp</i> only [Algebra.smul_def, map_mul]</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>      <i>ring</i></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <i>rw</i> [key]</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <i>refine</i> add_mem ?_ (mul_mem_mul (hv₁ i) (smul_mem _ _ (pow_mem_pow _ hu _)))</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>rcases</i> Nat.eq_zero_or_pos (Multiset.card S) <b>with</b> h0 | hpos</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>    · <i>rw</i> [Multiset.card_eq_zero.mp h0]</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>      <i>simp</i></span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    · <b>have</b> e : W₁ * W ^ Multiset.card S = W * (W₁ * W ^ (Multiset.card S - 1)) := <b>by</b></span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>        <i>rw</i> [mul_left_comm, ← pow_succ', Nat.sub_add_cancel hpos]</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>      <i>rw</i> [e]</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>      <i>exact</i> mul_mem_mul (hGiven i) ih</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a></span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#17193" title="Show dependencies">aevalEval_mem</a> {W W₁ : Submodule L A} {v : σ → A} {ξ : σ → L} {u : A} (hu : u ∈ W)</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>    (hGiven : ∀ i, v i ∈ W) (hv₁ : ∀ i, v i - ξ i • u ∈ W₁) (n : ℕ) (Q : MvPolynomial σ L)</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>    (hQ : Q.totalDegree ≤ n + 1) :</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    aeval v Q - eval ξ (homogeneousComponent (n + 1) Q) • u ^ (n + 1) ∈ (1 ⊔ W₁) * (1 ⊔ W) ^ n := <b>by</b></span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  <b>let</b> Φ : MvPolynomial σ L →ₗ[L] A := (aeval v).toLinearMap -</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    LinearMap.smulRight ((aeval ξ).toLinearMap ∘ₗ homogeneousComponent (n + 1)) (u ^ (n + 1))</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>change</i> Φ Q ∈ _</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <i>rw</i> [Q.as_sum, map_sum]</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <i>refine</i> sum_mem <b>fun</b> d hd =&gt; ?_</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  <b>have</b> hd' : d.degree ≤ n + 1 := (le_totalDegree hd).trans hQ</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>have</b> hcard : Multiset.card (toMultiset d) = d.degree := <b>by</b></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>rw</i> [card_toMultiset, degree_apply]</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>    <i>rfl</i></span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <b>have</b> hEq : monomial d (Q.coeff d) = Q.coeff d • monomial d 1 := <b>by</b></span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    <i>rw</i> [smul_monomial, smul_eq_mul, mul_one]</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  <i>rw</i> [hEq, map_smul]</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>  <i>refine</i> smul_mem _ _ ?_</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>  <i>simp</i> only [Φ, LinearMap.sub_apply, AlgHom.toLinearMap_apply, LinearMap.smulRight_apply,</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    LinearMap.coe_comp, Function.comp_apply, aeval_monomial, map_one, one_mul,</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    homogeneousComponent_of_mem (isHomogeneous_monomial (1 : L) <i>rfl</i>), toMultiset_eq]</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>  split_ifs <b>with</b> h</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>  · <i>rw</i> [aeval_monomial, map_one, one_mul, toMultiset_eq]</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <b>have</b> hk : Multiset.card (toMultiset d) - 1 = n := <b>by</b> <i>omega</i></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>    <b>have</b> hmem := multiset_mem hu hGiven hv₁ (toMultiset d)</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>    <i>rw</i> [hk, hcard, ← h] at hmem</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <b>have</b> hle : W₁ * W ^ n ≤ (1 ⊔ W₁) * (1 ⊔ W) ^ n := mul_le_mul' le_sup_right (pow_le_pow_left' le_sup_right _)</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>exact</i> hle hmem</span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a>  · <i>rw</i> [map_zero, zero_smul, sub_zero]</span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a>    <b>have</b> hle : (1 ⊔ W) ^ Multiset.card (toMultiset d) ≤ (1 ⊔ W) ^ n := pow_le_pow_right₀ le_sup_left (<b>by</b> <i>omega</i>)</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a>    <b>have</b> hmem : ((toMultiset d).map v).prod ∈ (1 ⊔ W) ^ n :=</span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a>      hle ((pow_le_pow_left' (le_sup_right : W ≤ 1 ⊔ W) _) (multiset_mem_2 hGiven _))</span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>    <i>refine</i> mul_le_mul' (le_sup_left : (1 : Submodule L A) ≤ 1 ⊔ W₁) le_rfl ?_</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>    <i>rwa</i> [one_mul]</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a></span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a><b>end</b> LocalProofs2</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a></span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a><b>section</b> Step</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a></span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a><b>variable</b> {K L A Y : <b>Type</b>} [Field K] [Infinite K] [Field L] [Algebra K L] [CommRing A] [Nontrivial A]</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  [Algebra L A] [Algebra K A] [IsScalarTower K L A] [AddCommGroup Y] [Module K Y]</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a></span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#17194" title="Show dependencies">exists_finrankSpan</a> (t : ℕ) (V : Submodule K A) (π : A →ₗ[K] Y) (hLocal : AlgebraicIndependentImplication L A t)</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a>    [FiniteDimensional K V] (hV : t &lt; finrank K V) (hπ : finrank K (V.map π) ≤ t) :</span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a>    ∃ V₁ : Submodule K A, V₁ ≤ V ∧ finrank K V₁ &lt; finrank K V ∧ V₁.map π = V.map π ∧ ∃ n : ℕ,</span>
+<span id="L163"><a href="#L163" aria-label="Line 163"></a>      (1 ⊔ span L (V : Set A)) ^ (n + 1) ≤ (1 ⊔ span L (V₁ : Set A)) * (1 ⊔ span L (V : Set A)) ^ n := <b>by</b></span>
+<span id="L164"><a href="#L164" aria-label="Line 164"></a>  set N := finrank K V</span>
+<span id="L165"><a href="#L165" aria-label="Line 165"></a>  <b>let</b> b := finBasis K V</span>
+<span id="L166"><a href="#L166" aria-label="Line 166"></a>  <b>let</b> v : Fin N → A := <b>fun</b> i =&gt; (b i : A)</span>
+<span id="L167"><a href="#L167" aria-label="Line 167"></a>  <i>obtain</i> ⟨G, hPart, hPart2⟩ : ∃ G : MvPolynomial (Fin N) L, aeval v G = 0 ∧ G ≠ 0 := <b>by</b></span>
+<span id="L168"><a href="#L168" aria-label="Line 168"></a>    <b>have</b> hnot : ¬ AlgebraicIndependent L v := <b>fun</b> h =&gt;</span>
+<span id="L169"><a href="#L169" aria-label="Line 169"></a>      hLocal (v ∘ Fin.castLE hV) (h.comp _ (Fin.castLE_injective hV))</span>
+<span id="L170"><a href="#L170" aria-label="Line 170"></a>    <i>rw</i> [algebraicIndependent_iff] at hnot</span>
+<span id="L171"><a href="#L171" aria-label="Line 171"></a>    <i>obtain</i> ⟨G, hG⟩ := not_forall.1 hnot</span>
+<span id="L172"><a href="#L172" aria-label="Line 172"></a>    <i>exact</i> ⟨G, not_imp.1 hG⟩</span>
+<span id="L173"><a href="#L173" aria-label="Line 173"></a>  <i>obtain</i> ⟨n, hn⟩ : ∃ n, G.totalDegree = n + 1 := <b>by</b></span>
+<span id="L174"><a href="#L174" aria-label="Line 174"></a>    <i>refine</i> Nat.exists_eq_succ_of_ne_zero <b>fun</b> h0 =&gt; hPart2 ?_</span>
+<span id="L175"><a href="#L175" aria-label="Line 175"></a>    <i>rw</i> [totalDegree_eq_zero_iff_eq_C] at h0</span>
+<span id="L176"><a href="#L176" aria-label="Line 176"></a>    <i>rw</i> [h0, aeval_C] at hPart</span>
+<span id="L177"><a href="#L177" aria-label="Line 177"></a>    <i>rw</i> [h0, (algebraMap L A).injective (hPart.trans (map_zero _).symm), C_0]</span>
+<span id="L178"><a href="#L178" aria-label="Line 178"></a>  <b>have</b> hF : homogeneousComponent (n + 1) G ≠ 0 := <b>by</b></span>
+<span id="L179"><a href="#L179" aria-label="Line 179"></a>    <i>obtain</i> ⟨d, hd, hBound⟩ := Finset.exists_mem_eq_sup G.support (support_nonempty.2 hPart2) <b>fun</b> d =&gt; d.degree</span>
+<span id="L180"><a href="#L180" aria-label="Line 180"></a>    <i>intro</i> hF0</span>
+<span id="L181"><a href="#L181" aria-label="Line 181"></a>    <b>have</b> hc : (homogeneousComponent (n + 1) G).coeff d = 0 := <b>by</b></span>
+<span id="L182"><a href="#L182" aria-label="Line 182"></a>      <i>rw</i> [hF0]</span>
+<span id="L183"><a href="#L183" aria-label="Line 183"></a>      <i>simp</i></span>
+<span id="L184"><a href="#L184" aria-label="Line 184"></a>    <i>rw</i> [coeff_homogeneousComponent] at hc</span>
+<span id="L185"><a href="#L185" aria-label="Line 185"></a>    split_ifs at hc <b>with</b> h</span>
+<span id="L186"><a href="#L186" aria-label="Line 186"></a>    · <i>exact</i> (MvPolynomial.mem_support_iff.1 hd) hc</span>
+<span id="L187"><a href="#L187" aria-label="Line 187"></a>    · <i>exact</i> h (<b>by</b> <i>rw</i> [← hBound, ← hn, totalDegree]; <i>rfl</i>)</span>
+<span id="L188"><a href="#L188" aria-label="Line 188"></a>  set F := homogeneousComponent (n + 1) G</span>
+<span id="L189"><a href="#L189" aria-label="Line 189"></a>  <i>obtain</i> ⟨u, hPart3, hu0⟩ : ∃ u : V, π u = 0 ∧ u ≠ 0 := <b>by</b></span>
+<span id="L190"><a href="#L190" aria-label="Line 190"></a>    by_contra! hcon</span>
+<span id="L191"><a href="#L191" aria-label="Line 191"></a>    <b>have</b> hinj : Function.Injective (π ∘ₗ V.subtype) := <b>by</b></span>
+<span id="L192"><a href="#L192" aria-label="Line 192"></a>      <i>rw</i> [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]</span>
+<span id="L193"><a href="#L193" aria-label="Line 193"></a>      <i>exact</i> <b>fun</b> x hx =&gt; hcon x hx</span>
+<span id="L194"><a href="#L194" aria-label="Line 194"></a>    <b>have</b> := LinearMap.finrank_range_of_inj hinj</span>
+<span id="L195"><a href="#L195" aria-label="Line 195"></a>    <i>rw</i> [LinearMap.range_comp, range_subtype] at this</span>
+<span id="L196"><a href="#L196" aria-label="Line 196"></a>    <i>omega</i></span>
+<span id="L197"><a href="#L197" aria-label="Line 197"></a>  set c := b.equivFun u</span>
+<span id="L198"><a href="#L198" aria-label="Line 198"></a>  set lin : MvPolynomial (Fin N) L := ∑ i, C (algebraMap K L (c i)) * X i</span>
+<span id="L199"><a href="#L199" aria-label="Line 199"></a>  <b>have</b> hNonzero2 : lin ≠ 0 := <b>by</b></span>
+<span id="L200"><a href="#L200" aria-label="Line 200"></a>    <i>obtain</i> ⟨i, hi⟩ : ∃ i, c i ≠ 0 := <b>by</b></span>
+<span id="L201"><a href="#L201" aria-label="Line 201"></a>      by_contra! h0</span>
+<span id="L202"><a href="#L202" aria-label="Line 202"></a>      <i>exact</i> hu0 (b.equivFun.injective (<b>by</b> <i>rw</i> [map_zero]; <i>exact</i> <i>funext</i> h0))</span>
+<span id="L203"><a href="#L203" aria-label="Line 203"></a>    <i>intro</i> h0</span>
+<span id="L204"><a href="#L204" aria-label="Line 204"></a>    <b>have</b> := congrArg (eval (Pi.single i 1)) h0</span>
+<span id="L205"><a href="#L205" aria-label="Line 205"></a>    <i>simp</i> [lin, Pi.single_apply, hi] at this</span>
+<span id="L206"><a href="#L206" aria-label="Line 206"></a>  <b>have</b> hAll : ∀ _ : Fin N, (Set.range (algebraMap K L)).Infinite := <b>fun</b> _ =&gt;</span>
+<span id="L207"><a href="#L207" aria-label="Line 207"></a>    Set.infinite_range_of_injective (algebraMap K L).injective</span>
+<span id="L208"><a href="#L208" aria-label="Line 208"></a>  <i>obtain</i> ⟨x, hx, hxH⟩ : ∃ x ∈ Set.pi Set.univ <b>fun</b> _ =&gt; Set.range (algebraMap K L), eval x (F * lin) ≠ 0 := <b>by</b></span>
+<span id="L209"><a href="#L209" aria-label="Line 209"></a>    by_contra! hcon</span>
+<span id="L210"><a href="#L210" aria-label="Line 210"></a>    <i>exact</i> mul_ne_zero hF hNonzero2 (funext_set _ hAll (<b>by</b> <i>simpa</i> using hcon))</span>
+<span id="L211"><a href="#L211" aria-label="Line 211"></a>  choose ξ hξ using <b>fun</b> i =&gt; hx i (Set.mem_univ i)</span>
+<span id="L212"><a href="#L212" aria-label="Line 212"></a>  <b>have</b> hx' : x = <b>fun</b> i =&gt; algebraMap K L (ξ i) := <i>funext</i> <b>fun</b> i =&gt; (hξ i).symm</span>
+<span id="L213"><a href="#L213" aria-label="Line 213"></a>  <i>rw</i> [eval_mul] at hxH</span>
+<span id="L214"><a href="#L214" aria-label="Line 214"></a>  <b>let</b> ℓ : V →ₗ[K] K := b.constr K ξ</span>
+<span id="L215"><a href="#L215" aria-label="Line 215"></a>  <b>have</b> hNonzero3 : ℓ u ≠ 0 := <b>by</b></span>
+<span id="L216"><a href="#L216" aria-label="Line 216"></a>    <i>intro</i> h0</span>
+<span id="L217"><a href="#L217" aria-label="Line 217"></a>    <i>apply</i> right_ne_zero_of_mul hxH</span>
+<span id="L218"><a href="#L218" aria-label="Line 218"></a>    <b>have</b> e : eval x lin = algebraMap K L (ℓ u) := <b>by</b></span>
+<span id="L219"><a href="#L219" aria-label="Line 219"></a>      <i>rw</i> [hx', Module.Basis.constr_apply_fintype]</span>
+<span id="L220"><a href="#L220" aria-label="Line 220"></a>      <i>simp</i> [lin, c, map_sum]</span>
+<span id="L221"><a href="#L221" aria-label="Line 221"></a>    <i>rw</i> [e, h0, map_zero]</span>
+<span id="L222"><a href="#L222" aria-label="Line 222"></a>  set u₀ : V := (ℓ u)⁻¹ • u</span>
+<span id="L223"><a href="#L223" aria-label="Line 223"></a>  <b>have</b> hOne : ℓ u₀ = 1 := <b>by</b></span>
+<span id="L224"><a href="#L224" aria-label="Line 224"></a>    <i>rw</i> [map_smul, smul_eq_mul, inv_mul_cancel₀ hNonzero3]</span>
+<span id="L225"><a href="#L225" aria-label="Line 225"></a>  <b>have</b> hZero : π u₀ = 0 := <b>by</b></span>
+<span id="L226"><a href="#L226" aria-label="Line 226"></a>    <i>simp</i> [u₀, hPart3]</span>
+<span id="L227"><a href="#L227" aria-label="Line 227"></a>  set V₁ := (LinearMap.ker ℓ).map V.subtype</span>
+<span id="L228"><a href="#L228" aria-label="Line 228"></a>  <b>have</b> hmem : ∀ y : V, ((y - ℓ y • u₀ : V) : A) ∈ V₁ := <b>fun</b> y =&gt;</span>
+<span id="L229"><a href="#L229" aria-label="Line 229"></a>    ⟨y - ℓ y • u₀, <b>by</b> <i>simp</i> [LinearMap.mem_ker, hOne], <i>rfl</i>⟩</span>
+<span id="L230"><a href="#L230" aria-label="Line 230"></a>  <b>have</b> hV₁ : V₁ ≤ V := map_subtype_le _ _</span>
+<span id="L231"><a href="#L231" aria-label="Line 231"></a>  <i>refine</i> ⟨V₁, hV₁, ?_, ?_, ?_⟩</span>
+<span id="L232"><a href="#L232" aria-label="Line 232"></a>  · <i>rw</i> [finrank_map_subtype_eq]</span>
+<span id="L233"><a href="#L233" aria-label="Line 233"></a>    <i>refine</i> Submodule.finrank_lt <b>fun</b> htop =&gt; ?_</span>
+<span id="L234"><a href="#L234" aria-label="Line 234"></a>    <b>have</b> : u₀ ∈ LinearMap.ker ℓ := htop ▸ Submodule.mem_top</span>
+<span id="L235"><a href="#L235" aria-label="Line 235"></a>    <i>rw</i> [LinearMap.mem_ker, hOne] at this</span>
+<span id="L236"><a href="#L236" aria-label="Line 236"></a>    <i>exact</i> one_ne_zero this</span>
+<span id="L237"><a href="#L237" aria-label="Line 237"></a>  · <i>refine</i> le_antisymm (map_mono hV₁) ?_</span>
+<span id="L238"><a href="#L238" aria-label="Line 238"></a>    <i>rintro</i> _ ⟨y, hy, <i>rfl</i>⟩</span>
+<span id="L239"><a href="#L239" aria-label="Line 239"></a>    <i>refine</i> ⟨_, hmem ⟨y, hy⟩, ?_⟩</span>
+<span id="L240"><a href="#L240" aria-label="Line 240"></a>    <i>simp</i> [hZero]</span>
+<span id="L241"><a href="#L241" aria-label="Line 241"></a>  set W := span L (V : Set A)</span>
+<span id="L242"><a href="#L242" aria-label="Line 242"></a>  set W₁ := span L (V₁ : Set A)</span>
+<span id="L243"><a href="#L243" aria-label="Line 243"></a>  <b>have</b> hMem : (u₀ : A) ∈ W := subset_span u₀.2</span>
+<span id="L244"><a href="#L244" aria-label="Line 244"></a>  <b>have</b> hMem2 : ∀ i, v i ∈ W := <b>fun</b> i =&gt; subset_span (b i).2</span>
+<span id="L245"><a href="#L245" aria-label="Line 245"></a>  <b>have</b> hv₁ : ∀ i, v i - (<b>fun</b> i =&gt; algebraMap K L (ξ i)) i • (u₀ : A) ∈ W₁ := <b>fun</b> i =&gt; <b>by</b></span>
+<span id="L246"><a href="#L246" aria-label="Line 246"></a>    <b>have</b> := hmem (b i)</span>
+<span id="L247"><a href="#L247" aria-label="Line 247"></a>    <i>rw</i> [<b>show</b> ℓ (b i) = ξ i <b>from</b> Module.Basis.constr_basis _ _ _ _] at this</span>
+<span id="L248"><a href="#L248" aria-label="Line 248"></a>    <i>simp</i> only [algebraMap_smul]</span>
+<span id="L249"><a href="#L249" aria-label="Line 249"></a>    <i>exact</i> subset_span (<b>by</b> <i>simpa</i> using this)</span>
+<span id="L250"><a href="#L250" aria-label="Line 250"></a>  <b>have</b> hBound2 : W ≤ W₁ ⊔ span L {(u₀ : A)} := <b>by</b></span>
+<span id="L251"><a href="#L251" aria-label="Line 251"></a>    <i>refine</i> span_le.2 <b>fun</b> y hy =&gt; ?_</span>
+<span id="L252"><a href="#L252" aria-label="Line 252"></a>    <b>have</b> e : y = ((⟨y, hy⟩ - ℓ ⟨y, hy⟩ • u₀ : V) : A) + ℓ ⟨y, hy⟩ • (u₀ : A) := <b>by</b> <i>simp</i></span>
+<span id="L253"><a href="#L253" aria-label="Line 253"></a>    <i>rw</i> [e]</span>
+<span id="L254"><a href="#L254" aria-label="Line 254"></a>    <i>exact</i> add_mem_sup (subset_span (hmem _)) (smul_of_tower_mem _ _ (mem_span_singleton_self _))</span>
+<span id="L255"><a href="#L255" aria-label="Line 255"></a>  <b>have</b> hW₁ : 1 ⊔ W₁ ≤ 1 ⊔ W := sup_le_sup_left (span_mono hV₁) _</span>
+<span id="L256"><a href="#L256" aria-label="Line 256"></a>  <b>have</b> hrel := aevalEval_mem hMem hMem2 hv₁ n G hn.le</span>
+<span id="L257"><a href="#L257" aria-label="Line 257"></a>  <i>rw</i> [hPart, zero_sub, neg_mem_iff, ← hx', smul_mem_iff _ (left_ne_zero_of_mul hxH)] at hrel</span>
+<span id="L258"><a href="#L258" aria-label="Line 258"></a>  <i>refine</i> ⟨n, ?_⟩</span>
+<span id="L259"><a href="#L259" aria-label="Line 259"></a>  <i>calc</i> (1 ⊔ W) ^ (n + 1) ≤ ((1 ⊔ W₁) ⊔ span L {(u₀ : A)}) ^ (n + 1) := <b>by</b></span>
+<span id="L260"><a href="#L260" aria-label="Line 260"></a>        <i>refine</i> pow_le_pow_left' (sup_le (le_sup_of_le_left le_sup_left) (hBound2.trans ?_)) _</span>
+<span id="L261"><a href="#L261" aria-label="Line 261"></a>        <i>exact</i> sup_le_sup_right le_sup_right _</span>
+<span id="L262"><a href="#L262" aria-label="Line 262"></a>    _ ≤ (1 ⊔ W₁) * ((1 ⊔ W₁) ⊔ span L {(u₀ : A)}) ^ n ⊔ span L {(u₀ : A)} ^ (n + 1) :=</span>
+<span id="L263"><a href="#L263" aria-label="Line 263"></a>        power_le_161 _ _ n</span>
+<span id="L264"><a href="#L264" aria-label="Line 264"></a>    _ ≤ (1 ⊔ W₁) * (1 ⊔ W) ^ n := <b>by</b></span>
+<span id="L265"><a href="#L265" aria-label="Line 265"></a>        <i>refine</i> sup_le (mul_le_mul' le_rfl (pow_le_pow_left' (sup_le hW₁ ?_) n)) ?_</span>
+<span id="L266"><a href="#L266" aria-label="Line 266"></a>        · <i>exact</i> (span_le.2 (Set.singleton_subset_iff.2 hMem)).trans le_sup_right</span>
+<span id="L267"><a href="#L267" aria-label="Line 267"></a>        · <i>rw</i> [span_pow, Set.singleton_pow, span_le, Set.singleton_subset_iff]</span>
+<span id="L268"><a href="#L268" aria-label="Line 268"></a>          <i>exact</i> hrel</span>
+<span id="L269"><a href="#L269" aria-label="Line 269"></a></span>
+<span id="L270"><a href="#L270" aria-label="Line 270"></a><b>private</b> <b>lemma</b> <a href="../../graph/index.html#17195" title="Show dependencies">finrankSubmodule_eq_3</a> (t : ℕ) (π : A →ₗ[K] Y) (hLocal : AlgebraicIndependentImplication L A t) (m : ℕ) :</span>
+<span id="L271"><a href="#L271" aria-label="Line 271"></a>    ∀ (V : Submodule K A) [FiniteDimensional K V], finrank K V ≤ m → finrank K (V.map π) ≤ t →</span>
+<span id="L272"><a href="#L272" aria-label="Line 272"></a>      ∃ V' : Submodule K A, V' ≤ V ∧ finrank K V' ≤ t ∧ V'.map π = V.map π ∧ ∃ s : ℕ,</span>
+<span id="L273"><a href="#L273" aria-label="Line 273"></a>        (1 ⊔ span L (V : Set A)) ^ (s + 1) ≤ (1 ⊔ span L (V' : Set A)) * (1 ⊔ span L (V : Set A)) ^ s := <b>by</b></span>
+<span id="L274"><a href="#L274" aria-label="Line 274"></a>  <i>induction</i> m <b>with</b></span>
+<span id="L275"><a href="#L275" aria-label="Line 275"></a>  | zero =&gt; <i>exact</i> <b>fun</b> V _ hV _ =&gt; ⟨V, le_rfl, <b>by</b> <i>omega</i>, <i>rfl</i>, 0, <b>by</b> <i>simp</i>⟩</span>
+<span id="L276"><a href="#L276" aria-label="Line 276"></a>  | succ m ih =&gt;</span>
+<span id="L277"><a href="#L277" aria-label="Line 277"></a>    <i>intro</i> V _ hV hπ</span>
+<span id="L278"><a href="#L278" aria-label="Line 278"></a>    by_cases ht : finrank K V ≤ t</span>
+<span id="L279"><a href="#L279" aria-label="Line 279"></a>    · <i>exact</i> ⟨V, le_rfl, ht, <i>rfl</i>, 0, <b>by</b> <i>simp</i>⟩</span>
+<span id="L280"><a href="#L280" aria-label="Line 280"></a>    <i>obtain</i> ⟨V₁, h₁, hlt, hπ₁, a, ha⟩ := exists_finrankSpan t V π hLocal (not_le.1 ht) hπ</span>
+<span id="L281"><a href="#L281" aria-label="Line 281"></a>    <b>have</b> : FiniteDimensional K V₁ := Submodule.finiteDimensional_of_le h₁</span>
+<span id="L282"><a href="#L282" aria-label="Line 282"></a>    <i>obtain</i> ⟨V', h', ht', hπ', c, hc⟩ := ih V₁ (<b>by</b> <i>omega</i>) (hπ₁ ▸ hπ)</span>
+<span id="L283"><a href="#L283" aria-label="Line 283"></a>    <i>exact</i> ⟨V', h'.trans h₁, ht', hπ'.trans hπ₁, a + c,</span>
+<span id="L284"><a href="#L284" aria-label="Line 284"></a>      power_le_267 (sup_le_sup_left (span_mono h₁) _) a c ha hc⟩</span>
+<span id="L285"><a href="#L285" aria-label="Line 285"></a></span>
+<span id="L286"><a href="#L286" aria-label="Line 286"></a><b>end</b> Step</span>
+<span id="L287"><a href="#L287" aria-label="Line 287"></a></span>
+<span id="L288"><a href="#L288" aria-label="Line 288"></a><b>theorem</b> <a href="../../graph/index.html#17196" title="Show dependencies">submoduleInfiniteIdentity_holds</a> : SubmoduleInfiniteIdentity := <b>by</b></span>
+<span id="L289"><a href="#L289" aria-label="Line 289"></a>  <i>intro</i> K L A Y _ _ _ _ _ _ _ _ _ _ _ t V π hLocal hV hπ</span>
+<span id="L290"><a href="#L290" aria-label="Line 290"></a>  <b>have</b> : FiniteDimensional K V := Module.Finite.iff_fg.2 hV</span>
+<span id="L291"><a href="#L291" aria-label="Line 291"></a>  <i>obtain</i> ⟨V', h', ht', hπ', s, hs⟩ := finrankSubmodule_eq_3 t π hLocal _ V le_rfl hπ</span>
+<span id="L292"><a href="#L292" aria-label="Line 292"></a>  <i>exact</i> ⟨V', s, h', ht', hπ', supremum_le_5 (span_mono h') s hs⟩</span>
+<span id="L293"><a href="#L293" aria-label="Line 293"></a></span>
+<span id="L294"><a href="#L294" aria-label="Line 294"></a><b>end</b> Arithmetic.BoundedSpan</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

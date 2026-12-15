@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M75304 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>142 lines</span></div>
+<h1>P.M75304</h1>
+<div class="lean-file"><details class="lean-outline"><summary>30 declarations</summary><ul><li><a href="#L10"><span>10</span>IsRecurrence</a></li><li><a href="#L14"><span>14</span>IsClassForm</a></li><li><a href="#L18"><span>18</span>IsRecList</a></li><li><a href="#L21"><span>21</span>dominantModulus</a></li><li><a href="#L24"><span>24</span>dominantIndices</a></li><li><a href="#L27"><span>27</span>dominantPart</a></li><li><a href="#L30"><span>30</span>dominantDegree</a></li><li><a href="#L33"><span>33</span>dominantLead</a></li><li><a href="#L36"><span>36</span>dominantCount</a></li><li><a href="#L39"><span>39</span>IsStableClass</a></li><li><a href="#L42"><span>42</span>IsOscillatingClass</a></li><li><a href="#L45"><span>45</span>IsCriticalClass</a></li><li><a href="#L50"><span>50</span>IsTameClass</a></li><li><a href="#L54"><span>54</span>ClassesSatisfy</a></li><li><a href="#L59"><span>59</span>ClassFormExists</a></li><li><a href="#L63"><span>63</span>ClassFormCount</a></li><li><a href="#L68"><span>68</span>SignThresholdWith</a></li><li><a href="#L74"><span>74</span>SignThresholdEffective</a></li><li><a href="#L76"><span>76</span>StableThresholdWith</a></li><li><a href="#L81"><span>81</span>NegativeWindowWith</a></li><li><a href="#L87"><span>87</span>DominantCountRestriction</a></li><li><a href="#L93"><span>93</span>SkolemPeriodIdentity</a></li><li><a href="#L100"><span>100</span>ClassDichotomyWith</a></li><li><a href="#L109"><span>109</span>ClassDichotomyEffective</a></li><li><a href="#L112"><span>112</span>PositivityDecisionOn</a></li><li><a href="#L117"><span>117</span>UltimatePositivityDecisionOn</a></li><li><a href="#L122"><span>122</span>PositivityStableOrOscillating</a></li><li><a href="#L127"><span>127</span>PositivitySimpleDominant</a></li><li><a href="#L131"><span>131</span>PositivityTame</a></li><li><a href="#L136"><span>136</span>PositivityOrderFive</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M40951.html" title="Open imported module">P.M40951</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M43655.html" title="Open imported module">P.M43655</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>namespace</b> Arithmetic.Roth.Positivity</span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a></span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> Arithmetic.Roth.Subspace Polynomial</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>def</b> <a href="../../graph/index.html#65519" title="Show dependencies">IsRecurrence</a> (k H : ℕ) (a : Fin k → ℤ) (u : ℕ → ℤ) : <b>Prop</b> :=</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a>  IsLinearRecurrence a u ∧ (recurrenceCharPoly a).coeff 0 ≠ 0 ∧ (∀ i, |a i| ≤ H) ∧</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a>    ∀ i &lt; k, |u i| ≤ H</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>def</b> <a href="../../graph/index.html#65520" title="Show dependencies">IsClassForm</a> (u : ℕ → ℤ) (L r : ℕ) {s : ℕ} (β : Fin s → ℂ) (Q : Fin s → ℂ[X]) : <b>Prop</b> :=</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  Function.Injective β ∧ (∀ i, β i ≠ 0) ∧ (∀ i, Q i ≠ 0) ∧</span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>    ∀ m, (u (L * m + r) : ℂ) = expPolySum β Q m</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a></span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a><b>def</b> <a href="../../graph/index.html#65521" title="Show dependencies">IsRecList</a> (a init : List ℤ) : <b>Prop</b> :=</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  init.length = a.length ∧ (recurrenceCharPoly <b>fun</b> i : Fin a.length =&gt; a.get i).coeff 0 ≠ 0</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a></span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a><b>def</b> <a href="../../graph/index.html#65522" title="Show dependencies">dominantModulus</a> {s : ℕ} (β : Fin s → ℂ) : ℝ :=</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>  ((Finset.univ.sup <b>fun</b> i =&gt; ‖β i‖₊ : NNReal) : ℝ)</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a></span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a><b>def</b> <a href="../../graph/index.html#65523" title="Show dependencies">dominantIndices</a> {s : ℕ} (β : Fin s → ℂ) : Finset (Fin s) :=</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a>  Finset.univ.filter <b>fun</b> i =&gt; ‖β i‖ = dominantModulus β</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>def</b> <a href="../../graph/index.html#65524" title="Show dependencies">dominantPart</a> {s : ℕ} (β : Fin s → ℂ) (Q : Fin s → ℂ[X]) (x : ℝ) (m : ℕ) : ℝ :=</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  (∑ i ∈ dominantIndices β, (Q i).eval (x : ℂ) * β i ^ m).re</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a><b>def</b> <a href="../../graph/index.html#65525" title="Show dependencies">dominantDegree</a> {s : ℕ} (β : Fin s → ℂ) (Q : Fin s → ℂ[X]) : ℕ :=</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  (dominantIndices β).sup <b>fun</b> i =&gt; (Q i).natDegree</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a></span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a><b>def</b> <a href="../../graph/index.html#65526" title="Show dependencies">dominantLead</a> {s : ℕ} (β : Fin s → ℂ) (Q : Fin s → ℂ[X]) (m : ℕ) : ℝ :=</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  (∑ i ∈ dominantIndices β, (Q i).coeff (dominantDegree β Q) * β i ^ m).re</span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a></span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a><b>def</b> <a href="../../graph/index.html#65527" title="Show dependencies">dominantCount</a> {s : ℕ} (β : Fin s → ℂ) (Q : Fin s → ℂ[X]) : ℕ :=</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>  ∑ i ∈ dominantIndices β, ((Q i).natDegree + 1)</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a></span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a><b>def</b> <a href="../../graph/index.html#65528" title="Show dependencies">IsStableClass</a> {s : ℕ} (β : Fin s → ℂ) (Q : Fin s → ℂ[X]) : <b>Prop</b> :=</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>  ∃ X : ℝ, ∀ x : ℝ, X ≤ x → ∀ m : ℕ, 0 ≤ dominantPart β Q x m</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a></span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a><b>def</b> <a href="../../graph/index.html#65529" title="Show dependencies">IsOscillatingClass</a> {s : ℕ} (β : Fin s → ℂ) (Q : Fin s → ℂ[X]) : <b>Prop</b> :=</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  ∃ m : ℕ, dominantLead β Q m &lt; 0</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a></span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a><b>def</b> <a href="../../graph/index.html#65530" title="Show dependencies">IsCriticalClass</a> (c : ℝ) {s : ℕ} (β : Fin s → ℂ) (Q : Fin s → ℂ[X]) : <b>Prop</b> :=</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  ∃ (l z : ℂ) (A B C : ℝ), ‖l‖ = 1 ∧ ‖z‖ = 1 ∧ 0 &lt; A ∧ 0 &lt; |B| ∧ |B| &lt; c * A ∧</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>    ∀ (x : ℝ) (m : ℕ), dominantPart β Q x m =</span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>      dominantModulus β ^ m * ((A * x + C) * (1 - (l ^ m / z).re) + B * (l ^ m / z).im)</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a><b>def</b> <a href="../../graph/index.html#65531" title="Show dependencies">IsTameClass</a> {s : ℕ} (β : Fin s → ℂ) (Q : Fin s → ℂ[X]) : <b>Prop</b> :=</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  IsStableClass β Q ∨ IsOscillatingClass β Q ∨ dominantCount β Q ≤ 5 ∨ dominantCount β Q = 7 ∨</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (dominantCount β Q = 6 ∧ ¬IsCriticalClass 7 β Q)</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a><b>def</b> <a href="../../graph/index.html#65532" title="Show dependencies">ClassesSatisfy</a> (P : (s : ℕ) → (Fin s → ℂ) → (Fin s → ℂ[X]) → <b>Prop</b>) (k : ℕ) (u : ℕ → ℤ) :</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    <b>Prop</b> :=</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>  ∀ r &lt; skolemPeriod k, ∀ (s : ℕ) (β : Fin s → ℂ) (Q : Fin s → ℂ[X]),</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>    IsClassForm u (skolemPeriod k) r β Q → 0 &lt; s → P s β Q</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a><b>def</b> <a href="../../graph/index.html#65533" title="Show dependencies">ClassFormExists</a> : <b>Prop</b> :=</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>  ∀ (k H : ℕ) (a : Fin k → ℤ) (u : ℕ → ℤ), IsRecurrence k H a u → ∀ r &lt; skolemPeriod k,</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    ∃ (s : ℕ) (β : Fin s → ℂ) (Q : Fin s → ℂ[X]), IsClassForm u (skolemPeriod k) r β Q</span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a></span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a><b>def</b> <a href="../../graph/index.html#65534" title="Show dependencies">ClassFormCount</a> : <b>Prop</b> :=</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  ∀ (k H : ℕ) (a : Fin k → ℤ) (u : ℕ → ℤ), IsRecurrence k H a u → ∀ r &lt; skolemPeriod k,</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>    ∀ (s : ℕ) (β : Fin s → ℂ) (Q : Fin s → ℂ[X]), IsClassForm u (skolemPeriod k) r β Q →</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>      ∑ i, ((Q i).natDegree + 1) ≤ k</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a></span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a><b>def</b> <a href="../../graph/index.html#65535" title="Show dependencies">SignThresholdWith</a> (N : ℕ → ℕ → ℕ) : <b>Prop</b> :=</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>  ∀ (k H : ℕ) (a : Fin k → ℤ) (u : ℕ → ℤ), IsRecurrence k H a u → ∀ r &lt; skolemPeriod k,</span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>    ∀ (s : ℕ) (β : Fin s → ℂ) (Q : Fin s → ℂ[X]), IsClassForm u (skolemPeriod k) r β Q →</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>      0 &lt; s → ∀ m, N k H ≤ m →</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>        0 &lt; (u (skolemPeriod k * m + r) : ℝ) * dominantPart β Q m m</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a></span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a><b>def</b> <a href="../../graph/index.html#65536" title="Show dependencies">SignThresholdEffective</a> : <b>Prop</b> := ∃ N : ℕ → ℕ → ℕ, Computable₂ N ∧ SignThresholdWith N</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a><b>def</b> <a href="../../graph/index.html#65537" title="Show dependencies">StableThresholdWith</a> (N : ℕ → ℕ → ℕ) : <b>Prop</b> :=</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  ∀ (k H : ℕ) (a : Fin k → ℤ) (u : ℕ → ℤ), IsRecurrence k H a u → ∀ r &lt; skolemPeriod k,</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>    ∀ (s : ℕ) (β : Fin s → ℂ) (Q : Fin s → ℂ[X]), IsClassForm u (skolemPeriod k) r β Q →</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>      IsStableClass β Q → ∀ m, N k H ≤ m → 0 ≤ u (skolemPeriod k * m + r)</span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a></span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a><b>def</b> <a href="../../graph/index.html#65538" title="Show dependencies">NegativeWindowWith</a> (N W : ℕ → ℕ → ℕ) : <b>Prop</b> :=</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  ∀ (k H : ℕ) (a : Fin k → ℤ) (u : ℕ → ℤ), IsRecurrence k H a u → ∀ r &lt; skolemPeriod k,</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>    ∀ (s : ℕ) (β : Fin s → ℂ) (Q : Fin s → ℂ[X]), IsClassForm u (skolemPeriod k) r β Q →</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a>      IsOscillatingClass β Q → ∀ M, N k H ≤ M →</span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a>        ∃ m, M ≤ m ∧ m &lt; M + W k H ∧ u (skolemPeriod k * m + r) &lt; 0</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a></span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a><b>def</b> <a href="../../graph/index.html#65539" title="Show dependencies">DominantCountRestriction</a> : <b>Prop</b> :=</span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a>  ∀ (k H : ℕ) (a : Fin k → ℤ) (u : ℕ → ℤ), IsRecurrence k H a u → ∀ r &lt; skolemPeriod k,</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    ∀ (s : ℕ) (β : Fin s → ℂ) (Q : Fin s → ℂ[X]), IsClassForm u (skolemPeriod k) r β Q →</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      0 &lt; s → ¬IsStableClass β Q → ¬IsOscillatingClass β Q →</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>        6 ≤ dominantCount β Q ∧ dominantCount β Q ≠ 7</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a></span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a><b>def</b> <a href="../../graph/index.html#65540" title="Show dependencies">SkolemPeriodIdentity</a> (N N' : ℕ → ℕ → ℕ) : <b>Prop</b> :=</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>  ∀ (k H : ℕ) (a : Fin k → ℤ) (u : ℕ → ℤ), IsRecurrence k H a u → ∀ r &lt; skolemPeriod k,</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>    ∀ (s : ℕ) (β : Fin s → ℂ) (Q : Fin s → ℂ[X]), IsClassForm u (skolemPeriod k) r β Q →</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>      dominantCount β Q = 6 → ¬IsCriticalClass 7 β Q → ¬IsStableClass β Q →</span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>        (∃ m, N k H ≤ m ∧ m ≤ N' k H ∧ u (skolemPeriod k * m + r) &lt; 0) ∧</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>          ∀ M, ∃ m, M ≤ m ∧ u (skolemPeriod k * m + r) &lt; 0</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a></span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a><b>def</b> <a href="../../graph/index.html#65541" title="Show dependencies">ClassDichotomyWith</a> (P : (s : ℕ) → (Fin s → ℂ) → (Fin s → ℂ[X]) → <b>Prop</b>)</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    (N N' : ℕ → ℕ → ℕ) : <b>Prop</b> :=</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  ∀ (k H : ℕ) (a : Fin k → ℤ) (u : ℕ → ℤ), IsRecurrence k H a u → ∀ r &lt; skolemPeriod k,</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>    ∀ (s : ℕ) (β : Fin s → ℂ) (Q : Fin s → ℂ[X]), IsClassForm u (skolemPeriod k) r β Q →</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>      0 &lt; s → P s β Q →</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>        (∀ m, N k H ≤ m → 0 ≤ u (skolemPeriod k * m + r)) ∨</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>          ((∃ m, N k H ≤ m ∧ m ≤ N' k H ∧ u (skolemPeriod k * m + r) &lt; 0) ∧</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>            ∀ M, ∃ m, M ≤ m ∧ u (skolemPeriod k * m + r) &lt; 0)</span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a></span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a><b>def</b> <a href="../../graph/index.html#65542" title="Show dependencies">ClassDichotomyEffective</a> (P : (s : ℕ) → (Fin s → ℂ) → (Fin s → ℂ[X]) → <b>Prop</b>) : <b>Prop</b> :=</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>  ∃ N N' : ℕ → ℕ → ℕ, Computable₂ N ∧ Computable₂ N' ∧ ClassDichotomyWith P N N'</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a></span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a><b>def</b> <a href="../../graph/index.html#65543" title="Show dependencies">PositivityDecisionOn</a> (P : (s : ℕ) → (Fin s → ℂ) → (Fin s → ℂ[X]) → <b>Prop</b>) : <b>Prop</b> :=</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>  ∃ f : List ℤ × List ℤ → Bool, Computable f ∧ ∀ a init : List ℤ, IsRecList a init →</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>    ClassesSatisfy P a.length (listRecurrence a init) →</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      (f (a, init) = true ↔ ∀ m, 0 ≤ listRecurrence a init m)</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a></span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a><b>def</b> <a href="../../graph/index.html#65544" title="Show dependencies">UltimatePositivityDecisionOn</a> (P : (s : ℕ) → (Fin s → ℂ) → (Fin s → ℂ[X]) → <b>Prop</b>) : <b>Prop</b> :=</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>  ∃ f : List ℤ × List ℤ → Bool, Computable f ∧ ∀ a init : List ℤ, IsRecList a init →</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>    ClassesSatisfy P a.length (listRecurrence a init) →</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>      (f (a, init) = true ↔ ∀ᶠ m <b>in</b> Filter.atTop, 0 ≤ listRecurrence a init m)</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a></span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a><b>def</b> <a href="../../graph/index.html#65545" title="Show dependencies">PositivityStableOrOscillating</a> : <b>Prop</b> :=</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>  ClassDichotomyEffective (<b>fun</b> _ β Q =&gt; IsStableClass β Q ∨ IsOscillatingClass β Q) ∧</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    PositivityDecisionOn (<b>fun</b> _ β Q =&gt; IsStableClass β Q ∨ IsOscillatingClass β Q) ∧</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>      UltimatePositivityDecisionOn (<b>fun</b> _ β Q =&gt; IsStableClass β Q ∨ IsOscillatingClass β Q)</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a></span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a><b>def</b> <a href="../../graph/index.html#65546" title="Show dependencies">PositivitySimpleDominant</a> : <b>Prop</b> :=</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>  PositivityDecisionOn (<b>fun</b> _ β Q =&gt; dominantDegree β Q = 0) ∧</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>    UltimatePositivityDecisionOn (<b>fun</b> _ β Q =&gt; dominantDegree β Q = 0)</span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a></span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a><b>def</b> <a href="../../graph/index.html#65547" title="Show dependencies">PositivityTame</a> : <b>Prop</b> :=</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  ClassDichotomyEffective (<b>fun</b> _ β Q =&gt; IsTameClass β Q) ∧</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>    PositivityDecisionOn (<b>fun</b> _ β Q =&gt; IsTameClass β Q) ∧</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>      UltimatePositivityDecisionOn (<b>fun</b> _ β Q =&gt; IsTameClass β Q)</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a></span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a><b>def</b> <a href="../../graph/index.html#65548" title="Show dependencies">PositivityOrderFive</a> : <b>Prop</b> :=</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>  ∃ f g : List ℤ × List ℤ → Bool, Computable f ∧ Computable g ∧</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    ∀ a init : List ℤ, IsRecList a init → a.length ≤ 5 →</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>      (f (a, init) = true ↔ ∀ m, 0 ≤ listRecurrence a init m) ∧</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>        (g (a, init) = true ↔ ∀ᶠ m <b>in</b> Filter.atTop, 0 ≤ listRecurrence a init m)</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a><b>end</b> Arithmetic.Roth.Positivity</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

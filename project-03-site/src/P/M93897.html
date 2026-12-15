@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M93897 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>80 lines</span></div>
+<h1>P.M93897</h1>
+<div class="lean-file"><details class="lean-outline"><summary>7 declarations</summary><ul><li><a href="#L14"><span>14</span>UpdateSpace</a></li><li><a href="#L16"><span>16</span>split</a></li><li><a href="#L27"><span>27</span>splitUpdate_lemma</a></li><li><a href="#L35"><span>35</span>update_lemma_5</a></li><li><a href="#L51"><span>51</span>unit_lemma_6</a></li><li><a href="#L60"><span>60</span>filterBound_lemma_2</a></li><li><a href="#L67"><span>67</span>update_lemma_4</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>module</b></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>public</b> <b>import</b> <a href="M40987.html" title="Open imported module">P.M40987</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a>@[expose] <b>public</b> <b>section</b></span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>open</b> Filter Topology Asymptotics MeasureTheory</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> <b>scoped</b> NNReal BigOperators</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>namespace</b> EntropyGeometry.AsymptoticFiltrations.UpdateLemmas_2</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a></span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a><b>variable</b> {R : AsymptoticScale} {σ : <b>Type</b>} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerRandomSequence} {z : σ → ℕ → ℝ} {α γ : σ}</span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a></span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a><b>abbrev</b> <a href="../../graph/index.html#81333" title="Show dependencies">UpdateSpace</a> (α γ : σ) : <b>Type</b> := {δ // δ ≠ α ∧ δ ≠ γ}</span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a><b>def</b> <a href="../../graph/index.html#81334" title="Show dependencies">split</a> (hContradiction : α ≠ γ) : Unit ⊕ Unit ⊕ UpdateSpace α γ ≃ σ <b>where</b></span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  toFun := Sum.elim (<b>fun</b> _ =&gt; α) (Sum.elim (<b>fun</b> _ =&gt; γ) Subtype.val)</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>  invFun δ := <b>if</b> h : δ = α <b>then</b> .inl () <b>else</b> <b>if</b> h' : δ = γ <b>then</b> .inr (.inl ()) <b>else</b> .inr (.inr ⟨δ, h, h'⟩)</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>  left_inv := <b>by</b></span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>    <i>rintro</i> (_ | _ | ⟨δ, h, h'⟩) &lt;;&gt; <i>simp</i> [*, hContradiction.symm]</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>  right_inv δ := <b>by</b></span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    by_cases h : δ = α</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    · <i>simp</i> [h]</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a>    · by_cases h' : δ = γ &lt;;&gt; <i>simp</i> [h, h', hContradiction.symm]</span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a></span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>omit [Fintype σ] <b>in</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a><b>theorem</b> <a href="../../graph/index.html#81335" title="Show dependencies">splitUpdate_lemma</a> {β : <b>Type</b>} (hContradiction : α ≠ γ) (p q : β) (f : σ → β) :</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>    Sum.elim (<b>fun</b> _ =&gt; p) (Sum.elim (<b>fun</b> _ =&gt; q) <b>fun</b> δ : UpdateSpace α γ =&gt; f δ) ∘ (split hContradiction).symm.toEmbedding =</span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>      Function.update (Function.update f γ q) α p := <b>by</b></span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a>  <i>funext</i> δ</span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a>  <i>obtain</i> ⟨s, <i>rfl</i>⟩ := (split hContradiction).surjective δ</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>  <i>rw</i> [Function.comp_apply, Equiv.coe_toEmbedding, Equiv.symm_apply_apply]</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>  <i>rcases</i> s <b>with</b> _ | _ | ⟨δ, h, h'⟩ &lt;;&gt; <i>simp</i> [split, *, hContradiction.symm]</span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a><b>theorem</b> <a href="../../graph/index.html#81336" title="Show dependencies">update_lemma_5</a> (hContradiction : α ≠ γ) (s m : σ → ℝ) (d : ℝ) (hs : s α = s γ) :</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    ∑ δ, Function.update (Function.update s γ (s γ - d)) α (s γ + d) δ * m δ =</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>      ∑ δ, m δ * s δ + d * (m α - m γ) := <b>by</b></span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <b>have</b> hAll : ∀ δ, Function.update (Function.update s γ (s γ - d)) α (s γ + d) δ * m δ =</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>      m δ * s δ + ((<b>if</b> δ = α <b>then</b> d * m α <b>else</b> 0) - <b>if</b> δ = γ <b>then</b> d * m γ <b>else</b> 0) := <b>fun</b> δ =&gt; <b>by</b></span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>    by_cases h : δ = α</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    · <i>simp</i> only [h, Function.update_self, hContradiction, hs, ite_true, ite_false]</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>      <i>ring</i></span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>    · by_cases h' : δ = γ</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>      · <i>simp</i> only [h', Function.update_of_ne hContradiction.symm, Function.update_self, hContradiction.symm, ite_true, ite_false]</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>        <i>ring</i></span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>      · <i>simp</i> only [Function.update_of_ne h, Function.update_of_ne h', h, h', ite_false]</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a>        <i>ring</i></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a>  <i>simp</i> only [hAll, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>  <i>ring</i></span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a></span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a><b>theorem</b> <a href="../../graph/index.html#81337" title="Show dependencies">unit_lemma_6</a> (integerInterpolation : R.TotalVariationCondition Z z) (hContradiction : α ≠ γ) {u : ℕ → ℕ} (hu : ∀ᶠ i <b>in</b> (R.U : Filter ℕ), 2 ≤ u i)</span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    (hd : 0 &lt; R.quotientValue_2 <b>fun</b> i =&gt; Real.log (u i))</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a>    (h1 : ∀ᶠ i <b>in</b> (R.U : Filter ℕ), z α i = z γ i + 2 * Real.log (R.J i) ∧</span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a>      Real.log (u i) + Real.log (R.J i) ≤ z γ i)</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a>    (h2 : R.FilterBound <b>fun</b> i =&gt; z α i + Real.log (u i)) :</span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a>    R.LogFilterLaws (<b>fun</b> _ : Unit =&gt; Z α) (<b>fun</b> _ =&gt; Z γ) (<b>fun</b> δ : UpdateSpace α γ =&gt; Z δ) (z α) (z γ) (<b>fun</b> δ =&gt; z δ) u := <b>by</b></span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a>  <i>refine</i> ⟨?_, h1.mono <b>fun</b> _ h =&gt; h.1, hu.and (h1.mono <b>fun</b> _ h =&gt; h.2), hd, integerInterpolation.2.1 γ, h2⟩</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a>  convert integerInterpolation.comp (split hContradiction).toEmbedding using 1 &lt;;&gt; <i>funext</i> s &lt;;&gt; <i>rcases</i> s <b>with</b> _ | _ | _ &lt;;&gt; <i>rfl</i></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a></span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a><b>theorem</b> <a href="../../graph/index.html#81338" title="Show dependencies">filterBound_lemma_2</a> {w w' y : ℕ → ℝ} (hw : R.FilterBound w) (hw' : R.FilterBound w')</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>    (h : ∀ᶠ i <b>in</b> (R.U : Filter ℕ), w' i ≤ y i ∧ y i ≤ w i) : R.FilterBound y := <b>by</b></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <i>obtain</i> ⟨c, hc, hwc⟩ := hw.2</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>  <i>refine</i> ⟨?_, c, hc, ?_⟩</span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>  · <i>filter_upwards</i> [hw'.1, h] <b>with</b> i h₀ h₁ using h₀.trans h₁.1</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  · <i>filter_upwards</i> [hwc, h] <b>with</b> i h₀ h₁ using h₁.2.trans h₀</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a></span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a><b>theorem</b> <a href="../../graph/index.html#81339" title="Show dependencies">update_lemma_4</a> (integerInterpolation : R.TotalVariationCondition Z z) (hContradiction : α ≠ γ) {χ : IntegerSequence}</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>    (hχ : ∀ᶠ i <b>in</b> (R.U : Filter ℕ), R.J i * |(χ i : ℝ)| * Real.exp (z γ i) ≤ Real.exp (z α i)) :</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a>    R.TotalVariationCondition (Function.update Z α (Z α + χ • Z γ)) z := <b>by</b></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a>  <i>refine</i> (AsymptoticScale.update_lemma integerInterpolation α (<b>fun</b> i x =&gt; χ i * x γ) (<b>fun</b> i x y h =&gt; congrArg _ (h γ hContradiction.symm)) ⟨1, ?_⟩).1</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>  <i>refine</i> AsymptoticScale.FilterCondition.mono' (integerInterpolation.baseChange_lemma γ).withinTowerExp_lemma (Eventually.of_forall <b>fun</b> _ =&gt; measureReal_nonneg) ?_</span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>filter_upwards</i> [hχ, ProductMeasureLemmas_2.filter_lt] <b>with</b> i hi hThreshold</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>refine</i> measureReal_mono <b>fun</b> ω hω =&gt; ?_</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  by_contra small</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a>  <i>rw</i> [Set.mem_ofPred_eq, not_lt] at small</span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a>  <i>rw</i> [Set.mem_ofPred_eq, one_mul, div_lt_iff₀ hThreshold, Int.cast_mul, abs_mul] at hω</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a>  <b>have</b> := mul_le_mul_of_nonneg_left small (mul_nonneg hThreshold.le (abs_nonneg (χ i : ℝ)))</span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a>  <i>linarith</i></span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a><b>end</b> EntropyGeometry.AsymptoticFiltrations.UpdateLemmas_2</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.M68349 · Project 03</title>
+<link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/site.js"></script></head>
+<body><a href="#page" class="skip">Skip to content</a>
+<header class="mast"><div class="measure mast-inner">
+<a class="brand" href="../../index.html"><img src="../../assets/mark.svg" alt="" width="33" height="33">
+Project 03 <span>Arithmetic</span></a><nav aria-label="Site"><a href="../../index.html">Proof idea</a><a href="../../notes/index.html">Notes</a><a href="../../graph/index.html">Dependency graph</a><a href="../../src/index.html" aria-current="page">Lean source</a><a href="../../about.html">About</a></nav>
+</div></header>
+<div id="page" tabindex="-1" class="page-source"><article class="lean-page">
+<div class="lean-meta"><a href="../index.html">Project 3 modules</a><span>Lean source</span>
+<span>162 lines</span></div>
+<h1>P.M68349</h1>
+<div class="lean-file"><details class="lean-outline"><summary>9 declarations</summary><ul><li><a href="#L13"><span>13</span>exists_verschiebungWittVector</a></li><li><a href="#L25"><span>25</span>wittVectorTruncate_eq_zero_2</a></li><li><a href="#L31"><span>31</span>exists_wittVectorTruncate</a></li><li><a href="#L48"><span>48</span>wittVectorTruncate_eq_3</a></li><li><a href="#L59"><span>59</span>depUniversalWittTuple_lemma</a></li><li><a href="#L70"><span>70</span>wittPolynomialBounds_eq_8</a></li><li><a href="#L78"><span>78</span>power_eq_79</a></li><li><a href="#L88"><span>88</span>exists_wittPolynomialRing_10</a></li><li><a href="#L149"><span>149</span>wittMatrixActionIdentity_holds</a></li></ul></details><span class="lean-help">Select a declaration name to view its dependencies.</span>
+<input id="lean-wrap" type="checkbox" checked><label for="lean-wrap">Wrap lines</label>
+<pre tabindex="0" aria-label="Lean source"><code><span id="L1"><a href="#L1" aria-label="Line 1"></a><b>import</b> <a href="M53904.html" title="Open imported module">P.M53904</a></span>
+<span id="L2"><a href="#L2" aria-label="Line 2"></a><b>import</b> <a href="M44118.html" title="Open imported module">P.M44118</a></span>
+<span id="L3"><a href="#L3" aria-label="Line 3"></a><b>import</b> <a href="../Q/M97701.html" title="Open imported module">Q.M97701</a></span>
+<span id="L4"><a href="#L4" aria-label="Line 4"></a></span>
+<span id="L5"><a href="#L5" aria-label="Line 5"></a><b>open</b> MvPolynomial</span>
+<span id="L6"><a href="#L6" aria-label="Line 6"></a><b>noncomputable</b> <b>section</b></span>
+<span id="L7"><a href="#L7" aria-label="Line 7"></a><b>namespace</b> Arithmetic.WittWeightEstimates</span>
+<span id="L8"><a href="#L8" aria-label="Line 8"></a><b>open</b> EntropyGeometry.WittVanishing.TruncatedWittPolynomials</span>
+<span id="L9"><a href="#L9" aria-label="Line 9"></a></span>
+<span id="L10"><a href="#L10" aria-label="Line 10"></a><b>section</b> Witt</span>
+<span id="L11"><a href="#L11" aria-label="Line 11"></a><b>variable</b> {p : ℕ} [Fact p.Prime] {S : <b>Type</b>} [CommRing S]</span>
+<span id="L12"><a href="#L12" aria-label="Line 12"></a></span>
+<span id="L13"><a href="#L13" aria-label="Line 13"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59505" title="Show dependencies">exists_verschiebungWittVector</a> [CharP S p] {N : WittVector p S} (hN : N.coeff 0 = 0)</span>
+<span id="L14"><a href="#L14" aria-label="Line 14"></a>    (k : ℕ) : ∃ y, N ^ k = WittVector.verschiebung^[k] y := <b>by</b></span>
+<span id="L15"><a href="#L15" aria-label="Line 15"></a>  <i>induction</i> k <b>with</b></span>
+<span id="L16"><a href="#L16" aria-label="Line 16"></a>  | zero =&gt; <i>exact</i> ⟨1, <b>by</b> <i>simp</i>⟩</span>
+<span id="L17"><a href="#L17" aria-label="Line 17"></a>  | succ k ih =&gt;</span>
+<span id="L18"><a href="#L18" aria-label="Line 18"></a>    <i>obtain</i> ⟨y, hy⟩ := ih</span>
+<span id="L19"><a href="#L19" aria-label="Line 19"></a>    <b>have</b> hV : N = WittVector.verschiebung^[1] (N.shift 1) :=</span>
+<span id="L20"><a href="#L20" aria-label="Line 20"></a>      WittVector.eq_iterate_verschiebung <b>fun</b> i hi =&gt; <b>by</b> <i>rw</i> [Nat.lt_one_iff.1 hi]; <i>exact</i> hN</span>
+<span id="L21"><a href="#L21" aria-label="Line 21"></a>    <b>have</b> h := WittVector.iterate_verschiebung_mul y (N.shift 1) k 1</span>
+<span id="L22"><a href="#L22" aria-label="Line 22"></a>    <i>rw</i> [← hV, ← hy, ← pow_succ] at h</span>
+<span id="L23"><a href="#L23" aria-label="Line 23"></a>    <i>exact</i> ⟨_, h⟩</span>
+<span id="L24"><a href="#L24" aria-label="Line 24"></a></span>
+<span id="L25"><a href="#L25" aria-label="Line 25"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59506" title="Show dependencies">wittVectorTruncate_eq_zero_2</a> [CharP S p] (n : ℕ) (y d : WittVector p S) :</span>
+<span id="L26"><a href="#L26" aria-label="Line 26"></a>    WittVector.truncate n (WittVector.verschiebung^[n] y * d) = 0 := <b>by</b></span>
+<span id="L27"><a href="#L27" aria-label="Line 27"></a>  <i>rw</i> [WittVector.iterate_verschiebung_mul_left, ← map_zero (WittVector.truncate n)]</span>
+<span id="L28"><a href="#L28" aria-label="Line 28"></a>  <i>exact</i> WittPolynomialRingLemmas_5.truncateWittVector_iff.2 <b>fun</b> j hj =&gt; <b>by</b></span>
+<span id="L29"><a href="#L29" aria-label="Line 29"></a>    <i>rw</i> [WittVector.iterate_verschiebung_coeff_eq_zero _ hj, WittVector.zero_coeff]</span>
+<span id="L30"><a href="#L30" aria-label="Line 30"></a></span>
+<span id="L31"><a href="#L31" aria-label="Line 31"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59507" title="Show dependencies">exists_wittVectorTruncate</a> [CharP S p] (u : WittVector p S) (e m : ℕ) :</span>
+<span id="L32"><a href="#L32" aria-label="Line 32"></a>    ∃ c, WittVector.truncate (m + 1) (WittVector.teichmuller p (u.coeff 0) ^ (e + m)) =</span>
+<span id="L33"><a href="#L33" aria-label="Line 33"></a>      WittVector.truncate (m + 1) (u ^ e * c) := <b>by</b></span>
+<span id="L34"><a href="#L34" aria-label="Line 34"></a>  <b>have</b> hN : (WittVector.teichmuller p (u.coeff 0) - u).coeff 0 = 0 := <b>by</b></span>
+<span id="L35"><a href="#L35" aria-label="Line 35"></a>    <b>have</b> h := WittVector.add_coeff_zero u (WittVector.teichmuller p (u.coeff 0) - u)</span>
+<span id="L36"><a href="#L36" aria-label="Line 36"></a>    <i>rw</i> [add_sub_cancel, WittVector.teichmuller_coeff_zero] at h</span>
+<span id="L37"><a href="#L37" aria-label="Line 37"></a>    linear_combination -h</span>
+<span id="L38"><a href="#L38" aria-label="Line 38"></a>  <i>obtain</i> ⟨y, hy⟩ := exists_verschiebungWittVector hN (m + 1)</span>
+<span id="L39"><a href="#L39" aria-label="Line 39"></a>  <b>have</b> hmem : (u + (WittVector.teichmuller p (u.coeff 0) - u)) ^ (e + m) ∈</span>
+<span id="L40"><a href="#L40" aria-label="Line 40"></a>      Ideal.span {u ^ e, (WittVector.teichmuller p (u.coeff 0) - u) ^ (m + 1)} :=</span>
+<span id="L41"><a href="#L41" aria-label="Line 41"></a>    Ideal.add_pow_mem_of_pow_mem_of_le (m := e) (n := m + 1) _ (Ideal.subset_span (<b>by</b> <i>simp</i>))</span>
+<span id="L42"><a href="#L42" aria-label="Line 42"></a>      (Ideal.subset_span (<b>by</b> <i>simp</i>)) (<b>by</b> <i>omega</i>)</span>
+<span id="L43"><a href="#L43" aria-label="Line 43"></a>  <i>obtain</i> ⟨c, d, hcd⟩ := Ideal.mem_span_pair.1 hmem</span>
+<span id="L44"><a href="#L44" aria-label="Line 44"></a>  <i>refine</i> ⟨c, ?_⟩</span>
+<span id="L45"><a href="#L45" aria-label="Line 45"></a>  <i>rw</i> [add_sub_cancel] at hcd</span>
+<span id="L46"><a href="#L46" aria-label="Line 46"></a>  <i>rw</i> [← hcd, map_add, hy, mul_comm d, wittVectorTruncate_eq_zero_2, add_zero, mul_comm c]</span>
+<span id="L47"><a href="#L47" aria-label="Line 47"></a></span>
+<span id="L48"><a href="#L48" aria-label="Line 48"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59508" title="Show dependencies">wittVectorTruncate_eq_3</a> {S' : <b>Type</b>} [CommRing S'] (f : S →+* S') {n : ℕ} {a b : WittVector p S}</span>
+<span id="L49"><a href="#L49" aria-label="Line 49"></a>    (h : WittVector.truncate n a = WittVector.truncate n b) :</span>
+<span id="L50"><a href="#L50" aria-label="Line 50"></a>    WittVector.truncate n (WittVector.map f a) = WittVector.truncate n (WittVector.map f b) :=</span>
+<span id="L51"><a href="#L51" aria-label="Line 51"></a>  WittPolynomialRingLemmas_5.truncateWittVector_iff.2 <b>fun</b> j hj =&gt; <b>by</b></span>
+<span id="L52"><a href="#L52" aria-label="Line 52"></a>    <i>rw</i> [WittVector.map_coeff, WittVector.map_coeff, WittPolynomialRingLemmas_5.truncateWittVector_iff.1 h j hj]</span>
+<span id="L53"><a href="#L53" aria-label="Line 53"></a></span>
+<span id="L54"><a href="#L54" aria-label="Line 54"></a><b>end</b> Witt</span>
+<span id="L55"><a href="#L55" aria-label="Line 55"></a></span>
+<span id="L56"><a href="#L56" aria-label="Line 56"></a><b>section</b> FiltrationScales</span>
+<span id="L57"><a href="#L57" aria-label="Line 57"></a><b>variable</b> {p : ℕ} [Fact p.Prime] {K : <b>Type</b>} [Field K] {S : <b>Type</b>} [CommRing S] [Algebra K S]</span>
+<span id="L58"><a href="#L58" aria-label="Line 58"></a></span>
+<span id="L59"><a href="#L59" aria-label="Line 59"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59509" title="Show dependencies">depUniversalWittTuple_lemma</a> {ι : <b>Type</b>} {dep : ι → ℕ} (a : S) (J : TruncatedExponents dep) :</span>
+<span id="L60"><a href="#L60" aria-label="Line 60"></a>    ev K dep (<b>fun</b> l =&gt; WittVector.teichmuller p (C a) * universalWittTuple p dep S l) (monomial J 1) =</span>
+<span id="L61"><a href="#L61" aria-label="Line 61"></a>      monomial J (a ^ J.sum <b>fun</b> v k =&gt; p ^ v.1.2 * k) := <b>by</b></span>
+<span id="L62"><a href="#L62" aria-label="Line 62"></a>  <b>have</b> h : ∀ v : WittCoordinate dep, (WittVector.teichmuller p (C a) * universalWittTuple p dep S v.1.1).coeff v.1.2 =</span>
+<span id="L63"><a href="#L63" aria-label="Line 63"></a>      C a ^ p ^ v.1.2 * X v := <b>fun</b> v =&gt; <b>by</b></span>
+<span id="L64"><a href="#L64" aria-label="Line 64"></a>    <i>rw</i> [WittPolynomialBounds.teichmuller_mul_coeff, WittPolynomialRingLemmas_5.universalWittTupleDep_eq]</span>
+<span id="L65"><a href="#L65" aria-label="Line 65"></a>  <i>rw</i> [ev, aeval_monomial, map_one, one_mul, monomial_eq]</span>
+<span id="L66"><a href="#L66" aria-label="Line 66"></a>  <i>simp</i> only [h, mul_pow, ← pow_mul, Finsupp.prod_mul, map_pow]</span>
+<span id="L67"><a href="#L67" aria-label="Line 67"></a>  <i>congr</i> 1</span>
+<span id="L68"><a href="#L68" aria-label="Line 68"></a>  <i>rw</i> [Finsupp.prod, Finsupp.sum, Finset.prod_pow_eq_pow_sum]</span>
+<span id="L69"><a href="#L69" aria-label="Line 69"></a></span>
+<span id="L70"><a href="#L70" aria-label="Line 70"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59510" title="Show dependencies">wittPolynomialBounds_eq_8</a> {n : ℕ} (B : Matrix (Fin n) (Fin n) (WittVector p K)) (t : WittVector p S)</span>
+<span id="L71"><a href="#L71" aria-label="Line 71"></a>    (z : Fin n → WittVector p S) : WittPolynomialBounds.wittMatrixAction B (<b>fun</b> i =&gt; t * z i) = <b>fun</b> i =&gt; t * WittPolynomialBounds.wittMatrixAction B z i := <b>by</b></span>
+<span id="L72"><a href="#L72" aria-label="Line 72"></a>  <i>funext</i> i</span>
+<span id="L73"><a href="#L73" aria-label="Line 73"></a>  <i>simp</i> only [WittPolynomialBounds.wittMatrixAction, Matrix.mulVec, dotProduct, Finset.mul_sum]</span>
+<span id="L74"><a href="#L74" aria-label="Line 74"></a>  <i>exact</i> Finset.sum_congr <i>rfl</i> <b>fun</b> j _ =&gt; mul_left_comm _ _ _</span>
+<span id="L75"><a href="#L75" aria-label="Line 75"></a></span>
+<span id="L76"><a href="#L76" aria-label="Line 76"></a><b>end</b> FiltrationScales</span>
+<span id="L77"><a href="#L77" aria-label="Line 77"></a></span>
+<span id="L78"><a href="#L78" aria-label="Line 78"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59511" title="Show dependencies">power_eq_79</a> (p m : ℕ) (J : TruncatedExponents (wittWeightValue 2 (m + 1))) :</span>
+<span id="L79"><a href="#L79" aria-label="Line 79"></a>    (J.sum <b>fun</b> v k =&gt; p ^ v.1.2 * k) = wittMultidegree p J 0 + wittMultidegree p J 1 := <b>by</b></span>
+<span id="L80"><a href="#L80" aria-label="Line 80"></a>  <i>rw</i> [wittMultidegree, wittMultidegree, Finsupp.weight_apply, Finsupp.weight_apply, ← Finsupp.sum_add]</span>
+<span id="L81"><a href="#L81" aria-label="Line 81"></a>  <i>refine</i> Finsupp.sum_congr <b>fun</b> v _ =&gt; ?_</span>
+<span id="L82"><a href="#L82" aria-label="Line 82"></a>  <i>obtain</i> ⟨⟨l, j⟩, hj⟩ := v</span>
+<span id="L83"><a href="#L83" aria-label="Line 83"></a>  fin_cases l &lt;;&gt; <i>simp</i> [mul_comm]</span>
+<span id="L84"><a href="#L84" aria-label="Line 84"></a></span>
+<span id="L85"><a href="#L85" aria-label="Line 85"></a><b>section</b> Subst</span>
+<span id="L86"><a href="#L86" aria-label="Line 86"></a><b>variable</b> {p : ℕ} [Fact p.Prime] {K : <b>Type</b>} [Field K] [CharP K p] {m : ℕ}</span>
+<span id="L87"><a href="#L87" aria-label="Line 87"></a></span>
+<span id="L88"><a href="#L88" aria-label="Line 88"></a><b>private</b> <b>theorem</b> <a href="../../graph/index.html#59512" title="Show dependencies">exists_wittPolynomialRing_10</a> (B B' : Matrix (Fin 2) (Fin 2) (WittVector p K)) (hB : B' * B = 1) (e : ℕ) :</span>
+<span id="L89"><a href="#L89" aria-label="Line 89"></a>    ∃ φ : WittPolynomialRing K (wittWeightValue 3 (m + 1)) →ₐ[K] WittPolynomialRing (WittPolynomialRing K (wittWeightValue 3 (m + 1))) (wittWeightValue 2 (m + 1)),</span>
+<span id="L90"><a href="#L90" aria-label="Line 90"></a>      φ (X (succPosValue m)) = C (X (succPosValue m)) ∧ ∀ Q : WittPolynomialRing K (wittWeightValue 2 (m + 1)),</span>
+<span id="L91"><a href="#L91" aria-label="Line 91"></a>        φ (ev K _ (WittPolynomialBounds.wittMatrixAction B' (universalWittTupleValue_8 p K m e)) Q) =</span>
+<span id="L92"><a href="#L92" aria-label="Line 92"></a>          ev K _ (WittTuple.map (IsScalarTower.toAlgHom K (WittPolynomialRing K (wittWeightValue 3 (m + 1)))</span>
+<span id="L93"><a href="#L93" aria-label="Line 93"></a>              (WittPolynomialRing (WittPolynomialRing K (wittWeightValue 3 (m + 1))) (wittWeightValue 2 (m + 1))) : _ →+* _) (WittPolynomialBounds.wittMatrixAction B' (universalWittTupleValue_8 p K m e)) +</span>
+<span id="L94"><a href="#L94" aria-label="Line 94"></a>            <b>fun</b> l =&gt; WittVector.teichmuller p</span>
+<span id="L95"><a href="#L95" aria-label="Line 95"></a>                (C (X (succPosValue m) ^ (e + m)) : WittPolynomialRing (WittPolynomialRing K (wittWeightValue 3 (m + 1))) (wittWeightValue 2 (m + 1))) *</span>
+<span id="L96"><a href="#L96" aria-label="Line 96"></a>              universalWittTuple p (wittWeightValue 2 (m + 1)) (WittPolynomialRing K (wittWeightValue 3 (m + 1))) l) Q := <b>by</b></span>
+<span id="L97"><a href="#L97" aria-label="Line 97"></a>  <i>obtain</i> ⟨c, hc⟩ := exists_wittVectorTruncate (universalWittTuple p (wittWeightValue 3 (m + 1)) K 1) e m</span>
+<span id="L98"><a href="#L98" aria-label="Line 98"></a>  <b>have</b> hu : (universalWittTuple p (wittWeightValue 3 (m + 1)) K 1).coeff 0 = X (succPosValue m) := WittPolynomialRingLemmas_5.universalWittTupleDep_eq (succPosValue m)</span>
+<span id="L99"><a href="#L99" aria-label="Line 99"></a>  <i>rw</i> [hu] at hc</span>
+<span id="L100"><a href="#L100" aria-label="Line 100"></a>  set auxValue := IsScalarTower.toAlgHom K (WittPolynomialRing K (wittWeightValue 3 (m + 1))) (WittPolynomialRing (WittPolynomialRing K (wittWeightValue 3 (m + 1))) (wittWeightValue 2 (m + 1)))</span>
+<span id="L101"><a href="#L101" aria-label="Line 101"></a>    <b>with</b> hMem_403</span>
+<span id="L102"><a href="#L102" aria-label="Line 102"></a>  set ε := universalWittTuple p (wittWeightValue 2 (m + 1)) (WittPolynomialRing K (wittWeightValue 3 (m + 1))) <b>with</b> hε</span>
+<span id="L103"><a href="#L103" aria-label="Line 103"></a>  set t := WittVector.teichmuller p (C (X (succPosValue m) ^ (e + m)) : WittPolynomialRing (WittPolynomialRing K (wittWeightValue 3 (m + 1))) (wittWeightValue 2 (m + 1)))</span>
+<span id="L104"><a href="#L104" aria-label="Line 104"></a>    <b>with</b> ht</span>
+<span id="L105"><a href="#L105" aria-label="Line 105"></a>  <b>have</b> htc : WittVector.truncate (m + 1) t =</span>
+<span id="L106"><a href="#L106" aria-label="Line 106"></a>      WittVector.truncate (m + 1) (WittVector.map (auxValue : WittPolynomialRing K (wittWeightValue 3 (m + 1)) →+* WittPolynomialRing (WittPolynomialRing K (wittWeightValue 3 (m + 1))) (wittWeightValue 2 (m + 1))) (universalWittTuple p _ K 1) ^ e *</span>
+<span id="L107"><a href="#L107" aria-label="Line 107"></a>        WittVector.map (auxValue : WittPolynomialRing K (wittWeightValue 3 (m + 1)) →+* WittPolynomialRing (WittPolynomialRing K (wittWeightValue 3 (m + 1))) (wittWeightValue 2 (m + 1))) c) := <b>by</b></span>
+<span id="L108"><a href="#L108" aria-label="Line 108"></a>    <b>have</b> h := wittVectorTruncate_eq_3 (auxValue : WittPolynomialRing K (wittWeightValue 3 (m + 1)) →+* WittPolynomialRing (WittPolynomialRing K (wittWeightValue 3 (m + 1))) (wittWeightValue 2 (m + 1))) hc</span>
+<span id="L109"><a href="#L109" aria-label="Line 109"></a>    <i>simp</i> only [map_mul, map_pow, WittVector.map_teichmuller] at h</span>
+<span id="L110"><a href="#L110" aria-label="Line 110"></a>    <i>rw</i> [map_mul, map_pow, ← h, ht]</span>
+<span id="L111"><a href="#L111" aria-label="Line 111"></a>    <i>simp</i> [hMem_403, algebraMap_eq]</span>
+<span id="L112"><a href="#L112" aria-label="Line 112"></a>  set z : WittTuple p (Fin 3) (WittPolynomialRing (WittPolynomialRing K (wittWeightValue 3 (m + 1))) (wittWeightValue 2 (m + 1))) :=</span>
+<span id="L113"><a href="#L113" aria-label="Line 113"></a>    ![WittVector.map (auxValue : WittPolynomialRing K (wittWeightValue 3 (m + 1)) →+* WittPolynomialRing (WittPolynomialRing K (wittWeightValue 3 (m + 1))) (wittWeightValue 2 (m + 1))) (universalWittTuple p _ K 0) + t * WittPolynomialBounds.wittMatrixAction B ε 1,</span>
+<span id="L114"><a href="#L114" aria-label="Line 114"></a>      WittVector.map (auxValue : WittPolynomialRing K (wittWeightValue 3 (m + 1)) →+* WittPolynomialRing (WittPolynomialRing K (wittWeightValue 3 (m + 1))) (wittWeightValue 2 (m + 1))) (universalWittTuple p _ K 1),</span>
+<span id="L115"><a href="#L115" aria-label="Line 115"></a>      WittVector.map (auxValue : WittPolynomialRing K (wittWeightValue 3 (m + 1)) →+* WittPolynomialRing (WittPolynomialRing K (wittWeightValue 3 (m + 1))) (wittWeightValue 2 (m + 1))) (universalWittTuple p _ K 2) + WittVector.map (auxValue : WittPolynomialRing K (wittWeightValue 3 (m + 1)) →+* WittPolynomialRing (WittPolynomialRing K (wittWeightValue 3 (m + 1))) (wittWeightValue 2 (m + 1))) c * WittPolynomialBounds.wittMatrixAction B ε 0]</span>
+<span id="L116"><a href="#L116" aria-label="Line 116"></a>    <b>with</b> hz</span>
+<span id="L117"><a href="#L117" aria-label="Line 117"></a>  <b>have</b> hzu : ∀ l, WittVector.truncate (m + 1)</span>
+<span id="L118"><a href="#L118" aria-label="Line 118"></a>      (WittVector.map (ev K (wittWeightValue 3 (m + 1)) z : WittPolynomialRing K (wittWeightValue 3 (m + 1)) →+* _) (universalWittTuple p _ K l)) =</span>
+<span id="L119"><a href="#L119" aria-label="Line 119"></a>        WittVector.truncate (m + 1) (z l) := depTruncate_lemma z</span>
+<span id="L120"><a href="#L120" aria-label="Line 120"></a>  <i>refine</i> ⟨ev K _ z, ?_, <b>fun</b> Q =&gt; ?_⟩</span>
+<span id="L121"><a href="#L121" aria-label="Line 121"></a>  · <i>rw</i> [ev_X]</span>
+<span id="L122"><a href="#L122" aria-label="Line 122"></a>    <b>show</b> (z 1).coeff 0 = _</span>
+<span id="L123"><a href="#L123" aria-label="Line 123"></a>    <i>rw</i> [hz]</span>
+<span id="L124"><a href="#L124" aria-label="Line 124"></a>    <i>simp</i> [WittVector.map_coeff, hu, hMem_403]</span>
+<span id="L125"><a href="#L125" aria-label="Line 125"></a>  <i>rw</i> [map_ev]</span>
+<span id="L126"><a href="#L126" aria-label="Line 126"></a>  <i>refine</i> DFunLike.congr_fun (dep_eq <b>fun</b> l =&gt; ?_) Q</span>
+<span id="L127"><a href="#L127" aria-label="Line 127"></a>  <b>show</b> WittVector.truncate (m + 1) (WittVector.map _ (WittPolynomialBounds.wittMatrixAction B' (universalWittTupleValue_8 p K m e) l)) =</span>
+<span id="L128"><a href="#L128" aria-label="Line 128"></a>    WittVector.truncate (m + 1) (WittVector.map _ (WittPolynomialBounds.wittMatrixAction B' (universalWittTupleValue_8 p K m e) l) + t * ε l)</span>
+<span id="L129"><a href="#L129" aria-label="Line 129"></a>  <b>have</b> hη : t * ε l = WittPolynomialBounds.wittMatrixAction B' (<b>fun</b> i =&gt; t * WittPolynomialBounds.wittMatrixAction B ε i) l := <b>by</b></span>
+<span id="L130"><a href="#L130" aria-label="Line 130"></a>    <i>rw</i> [wittPolynomialBounds_eq_8, WittPolynomialBounds.wittMatrixAction_comp, hB, WittPolynomialBounds.wittMatrixAction_one]</span>
+<span id="L131"><a href="#L131" aria-label="Line 131"></a>  <i>rw</i> [WittPolynomialBounds.wittMatrixAction_lemma, WittPolynomialBounds.wittMatrixAction_lemma, hη, ← congrFun (WittPolynomialBounds.wittMatrixAction_eq_2 B' _ _) l]</span>
+<span id="L132"><a href="#L132" aria-label="Line 132"></a>  <i>refine</i> WittPolynomialBounds.wittMatrixAction_eq B' (<b>fun</b> i =&gt; ?_) l</span>
+<span id="L133"><a href="#L133" aria-label="Line 133"></a>  fin_cases i</span>
+<span id="L134"><a href="#L134" aria-label="Line 134"></a>  · <b>show</b> WittVector.truncate (m + 1) (WittVector.map _ (universalWittTuple p _ K 1 ^ e * universalWittTuple p _ K 2)) =</span>
+<span id="L135"><a href="#L135" aria-label="Line 135"></a>      WittVector.truncate (m + 1) (WittVector.map _ (universalWittTuple p _ K 1 ^ e * universalWittTuple p _ K 2) + t * WittPolynomialBounds.wittMatrixAction B ε 0)</span>
+<span id="L136"><a href="#L136" aria-label="Line 136"></a>    <i>simp</i> only [map_mul, map_pow, map_add, hzu, htc]</span>
+<span id="L137"><a href="#L137" aria-label="Line 137"></a>    <i>rw</i> [hz]</span>
+<span id="L138"><a href="#L138" aria-label="Line 138"></a>    <i>simp</i> only [Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_two, Matrix.tail_cons,</span>
+<span id="L139"><a href="#L139" aria-label="Line 139"></a>      Matrix.cons_val_zero,</span>
+<span id="L140"><a href="#L140" aria-label="Line 140"></a>      map_add, map_mul]</span>
+<span id="L141"><a href="#L141" aria-label="Line 141"></a>    <i>ring</i></span>
+<span id="L142"><a href="#L142" aria-label="Line 142"></a>  · <b>show</b> WittVector.truncate (m + 1) (WittVector.map _ (universalWittTuple p _ K 0)) =</span>
+<span id="L143"><a href="#L143" aria-label="Line 143"></a>      WittVector.truncate (m + 1) (WittVector.map _ (universalWittTuple p _ K 0) + t * WittPolynomialBounds.wittMatrixAction B ε 1)</span>
+<span id="L144"><a href="#L144" aria-label="Line 144"></a>    <i>rw</i> [hzu, hz]</span>
+<span id="L145"><a href="#L145" aria-label="Line 145"></a>    <i>rfl</i></span>
+<span id="L146"><a href="#L146" aria-label="Line 146"></a></span>
+<span id="L147"><a href="#L147" aria-label="Line 147"></a><b>end</b> Subst</span>
+<span id="L148"><a href="#L148" aria-label="Line 148"></a></span>
+<span id="L149"><a href="#L149" aria-label="Line 149"></a><b>theorem</b> <a href="../../graph/index.html#59513" title="Show dependencies">wittMatrixActionIdentity_holds</a> : WittMatrixActionIdentity := <b>by</b></span>
+<span id="L150"><a href="#L150" aria-label="Line 150"></a>  <i>intro</i> p _ K _ _ m B B' e g P I hB hP</span>
+<span id="L151"><a href="#L151" aria-label="Line 151"></a>  <i>obtain</i> ⟨φ, hPart, hφ⟩ := exists_wittPolynomialRing_10 (m := m) B B' hB e</span>
+<span id="L152"><a href="#L152" aria-label="Line 152"></a>  <b>have</b> hdvd := map_dvd φ hP</span>
+<span id="L153"><a href="#L153" aria-label="Line 153"></a>  <i>rw</i> [map_pow, hPart, hφ P, depMonomial_eq _ _ P subset_rfl, ← map_pow, C_dvd_iff_dvd_coeff] at hdvd</span>
+<span id="L154"><a href="#L154" aria-label="Line 154"></a>  <b>have</b> h := hdvd I</span>
+<span id="L155"><a href="#L155" aria-label="Line 155"></a>  <i>simp</i> only [← map_ev, depUniversalWittTuple_lemma, IsScalarTower.toAlgHom_apply, algebraMap_eq,</span>
+<span id="L156"><a href="#L156" aria-label="Line 156"></a>    C_mul_monomial, coeff_sum, coeff_monomial, Finset.sum_ite_eq'] at h</span>
+<span id="L157"><a href="#L157" aria-label="Line 157"></a>  split_ifs at h <b>with</b> hI</span>
+<span id="L158"><a href="#L158" aria-label="Line 158"></a>  · <i>rwa</i> [power_eq_79, ← pow_mul, mul_comm] at h</span>
+<span id="L159"><a href="#L159" aria-label="Line 159"></a>  · <i>rw</i> [wittAdditionMapDep_eq, notMem_support_iff.1 hI, map_zero, mul_zero]</span>
+<span id="L160"><a href="#L160" aria-label="Line 160"></a>    <i>exact</i> dvd_zero _</span>
+<span id="L161"><a href="#L161" aria-label="Line 161"></a></span>
+<span id="L162"><a href="#L162" aria-label="Line 162"></a><b>end</b> Arithmetic.WittWeightEstimates</span>
+</code></pre>
+</div></article></div>
+<footer class="colophon"><div class="measure">
+<div><strong>Project 03</strong> <span>Proofs by Levent Alpöge, an anonymous collaborator and Claude</span></div>
+<nav aria-label="More information"><a href="../../about.html">About this edition</a>
+<a href="../../downloads/project-03.zip" download>Lean project ↓</a></nav>
+</div></footer></body></html>
